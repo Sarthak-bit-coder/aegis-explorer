@@ -158,7 +158,7 @@ tfoot td { font-weight: 600; background: var(--surface); }
 .picker, .mech { margin-top: 12px; }
 .pick { min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; display: inline-flex; align-items: center; background: var(--bg); }
 .pick[aria-pressed=true] { border-color: var(--ink); background: var(--surface-2); font-weight: 600; }
-.picker h3, .mech h3 { margin-bottom: 8px; }
+.picker h2, .mech h2 { font-size: 16px; margin-bottom: 8px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 1px solid var(--line); }
 .mech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; align-items: center; }
 .mech-grid label { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; font-weight: 500; }

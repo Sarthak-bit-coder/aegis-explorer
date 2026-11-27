@@ -52,7 +52,7 @@ export function mount(root, arg) {
     onReset: () => pick(current),
     ready: (x, el) => {
       ia = x; panel = el;
-      el.innerHTML = `<div class="card picker"><h3>Module loaded</h3>
+      el.innerHTML = `<div class="card picker"><h2>Module loaded</h2>
         <div class="row" role="group" aria-label="Module loaded">${PICKS.map((m, i) => `<button type="button" class="pick" data-pick="${i}" aria-pressed="false"><span class="swatch" style="background:#${m.color.toString(16).padStart(6, '0')}"></span>${m.name}${m.optional ? ' (optional)' : ''}</button>`).join('')}</div>
         <p class="small muted" data-pick-note style="margin:8px 0 0"></p></div>`;
       el.addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) pick(+b.dataset.pick); });

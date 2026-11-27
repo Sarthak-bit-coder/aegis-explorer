@@ -23,7 +23,7 @@ const LIFT = ['lift-carriage', 'load-cell', 'load-cell-mount'];
 function mechanisms(ia, el, v) {
   const L = layout(P), maxLift = L.seatY - L.discTop, step = (2 * Math.PI) / P.carousel.slots;
   const cur = { arms: 0, lift: 0, turn: 0, pin: 0 }, goal = { ...cur };
-  el.innerHTML = `<div class="card mech"><h3>Operate the dock</h3>
+  el.innerHTML = `<div class="card mech"><h2>Operate the dock</h2>
     <div class="mech-grid">
       <label>Centering arms <input type="range" min="0" max="100" value="0" data-m="arms" aria-label="Arms: closed to open"><span class="small muted">closed → open</span></label>
       <label>Lift height <input type="range" min="0" max="${Math.round(maxLift)}" value="0" data-m="lift" aria-label="Lift height in millimetres"><output data-lift-out>0 mm</output></label>
