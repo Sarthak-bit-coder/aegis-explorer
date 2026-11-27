@@ -29,7 +29,7 @@ export function createOverlays(v, interaction) {
     const pts = [A.clone().add(T), A.clone().sub(T), A, B, B.clone().add(T), B.clone().sub(T)];
     const geo = new THREE.BufferGeometry().setFromPoints([pts[0], pts[1], pts[2], pts[3], pts[4], pts[5]]);
     dimGroup.add(new THREE.LineSegments(geo, dimMat));
-    const el = Object.assign(document.createElement('div'), { className: 'dim', textContent: text });
+    const el = Object.assign(document.createElement('div'), { className: 'dimtag', textContent: text });
     layer.append(el);
     dims.push({ mid: A.clone().add(B).multiplyScalar(0.5), el });
   }

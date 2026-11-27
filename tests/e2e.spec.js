@@ -90,3 +90,26 @@ test('swap: steps advance, NFC card shows, reset', async ({ page }) => {
   await expect(page.locator('[data-count]')).toHaveText('Step 1 of 8');
   expect(errors).toEqual([]);
 });
+test('practice: full overdose call, forged token rejected, release only after launch', async ({ page }) => {
+  await page.goto('./#practice');
+  const log = page.locator('[data-log]');
+  await page.getByRole('button', { name: 'Release', exact: true }).click();
+  await expect(log).toContainText('Release ignored');
+  await page.getByRole('button', { name: 'Run AI' }).click();
+  await expect(page.locator('[data-ai]')).toContainText('Overdose response');
+  await page.getByRole('button', { name: 'Check and load' }).click();
+  await expect(log).toContainText('NAL-01: blocked');
+  await expect(log).toContainText('NAL-02 loaded');
+  await page.getByRole('button', { name: 'Approve launch' }).click();
+  await page.getByRole('button', { name: 'Try a forged token' }).click();
+  await expect(log).toContainText('Forged token rejected');
+  await page.getByRole('button', { name: 'Send token to cartridge' }).click();
+  await expect(log).toContainText('armed its latch');
+  await page.getByRole('button', { name: 'Launch', exact: true }).click();
+  await page.getByRole('button', { name: 'Release', exact: true }).click();
+  await expect(log).toContainText('pouch released');
+  await page.screenshot({ path: 'shots/practice-done.png', fullPage: true });
+  await page.getByRole('button', { name: /Unclear call/ }).click();
+  await page.getByRole('button', { name: 'Run AI' }).click();
+  await expect(page.locator('[data-ai]')).toContainText('No recommendation');
+});

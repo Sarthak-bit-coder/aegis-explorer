@@ -4,6 +4,7 @@ import * as print from './views/print.js';
 import * as cartridge from './views/cartridge.js';
 import * as dock from './views/dock.js';
 import * as swap from './views/swap.js';
+import * as practice from './views/practice.js';
 
 const placeholder = (title, text) => ({
   mount(el) { el.innerHTML = `<h1>${title}</h1><p class="lead">${text}</p>`; },
@@ -17,7 +18,7 @@ const VIEWS = [
   ['swap', 'Swap', swap],
   ['parts', 'Parts', parts],
   ['print', 'Print', print],
-  ['practice', 'Practice run', placeholder('Practice run', 'Comes in step 6.')],
+  ['practice', 'Practice run', practice],
   ['why', 'Why Aegis', placeholder('Why Aegis', 'Comes in step 7.')],
 ];
 
