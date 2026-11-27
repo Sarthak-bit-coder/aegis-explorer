@@ -109,7 +109,8 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   // Keep the view direction, move back from the model centre (used when exploding).
   function fit(scale = 1) {
     const dir = camera.position.clone().sub(controls.target).normalize();
-    glide(home.clone().add(dir.multiplyScalar(dist * scale)), home);
+    const tgt = home.clone().add(new THREE.Vector3(0, (scale - 1) * size * 0.4, 0));
+    glide(tgt.clone().add(dir.multiplyScalar(dist * scale)), tgt);
   }
   controls.addEventListener('start', () => { goal = null; });
 

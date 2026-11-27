@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { buyTotals, gramsByMaterial, packBeds } from '../src/data/totals.js';
 import { P } from '../src/params.js';
 
@@ -43,4 +43,8 @@ test('nothing exceeds the 400 mm bed warning; packing keeps parts on the bed', (
   const items = prints.flatMap((p) => Array.from({ length: p.qty }, () => ({ size: p.longest })));
   for (const bed of packBeds(items, P.bed.x, P.bed.y))
     for (const it of bed) assert.ok(it.x + it.size <= P.bed.x && it.y + it.size <= P.bed.y);
+});
+
+test('every mesh has a procedural model in src/parts/<id>.js', () => {
+  for (const m of meshes) assert.ok(existsSync(new URL(`../src/parts/${m.id}.js`, import.meta.url)), m.id);
 });

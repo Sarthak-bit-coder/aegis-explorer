@@ -44,6 +44,27 @@ test('cartridge: list select, explode, see-through, Esc', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('dock: deep link selects a part; explode; measurements', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#dock/lift-carriage');
+  await expect(page.locator('[data-detail]')).toContainText('Lift carriage platform');
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'shots/dock-selected.png' });
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Measure' }).click();
+  await page.getByRole('button', { name: 'Labels' }).click();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'shots/dock-measure.png' });
+  await page.getByRole('button', { name: 'Measure' }).click();
+  await page.getByLabel('Explode amount').fill('100');
+  await page.getByLabel('Explode amount').dispatchEvent('change');
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: 'shots/dock-exploded.png' });
+  expect(errors).toEqual([]);
+});
+
 test('print: grams and bed flags', async ({ page }) => {
   await page.goto('./#print');
   await expect(page.locator('.stats')).toContainText('1,303 g');

@@ -1,100 +1,1300 @@
 {
   "meshes": [
-    { "id": "cart-shell-upper", "scene": "cartridge", "group": "housing", "name": "Housing, upper half", "does": "Top half of the two-part PETG housing. Same outside shape on every module, so any cartridge fits any adapter.", "goesIn": "Cartridge", "mountsTo": "Housing, lower half (M3 screws into brass heat-set inserts)", "explode": [0, 70, 0] },
-    { "id": "cart-shell-lower", "scene": "cartridge", "group": "housing", "name": "Housing, lower half", "does": "Bottom half of the housing. Carries the electronics tray, the latch servo and the charge pads.", "goesIn": "Cartridge", "mountsTo": "Payload pouch cradle", "explode": [0, 0, 0] },
-    { "id": "cart-label", "scene": "cartridge", "group": "housing", "name": "Label sticker", "does": "Module type and ID, readable by the officer who picks up the pouch.", "goesIn": "Cartridge", "mountsTo": "Housing side", "explode": [0, 0, 70] },
-    { "id": "cart-rail-block", "scene": "cartridge", "group": "rail", "name": "Aegis rail block", "does": "The standard dovetail that slides into the adapter plate. The same on every cartridge.", "goesIn": "Cartridge", "mountsTo": "Housing, upper half", "explode": [0, 140, 0] },
-    { "id": "cart-catch", "scene": "cartridge", "group": "rail", "name": "Mount catch and spring", "does": "Red spring catch that clicks into the adapter rail. Only the dock's release pin opens it.", "goesIn": "Cartridge", "mountsTo": "Rail block", "explode": [-70, 130, 0] },
-    { "id": "cart-tray", "scene": "cartridge", "group": "electronics", "name": "Electronics tray", "does": "Holds the ESP32, battery and charger board in place.", "goesIn": "Cartridge", "mountsTo": "Housing, lower half", "explode": [0, 30, -90] },
-    { "id": "cart-esp32", "scene": "cartridge", "group": "electronics", "name": "ESP32-C3 microcontroller", "does": "Checks its own passport, verifies the signed one-time approval token and drives the latch.", "goesIn": "Cartridge", "mountsTo": "Electronics tray", "explode": [-45, 50, -110] },
-    { "id": "cart-lipo", "scene": "cartridge", "group": "electronics", "name": "1S LiPo, about 400 mAh", "does": "Powers the cartridge, so the drone needs no payload port.", "goesIn": "Cartridge", "mountsTo": "Electronics tray", "explode": [45, 50, -110] },
-    { "id": "cart-charger", "scene": "cartridge", "group": "electronics", "name": "TP4056 USB-C charger", "does": "Charges the battery through the pogo pads while the cartridge sits in the carousel.", "goesIn": "Cartridge", "mountsTo": "Electronics tray", "explode": [80, 20, -70] },
-    { "id": "cart-switch", "scene": "cartridge", "group": "electronics", "name": "Seat-sense limit switch", "does": "Confirms the cartridge is seated in the adapter rail before the dock reports ready.", "goesIn": "Cartridge", "mountsTo": "Housing, upper half", "explode": [70, 70, 30] },
-    { "id": "cart-nfc-tag", "scene": "cartridge", "group": "electronics", "name": "NFC tag sticker", "does": "The module ID the dock reads at the swap point.", "goesIn": "Cartridge", "mountsTo": "Housing, lower half (inside face)", "explode": [0, -10, 90] },
-    { "id": "cart-leds", "scene": "cartridge", "group": "electronics", "name": "Status LEDs", "does": "Red when armed, green when ready.", "goesIn": "Cartridge", "mountsTo": "Housing end wall", "explode": [90, 30, 50] },
-    { "id": "cart-pogo-pads", "scene": "cartridge", "group": "electronics", "name": "Charge contact pads", "does": "Two pads on the bottom that touch the spring pogo pins in each carousel slot.", "goesIn": "Cartridge", "mountsTo": "Housing, lower half (bottom)", "explode": [0, -60, -60] },
-    { "id": "cart-servo", "scene": "cartridge", "group": "latch", "name": "MG90S latch servo", "does": "Holds the pouch hook. Opens only when the cartridge is armed and a release command arrives.", "goesIn": "Cartridge", "mountsTo": "Housing, lower half", "explode": [-90, -10, 50] },
-    { "id": "cart-hook", "scene": "cartridge", "group": "latch", "name": "Servo latch hook", "does": "Printed hook on the servo horn that holds the pouch loop.", "goesIn": "Cartridge", "mountsTo": "Latch servo horn", "explode": [-100, -60, 50] },
-    { "id": "cart-cradle", "scene": "cartridge", "group": "payload", "name": "Payload pouch cradle", "does": "Open frame under the housing that keeps the pouch square until release.", "goesIn": "Cartridge", "mountsTo": "Housing, lower half", "explode": [0, -90, 0] },
-    { "id": "pouch", "scene": "cartridge", "group": "payload", "name": "Payload pouch", "does": "The only part that drops: tourniquet, dummy naloxone, phone or flotation. Cheap and replaceable.", "goesIn": "Cartridge", "mountsTo": "Latch hook", "explode": [0, -180, 0] },
-
-    { "id": "base", "scene": "dock", "group": "frame", "name": "Plywood base", "does": "600 x 420 x 20 mm base that carries everything.", "goesIn": "Dock", "mountsTo": "Bench", "explode": [0, -140, 0] },
-    { "id": "corner-brackets", "scene": "dock", "group": "frame", "name": "Corner brackets", "does": "Eight printed brackets that square the deck posts to the base and deck.", "goesIn": "Dock frame", "mountsTo": "Base and deck posts", "explode": [0, -70, 0] },
-    { "id": "deck-posts", "scene": "dock", "group": "frame", "name": "Deck posts", "does": "Four 20 x 20 mm posts that hold the landing deck 360 mm above the base.", "goesIn": "Dock frame", "mountsTo": "Base", "explode": [0, 0, 0] },
-    { "id": "deck", "scene": "dock", "group": "frame", "name": "Landing deck", "does": "420 x 420 mm plate with a 150 x 90 mm swap opening over the lift axis.", "goesIn": "Dock frame", "mountsTo": "Deck posts", "explode": [0, 230, 0] },
-    { "id": "funnel", "scene": "dock", "group": "frame", "name": "Landing funnel ring", "does": "Sloped printed ring that guides the drone toward the swap opening.", "goesIn": "Dock", "mountsTo": "Landing deck", "explode": [0, 300, 0] },
-    { "id": "centering-arms", "scene": "dock", "group": "arms", "name": "Centering arms", "does": "Two 220 mm arms that close and square the drone over the swap point.", "goesIn": "Dock", "mountsTo": "Arm servos", "explode": [0, 360, 0] },
-    { "id": "arm-servos", "scene": "dock", "group": "arms", "name": "MG996R arm servos", "does": "Drive the centering arms.", "goesIn": "Dock", "mountsTo": "Landing deck", "explode": [0, 330, 0] },
-    { "id": "lift-motor", "scene": "dock", "group": "lift", "name": "Lift stepper (NEMA 17)", "does": "Turns the lead screw to move cartridges between the carousel and the drone.", "goesIn": "Lift", "mountsTo": "Lift motor bracket", "explode": [240, -90, 0] },
-    { "id": "lift-motor-bracket", "scene": "dock", "group": "lift", "name": "Lift motor bracket", "does": "Holds the lift stepper under the base on the lift axis.", "goesIn": "Lift", "mountsTo": "Base (underside)", "explode": [240, -50, 0] },
-    { "id": "lead-screw", "scene": "dock", "group": "lift", "name": "T8 lead screw, 300 mm", "does": "Converts motor turns to 240 mm of lift travel.", "goesIn": "Lift", "mountsTo": "Lift motor coupler", "explode": [240, 0, 0] },
-    { "id": "smooth-rods", "scene": "dock", "group": "lift", "name": "8 mm smooth rods with LM8UU", "does": "Two guide rods keep the carriage level as it rises.", "goesIn": "Lift", "mountsTo": "Lift rod holders", "explode": [290, 0, 0] },
-    { "id": "rod-holders", "scene": "dock", "group": "lift", "name": "Lift rod holders", "does": "Clamp the smooth rods top and bottom.", "goesIn": "Lift", "mountsTo": "Base and deck underside", "explode": [290, 0, 0] },
-    { "id": "lift-carriage", "scene": "dock", "group": "lift", "name": "Lift carriage platform", "does": "140 x 80 mm platform that carries a cartridge up into the adapter or down into a slot.", "goesIn": "Lift", "mountsTo": "Lead screw nut and LM8UU bearings", "explode": [240, 90, 0] },
-    { "id": "limit-switches", "scene": "dock", "group": "lift", "name": "Lift limit switches", "does": "Mark the bottom (slot height) and top (deck seat) of lift travel.", "goesIn": "Lift", "mountsTo": "Rod holders", "explode": [330, 0, 0] },
-    { "id": "carousel-disc", "scene": "dock", "group": "carousel", "name": "Carousel disc", "does": "380 mm printed disc with five slot seats on a 130 mm radius.", "goesIn": "Carousel", "mountsTo": "Turntable bearing", "explode": [-220, 50, 0] },
-    { "id": "turntable-bearing", "scene": "dock", "group": "carousel", "name": "6 inch turntable bearing", "does": "Lets the disc turn smoothly under load.", "goesIn": "Carousel", "mountsTo": "Base", "explode": [-220, 0, 0] },
-    { "id": "slot-cups", "scene": "dock", "group": "carousel", "name": "Carousel slot cups", "does": "Five cups that hold waiting cartridges, each with spring pogo charge contacts.", "goesIn": "Carousel", "mountsTo": "Carousel disc", "explode": [-220, 100, 0] },
-    { "id": "carousel-motor", "scene": "dock", "group": "carousel", "name": "Carousel stepper (NEMA 17)", "does": "Turns the chosen slot under the lift.", "goesIn": "Carousel", "mountsTo": "Carousel motor bracket", "explode": [-220, -80, 0] },
-    { "id": "carousel-motor-bracket", "scene": "dock", "group": "carousel", "name": "Carousel motor bracket", "does": "Holds the carousel stepper.", "goesIn": "Carousel", "mountsTo": "Base", "explode": [-220, -40, 0] },
-    { "id": "release-pin", "scene": "dock", "group": "sensors", "name": "Release pin servo (MG90S)", "does": "Pushes the cartridge's mount catch open. Only the dock can open the catch.", "goesIn": "Dock", "mountsTo": "Release pin holder", "explode": [0, 120, 250] },
-    { "id": "release-pin-holder", "scene": "dock", "group": "sensors", "name": "Release pin holder", "does": "Holds the release servo beside the swap opening.", "goesIn": "Dock", "mountsTo": "Landing deck underside", "explode": [0, 100, 220] },
-    { "id": "nfc-reader", "scene": "dock", "group": "sensors", "name": "PN532 NFC reader", "does": "Reads each module's ID tag at the swap point.", "goesIn": "Dock", "mountsTo": "NFC reader mount", "explode": [0, 60, 270] },
-    { "id": "nfc-mount", "scene": "dock", "group": "sensors", "name": "NFC reader mount", "does": "Holds the reader next to the lift path.", "goesIn": "Dock", "mountsTo": "Lift rod holder", "explode": [0, 40, 240] },
-    { "id": "load-cell", "scene": "dock", "group": "sensors", "name": "1 kg load cell with HX711", "does": "Weighs each module before the passport check.", "goesIn": "Dock", "mountsTo": "Load cell mount", "explode": [0, 0, 270] },
-    { "id": "load-cell-mount", "scene": "dock", "group": "sensors", "name": "Load cell mount", "does": "Holds the load cell under the lift stop.", "goesIn": "Dock", "mountsTo": "Base", "explode": [0, -20, 240] },
-    { "id": "controller", "scene": "dock", "group": "electronics", "name": "Raspberry Pi 4", "does": "Runs the readiness check, talks to the app and sends approval tokens to the cartridge.", "goesIn": "Dock", "mountsTo": "Pi and driver tray", "explode": [0, 50, -270] },
-    { "id": "driver-boards", "scene": "dock", "group": "electronics", "name": "TMC2209 stepper drivers", "does": "Drive the lift and carousel steppers quietly.", "goesIn": "Dock", "mountsTo": "Pi and driver tray", "explode": [0, 80, -290] },
-    { "id": "controller-tray", "scene": "dock", "group": "electronics", "name": "Pi and driver tray", "does": "Printed tray that holds the controller boards.", "goesIn": "Dock", "mountsTo": "Base", "explode": [0, 0, -250] },
-    { "id": "psu", "scene": "dock", "group": "electronics", "name": "12 V 5 A supply", "does": "Powers the steppers and servos.", "goesIn": "Dock", "mountsTo": "Base", "explode": [70, 0, -290] },
-    { "id": "buck", "scene": "dock", "group": "electronics", "name": "5 V buck converter", "does": "Steps 12 V down to 5 V for the logic boards.", "goesIn": "Dock", "mountsTo": "Base", "explode": [-70, 0, -290] },
-    { "id": "wiring", "scene": "dock", "group": "electronics", "name": "Wiring", "does": "Power and signal runs between the boards, motors and sensors.", "goesIn": "Dock", "mountsTo": "Cable clips", "explode": [0, 20, -200] },
-    { "id": "cable-clips", "scene": "dock", "group": "electronics", "name": "Cable clips", "does": "Twenty printed clips that keep the wire runs tidy.", "goesIn": "Dock", "mountsTo": "Base and posts", "explode": [0, 10, -220] },
-    { "id": "drone-mock", "scene": "dock", "group": "drone", "name": "Drone mock (Skydio X10 placeholder)", "does": "300 x 300 mm plate weighted with steel washers. X10-style hole pattern is a placeholder. Nothing flies.", "goesIn": "Dock", "mountsTo": "Landing deck (sits on it)", "explode": [0, 620, 0] },
-    { "id": "adapter-plate", "scene": "dock", "group": "adapter", "name": "Adapter plate (X10 placeholder)", "does": "Cheap printed plate per drone model. Bolts to the drone and carries the standard Aegis rail.", "goesIn": "Drone", "mountsTo": "Drone mock", "explode": [0, 500, 0] },
-    { "id": "cartridge-unit", "scene": "dock", "group": "cartridges", "name": "Smart cartridge", "does": "One loaded under the drone, the rest charging in the carousel. Open the Cartridge tab to see inside.", "goesIn": "Adapter rail or carousel slot", "mountsTo": "Adapter rail (dovetail)", "explode": [0, 400, 0] }
+    {
+      "id": "cart-shell-upper",
+      "scene": "cartridge",
+      "group": "housing",
+      "name": "Housing, upper half",
+      "does": "Top half of the two-part PETG housing. Same outside shape on every module, so any cartridge fits any adapter.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, lower half (M3 screws into brass heat-set inserts)",
+      "explode": [
+        0,
+        70,
+        0
+      ]
+    },
+    {
+      "id": "cart-shell-lower",
+      "scene": "cartridge",
+      "group": "housing",
+      "name": "Housing, lower half",
+      "does": "Bottom half of the housing. Carries the electronics tray, the latch servo and the charge pads.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Payload pouch cradle",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cart-label",
+      "scene": "cartridge",
+      "group": "housing",
+      "name": "Label sticker",
+      "does": "Module type and ID, readable by the officer who picks up the pouch.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing side",
+      "explode": [
+        0,
+        0,
+        70
+      ]
+    },
+    {
+      "id": "cart-rail-block",
+      "scene": "cartridge",
+      "group": "rail",
+      "name": "Aegis rail block",
+      "does": "The standard dovetail that slides into the adapter plate. The same on every cartridge.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, upper half",
+      "explode": [
+        0,
+        140,
+        0
+      ]
+    },
+    {
+      "id": "cart-catch",
+      "scene": "cartridge",
+      "group": "rail",
+      "name": "Mount catch and spring",
+      "does": "Red spring catch that clicks into the adapter rail. Only the dock's release pin opens it.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Rail block",
+      "explode": [
+        -70,
+        130,
+        0
+      ]
+    },
+    {
+      "id": "cart-tray",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "Electronics tray",
+      "does": "Holds the ESP32, battery and charger board in place.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, lower half",
+      "explode": [
+        0,
+        30,
+        -90
+      ]
+    },
+    {
+      "id": "cart-esp32",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "ESP32-C3 microcontroller",
+      "does": "Checks its own passport, verifies the signed one-time approval token and drives the latch.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Electronics tray",
+      "explode": [
+        -45,
+        50,
+        -110
+      ]
+    },
+    {
+      "id": "cart-lipo",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "1S LiPo, about 400 mAh",
+      "does": "Powers the cartridge, so the drone needs no payload port.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Electronics tray",
+      "explode": [
+        45,
+        50,
+        -110
+      ]
+    },
+    {
+      "id": "cart-charger",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "TP4056 USB-C charger",
+      "does": "Charges the battery through the pogo pads while the cartridge sits in the carousel.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Electronics tray",
+      "explode": [
+        80,
+        20,
+        -70
+      ]
+    },
+    {
+      "id": "cart-switch",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "Seat-sense limit switch",
+      "does": "Confirms the cartridge is seated in the adapter rail before the dock reports ready.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, upper half",
+      "explode": [
+        70,
+        70,
+        30
+      ]
+    },
+    {
+      "id": "cart-nfc-tag",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "NFC tag sticker",
+      "does": "The module ID the dock reads at the swap point.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, lower half (inside face)",
+      "explode": [
+        0,
+        -10,
+        90
+      ]
+    },
+    {
+      "id": "cart-leds",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "Status LEDs",
+      "does": "Red when armed, green when ready.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing end wall",
+      "explode": [
+        90,
+        30,
+        50
+      ]
+    },
+    {
+      "id": "cart-pogo-pads",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "Charge contact pads",
+      "does": "Two pads on the bottom that touch the spring pogo pins in each carousel slot.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, lower half (bottom)",
+      "explode": [
+        0,
+        -60,
+        -60
+      ]
+    },
+    {
+      "id": "cart-servo",
+      "scene": "cartridge",
+      "group": "latch",
+      "name": "MG90S latch servo",
+      "does": "Holds the pouch hook. Opens only when the cartridge is armed and a release command arrives.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, lower half",
+      "explode": [
+        -90,
+        -10,
+        50
+      ]
+    },
+    {
+      "id": "cart-hook",
+      "scene": "cartridge",
+      "group": "latch",
+      "name": "Servo latch hook",
+      "does": "Printed hook on the servo horn that holds the pouch loop.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Latch servo horn",
+      "explode": [
+        -100,
+        -60,
+        50
+      ]
+    },
+    {
+      "id": "cart-cradle",
+      "scene": "cartridge",
+      "group": "payload",
+      "name": "Payload pouch cradle",
+      "does": "Open frame under the housing that keeps the pouch square until release.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, lower half",
+      "explode": [
+        0,
+        -90,
+        0
+      ]
+    },
+    {
+      "id": "pouch",
+      "scene": "cartridge",
+      "group": "payload",
+      "name": "Payload pouch",
+      "does": "The only part that drops: tourniquet, dummy naloxone, phone or flotation. Cheap and replaceable.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Latch hook",
+      "explode": [
+        0,
+        -180,
+        0
+      ]
+    },
+    {
+      "id": "base",
+      "scene": "dock",
+      "group": "frame",
+      "name": "Plywood base",
+      "does": "600 x 420 x 20 mm base that carries everything.",
+      "goesIn": "Dock",
+      "mountsTo": "Bench",
+      "explode": [
+        0,
+        -140,
+        0
+      ]
+    },
+    {
+      "id": "corner-brackets",
+      "scene": "dock",
+      "group": "frame",
+      "name": "Corner brackets",
+      "does": "Eight printed brackets that square the deck posts to the base and deck.",
+      "goesIn": "Dock frame",
+      "mountsTo": "Base and deck posts",
+      "explode": [
+        0,
+        -70,
+        0
+      ]
+    },
+    {
+      "id": "deck-posts",
+      "scene": "dock",
+      "group": "frame",
+      "name": "Deck posts",
+      "does": "Four 20 x 20 mm posts that hold the landing deck 360 mm above the base.",
+      "goesIn": "Dock frame",
+      "mountsTo": "Base",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "deck",
+      "scene": "dock",
+      "group": "frame",
+      "name": "Landing deck",
+      "does": "420 x 420 mm plate with a 150 x 90 mm swap opening over the lift axis.",
+      "goesIn": "Dock frame",
+      "mountsTo": "Deck posts",
+      "explode": [
+        0,
+        230,
+        0
+      ]
+    },
+    {
+      "id": "funnel",
+      "scene": "dock",
+      "group": "frame",
+      "name": "Landing funnel ring",
+      "does": "Sloped printed ring that guides the drone toward the swap opening.",
+      "goesIn": "Dock",
+      "mountsTo": "Landing deck",
+      "explode": [
+        0,
+        300,
+        0
+      ]
+    },
+    {
+      "id": "centering-arms",
+      "scene": "dock",
+      "group": "arms",
+      "name": "Centering arms",
+      "does": "Two 220 mm arms that close and square the drone over the swap point.",
+      "goesIn": "Dock",
+      "mountsTo": "Arm servos",
+      "explode": [
+        0,
+        360,
+        0
+      ]
+    },
+    {
+      "id": "arm-servos",
+      "scene": "dock",
+      "group": "arms",
+      "name": "MG996R arm servos",
+      "does": "Drive the centering arms.",
+      "goesIn": "Dock",
+      "mountsTo": "Landing deck",
+      "explode": [
+        0,
+        330,
+        0
+      ]
+    },
+    {
+      "id": "lift-motor",
+      "scene": "dock",
+      "group": "lift",
+      "name": "Lift stepper (NEMA 17)",
+      "does": "Turns the lead screw to move cartridges between the carousel and the drone.",
+      "goesIn": "Lift",
+      "mountsTo": "Lift motor bracket (on the base, beside the carousel; placeholder position)",
+      "explode": [
+        0,
+        -60,
+        300
+      ]
+    },
+    {
+      "id": "lift-motor-bracket",
+      "scene": "dock",
+      "group": "lift",
+      "name": "Lift motor bracket",
+      "does": "Holds the lift stepper on the base, beside the carousel.",
+      "goesIn": "Lift",
+      "mountsTo": "Base",
+      "explode": [
+        0,
+        -30,
+        300
+      ]
+    },
+    {
+      "id": "lead-screw",
+      "scene": "dock",
+      "group": "lift",
+      "name": "T8 lead screw, 300 mm",
+      "does": "Converts motor turns to 240 mm of lift travel.",
+      "goesIn": "Lift",
+      "mountsTo": "Lift motor coupler",
+      "explode": [
+        0,
+        0,
+        300
+      ]
+    },
+    {
+      "id": "smooth-rods",
+      "scene": "dock",
+      "group": "lift",
+      "name": "8 mm smooth rods with LM8UU",
+      "does": "Two guide rods keep the carriage level as it rises.",
+      "goesIn": "Lift",
+      "mountsTo": "Lift rod holders",
+      "explode": [
+        0,
+        0,
+        340
+      ]
+    },
+    {
+      "id": "rod-holders",
+      "scene": "dock",
+      "group": "lift",
+      "name": "Lift rod holders",
+      "does": "Clamp the smooth rods top and bottom.",
+      "goesIn": "Lift",
+      "mountsTo": "Base and deck underside",
+      "explode": [
+        0,
+        0,
+        340
+      ]
+    },
+    {
+      "id": "lift-carriage",
+      "scene": "dock",
+      "group": "lift",
+      "name": "Lift carriage platform",
+      "does": "140 x 80 mm platform that carries a cartridge up into the adapter or down into a slot.",
+      "goesIn": "Lift",
+      "mountsTo": "Lead screw nut and LM8UU bearings",
+      "explode": [
+        0,
+        60,
+        300
+      ]
+    },
+    {
+      "id": "limit-switches",
+      "scene": "dock",
+      "group": "lift",
+      "name": "Lift limit switches",
+      "does": "Mark the bottom (slot height) and top (deck seat) of lift travel.",
+      "goesIn": "Lift",
+      "mountsTo": "Rod holders",
+      "explode": [
+        0,
+        0,
+        380
+      ]
+    },
+    {
+      "id": "carousel-disc",
+      "scene": "dock",
+      "group": "carousel",
+      "name": "Carousel disc",
+      "does": "380 mm printed disc with five slot seats on a 130 mm radius.",
+      "goesIn": "Carousel",
+      "mountsTo": "Turntable bearing",
+      "explode": [
+        -220,
+        50,
+        0
+      ]
+    },
+    {
+      "id": "turntable-bearing",
+      "scene": "dock",
+      "group": "carousel",
+      "name": "6 inch turntable bearing",
+      "does": "Lets the disc turn smoothly under load.",
+      "goesIn": "Carousel",
+      "mountsTo": "Base",
+      "explode": [
+        -220,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "slot-cups",
+      "scene": "dock",
+      "group": "carousel",
+      "name": "Carousel slot cups",
+      "does": "Five cups that hold waiting cartridges, each with spring pogo charge contacts.",
+      "goesIn": "Carousel",
+      "mountsTo": "Carousel disc",
+      "explode": [
+        -220,
+        100,
+        0
+      ]
+    },
+    {
+      "id": "carousel-motor",
+      "scene": "dock",
+      "group": "carousel",
+      "name": "Carousel stepper (NEMA 17)",
+      "does": "Turns the chosen slot under the lift.",
+      "goesIn": "Carousel",
+      "mountsTo": "Carousel motor bracket",
+      "explode": [
+        -220,
+        -80,
+        0
+      ]
+    },
+    {
+      "id": "carousel-motor-bracket",
+      "scene": "dock",
+      "group": "carousel",
+      "name": "Carousel motor bracket",
+      "does": "Holds the carousel stepper.",
+      "goesIn": "Carousel",
+      "mountsTo": "Base",
+      "explode": [
+        -220,
+        -40,
+        0
+      ]
+    },
+    {
+      "id": "release-pin",
+      "scene": "dock",
+      "group": "sensors",
+      "name": "Release pin servo (MG90S)",
+      "does": "Pushes the cartridge's mount catch open. Only the dock can open the catch.",
+      "goesIn": "Dock",
+      "mountsTo": "Release pin holder",
+      "explode": [
+        0,
+        140,
+        -280
+      ]
+    },
+    {
+      "id": "release-pin-holder",
+      "scene": "dock",
+      "group": "sensors",
+      "name": "Release pin holder",
+      "does": "Holds the release servo beside the swap opening.",
+      "goesIn": "Dock",
+      "mountsTo": "Landing funnel, beside the swap opening",
+      "explode": [
+        0,
+        110,
+        -250
+      ]
+    },
+    {
+      "id": "nfc-reader",
+      "scene": "dock",
+      "group": "sensors",
+      "name": "PN532 NFC reader",
+      "does": "Reads each module's ID tag at the swap point.",
+      "goesIn": "Dock",
+      "mountsTo": "NFC reader mount",
+      "explode": [
+        0,
+        60,
+        -300
+      ]
+    },
+    {
+      "id": "nfc-mount",
+      "scene": "dock",
+      "group": "sensors",
+      "name": "NFC reader mount",
+      "does": "Holds the reader next to the lift path.",
+      "goesIn": "Dock",
+      "mountsTo": "Landing deck underside",
+      "explode": [
+        0,
+        40,
+        -270
+      ]
+    },
+    {
+      "id": "load-cell",
+      "scene": "dock",
+      "group": "sensors",
+      "name": "1 kg load cell with HX711",
+      "does": "Weighs each module before the passport check.",
+      "goesIn": "Dock",
+      "mountsTo": "Load cell mount, under the lift carriage",
+      "explode": [
+        0,
+        20,
+        -300
+      ]
+    },
+    {
+      "id": "load-cell-mount",
+      "scene": "dock",
+      "group": "sensors",
+      "name": "Load cell mount",
+      "does": "Holds the load cell under the lift carriage platform.",
+      "goesIn": "Dock",
+      "mountsTo": "Lift carriage",
+      "explode": [
+        0,
+        0,
+        -270
+      ]
+    },
+    {
+      "id": "controller",
+      "scene": "dock",
+      "group": "electronics",
+      "name": "Raspberry Pi 4",
+      "does": "Runs the readiness check, talks to the app and sends approval tokens to the cartridge.",
+      "goesIn": "Dock",
+      "mountsTo": "Pi and driver tray",
+      "explode": [
+        300,
+        60,
+        0
+      ]
+    },
+    {
+      "id": "driver-boards",
+      "scene": "dock",
+      "group": "electronics",
+      "name": "TMC2209 stepper drivers",
+      "does": "Drive the lift and carousel steppers quietly.",
+      "goesIn": "Dock",
+      "mountsTo": "Pi and driver tray",
+      "explode": [
+        300,
+        90,
+        40
+      ]
+    },
+    {
+      "id": "controller-tray",
+      "scene": "dock",
+      "group": "electronics",
+      "name": "Pi and driver tray",
+      "does": "Printed tray that holds the controller boards.",
+      "goesIn": "Dock",
+      "mountsTo": "Base",
+      "explode": [
+        260,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "psu",
+      "scene": "dock",
+      "group": "electronics",
+      "name": "12 V 5 A supply",
+      "does": "Powers the steppers and servos.",
+      "goesIn": "Dock",
+      "mountsTo": "Base",
+      "explode": [
+        300,
+        0,
+        -60
+      ]
+    },
+    {
+      "id": "buck",
+      "scene": "dock",
+      "group": "electronics",
+      "name": "5 V buck converter",
+      "does": "Steps 12 V down to 5 V for the logic boards.",
+      "goesIn": "Dock",
+      "mountsTo": "Base",
+      "explode": [
+        300,
+        30,
+        60
+      ]
+    },
+    {
+      "id": "wiring",
+      "scene": "dock",
+      "group": "electronics",
+      "name": "Wiring",
+      "does": "Power and signal runs between the boards, motors and sensors.",
+      "goesIn": "Dock",
+      "mountsTo": "Cable clips",
+      "explode": [
+        200,
+        20,
+        0
+      ]
+    },
+    {
+      "id": "cable-clips",
+      "scene": "dock",
+      "group": "electronics",
+      "name": "Cable clips",
+      "does": "Twenty printed clips that keep the wire runs tidy.",
+      "goesIn": "Dock",
+      "mountsTo": "Base and posts",
+      "explode": [
+        200,
+        10,
+        0
+      ]
+    },
+    {
+      "id": "drone-mock",
+      "scene": "dock",
+      "group": "drone",
+      "name": "Drone mock (Skydio X10 placeholder)",
+      "does": "300 x 300 mm plate weighted with steel washers. X10-style hole pattern is a placeholder. Nothing flies.",
+      "goesIn": "Dock",
+      "mountsTo": "Landing deck (sits on it)",
+      "explode": [
+        0,
+        620,
+        0
+      ]
+    },
+    {
+      "id": "adapter-plate",
+      "scene": "dock",
+      "group": "adapter",
+      "name": "Adapter plate (X10 placeholder)",
+      "does": "Cheap printed plate per drone model. Bolts to the drone and carries the standard Aegis rail.",
+      "goesIn": "Drone",
+      "mountsTo": "Drone mock",
+      "explode": [
+        0,
+        500,
+        0
+      ]
+    },
+    {
+      "id": "cartridge-unit",
+      "scene": "dock",
+      "group": "cartridges",
+      "name": "Smart cartridge (loaded)",
+      "does": "The cartridge under the drone, held in the adapter rail by its spring catch. Open the Cartridge tab to see inside.",
+      "goesIn": "Adapter rail or carousel slot",
+      "mountsTo": "Adapter rail (dovetail)",
+      "explode": [
+        0,
+        400,
+        0
+      ]
+    },
+    {
+      "id": "cartridge-spares",
+      "scene": "dock",
+      "group": "cartridges",
+      "name": "Smart cartridges (charging)",
+      "does": "Three more cartridges wait in the carousel cups, charging through the pogo contacts. One cup stays empty for the used cartridge.",
+      "goesIn": "Carousel slot cups",
+      "mountsTo": "Slot cups (pogo contacts)",
+      "explode": [
+        -220,
+        200,
+        0
+      ]
+    }
   ],
   "buy": [
-    { "id": "esp32c3", "name": "ESP32-C3 mini dev board", "subsystem": "Cartridge electronics", "store": "Amazon", "qty": 4, "unitCost": 5, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": ["cart-esp32"] },
-    { "id": "lipo", "name": "1S LiPo 400 mAh, JST plug", "subsystem": "Cartridge electronics", "store": "Adafruit", "qty": 4, "unitCost": 7, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": ["cart-lipo"] },
-    { "id": "tp4056", "name": "TP4056 USB-C charger board", "subsystem": "Cartridge electronics", "store": "Amazon", "qty": 4, "unitCost": 1.5, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": ["cart-charger"] },
-    { "id": "mg90s", "name": "Micro servo MG90S", "subsystem": "Cartridge electronics", "store": "Amazon", "qty": 5, "unitCost": 4, "tier": "Must-have", "buyWhen": "Week 1", "notes": "4 cartridge latches + 1 dock release pin", "meshIds": ["cart-servo", "release-pin"] },
-    { "id": "ntag215", "name": "NTAG215 NFC stickers, 10 pack", "subsystem": "Cartridge electronics", "store": "Amazon", "qty": 1, "unitCost": 8, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": ["cart-nfc-tag"] },
-    { "id": "limit-sw", "name": "Micro limit switches, 10 pack", "subsystem": "Cartridge electronics", "store": "Amazon", "qty": 1, "unitCost": 6, "tier": "Must-have", "buyWhen": "Week 1", "notes": "Cartridge seat sense + lift end stops", "meshIds": ["cart-switch", "limit-switches"] },
-    { "id": "led-kit", "name": "LED and resistor kit", "subsystem": "Cartridge electronics", "store": "Amazon", "qty": 1, "unitCost": 6, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": ["cart-leds"] },
-    { "id": "pogo", "name": "Spring pogo pin charge contacts", "subsystem": "Cartridge electronics", "store": "Amazon", "qty": 1, "unitCost": 8, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": ["cart-pogo-pads", "slot-cups"] },
-    { "id": "nema-lift", "name": "NEMA 17 stepper with T8 lead screw", "subsystem": "Dock motion", "store": "Amazon", "qty": 1, "unitCost": 22, "tier": "Must-have", "buyWhen": "After CAD", "notes": "", "meshIds": ["lift-motor", "lead-screw"] },
-    { "id": "nema-carousel", "name": "NEMA 17 stepper (carousel)", "subsystem": "Dock motion", "store": "Amazon", "qty": 1, "unitCost": 12, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["carousel-motor"] },
-    { "id": "tmc2209", "name": "Stepper drivers TMC2209", "subsystem": "Dock motion", "store": "Amazon", "qty": 1, "unitCost": 9, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["driver-boards"] },
-    { "id": "mg996r", "name": "Standard servo MG996R", "subsystem": "Dock motion", "store": "Amazon", "qty": 2, "unitCost": 8, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["arm-servos"] },
-    { "id": "turntable", "name": "Turntable bearing 6 inch", "subsystem": "Dock motion", "store": "Amazon", "qty": 1, "unitCost": 8, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["turntable-bearing"] },
-    { "id": "rods", "name": "8 mm smooth rods 2 x 300 mm with LM8UU", "subsystem": "Dock motion", "store": "Amazon", "qty": 1, "unitCost": 14, "tier": "Must-have", "buyWhen": "After CAD", "notes": "", "meshIds": ["smooth-rods"] },
-    { "id": "mgn12", "name": "Linear rail and carriage MGN12", "subsystem": "Dock motion", "store": "Amazon", "qty": 1, "unitCost": 20, "tier": "Optional", "buyWhen": "After CAD", "notes": "Upgrade path for the lift guides", "meshIds": [] },
-    { "id": "pi4", "name": "Raspberry Pi 4 2 GB (or team laptop)", "subsystem": "Dock sensing and control", "store": "Adafruit", "qty": 1, "unitCost": 45, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["controller"] },
-    { "id": "pn532", "name": "PN532 NFC reader", "subsystem": "Dock sensing and control", "store": "Amazon", "qty": 1, "unitCost": 10, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["nfc-reader"] },
-    { "id": "loadcell", "name": "Load cell 1 kg with HX711", "subsystem": "Dock sensing and control", "store": "Amazon", "qty": 1, "unitCost": 9, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["load-cell"] },
-    { "id": "display", "name": "Small display 3.5 to 7 inch", "subsystem": "Dock sensing and control", "store": "Amazon", "qty": 1, "unitCost": 35, "tier": "Optional", "buyWhen": "After CAD", "notes": "", "meshIds": [] },
-    { "id": "psu", "name": "12 V 5 A power supply", "subsystem": "Dock power", "store": "Amazon", "qty": 1, "unitCost": 15, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["psu"] },
-    { "id": "buck", "name": "5 V buck converter", "subsystem": "Dock power", "store": "Amazon", "qty": 1, "unitCost": 6, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["buck"] },
-    { "id": "jumpers", "name": "Jumper wires, breadboard, connectors", "subsystem": "Dock power", "store": "Amazon", "qty": 1, "unitCost": 12, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": ["wiring"] },
-    { "id": "plywood", "name": "Plywood or MDF sheet", "subsystem": "Frame and hardware", "store": "Home Depot", "qty": 1, "unitCost": 15, "tier": "Must-have", "buyWhen": "After CAD", "notes": "", "meshIds": ["base", "deck", "deck-posts"] },
-    { "id": "m3-kit", "name": "M3 screw and nut kit", "subsystem": "Frame and hardware", "store": "Amazon", "qty": 1, "unitCost": 12, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": [] },
-    { "id": "inserts", "name": "Brass heat-set inserts M3 kit", "subsystem": "Frame and hardware", "store": "Amazon", "qty": 1, "unitCost": 12, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": [] },
-    { "id": "springs", "name": "Compression spring assortment", "subsystem": "Frame and hardware", "store": "Amazon", "qty": 1, "unitCost": 8, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": ["cart-catch"] },
-    { "id": "acrylic", "name": "Clear acrylic panels", "subsystem": "Frame and hardware", "store": "Home Depot", "qty": 1, "unitCost": 30, "tier": "Optional", "buyWhen": "After CAD", "notes": "", "meshIds": [] },
-    { "id": "pla", "name": "PLA filament 1 kg", "subsystem": "Printed material", "store": "Amazon", "qty": 4, "unitCost": 20, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": [] },
-    { "id": "petg", "name": "PETG filament 1 kg", "subsystem": "Printed material", "store": "Amazon", "qty": 2, "unitCost": 20, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": [] },
-    { "id": "mock-plate", "name": "Plate and steel washers (drone mock)", "subsystem": "Drone mock and payloads", "store": "Home Depot", "qty": 1, "unitCost": 10, "tier": "Must-have", "buyWhen": "After CAD", "notes": "", "meshIds": ["drone-mock"] },
-    { "id": "tourniquet", "name": "Training tourniquet", "subsystem": "Drone mock and payloads", "store": "Amazon", "qty": 1, "unitCost": 15, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["pouch"] },
-    { "id": "naloxone-dummy", "name": "Dummy naloxone spray (printed)", "subsystem": "Drone mock and payloads", "store": "Your printer", "qty": 1, "unitCost": 0, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["pouch"] },
-    { "id": "phone", "name": "Old phone or toy radio", "subsystem": "Drone mock and payloads", "store": "Team stock", "qty": 1, "unitCost": 0, "tier": "Must-have", "buyWhen": "Week 2", "notes": "", "meshIds": ["pouch"] },
-    { "id": "flotation-dummy", "name": "Flotation dummy, weighted", "subsystem": "Drone mock and payloads", "store": "Your printer", "qty": 1, "unitCost": 0, "tier": "Must-have", "buyWhen": "After CAD", "notes": "May exceed the 385 g limit (unverified)", "meshIds": ["pouch"] },
-    { "id": "calipers", "name": "Digital calipers 150 mm", "subsystem": "Tools", "store": "Amazon", "qty": 1, "unitCost": 15, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": [] },
-    { "id": "solder", "name": "Solder, flux, heat-shrink", "subsystem": "Tools", "store": "Amazon", "qty": 1, "unitCost": 10, "tier": "Must-have", "buyWhen": "Week 1", "notes": "", "meshIds": [] },
-    { "id": "scale", "name": "Digital scale 0.1 g", "subsystem": "Tools", "store": "Amazon", "qty": 1, "unitCost": 15, "tier": "Optional", "buyWhen": "Week 2", "notes": "", "meshIds": [] },
-    { "id": "spare-esp32", "name": "Spare ESP32 boards", "subsystem": "Tools", "store": "Amazon", "qty": 2, "unitCost": 5, "tier": "Optional", "buyWhen": "Week 2", "notes": "", "meshIds": [] },
-    { "id": "spare-servos", "name": "Spare micro servos", "subsystem": "Tools", "store": "Amazon", "qty": 4, "unitCost": 4, "tier": "Optional", "buyWhen": "Week 2", "notes": "", "meshIds": [] },
-    { "id": "fifth-module", "name": "Fifth module set", "subsystem": "Cartridge electronics", "store": "Amazon", "qty": 1, "unitCost": 18, "tier": "Optional", "buyWhen": "After CAD", "notes": "Light and warmth module", "meshIds": [] },
-    { "id": "x10-fit", "name": "Real Skydio X10 fit check", "subsystem": "Drone mock and payloads", "store": "Agency loan", "qty": 1, "unitCost": 0, "tier": "Optional", "buyWhen": "After CAD", "notes": "","meshIds": [] }
+    {
+      "id": "esp32c3",
+      "name": "ESP32-C3 mini dev board",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 4,
+      "unitCost": 5,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": [
+        "cart-esp32"
+      ]
+    },
+    {
+      "id": "lipo",
+      "name": "1S LiPo 400 mAh, JST plug",
+      "subsystem": "Cartridge electronics",
+      "store": "Adafruit",
+      "qty": 4,
+      "unitCost": 7,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": [
+        "cart-lipo"
+      ]
+    },
+    {
+      "id": "tp4056",
+      "name": "TP4056 USB-C charger board",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 4,
+      "unitCost": 1.5,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": [
+        "cart-charger"
+      ]
+    },
+    {
+      "id": "mg90s",
+      "name": "Micro servo MG90S",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 5,
+      "unitCost": 4,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "4 cartridge latches + 1 dock release pin",
+      "meshIds": [
+        "cart-servo",
+        "release-pin"
+      ]
+    },
+    {
+      "id": "ntag215",
+      "name": "NTAG215 NFC stickers, 10 pack",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": [
+        "cart-nfc-tag"
+      ]
+    },
+    {
+      "id": "limit-sw",
+      "name": "Micro limit switches, 10 pack",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "Cartridge seat sense + lift end stops",
+      "meshIds": [
+        "cart-switch",
+        "limit-switches"
+      ]
+    },
+    {
+      "id": "led-kit",
+      "name": "LED and resistor kit",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": [
+        "cart-leds"
+      ]
+    },
+    {
+      "id": "pogo",
+      "name": "Spring pogo pin charge contacts",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": [
+        "cart-pogo-pads",
+        "slot-cups"
+      ]
+    },
+    {
+      "id": "nema-lift",
+      "name": "NEMA 17 stepper with T8 lead screw",
+      "subsystem": "Dock motion",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 22,
+      "tier": "Must-have",
+      "buyWhen": "After CAD",
+      "notes": "",
+      "meshIds": [
+        "lift-motor",
+        "lead-screw"
+      ]
+    },
+    {
+      "id": "nema-carousel",
+      "name": "NEMA 17 stepper (carousel)",
+      "subsystem": "Dock motion",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 12,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "carousel-motor"
+      ]
+    },
+    {
+      "id": "tmc2209",
+      "name": "Stepper drivers TMC2209",
+      "subsystem": "Dock motion",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 9,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "driver-boards"
+      ]
+    },
+    {
+      "id": "mg996r",
+      "name": "Standard servo MG996R",
+      "subsystem": "Dock motion",
+      "store": "Amazon",
+      "qty": 2,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "arm-servos"
+      ]
+    },
+    {
+      "id": "turntable",
+      "name": "Turntable bearing 6 inch",
+      "subsystem": "Dock motion",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "turntable-bearing"
+      ]
+    },
+    {
+      "id": "rods",
+      "name": "8 mm smooth rods 2 x 300 mm with LM8UU",
+      "subsystem": "Dock motion",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 14,
+      "tier": "Must-have",
+      "buyWhen": "After CAD",
+      "notes": "",
+      "meshIds": [
+        "smooth-rods"
+      ]
+    },
+    {
+      "id": "mgn12",
+      "name": "Linear rail and carriage MGN12",
+      "subsystem": "Dock motion",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 20,
+      "tier": "Optional",
+      "buyWhen": "After CAD",
+      "notes": "Upgrade path for the lift guides",
+      "meshIds": []
+    },
+    {
+      "id": "pi4",
+      "name": "Raspberry Pi 4 2 GB (or team laptop)",
+      "subsystem": "Dock sensing and control",
+      "store": "Adafruit",
+      "qty": 1,
+      "unitCost": 45,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "controller"
+      ]
+    },
+    {
+      "id": "pn532",
+      "name": "PN532 NFC reader",
+      "subsystem": "Dock sensing and control",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 10,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "nfc-reader"
+      ]
+    },
+    {
+      "id": "loadcell",
+      "name": "Load cell 1 kg with HX711",
+      "subsystem": "Dock sensing and control",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 9,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "load-cell"
+      ]
+    },
+    {
+      "id": "display",
+      "name": "Small display 3.5 to 7 inch",
+      "subsystem": "Dock sensing and control",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 35,
+      "tier": "Optional",
+      "buyWhen": "After CAD",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "psu",
+      "name": "12 V 5 A power supply",
+      "subsystem": "Dock power",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 15,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "psu"
+      ]
+    },
+    {
+      "id": "buck",
+      "name": "5 V buck converter",
+      "subsystem": "Dock power",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "buck"
+      ]
+    },
+    {
+      "id": "jumpers",
+      "name": "Jumper wires, breadboard, connectors",
+      "subsystem": "Dock power",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 12,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": [
+        "wiring"
+      ]
+    },
+    {
+      "id": "plywood",
+      "name": "Plywood or MDF sheet",
+      "subsystem": "Frame and hardware",
+      "store": "Home Depot",
+      "qty": 1,
+      "unitCost": 15,
+      "tier": "Must-have",
+      "buyWhen": "After CAD",
+      "notes": "",
+      "meshIds": [
+        "base",
+        "deck",
+        "deck-posts"
+      ]
+    },
+    {
+      "id": "m3-kit",
+      "name": "M3 screw and nut kit",
+      "subsystem": "Frame and hardware",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 12,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "inserts",
+      "name": "Brass heat-set inserts M3 kit",
+      "subsystem": "Frame and hardware",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 12,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "springs",
+      "name": "Compression spring assortment",
+      "subsystem": "Frame and hardware",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": [
+        "cart-catch"
+      ]
+    },
+    {
+      "id": "acrylic",
+      "name": "Clear acrylic panels",
+      "subsystem": "Frame and hardware",
+      "store": "Home Depot",
+      "qty": 1,
+      "unitCost": 30,
+      "tier": "Optional",
+      "buyWhen": "After CAD",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "pla",
+      "name": "PLA filament 1 kg",
+      "subsystem": "Printed material",
+      "store": "Amazon",
+      "qty": 4,
+      "unitCost": 20,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "petg",
+      "name": "PETG filament 1 kg",
+      "subsystem": "Printed material",
+      "store": "Amazon",
+      "qty": 2,
+      "unitCost": 20,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "mock-plate",
+      "name": "Plate and steel washers (drone mock)",
+      "subsystem": "Drone mock and payloads",
+      "store": "Home Depot",
+      "qty": 1,
+      "unitCost": 10,
+      "tier": "Must-have",
+      "buyWhen": "After CAD",
+      "notes": "",
+      "meshIds": [
+        "drone-mock"
+      ]
+    },
+    {
+      "id": "tourniquet",
+      "name": "Training tourniquet",
+      "subsystem": "Drone mock and payloads",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 15,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
+      "id": "naloxone-dummy",
+      "name": "Dummy naloxone spray (printed)",
+      "subsystem": "Drone mock and payloads",
+      "store": "Your printer",
+      "qty": 1,
+      "unitCost": 0,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
+      "id": "phone",
+      "name": "Old phone or toy radio",
+      "subsystem": "Drone mock and payloads",
+      "store": "Team stock",
+      "qty": 1,
+      "unitCost": 0,
+      "tier": "Must-have",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
+      "id": "flotation-dummy",
+      "name": "Flotation dummy, weighted",
+      "subsystem": "Drone mock and payloads",
+      "store": "Your printer",
+      "qty": 1,
+      "unitCost": 0,
+      "tier": "Must-have",
+      "buyWhen": "After CAD",
+      "notes": "May exceed the 385 g limit (unverified)",
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
+      "id": "calipers",
+      "name": "Digital calipers 150 mm",
+      "subsystem": "Tools",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 15,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "solder",
+      "name": "Solder, flux, heat-shrink",
+      "subsystem": "Tools",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 10,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "scale",
+      "name": "Digital scale 0.1 g",
+      "subsystem": "Tools",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 15,
+      "tier": "Optional",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "spare-esp32",
+      "name": "Spare ESP32 boards",
+      "subsystem": "Tools",
+      "store": "Amazon",
+      "qty": 2,
+      "unitCost": 5,
+      "tier": "Optional",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "spare-servos",
+      "name": "Spare micro servos",
+      "subsystem": "Tools",
+      "store": "Amazon",
+      "qty": 4,
+      "unitCost": 4,
+      "tier": "Optional",
+      "buyWhen": "Week 2",
+      "notes": "",
+      "meshIds": []
+    },
+    {
+      "id": "fifth-module",
+      "name": "Fifth module set",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 18,
+      "tier": "Optional",
+      "buyWhen": "After CAD",
+      "notes": "Light and warmth module",
+      "meshIds": []
+    },
+    {
+      "id": "x10-fit",
+      "name": "Real Skydio X10 fit check",
+      "subsystem": "Drone mock and payloads",
+      "store": "Agency loan",
+      "qty": 1,
+      "unitCost": 0,
+      "tier": "Optional",
+      "buyWhen": "After CAD",
+      "notes": "",
+      "meshIds": []
+    }
   ]
 }
