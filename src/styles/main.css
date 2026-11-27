@@ -82,7 +82,7 @@ button, .btn { font: 500 14px var(--font); min-height: 36px; padding: 0 14px; bo
 button:hover:not(:disabled) { border-color: var(--muted); }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.accent { background: #c41d13; color: #fff; border-color: #c41d13; } /* brand red is 4.45:1 with white; this passes 4.5:1 */
 button[aria-pressed=true] { background: var(--surface-2); border-color: var(--ink); }
 input[type=search], select { font: 14px var(--font); min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 input[type=search] { min-width: 220px; }
@@ -210,8 +210,9 @@ a.btn:hover { border-color: var(--muted); }
 .work { padding: 14px; display: grid; gap: 12px; align-content: start; }
 .work .card { background: var(--bg); }
 .work .card h3 { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
-.work .card h3 small { font-weight: 500; font-size: 12px; color: var(--muted); }
-.work .card.dim { opacity: .5; }
+.work .card h2 small { font-weight: 500; font-size: 12px; color: var(--muted); }
+.work .card.dim { border-style: dashed; background: var(--surface); }
+.work .card h2, .logcol h2 { font-size: 16px; letter-spacing: -0.01em; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
 .work .card > button { margin-top: 8px; }
 mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
 .mono { font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; background: var(--surface); padding: 8px; border-radius: 6px; }

@@ -113,3 +113,48 @@ test('practice: full overdose call, forged token rejected, release only after la
   await page.getByRole('button', { name: 'Run AI' }).click();
   await expect(page.locator('[data-ai]')).toContainText('No recommendation');
 });
+test('keyboard: tab to a nav link, open Cartridge, arrow through the part list', async ({ page }) => {
+  await page.goto('./#overview');
+  await page.keyboard.press('Tab'); // skip link
+  await page.keyboard.press('Tab'); // brand
+  await page.keyboard.press('Tab'); // Overview
+  await page.keyboard.press('Tab'); // Dock
+  await page.keyboard.press('Tab'); // Cartridge
+  await expect(page.locator(':focus')).toHaveText('Cartridge');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#view-cartridge')).toBeVisible();
+  await page.locator('[data-list] button').first().focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator(':focus')).toContainText('Label sticker');
+  await expect(page.locator('#view-cartridge [data-detail]')).toContainText('Label sticker');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#view-cartridge [data-detail]')).toContainText('Select a part');
+});
+
+test('mobile: dock bottom sheet and tabs fit', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./#dock');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'shots/mobile-dock.png' });
+  await expect(page.locator('#view-dock [data-side]')).toHaveClass(/collapsed/);
+  await page.getByRole('button', { name: 'Parts', exact: true }).click();
+  await expect(page.locator('#view-dock [data-side]')).not.toHaveClass(/collapsed/);
+});
+
+test('no WebGL: message shows and tables still work', async ({ page }) => {
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...a) { return /webgl/.test(type) ? null : orig.call(this, type, ...a); };
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#dock');
+  await expect(page.locator('#view-dock .nogl')).toBeVisible();
+  await page.getByRole('button', { name: /Lift carriage platform/ }).click();
+  await expect(page.locator('#view-dock [data-detail]')).toContainText('140 x 80');
+  await page.goto('./#parts');
+  await expect(page.locator('#p-body tr').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

@@ -25,7 +25,7 @@ function start(i) {
   R = { i, t: -2, type: null, mod: null, tok: null, used: new Set(), armed: false, flown: false };
   const c = CALLS[i];
   el.querySelectorAll('[data-call]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.call === i)));
-  $('[data-card="call"]').innerHTML = `<h3>${esc(c.title)} <small>${c.id} · ${esc(c.place)}</small></h3><p data-text style="margin:0">${esc(c.text)}</p>`;
+  $('[data-card="call"]').innerHTML = `<h2>${esc(c.title)} <small>${c.id} · ${esc(c.place)}</small></h2><p data-text style="margin:0">${esc(c.text)}</p>`;
   $('[data-ai]').innerHTML = '<p class="muted small">Reads the call and suggests a module the drone can carry. Advisory only.</p>';
   $('[data-dock]').innerHTML = '<p class="muted small">Checks each matching module\'s passport against the X10 profile.</p>';
   $('[data-tok]').innerHTML = '';
@@ -131,16 +131,16 @@ export function mount(root) {
         <div class="queue" role="group" aria-label="Incident queue">${CALLS.map((c, i) => `<button type="button" data-call="${i}" aria-pressed="false">${esc(c.title)}<small>${c.id} · ${esc(c.place)}</small></button>`).join('')}</div>
         <div class="work">
           <section class="card" data-card="call"></section>
-          <section class="card" data-card="ai"><h3>AI recommendation <small>advisory only</small></h3><div data-ai></div><button type="button" class="primary" data-act="ai">Run AI</button></section>
-          <section class="card" data-card="dock"><h3>Dock readiness <small>Station 4 carousel</small></h3><div data-dock></div><button type="button" data-act="dock">Check and load</button></section>
-          <section class="card" data-card="approve"><h3>Approval <small>a human decides</small></h3>
+          <section class="card" data-card="ai"><h2>AI recommendation <small>advisory only</small></h2><div data-ai></div><button type="button" class="primary" data-act="ai">Run AI</button></section>
+          <section class="card" data-card="dock"><h2>Dock readiness <small>Station 4 carousel</small></h2><div data-dock></div><button type="button" data-act="dock">Check and load</button></section>
+          <section class="card" data-card="approve"><h2>Approval <small>a human decides</small></h2>
             <div class="row"><label class="small muted" for="pr-role">Approver</label><select id="pr-role" data-role><option>Dispatcher</option><option>Drone pilot</option><option>On-scene officer</option></select>
             <button type="button" class="primary" data-act="approve">Approve launch</button><button type="button" data-act="reject">Reject</button></div><div data-tok></div></section>
-          <section class="card" data-card="drone"><h3>Drone ${DRONE} <span class="armed"><span class="dot" data-arm></span><span data-arm-txt>Not armed</span></span></h3>
+          <section class="card" data-card="drone"><h2>Drone ${DRONE} <span class="armed"><span class="dot" data-arm></span><span data-arm-txt>Not armed</span></span></h2>
             <div class="row"><button type="button" data-act="send">Send token to cartridge</button><button type="button" data-act="launch">Launch</button>
             <button type="button" class="accent" data-act="release">Release</button><button type="button" data-act="forge">Try a forged token</button></div><div data-drone></div></section>
         </div>
-        <div class="logcol"><h3>Event log</h3><p class="small muted">Simulated clock from when the call is entered.</p><ol class="log" data-log aria-live="polite"></ol>
+        <div class="logcol"><h2>Event log</h2><p class="small muted">Simulated clock from when the call is entered.</p><ol class="log" data-log aria-live="polite"></ol>
           <button type="button" data-restart>Start this call over</button></div>
       </div>
     </div>

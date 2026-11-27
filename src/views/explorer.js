@@ -80,6 +80,7 @@ export function createExplorer(root, opts) {
 
   function showDetail(id) {
     const m = meshes.find((x) => x.id === id);
+    if (m && matchMedia('(max-width: 960px)').matches) setSheet(true);
     detail.innerHTML = m ? detailHtml(m) : `<p class="muted">${opts.intro || 'Select a part in the model or the list.'}</p>`;
     list.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
     const btn = list.querySelector(`[data-id="${id}"]`);
@@ -116,6 +117,11 @@ export function createExplorer(root, opts) {
     e.currentTarget.setAttribute('aria-expanded', String(open));
     $('[data-side]').classList.toggle('collapsed', !open);
   });
+
+  // Phones: the sheet starts collapsed so the model is visible; selecting a part opens it.
+  const sheetBtn = $('[data-sheet]'), side = $('[data-side]');
+  const setSheet = (open) => { sheetBtn.setAttribute('aria-expanded', String(open)); side.classList.toggle('collapsed', !open); };
+  if (matchMedia('(max-width: 960px)').matches) setSheet(false);
 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden && api.ia?.selected) { api.select(null); api.viewer.preset('3D'); } });
 
