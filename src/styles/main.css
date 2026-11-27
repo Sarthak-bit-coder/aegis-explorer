@@ -153,6 +153,20 @@ tfoot td { font-weight: 600; background: var(--surface); }
 .plist button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .plist button[aria-pressed=true] { background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
 
+/* Swap */
+.check-card { position: absolute; left: 12px; top: 12px; z-index: 3; width: min(340px, calc(100% - 24px)); box-shadow: var(--shadow); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); }
+.check-card h3 { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.checks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.checks li { display: flex; gap: 8px; align-items: baseline; }
+.caption { font-size: 18px; font-weight: 600; min-height: 2.8em; margin-top: 12px; text-wrap: balance; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.steps button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 14px; border: 1px solid transparent; }
+.steps button b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); font-size: 12px; }
+.steps button:hover { background: var(--surface); }
+.steps button:focus-visible { outline: 3px solid var(--accent); }
+.steps button[aria-current=true] { background: var(--surface); border-color: var(--line); font-weight: 600; }
+.steps button[aria-current=true] b { background: var(--accent); color: #fff; }
+
 @media (max-width: 960px) {
   .explorer { grid-template-columns: minmax(0, 1fr); }
   .stage { height: 58vh; }

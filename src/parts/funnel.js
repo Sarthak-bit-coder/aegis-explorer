@@ -7,6 +7,6 @@ export function build(P) {
   const [oz, ox] = P.deck.opening;
   const r0 = Math.hypot(oz / 2, ox / 2) + 6; // inner edge clears the opening corners
   const g = part([0, L.deckTop, 0]);
-  add(g, lathe([[r0, 0], [r0, 3], [R - 14, H - 2], [R - 10, H], [R - 4, H], [R, H - 4], [R, 0], [r0, 0]], 96), M.pla);
+  add(g, lathe([[r0, 0], [r0, 3], [R - 14, H - 2], [R - 10, H], [R - 4, H], [R, H - 4], [R, 0], [r0, 0]].reverse(), 96), M.pla);
   return finish(g);
 }

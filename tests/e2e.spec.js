@@ -71,3 +71,22 @@ test('print: grams and bed flags', async ({ page }) => {
   await expect(page.locator('.stats')).toContainText('2,045 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
 });
+
+test('swap: steps advance, NFC card shows, reset', async ({ page }) => {
+  test.setTimeout(150000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#swap');
+  await expect(page.locator('[data-cap]')).toContainText('landed');
+  for (let n = 0; n < 5; n++) await page.getByRole('button', { name: 'Next step' }).click();
+  await expect(page.locator('[data-count]')).toHaveText('Step 6 of 8');
+  await expect(page.locator('[data-card]')).toContainText('Pass');
+  await page.waitForTimeout(2200);
+  await page.screenshot({ path: 'shots/swap-nfc.png' });
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await page.waitForTimeout(2200);
+  await page.screenshot({ path: 'shots/swap-seat.png' });
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page.locator('[data-count]')).toHaveText('Step 1 of 8');
+  expect(errors).toEqual([]);
+});
