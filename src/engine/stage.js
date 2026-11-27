@@ -116,6 +116,24 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
 
   const ticks = new Set();
   let running = false, last = 0;
+  // Auto quality: if the average frame takes longer than ~33 ms (under 30 fps) for 2 s, turn off
+  // shadows and render at 1x pixel ratio. Runs once per viewer; a note tells the viewer it happened.
+  let slow = 0, sampled = 0, reduced = false;
+  const badge = Object.assign(document.createElement('p'), { className: 'quality', hidden: true, textContent: 'Reduced detail for speed' });
+  host.append(badge);
+  function checkQuality(dt) {
+    if (reduced || dt <= 0) return;
+    sampled++;
+    slow = dt > 1 / 30 ? slow + 1 : Math.max(0, slow - 2);
+    if (sampled > 60 && slow > 120) {
+      reduced = true;
+      key.castShadow = false;
+      catcher.visible = false;
+      renderer.setPixelRatio(1);
+      resize();
+      badge.hidden = false;
+    }
+  }
   function frame(t) {
     if (!running) return;
     const dt = Math.min((t - (last || t)) / 1000, 0.05);
@@ -126,6 +144,7 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
       controls.target.lerp(goal.tgt, k);
       if (camera.position.distanceTo(goal.pos) < 0.5) goal = null;
     }
+    checkQuality(dt);
     for (const f of ticks) f(dt, t);
     controls.update();
     renderer.render(scene, camera);

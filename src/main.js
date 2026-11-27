@@ -7,6 +7,7 @@ import * as swap from './views/swap.js';
 import * as practice from './views/practice.js';
 import * as overview from './views/overview.js';
 import * as why from './views/why.js';
+import * as wiring from './views/wiring.js';
 
 // Order = tab order. Each view: mount(el, arg) once, then optional show(arg) / hide().
 const VIEWS = [
@@ -16,6 +17,7 @@ const VIEWS = [
   ['swap', 'Swap', swap],
   ['parts', 'Parts', parts],
   ['print', 'Print', print],
+  ['wiring', 'Wiring', wiring],
   ['practice', 'Practice run', practice],
   ['why', 'Why Aegis', why],
 ];

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const TABS = ['overview', 'dock', 'cartridge', 'swap', 'parts', 'print', 'practice', 'why'];
+const TABS = ['overview', 'dock', 'cartridge', 'swap', 'parts', 'print', 'wiring', 'practice', 'why'];
 
 for (const tab of TABS) {
   test(`${tab}: renders with no console errors`, async ({ page }) => {
@@ -256,4 +256,26 @@ test('cartridge: payload picker swaps the contents', async ({ page }) => {
   await page.locator('#view-cartridge canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/cartridge-flotation.png' });
   expect(errors).toEqual([]);
+});
+test('wiring: diagram and harness in 3D', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('./#wiring');
+  await expect(page.locator('.wiring-svg').first()).toBeVisible();
+  await page.screenshot({ path: 'shots/wiring-full.png', fullPage: true });
+  await page.goto('./#dock/wiring');
+  await expect(page.locator('#view-dock [data-detail]')).toContainText('harness');
+  await page.waitForTimeout(1800);
+  await page.screenshot({ path: 'shots/dock-wiring.png' });
+});
+test('detail close-ups: dock electronics and cartridge interior', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('./#dock/controller');
+  await page.waitForTimeout(2500);
+  await page.locator('#view-dock canvas').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'shots/detail-pi.png' });
+  await page.goto('./#cartridge');
+  await page.getByRole('button', { name: 'See-through', exact: true }).click();
+  await page.waitForTimeout(2000);
+  await page.locator('#view-cartridge canvas').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'shots/detail-cartridge.png' });
 });

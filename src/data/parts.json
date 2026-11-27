@@ -183,6 +183,20 @@
       ]
     },
     {
+      "id": "cart-wiring",
+      "scene": "cartridge",
+      "group": "electronics",
+      "name": "Cartridge wiring",
+      "does": "Short soldered wires: pogo pads to charger, charger to ESP32, ESP32 to the LEDs and seat switch. See the Wiring tab.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Soldered between the boards",
+      "explode": [
+        0,
+        10,
+        60
+      ]
+    },
+    {
       "id": "cart-servo",
       "scene": "cartridge",
       "group": "latch",
@@ -662,8 +676,8 @@
       "id": "wiring",
       "scene": "dock",
       "group": "electronics",
-      "name": "Wiring",
-      "does": "Power and signal runs between the boards, motors and sensors.",
+      "name": "Wiring harness",
+      "does": "Every power and signal wire in the dock, colour-coded by signal. The Wiring tab shows the full map with proposed pins.",
       "goesIn": "Dock",
       "mountsTo": "Cable clips",
       "explode": [
@@ -1538,7 +1552,8 @@
       "buyWhen": "Week 1",
       "notes": "",
       "meshIds": [
-        "bench-solder"
+        "bench-solder",
+        "cart-wiring"
       ]
     },
     {

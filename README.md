@@ -30,6 +30,7 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 - `src/engine/`: viewer, materials, interaction (explode, drag, select) and overlays.
 - `src/views/`: one module per tab.
 - `src/practice/logic.js`: the practice-run rules and token signing.
+- `src/data/wiring.js`: every electrical connection (proposed pins). It drives the 3D harness, the Wiring tab diagram and its table.
 
 ## Notes
 

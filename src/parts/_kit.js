@@ -73,6 +73,24 @@ export const washer = (g, pos, r = 3.5) => add(g, new THREE.TorusGeometry(r - 0.
 /** Brass heat-set insert, axis +Y. */
 export const insert = (g, pos) => add(g, cyl(2.3, 5, 14), M.brass, pos);
 
+const silkMats = new Map();
+/** Board silkscreen / sticker text lying flat (+Y up) at pos; w x d in mm. */
+export function silk(g, text, w, d, pos, { color = '#f4f4f2', rot = [-Math.PI / 2, 0, 0] } = {}) {
+  const key = text + color + w + d;
+  if (!silkMats.has(key)) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = Math.max(32, Math.round((512 * d) / w));
+    const x = c.getContext('2d');
+    x.fillStyle = color; x.textBaseline = 'middle'; x.textAlign = 'center';
+    x.font = `700 ${Math.round(c.height * 0.62)}px Inter, sans-serif`;
+    x.fillText(text, 256, c.height / 2, 500);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    silkMats.set(key, new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.6, depthWrite: false }));
+  }
+  add(g, new THREE.PlaneGeometry(w, d), silkMats.get(key), pos, rot);
+}
+
 /** Merge every mesh in the group into one mesh per material (fewer draw calls). */
 export function finish(g) {
   g.updateMatrixWorld(true);

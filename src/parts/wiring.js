@@ -1,9 +1,9 @@
 import { part, add, tube, finish, M } from './_kit.js';
 import { routes } from './_routes.js';
 
-// Power and signal runs between the boards, motors, servos and sensors (simplified routes).
+// The dock harness: every wired link in src/data/wiring.js, colour-coded by signal (simplified routes).
 export function build(P) {
   const g = part([0, 0, 0]);
-  for (const r of routes(P)) add(g, tube(r.pts, r.r, 80), M[r.mat]);
+  for (const wires of Object.values(routes(P))) for (const w of wires) add(g, tube(w.pts, w.r, 90), M[w.mat]);
   return finish(g);
 }

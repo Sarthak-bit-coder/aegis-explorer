@@ -51,3 +51,11 @@ test('every mesh has a procedural model in src/parts/<id>.js', () => {
 test('every buy line links to at least one 3D part', () => {
   for (const b of buy) assert.ok(b.meshIds.length > 0, b.id);
 });
+test('wiring: every link names real parts, and every wired dock link has a 3D route', async () => {
+  const { DOCK, CARTRIDGE } = await import('../src/data/wiring.js');
+  const ids = new Set(meshes.map((m) => m.id));
+  for (const l of [...DOCK, ...CARTRIDGE]) { assert.ok(ids.has(l.from), l.id + ' from'); assert.ok(ids.has(l.to), l.id + ' to'); }
+  const src = readFileSync(new URL('../src/parts/_routes.js', import.meta.url), 'utf8');
+  for (const l of DOCK.filter((l) => !l.wireless && !l.optional)) assert.match(src, new RegExp('\\b' + l.id + ':'), l.id);
+  for (const l of CARTRIDGE.filter((l) => !['c2', 'c4'].includes(l.id))) assert.match(src, new RegExp('\\b' + l.id + ':'), l.id);
+});

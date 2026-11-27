@@ -1,4 +1,4 @@
-import { part, add, rbox, finish, M } from './_kit.js';
+import { part, add, rbox, silk, finish, M } from './_kit.js';
 import { layout } from './_dock.js';
 import { TRAY } from './_elec.js';
 
@@ -12,6 +12,7 @@ export function build(P) {
     for (const z of [-8, 8]) add(g, rbox(2.5, 8, 18, 0.3), M.chip, [x + z * 0.6, 14.5, 0]);
     for (let f = 0; f < 5; f++) add(g, rbox(1, 7, 9, 0.2), M.alu, [x - 4 + f * 2, 23.5, 0]);
     add(g, rbox(9, 1.2, 9, 0.2), M.alu, [x, 20.3, 0]);
+    silk(g, 'TMC2209', 12, 3, [x, 19.75, 8]);
   }
   add(g, rbox(4, 6, 6, 0.6), M.chip, [-26, 10, -18]);
   return finish(g);
