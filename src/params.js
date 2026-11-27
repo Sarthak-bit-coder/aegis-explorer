@@ -3,15 +3,15 @@
 // Ask before changing any dimension: the site and the CAD must stay in sync.
 
 export const P = {
-  base: { w: 600, d: 420, t: 20, cornerBrackets: 8 },
-  deck: { w: 420, d: 420, t: 6, heightAboveBase: 360, post: 20, opening: 100 },
-  funnel: { outer: 380, inner: 100, height: 40 },
+  base: { w: 600, d: 420, t: 20, cornerBrackets: 8, offsetX: -30 },
+  deck: { w: 420, d: 420, t: 6, heightAboveBase: 360, post: 20, opening: [150, 90] },
+  funnel: { outer: 380, inner: 150, height: 40 },
   arms: { length: 220, mockPlate: 300, servo: 'MG996R' },
   lift: {
     screwLength: 300, travel: 240, slotHeight: 110, seatHeight: 350, // heights above base top
-    rodDia: 8, rodLength: 300, rodSpacing: 70, carriage: 90,
+    rodDia: 8, rodLength: 300, rodSpacing: 170, carriage: [140, 80],
   },
-  carousel: { dia: 320, slots: 5, slotRadius: 120, cup: 90, centerOffset: 120, bearing: 152.4 },
+  carousel: { dia: 380, slots: 5, slotRadius: 130, cup: [140, 80], centerOffset: 130, bearing: 152.4 },
   drone: { plate: 300, plateT: 8, attachLimitG: 385, dropperRef: [160, 67], dropperRefG: 257 }, // Skydio numbers unverified
   adapter: { length: 180, width: 80, t: 8, railLength: 100 },
   cartridge: {

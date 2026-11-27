@@ -1,0 +1,171 @@
+// Shared 3D explorer used by the Dock and Cartridge tabs: stage, toolbar, part list and detail panel.
+import data from '../data/parts.json';
+import prints from '../data/prints.json';
+import { P } from '../params.js';
+import { createViewer, hasWebGL, PRESET_NAMES } from '../engine/stage.js';
+import { createInteraction } from '../engine/interact.js';
+import { createOverlays } from '../engine/overlays.js';
+import { buildPart } from '../models/loader.js';
+
+const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function sources(id) {
+  const buy = data.buy.filter((b) => b.meshIds.includes(id));
+  const pr = prints.filter((p) => p.meshIds.includes(id));
+  return { buy, pr };
+}
+
+export function detailHtml(m) {
+  const { buy, pr } = sources(m.id);
+  const rows = [
+    ...buy.map((b) => `<li><span><b>Buy</b> · ${esc(b.name)}<br><span class="muted small">${esc(b.store)} · ${b.qty} × ${money(b.unitCost)} · ${b.tier} · ${b.buyWhen}</span></span><b class="num">${money(b.qty * b.unitCost)}</b></li>`),
+    ...pr.map((p) => `<li><span><b>Print</b> · ${esc(p.name)}<br><span class="muted small">${p.material} · ${p.qty} × ${p.grams} g · longest ${p.longest} mm · wave ${p.wave}</span></span><b class="num">filament</b></li>`),
+  ];
+  return `<h2 class="d-name">${esc(m.name)}</h2>
+    <p>${esc(m.does)}</p>
+    <dl class="facts">
+      <div><dt>Goes in</dt><dd>${esc(m.goesIn)}</dd></div>
+      <div><dt>Mounts to</dt><dd>${esc(m.mountsTo)}</dd></div>
+      <div><dt>Subsystem</dt><dd>${esc(m.group[0].toUpperCase() + m.group.slice(1))}</dd></div>
+    </dl>
+    ${rows.length ? `<ul class="src">${rows.join('')}</ul>` : '<p class="muted small">Covered by shared hardware (screws, inserts, filament).</p>'}`;
+}
+
+/**
+ * opts: { scene, title, lead, viewer: {size, target, floorY}, groups: [[id,label]], extra: [{label, on(bool)}],
+ *         dims: [[a,b,text,tick]], labelIds: Set|null, intro }
+ */
+export function createExplorer(root, opts) {
+  const meshes = data.meshes.filter((m) => m.scene === opts.scene);
+  const groups = opts.groups.filter(([g]) => meshes.some((m) => m.group === g));
+  root.innerHTML = `
+    <div class="view-head"><h1>${opts.title}</h1><p class="lead">${opts.lead}</p></div>
+    <div class="explorer">
+      <div class="stage-col">
+        <div class="stage" data-stage>
+          <div class="presets" role="group" aria-label="Camera">${PRESET_NAMES.map((n) => `<button type="button" data-preset="${n}">${n}</button>`).join('')}</div>
+          <p class="hint">Drag empty space to orbit · drag a part to pull it out · click a part to select · Esc clears</p>
+          <div class="nogl" hidden><p><b>3D needs WebGL, which this browser has turned off.</b><br>The part list, the <a href="#parts">Parts</a> and <a href="#print">Print</a> tables still work.</p></div>
+        </div>
+        <div class="toolbar">
+          <label class="slider">Explode <input type="range" min="0" max="100" value="0" data-explode aria-label="Explode amount"><output data-explode-out>0%</output></label>
+          <button type="button" data-reset>Reset all</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" aria-pressed="false" data-t="xray">X-ray</button>
+          <button type="button" aria-pressed="false" data-t="edges">Edges</button>
+          <button type="button" aria-pressed="false" data-t="labels">Labels</button>
+          <button type="button" aria-pressed="false" data-t="dims">Measure</button>
+          ${(opts.extra || []).map((x, i) => `<button type="button" aria-pressed="false" data-x="${i}">${x.label}</button>`).join('')}
+        </div>
+        <div class="toolbar groups" role="group" aria-label="Show or hide groups">
+          <span class="muted small">Show:</span>
+          ${groups.map(([g, l]) => `<button type="button" class="chip" aria-pressed="true" data-g="${g}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <aside class="side" data-side>
+        <button type="button" class="sheet-handle" data-sheet aria-expanded="true">Parts</button>
+        <div class="detail card" aria-live="polite" data-detail><p class="muted">${opts.intro || 'Select a part in the model or the list.'}</p></div>
+        <div class="row list-tools">
+          <input type="search" placeholder="Search ${meshes.length} parts" aria-label="Search parts" data-q>
+          <select aria-label="Filter by subsystem" data-f><option value="">All subsystems</option>${groups.map(([g, l]) => `<option value="${g}">${l}</option>`).join('')}</select>
+        </div>
+        <ul class="plist" data-list aria-label="Parts">${meshes.map((m) => `<li><button type="button" data-id="${m.id}" aria-pressed="false"><span>${esc(m.name)}</span><span class="muted small">${groups.find(([g]) => g === m.group)?.[1] || m.group}</span></button></li>`).join('')}</ul>
+      </aside>
+    </div>`;
+
+  const $ = (s) => root.querySelector(s);
+  const list = $('[data-list]'), detail = $('[data-detail]');
+  const api = { ready: null, viewer: null, ia: null, select: () => {} };
+
+  function showDetail(id) {
+    const m = meshes.find((x) => x.id === id);
+    detail.innerHTML = m ? detailHtml(m) : `<p class="muted">${opts.intro || 'Select a part in the model or the list.'}</p>`;
+    list.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    const btn = list.querySelector(`[data-id="${id}"]`);
+    if (btn) { // keep the row visible without scrolling the page
+      const top = btn.offsetTop - list.offsetTop, bottom = top + btn.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    }
+  }
+  api.select = (id) => (api.ia ? api.ia.select(id) : showDetail(id));
+
+  // List: click, arrows, filter
+  list.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) api.select(b.dataset.id); });
+  list.addEventListener('keydown', (e) => {
+    if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+    e.preventDefault();
+    const btns = [...list.querySelectorAll('li:not([hidden]) button')];
+    const i = btns.indexOf(document.activeElement);
+    const next = btns[Math.max(0, Math.min(btns.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+    next?.focus();
+    if (next) api.select(next.dataset.id);
+  });
+  const filter = () => {
+    const q = $('[data-q]').value.trim().toLowerCase(), f = $('[data-f]').value;
+    list.querySelectorAll('li').forEach((li) => {
+      const m = meshes.find((x) => x.id === li.firstElementChild.dataset.id);
+      li.hidden = !((!q || `${m.name} ${m.does}`.toLowerCase().includes(q)) && (!f || m.group === f));
+    });
+  };
+  $('[data-q]').addEventListener('input', filter);
+  $('[data-f]').addEventListener('input', filter);
+  $('[data-sheet]').addEventListener('click', (e) => {
+    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    $('[data-side]').classList.toggle('collapsed', !open);
+  });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden && api.ia?.selected) { api.select(null); api.viewer.preset('3D'); } });
+
+  if (!hasWebGL()) {
+    $('.nogl').hidden = false;
+    root.querySelectorAll('.toolbar button, .toolbar input, .presets button').forEach((b) => (b.disabled = true));
+    api.ready = Promise.resolve(api);
+    return api;
+  }
+
+  const stage = $('[data-stage]');
+  const v = createViewer(stage, { ...opts.viewer, label: `${opts.title} 3D model. Use the part list to explore it with a keyboard.` });
+  api.viewer = v;
+  api.ready = (async () => {
+    const defs = await Promise.all(meshes.map(async (m) => ({
+      ...m, object: await buildPart(m.id, P), label: !opts.labelIds || opts.labelIds.has(m.id),
+    })));
+    const ia = createInteraction(v, defs, { onSelect: showDetail, draggable: opts.draggable !== false });
+    api.ia = ia;
+    const ov = createOverlays(v, ia);
+    for (const d of opts.dims || []) ov.addDim(...d);
+    const ex = $('[data-explode]'), out = $('[data-explode-out]');
+    ex.addEventListener('input', () => { ia.setExplode(ex.value / 100); out.textContent = `${ex.value}%`; });
+    ex.addEventListener('change', () => { if (!ia.selected) v.fit(1 + 0.8 * (ex.value / 100)); });
+    $('[data-reset]').addEventListener('click', () => {
+      ia.resetAll(); ex.value = 0; out.textContent = '0%';
+      root.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', 'true'));
+      v.preset('3D');
+    });
+    const toggles = { xray: ia.setXray, edges: ia.setEdges, labels: ov.setLabels, dims: ov.setDims };
+    root.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      toggles[b.dataset.t](on);
+    }));
+    root.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      opts.extra[b.dataset.x].on(on, ia);
+    }));
+    root.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      ia.setGroupVisible(b.dataset.g, on);
+    }));
+    root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => v.preset(b.dataset.preset)));
+    const edgeColor = () => ia.setEdgeColor(getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 0xffffff : 0x000000);
+    addEventListener('themechange', edgeColor);
+    edgeColor();
+    return api;
+  })();
+  return api;
+}

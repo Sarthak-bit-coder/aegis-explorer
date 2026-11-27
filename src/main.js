@@ -1,6 +1,7 @@
 import { initTheme } from './theme.js';
 import * as parts from './views/parts.js';
 import * as print from './views/print.js';
+import * as cartridge from './views/cartridge.js';
 
 const placeholder = (title, text) => ({
   mount(el) { el.innerHTML = `<h1>${title}</h1><p class="lead">${text}</p>`; },
@@ -10,7 +11,7 @@ const placeholder = (title, text) => ({
 const VIEWS = [
   ['overview', 'Overview', placeholder('Aegis', 'Overview comes in step 7.')],
   ['dock', 'Dock', placeholder('Dock', '3D dock comes in step 4.')],
-  ['cartridge', 'Cartridge', placeholder('Smart cartridge', '3D cartridge comes in step 3.')],
+  ['cartridge', 'Cartridge', cartridge],
   ['swap', 'Swap', placeholder('Swap', 'Swap animation comes in step 5.')],
   ['parts', 'Parts', parts],
   ['print', 'Print', print],

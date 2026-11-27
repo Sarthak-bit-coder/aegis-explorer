@@ -1,4 +1,4 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 const TABS = ['overview', 'dock', 'cartridge', 'swap', 'parts', 'print', 'practice', 'why'];
 
@@ -23,6 +23,25 @@ test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.getByLabel('Ordered: Micro servo MG90S').check();
   await page.reload();
   await expect(page.getByLabel('Ordered: Micro servo MG90S')).toBeChecked();
+});
+
+test('cartridge: list select, explode, see-through, Esc', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#cartridge');
+  await page.getByRole('button', { name: /ESP32-C3 microcontroller/ }).click();
+  await expect(page.locator('[data-detail]')).toContainText('Electronics tray');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'shots/cartridge-selected.png' });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-detail]')).toContainText('Select a part');
+  await page.getByRole('button', { name: 'See-through' }).click();
+  await page.getByLabel('Explode amount').fill('100');
+  await page.getByRole('button', { name: 'Labels' }).click();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'shots/cartridge-exploded.png' });
+  expect(errors).toEqual([]);
 });
 
 test('print: grams and bed flags', async ({ page }) => {
