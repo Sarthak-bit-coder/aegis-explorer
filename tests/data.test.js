@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buyTotals, gramsByMaterial, packBeds } from '../src/data/totals.js';
+import { P } from '../src/params.js';
+
+const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.meta.url)));
+const { meshes, buy } = load('parts.json');
+const prints = load('prints.json');
+
+test('buy totals: must-have $497, optional $144, all $641', () => {
+  assert.deepEqual(buyTotals(buy), { must: 497, optional: 144, all: 641 });
+});
+
+test('print grams as listed: PLA 1,303 g, PETG 438 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 1303, PETG: 438 });
+});
+
+test('print grams with waste factor: PLA 2,045 g, PETG 780 g', () => {
+  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2045, PETG: 780 });
+});
+
+test('line counts match the brief', () => {
+  assert.equal(buy.length, 41);
+  assert.equal(prints.length, 23);
+});
+
+test('every meshId points to a known mesh; ids are unique', () => {
+  const ids = new Set(meshes.map((m) => m.id));
+  assert.equal(ids.size, meshes.length);
+  for (const l of [...buy, ...prints]) for (const m of l.meshIds) assert.ok(ids.has(m), `${l.id} -> ${m}`);
+});
+
+test('every mesh has an explode vector and a group', () => {
+  for (const m of meshes) {
+    assert.equal(m.explode.length, 3, m.id);
+    assert.ok(m.group && m.scene, m.id);
+  }
+});
+
+test('nothing exceeds the 400 mm bed warning; packing keeps parts on the bed', () => {
+  assert.ok(prints.every((p) => p.longest <= P.bed.warnOver));
+  const items = prints.flatMap((p) => Array.from({ length: p.qty }, () => ({ size: p.longest })));
+  for (const bed of packBeds(items, P.bed.x, P.bed.y))
+    for (const it of bed) assert.ok(it.x + it.size <= P.bed.x && it.y + it.size <= P.bed.y);
+});

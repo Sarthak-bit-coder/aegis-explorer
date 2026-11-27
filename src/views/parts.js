@@ -1,0 +1,123 @@
+import data from '../data/parts.json';
+import prints from '../data/prints.json';
+import { buyTotals, lineCost } from '../data/totals.js';
+
+const KEY = 'aegis-ordered';
+const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
+const meshScene = Object.fromEntries(data.meshes.map((m) => [m.id, m.scene]));
+
+// One row model for buy lines and printed parts.
+const rows = [
+  ...data.buy.map((b) => ({ ...b, kind: 'Buy', group: b.subsystem, cost: lineCost(b) })),
+  ...prints.map((p) => ({
+    id: p.id, name: p.name, kind: 'Print', group: `Printed · ${p.goesIn}`, store: 'Your printer', qty: p.qty,
+    unitCost: null, cost: 0, tier: 'Must-have', buyWhen: `Print wave ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
+  })),
+];
+
+const COLS = [
+  ['ordered', 'Ordered?'], ['name', 'Item'], ['kind', 'Type'], ['group', 'Subsystem'], ['store', 'Store'],
+  ['qty', 'Qty'], ['unitCost', 'Unit'], ['cost', 'Line'], ['tier', 'Tier'], ['buyWhen', 'Buy when'], ['view', '3D'],
+];
+
+let ordered = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+let sort = { key: 'group', dir: 1 };
+let el;
+
+export function mount(root) {
+  el = root;
+  const t = buyTotals(data.buy);
+  const opts = (k) => [...new Set(rows.map((r) => r[k]))].sort().map((v) => `<option>${v}</option>`).join('');
+  root.innerHTML = `
+    <h1>Parts</h1>
+    <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p>
+    <div class="stats">
+      <div class="stat accent"><b>${money(t.must)}</b><span>Must-have</span></div>
+      <div class="stat"><b>${money(t.optional)}</b><span>Optional</span></div>
+      <div class="stat"><b>${money(t.all)}</b><span>All lines</span></div>
+      <div class="stat"><b id="p-ordered">$0</b><span>Ticked as ordered</span></div>
+    </div>
+    <div class="row" role="search" style="margin-bottom:12px">
+      <input type="search" id="p-q" placeholder="Search parts" aria-label="Search parts">
+      <select id="p-kind" aria-label="Filter by type"><option value="">Buy and print</option>${opts('kind')}</select>
+      <select id="p-group" aria-label="Filter by subsystem"><option value="">All subsystems</option>${opts('group')}</select>
+      <select id="p-tier" aria-label="Filter by tier"><option value="">All tiers</option>${opts('tier')}</select>
+      <select id="p-when" aria-label="Filter by buy when"><option value="">Any time</option>${opts('buyWhen')}</select>
+      <button type="button" id="p-csv">Export CSV</button>
+    </div>
+    <div class="table-wrap"><table>
+      <caption class="sr-only">Parts list</caption>
+      <thead><tr>${COLS.map(([k, l]) => `<th scope="col" data-k="${k}" ${['ordered', 'view'].includes(k) ? '' : 'aria-sort="none"'}>${['ordered', 'view'].includes(k) ? l : `<button type="button">${l}</button>`}</th>`).join('')}</tr></thead>
+      <tbody id="p-body"></tbody>
+      <tfoot><tr><td colspan="7">Shown lines</td><td class="num" id="p-shown"></td><td colspan="3"></td></tr></tfoot>
+    </table></div>
+    <p class="small muted" style="margin-top:8px">Printed parts cost nothing extra: their filament is in the PLA and PETG lines.</p>`;
+
+  root.querySelectorAll('#p-q, select').forEach((i) => i.addEventListener('input', render));
+  root.querySelector('thead').addEventListener('click', (e) => {
+    const th = e.target.closest('th[aria-sort]');
+    if (!th) return;
+    sort = { key: th.dataset.k, dir: sort.key === th.dataset.k ? -sort.dir : 1 };
+    render();
+  });
+  const body = root.querySelector('#p-body');
+  body.addEventListener('change', (e) => {
+    if (!e.target.matches('input[type=checkbox]')) return;
+    e.target.checked ? ordered.add(e.target.value) : ordered.delete(e.target.value);
+    localStorage.setItem(KEY, JSON.stringify([...ordered]));
+    renderOrdered();
+  });
+  body.addEventListener('click', (e) => {
+    if (e.target.closest('input, label')) return;
+    const tr = e.target.closest('tr[data-mesh]');
+    if (tr) location.hash = `${meshScene[tr.dataset.mesh]}/${tr.dataset.mesh}`;
+  });
+  root.querySelector('#p-csv').addEventListener('click', () => exportCsv(filtered()));
+  render();
+}
+
+function filtered() {
+  const v = (id) => el.querySelector(id).value;
+  const q = v('#p-q').trim().toLowerCase();
+  const out = rows.filter((r) =>
+    (!q || `${r.name} ${r.group} ${r.store} ${r.notes}`.toLowerCase().includes(q)) &&
+    (!v('#p-kind') || r.kind === v('#p-kind')) && (!v('#p-group') || r.group === v('#p-group')) &&
+    (!v('#p-tier') || r.tier === v('#p-tier')) && (!v('#p-when') || r.buyWhen === v('#p-when')));
+  const k = sort.key;
+  const val = (r) => (k === 'ordered' ? ordered.has(r.id) : r[k] ?? -1);
+  return out.sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * sort.dir);
+}
+
+function render() {
+  const list = filtered();
+  el.querySelectorAll('th[aria-sort]').forEach((th) =>
+    th.setAttribute('aria-sort', th.dataset.k === sort.key ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'));
+  el.querySelector('#p-body').innerHTML = list.map((r) => {
+    const mesh = r.meshIds.find((m) => meshScene[m]);
+    return `<tr ${mesh ? `class="linked" data-mesh="${mesh}"` : ''}>
+      <td><input type="checkbox" value="${r.id}" ${ordered.has(r.id) ? 'checked' : ''} aria-label="Ordered: ${r.name}"></td>
+      <td>${r.name}${r.notes ? `<div class="small muted">${r.notes}</div>` : ''}</td>
+      <td>${r.kind}</td><td>${r.group}</td><td>${r.store}</td>
+      <td class="num">${r.qty}</td>
+      <td class="num">${r.unitCost == null ? '–' : money(r.unitCost)}</td>
+      <td class="num">${r.kind === 'Print' ? 'filament' : money(r.cost)}</td>
+      <td><span class="pill ${r.tier === 'Must-have' ? 'must' : ''}">${r.tier}</span></td>
+      <td>${r.buyWhen}</td>
+      <td>${mesh ? `<a class="link-btn" href="#${meshScene[mesh]}/${mesh}">View</a>` : ''}</td></tr>`;
+  }).join('');
+  el.querySelector('#p-shown').textContent = money(list.reduce((s, r) => s + r.cost, 0));
+  renderOrdered();
+}
+
+function renderOrdered() {
+  el.querySelector('#p-ordered').textContent = money(rows.filter((r) => ordered.has(r.id)).reduce((s, r) => s + r.cost, 0));
+}
+
+function exportCsv(list) {
+  const head = ['Item', 'Type', 'Subsystem', 'Store', 'Qty', 'Unit $', 'Line $', 'Tier', 'Buy when', 'Notes', 'Ordered'];
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = list.map((r) => [r.name, r.kind, r.group, r.store, r.qty, r.unitCost ?? '', r.cost, r.tier, r.buyWhen, r.notes, ordered.has(r.id) ? 'yes' : 'no'].map(cell).join(','));
+  const url = URL.createObjectURL(new Blob([[head.map(cell).join(','), ...lines].join('\r\n')], { type: 'text/csv' }));
+  Object.assign(document.createElement('a'), { href: url, download: 'aegis-parts.csv' }).click();
+  URL.revokeObjectURL(url);
+}
