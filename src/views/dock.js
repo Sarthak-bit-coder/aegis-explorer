@@ -1,23 +1,87 @@
 import { P } from '../params.js';
 import { layout } from '../parts/_dock.js';
+import { ARM_OPEN } from '../parts/centering-arms.js';
+import { PIN_TRAVEL } from '../parts/release-pin.js';
+import { reducedMotion } from '../engine/stage.js';
 import { createExplorer } from './explorer.js';
 
 let ex;
 
 const LABELS = new Set(['deck', 'funnel', 'centering-arms', 'lift-carriage', 'lead-screw', 'carousel-disc', 'slot-cups', 'release-pin',
-  'nfc-reader', 'load-cell', 'controller', 'psu', 'drone-mock', 'adapter-plate', 'cartridge-unit', 'cartridge-spares']);
+  'nfc-reader', 'load-cell', 'controller', 'psu', 'drone-mock', 'adapter-plate', 'cartridge-unit', 'cartridge-spares',
+  'bench-filament', 'bench-m3-kit', 'bench-scale', 'opt-display', 'opt-mgn12']);
+
+const BUILD = ['base', 'corner-brackets', 'deck-posts', 'carousel-motor-bracket', 'carousel-motor', 'turntable-bearing', 'carousel-disc', 'slot-cups',
+  'lift-motor-bracket', 'lift-motor', 'rod-holders', 'smooth-rods', 'lead-screw', 'limit-switches', 'lift-carriage', 'load-cell-mount', 'load-cell',
+  'controller-tray', 'controller', 'driver-boards', 'buck', 'psu', 'deck', 'funnel', 'nfc-mount', 'nfc-reader', 'release-pin-holder', 'release-pin',
+  'arm-servos', 'centering-arms', 'wiring', 'cable-clips', 'cartridge-spares', 'drone-mock', 'adapter-plate', 'cartridge-unit'];
+
+const SPIN = ['carousel-disc', 'slot-cups', 'cartridge-spares', 'fifth-module'];
+const LIFT = ['lift-carriage', 'load-cell', 'load-cell-mount'];
+
+/** Mechanism controls: values ease toward targets every frame. */
+function mechanisms(ia, el, v) {
+  const L = layout(P), maxLift = L.seatY - L.discTop, step = (2 * Math.PI) / P.carousel.slots;
+  const cur = { arms: 0, lift: 0, turn: 0, pin: 0 }, goal = { ...cur };
+  el.innerHTML = `<div class="card mech"><h3>Operate the dock</h3>
+    <div class="mech-grid">
+      <label>Centering arms <input type="range" min="0" max="100" value="0" data-m="arms" aria-label="Arms: closed to open"><span class="small muted">closed → open</span></label>
+      <label>Lift height <input type="range" min="0" max="${Math.round(maxLift)}" value="0" data-m="lift" aria-label="Lift height in millimetres"><output data-lift-out>0 mm</output></label>
+      <div class="row"><span>Carousel</span><button type="button" data-turn="-1" aria-label="Turn carousel back one slot">◀ slot</button><button type="button" data-turn="1" aria-label="Turn carousel forward one slot">slot ▶</button><output data-slot-out>Slot 0 under lift</output></div>
+      <div class="row"><span>Release pin</span><button type="button" data-pin>Press the catch</button></div>
+    </div>
+    <p class="small muted" style="margin:8px 0 0">Moves the parts in place. The full sequence with cartridges is on the <a href="#swap">Swap</a> tab.</p></div>`;
+  const slotOut = el.querySelector('[data-slot-out]');
+  let slot = 0, pinTimer = null;
+  el.addEventListener('input', (e) => {
+    const k = e.target.dataset.m;
+    if (k === 'arms') goal.arms = e.target.value / 100;
+    if (k === 'lift') { goal.lift = +e.target.value; el.querySelector('[data-lift-out]').textContent = `${e.target.value} mm`; }
+  });
+  el.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-turn]');
+    if (t) {
+      slot = (slot + +t.dataset.turn + P.carousel.slots) % P.carousel.slots;
+      goal.turn += +t.dataset.turn * step;
+      slotOut.textContent = `Slot ${slot} under lift`;
+    }
+    if (e.target.closest('[data-pin]')) {
+      goal.pin = 1;
+      clearTimeout(pinTimer);
+      pinTimer = setTimeout(() => (goal.pin = 0), 900);
+    }
+  });
+  const arms = ia.parts.get('centering-arms').object.children;
+  v.onFrame((dt) => {
+    const k = reducedMotion() ? 1 : 1 - Math.pow(0.002, dt);
+    for (const key in cur) cur[key] += (goal[key] - cur[key]) * k;
+    arms.forEach((a, i) => (a.rotation.y = (i === 0 ? -1 : 1) * ARM_OPEN * cur.arms));
+    for (const id of LIFT) ia.parts.get(id).offset.y = cur.lift;
+    for (const id of SPIN) if (ia.parts.has(id)) ia.parts.get(id).object.rotation.y = cur.turn;
+    ia.parts.get('release-pin').offset.x = PIN_TRAVEL * cur.pin;
+  });
+  return () => {
+    Object.assign(goal, { arms: 0, lift: 0, pin: 0, turn: 0 });
+    slot = 0; slotOut.textContent = 'Slot 0 under lift';
+    el.querySelectorAll('input[type=range]').forEach((i) => (i.value = 0));
+    el.querySelector('[data-lift-out]').textContent = '0 mm';
+  };
+}
 
 export function mount(root, arg) {
   const L = layout(P), h = P.deck.w / 2;
+  let resetMech = () => {};
   ex = createExplorer(root, {
     scene: 'dock',
     title: 'Dock',
-    lead: 'The full bench dock with the drone mock landed. Pull it apart, drag any part out, or pick one from the list to see what it does, what it costs and where it mounts. Dimensions are placeholders until CAD.',
-    intro: 'Select a part to see what it does, where it goes and what it costs. Try the explode slider, or drag a part out of the model.',
-    viewer: { size: 620, target: [-40, 260, 0], floorY: 0 },
+    lead: 'The full bench dock with the drone mock landed, next to the workbench of tools and spares. Pull it apart, drag any part out, run the mechanisms, cut a section or build it part by part. Dimensions are placeholders until CAD.',
+    intro: 'Select a part to see what it does, where it goes and what it costs. Turn on Optional to see the optional parts.',
+    viewer: { size: 700, target: [80, 240, 0], floorY: 0 },
     groups: [['frame', 'Frame'], ['carousel', 'Carousel'], ['lift', 'Lift'], ['arms', 'Arms'], ['sensors', 'Sensors'], ['electronics', 'Electronics'],
-      ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges']],
+      ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['optional', 'Optional']],
+    hiddenGroups: ['optional'],
     labelIds: LABELS,
+    build: BUILD,
     dims: [
       [[P.base.offsetX - P.base.w / 2, 0, P.base.d / 2 + 40], [P.base.offsetX + P.base.w / 2, 0, P.base.d / 2 + 40], `Base ${P.base.w} mm`, [0, 0, 1]],
       [[h + 40, L.baseTop, h], [h + 40, L.deckBottom, h], `Deck ${P.deck.heightAboveBase} mm above base`, [1, 0, 0]],
@@ -25,6 +89,8 @@ export function mount(root, arg) {
       [[L.towerX + 60, L.slotY, 0], [L.towerX + 60, L.seatY, 0], `Lift travel ${P.lift.travel} mm`, [1, 0, 0]],
       [[L.carouselX - P.carousel.dia / 2, L.discTop + 4, -h - 30], [L.carouselX + P.carousel.dia / 2, L.discTop + 4, -h - 30], `Carousel ⌀${P.carousel.dia} mm`, [0, 0, 1]],
     ],
+    ready: (ia, el, v) => { resetMech = mechanisms(ia, el, v); },
+    onReset: () => resetMech(),
   });
   ex.ready.then(() => arg && ex.select(arg));
 }

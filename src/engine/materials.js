@@ -50,6 +50,11 @@ export const M = {
   wireRed: std(0xc62a1f, 0.5),
   wireBlack: std(0x1a1a1a, 0.5),
   wireYellow: std(0xe2b322, 0.5),
+  wireOrange: std(0xe8771a, 0.5),
+  wireBlue: std(0x2f6fd6, 0.5),
+  wireGreen: std(0x2a9d5c, 0.5),
+  orange: std(0xf06a12, 0.55),          // flotation dummy (printed)
+  glass: std(0x0b0d10, 0.08, 0.2),       // phone screen
   ledRed: std(0xff3b2f, 0.3, 0, { emissive: 0xff2a1a, emissiveIntensity: 0.9 }),
   ledGreen: std(0x37d46b, 0.3, 0, { emissive: 0x1ec95a, emissiveIntensity: 0.6 }),
 };

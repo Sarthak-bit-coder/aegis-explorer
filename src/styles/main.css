@@ -153,6 +153,17 @@ tfoot td { font-weight: 600; background: var(--surface); }
 .plist button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .plist button[aria-pressed=true] { background: color-mix(in srgb, var(--accent) 10%, transparent); font-weight: 600; color: var(--accent-ink); }
 
+.subbar { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.picker, .mech { margin-top: 12px; }
+.pick { min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; display: inline-flex; align-items: center; background: var(--bg); }
+.pick[aria-pressed=true] { border-color: var(--ink); background: var(--surface-2); font-weight: 600; }
+.picker h3, .mech h3 { margin-bottom: 8px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 1px solid var(--line); }
+.mech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; align-items: center; }
+.mech-grid label { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; font-weight: 500; }
+.mech-grid input[type=range] { accent-color: var(--accent); width: 100%; }
+.mech-grid .row span:first-child { width: 110px; font-weight: 500; }
+
 /* Swap */
 .check-card { position: absolute; left: 12px; top: 12px; z-index: 3; width: min(340px, calc(100% - 24px)); box-shadow: var(--shadow); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); }
 .check-card h3 { display: flex; gap: 8px; align-items: center; justify-content: space-between; }

@@ -1,25 +1,302 @@
 [
-  { "id": "p-housing", "name": "Cartridge housing, two halves", "goesIn": "Cartridge", "qty": 4, "material": "PETG", "grams": 40, "longest": 130, "wave": 1, "meshIds": ["cart-shell-upper", "cart-shell-lower"] },
-  { "id": "p-rail", "name": "Aegis rail block", "goesIn": "Cartridge", "qty": 4, "material": "PETG", "grams": 14, "longest": 110, "wave": 1, "meshIds": ["cart-rail-block"] },
-  { "id": "p-catch", "name": "Mount catch lever and spring seat", "goesIn": "Cartridge", "qty": 4, "material": "PETG", "grams": 4, "longest": 40, "wave": 1, "meshIds": ["cart-catch"] },
-  { "id": "p-hook", "name": "Servo latch hook", "goesIn": "Cartridge", "qty": 4, "material": "PETG", "grams": 3, "longest": 50, "wave": 1, "meshIds": ["cart-hook"] },
-  { "id": "p-tray", "name": "Electronics tray", "goesIn": "Cartridge", "qty": 4, "material": "PLA", "grams": 8, "longest": 80, "wave": 1, "meshIds": ["cart-tray"] },
-  { "id": "p-cradle", "name": "Payload pouch cradle", "goesIn": "Cartridge", "qty": 4, "material": "PLA", "grams": 18, "longest": 110, "wave": 2, "meshIds": ["cart-cradle"] },
-  { "id": "p-adapter", "name": "Adapter plate (X10 placeholder)", "goesIn": "Adapter", "qty": 1, "material": "PETG", "grams": 70, "longest": 180, "wave": 1, "meshIds": ["adapter-plate"] },
-  { "id": "p-pin-holder", "name": "Release pin holder", "goesIn": "Dock", "qty": 1, "material": "PETG", "grams": 8, "longest": 50, "wave": 1, "meshIds": ["release-pin-holder"] },
-  { "id": "p-arms", "name": "Centering arms", "goesIn": "Dock", "qty": 2, "material": "PLA", "grams": 30, "longest": 220, "wave": 2, "meshIds": ["centering-arms"] },
-  { "id": "p-funnel", "name": "Landing funnel ring", "goesIn": "Dock", "qty": 1, "material": "PLA", "grams": 180, "longest": 380, "wave": 2, "meshIds": ["funnel"] },
-  { "id": "p-carriage", "name": "Lift carriage platform", "goesIn": "Dock", "qty": 1, "material": "PETG", "grams": 55, "longest": 140, "wave": 2, "meshIds": ["lift-carriage"] },
-  { "id": "p-rod-holders", "name": "Lift rod holders", "goesIn": "Dock", "qty": 2, "material": "PETG", "grams": 18, "longest": 60, "wave": 2, "meshIds": ["rod-holders"] },
-  { "id": "p-lift-bracket", "name": "Lift motor bracket", "goesIn": "Dock", "qty": 1, "material": "PETG", "grams": 25, "longest": 70, "wave": 2, "meshIds": ["lift-motor-bracket"] },
-  { "id": "p-carousel", "name": "Carousel disc with five slot seats", "goesIn": "Dock", "qty": 1, "material": "PLA", "grams": 450, "longest": 380, "wave": 2, "meshIds": ["carousel-disc"] },
-  { "id": "p-cups", "name": "Carousel slot cups", "goesIn": "Dock", "qty": 5, "material": "PLA", "grams": 22, "longest": 140, "wave": 2, "meshIds": ["slot-cups"] },
-  { "id": "p-carousel-bracket", "name": "Carousel motor bracket", "goesIn": "Dock", "qty": 1, "material": "PLA", "grams": 25, "longest": 70, "wave": 2, "meshIds": ["carousel-motor-bracket"] },
-  { "id": "p-nfc-mount", "name": "NFC reader mount", "goesIn": "Dock", "qty": 1, "material": "PLA", "grams": 6, "longest": 60, "wave": 2, "meshIds": ["nfc-mount"] },
-  { "id": "p-loadcell-mount", "name": "Load cell mount", "goesIn": "Dock", "qty": 1, "material": "PLA", "grams": 22, "longest": 100, "wave": 2, "meshIds": ["load-cell-mount"] },
-  { "id": "p-corners", "name": "Corner brackets", "goesIn": "Dock", "qty": 8, "material": "PLA", "grams": 15, "longest": 80, "wave": 2, "meshIds": ["corner-brackets"] },
-  { "id": "p-pi-tray", "name": "Pi and driver board tray", "goesIn": "Dock", "qty": 1, "material": "PLA", "grams": 60, "longest": 220, "wave": 3, "meshIds": ["controller-tray"] },
-  { "id": "p-clips", "name": "Cable clips", "goesIn": "Dock", "qty": 20, "material": "PLA", "grams": 1, "longest": 25, "wave": 3, "meshIds": ["cable-clips"] },
-  { "id": "p-naloxone", "name": "Dummy naloxone spray", "goesIn": "Payload", "qty": 1, "material": "PLA", "grams": 6, "longest": 90, "wave": 3, "meshIds": ["pouch"] },
-  { "id": "p-flotation", "name": "Flotation dummy shell", "goesIn": "Payload", "qty": 1, "material": "PLA", "grams": 140, "longest": 200, "wave": 3, "meshIds": ["pouch"] }
+  {
+    "id": "p-housing",
+    "name": "Cartridge housing, two halves",
+    "goesIn": "Cartridge",
+    "qty": 4,
+    "material": "PETG",
+    "grams": 40,
+    "longest": 130,
+    "wave": 1,
+    "meshIds": [
+      "cart-shell-upper",
+      "cart-shell-lower"
+    ]
+  },
+  {
+    "id": "p-rail",
+    "name": "Aegis rail block",
+    "goesIn": "Cartridge",
+    "qty": 4,
+    "material": "PETG",
+    "grams": 14,
+    "longest": 110,
+    "wave": 1,
+    "meshIds": [
+      "cart-rail-block"
+    ]
+  },
+  {
+    "id": "p-catch",
+    "name": "Mount catch lever and spring seat",
+    "goesIn": "Cartridge",
+    "qty": 4,
+    "material": "PETG",
+    "grams": 4,
+    "longest": 40,
+    "wave": 1,
+    "meshIds": [
+      "cart-catch"
+    ]
+  },
+  {
+    "id": "p-hook",
+    "name": "Servo latch hook",
+    "goesIn": "Cartridge",
+    "qty": 4,
+    "material": "PETG",
+    "grams": 3,
+    "longest": 50,
+    "wave": 1,
+    "meshIds": [
+      "cart-hook"
+    ]
+  },
+  {
+    "id": "p-tray",
+    "name": "Electronics tray",
+    "goesIn": "Cartridge",
+    "qty": 4,
+    "material": "PLA",
+    "grams": 8,
+    "longest": 80,
+    "wave": 1,
+    "meshIds": [
+      "cart-tray"
+    ]
+  },
+  {
+    "id": "p-cradle",
+    "name": "Payload pouch cradle",
+    "goesIn": "Cartridge",
+    "qty": 4,
+    "material": "PLA",
+    "grams": 18,
+    "longest": 110,
+    "wave": 2,
+    "meshIds": [
+      "cart-cradle"
+    ]
+  },
+  {
+    "id": "p-adapter",
+    "name": "Adapter plate (X10 placeholder)",
+    "goesIn": "Adapter",
+    "qty": 1,
+    "material": "PETG",
+    "grams": 70,
+    "longest": 180,
+    "wave": 1,
+    "meshIds": [
+      "adapter-plate"
+    ]
+  },
+  {
+    "id": "p-pin-holder",
+    "name": "Release pin holder",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PETG",
+    "grams": 8,
+    "longest": 50,
+    "wave": 1,
+    "meshIds": [
+      "release-pin-holder"
+    ]
+  },
+  {
+    "id": "p-arms",
+    "name": "Centering arms",
+    "goesIn": "Dock",
+    "qty": 2,
+    "material": "PLA",
+    "grams": 30,
+    "longest": 220,
+    "wave": 2,
+    "meshIds": [
+      "centering-arms"
+    ]
+  },
+  {
+    "id": "p-funnel",
+    "name": "Landing funnel ring",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PLA",
+    "grams": 180,
+    "longest": 380,
+    "wave": 2,
+    "meshIds": [
+      "funnel"
+    ]
+  },
+  {
+    "id": "p-carriage",
+    "name": "Lift carriage platform",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PETG",
+    "grams": 55,
+    "longest": 140,
+    "wave": 2,
+    "meshIds": [
+      "lift-carriage"
+    ]
+  },
+  {
+    "id": "p-rod-holders",
+    "name": "Lift rod holders",
+    "goesIn": "Dock",
+    "qty": 2,
+    "material": "PETG",
+    "grams": 18,
+    "longest": 60,
+    "wave": 2,
+    "meshIds": [
+      "rod-holders"
+    ]
+  },
+  {
+    "id": "p-lift-bracket",
+    "name": "Lift motor bracket",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PETG",
+    "grams": 25,
+    "longest": 70,
+    "wave": 2,
+    "meshIds": [
+      "lift-motor-bracket"
+    ]
+  },
+  {
+    "id": "p-carousel",
+    "name": "Carousel disc with five slot seats",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PLA",
+    "grams": 450,
+    "longest": 380,
+    "wave": 2,
+    "meshIds": [
+      "carousel-disc"
+    ]
+  },
+  {
+    "id": "p-cups",
+    "name": "Carousel slot cups",
+    "goesIn": "Dock",
+    "qty": 5,
+    "material": "PLA",
+    "grams": 22,
+    "longest": 140,
+    "wave": 2,
+    "meshIds": [
+      "slot-cups"
+    ]
+  },
+  {
+    "id": "p-carousel-bracket",
+    "name": "Carousel motor bracket",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PLA",
+    "grams": 25,
+    "longest": 70,
+    "wave": 2,
+    "meshIds": [
+      "carousel-motor-bracket"
+    ]
+  },
+  {
+    "id": "p-nfc-mount",
+    "name": "NFC reader mount",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PLA",
+    "grams": 6,
+    "longest": 60,
+    "wave": 2,
+    "meshIds": [
+      "nfc-mount"
+    ]
+  },
+  {
+    "id": "p-loadcell-mount",
+    "name": "Load cell mount",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PLA",
+    "grams": 22,
+    "longest": 100,
+    "wave": 2,
+    "meshIds": [
+      "load-cell-mount"
+    ]
+  },
+  {
+    "id": "p-corners",
+    "name": "Corner brackets",
+    "goesIn": "Dock",
+    "qty": 8,
+    "material": "PLA",
+    "grams": 15,
+    "longest": 80,
+    "wave": 2,
+    "meshIds": [
+      "corner-brackets"
+    ]
+  },
+  {
+    "id": "p-pi-tray",
+    "name": "Pi and driver board tray",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PLA",
+    "grams": 60,
+    "longest": 220,
+    "wave": 3,
+    "meshIds": [
+      "controller-tray"
+    ]
+  },
+  {
+    "id": "p-clips",
+    "name": "Cable clips",
+    "goesIn": "Dock",
+    "qty": 20,
+    "material": "PLA",
+    "grams": 1,
+    "longest": 25,
+    "wave": 3,
+    "meshIds": [
+      "cable-clips"
+    ]
+  },
+  {
+    "id": "p-naloxone",
+    "name": "Dummy naloxone spray",
+    "goesIn": "Payload",
+    "qty": 1,
+    "material": "PLA",
+    "grams": 6,
+    "longest": 90,
+    "wave": 3,
+    "meshIds": [
+      "payload-naloxone"
+    ]
+  },
+  {
+    "id": "p-flotation",
+    "name": "Flotation dummy shell",
+    "goesIn": "Payload",
+    "qty": 1,
+    "material": "PLA",
+    "grams": 140,
+    "longest": 200,
+    "wave": 3,
+    "meshIds": [
+      "payload-flotation"
+    ]
+  }
 ]

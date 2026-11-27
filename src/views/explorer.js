@@ -6,6 +6,7 @@ import { createViewer, hasWebGL, PRESET_NAMES } from '../engine/stage.js';
 import { createInteraction } from '../engine/interact.js';
 import { createOverlays } from '../engine/overlays.js';
 import { buildPart } from '../models/loader.js';
+import * as THREE from 'three';
 
 const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -57,10 +58,22 @@ export function createExplorer(root, opts) {
           <button type="button" aria-pressed="false" data-t="labels">Labels</button>
           <button type="button" aria-pressed="false" data-t="dims">Measure</button>
           ${(opts.extra || []).map((x, i) => `<button type="button" aria-pressed="false" data-x="${i}">${x.label}</button>`).join('')}
+          <button type="button" aria-pressed="false" data-section-toggle>Section</button>
+          ${opts.build ? '<button type="button" aria-pressed="false" data-build-toggle>Build it</button>' : ''}
         </div>
+        <div class="toolbar subbar" data-section hidden>
+          <label class="small">Cut along <select data-axis aria-label="Section axis"><option value="z">front to back</option><option value="x">left to right</option><option value="y">top to bottom</option></select></label>
+          <label class="slider">Position <input type="range" min="0" max="100" value="50" data-cut aria-label="Section position"></label>
+        </div>
+        <div class="toolbar subbar" data-buildbar hidden>
+          <button type="button" data-bprev aria-label="Previous build step">←</button>
+          <button type="button" data-bnext class="primary" aria-label="Next build step">Next part →</button>
+          <span class="small" data-bcap aria-live="polite"></span>
+        </div>
+        <div data-panel></div>
         <div class="toolbar groups" role="group" aria-label="Show or hide groups">
           <span class="muted small">Show:</span>
-          ${groups.map(([g, l]) => `<button type="button" class="chip" aria-pressed="true" data-g="${g}">${l}</button>`).join('')}
+          ${groups.filter(([g]) => !(opts.noChip || []).includes(g)).map(([g, l]) => `<button type="button" class="chip" aria-pressed="${(opts.hiddenGroups || []).includes(g) ? 'false' : 'true'}" data-g="${g}">${l}</button>`).join('')}
         </div>
       </div>
       <aside class="side" data-side>
@@ -80,6 +93,7 @@ export function createExplorer(root, opts) {
 
   function showDetail(id) {
     const m = meshes.find((x) => x.id === id);
+    opts.onSelect?.(id);
     if (m && matchMedia('(max-width: 960px)').matches) setSheet(true);
     detail.innerHTML = m ? detailHtml(m) : `<p class="muted">${opts.intro || 'Select a part in the model or the list.'}</p>`;
     list.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
@@ -146,11 +160,62 @@ export function createExplorer(root, opts) {
     const ex = $('[data-explode]'), out = $('[data-explode-out]');
     ex.addEventListener('input', () => { ia.setExplode(ex.value / 100); out.textContent = `${ex.value}%`; });
     ex.addEventListener('change', () => { if (!ia.selected) v.fit(1 + 0.8 * (ex.value / 100)); });
+    const hideDefaults = () => (opts.hiddenGroups || []).forEach((g) => ia.setGroupVisible(g, false));
+    hideDefaults();
     $('[data-reset]').addEventListener('click', () => {
       ia.resetAll(); ex.value = 0; out.textContent = '0%';
-      root.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', 'true'));
+      root.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', String(!(opts.hiddenGroups || []).includes(b.dataset.g))));
+      hideDefaults();
+      if (building) toggleBuild(false);
+      if (cutOn) toggleCut(false);
+      opts.onReset?.(ia);
       v.preset('3D');
     });
+
+    // Section cut
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+    const box = new THREE.Box3();
+    let cutOn = false;
+    const placeCut = () => {
+      box.setFromObject(v.content);
+      const ax = $('[data-axis]').value, t = $('[data-cut]').value / 100;
+      const lo = box.min[ax], hi = box.max[ax], at = lo + (hi - lo) * t;
+      plane.normal.set(ax === 'x' ? -1 : 0, ax === 'y' ? -1 : 0, ax === 'z' ? -1 : 0);
+      plane.constant = at;
+    };
+    const toggleCut = (on) => {
+      cutOn = on;
+      $('[data-section-toggle]').setAttribute('aria-pressed', String(on));
+      $('[data-section]').hidden = !on;
+      if (on) placeCut();
+      ia.setClip(on ? plane : null);
+    };
+    $('[data-section-toggle]').addEventListener('click', () => toggleCut(!cutOn));
+    $('[data-cut]').addEventListener('input', placeCut);
+    $('[data-axis]').addEventListener('input', placeCut);
+
+    // Build mode: parts arrive one at a time in assembly order
+    let building = false, step = 0;
+    const order = (opts.build || []).filter((id) => ia.parts.has(id));
+    const showStep = () => {
+      ia.setBuild(order, step);
+      const m = meshes.find((x) => x.id === order[step]);
+      $('[data-bcap]').innerHTML = `<b>Step ${step + 1} of ${order.length}:</b> ${esc(m.name)} → ${esc(m.mountsTo)}`;
+      $('[data-bprev]').disabled = step === 0;
+      $('[data-bnext]').disabled = step === order.length - 1;
+    };
+    const toggleBuild = (on) => {
+      building = on;
+      const b = $('[data-build-toggle]');
+      if (b) b.setAttribute('aria-pressed', String(on));
+      $('[data-buildbar]').hidden = !on;
+      if (on) { ex.value = 0; out.textContent = '0%'; ia.setExplode(0); step = 0; showStep(); }
+      else { ia.setBuild(null); hideDefaults(); opts.onReset?.(ia); root.querySelectorAll('[data-g]').forEach((g) => { if (g.getAttribute('aria-pressed') === 'false') ia.setGroupVisible(g.dataset.g, false); }); }
+    };
+    $('[data-build-toggle]')?.addEventListener('click', () => toggleBuild(!building));
+    $('[data-bnext]').addEventListener('click', () => { step = Math.min(order.length - 1, step + 1); showStep(); });
+    $('[data-bprev]').addEventListener('click', () => { step = Math.max(0, step - 1); showStep(); });
+    opts.ready?.(ia, $('[data-panel]'), v);
     const toggles = { xray: ia.setXray, edges: ia.setEdges, labels: ov.setLabels, dims: ov.setDims };
     root.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
       const on = b.getAttribute('aria-pressed') !== 'true';

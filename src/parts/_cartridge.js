@@ -24,6 +24,7 @@ export const MODULES = [
   ['COM-01', 'Communications', 0x2a9d5c],
   ['FLT-01', 'Flotation', 0xf2a516],
 ];
+export const FIFTH = ['LGT-01', 'Light and warmth', 0xd9dde1]; // optional fifth module
 
 const pouchMats = new Map();
 

@@ -215,3 +215,45 @@ test('dark theme: dock and parts render', async ({ page }) => {
   await page.screenshot({ path: 'shots/dark-parts.png' });
   expect(errors).toEqual([]);
 });
+test('dock: mechanisms, optional parts, section cut and build mode', async ({ page }) => {
+  test.setTimeout(180000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#dock');
+  await expect(page.locator('#view-dock .mech')).toBeVisible();
+  await page.locator('#view-dock [data-g="optional"]').click();
+  await page.getByLabel('Arms: closed to open').fill('100');
+  await page.getByLabel('Lift height in millimetres').fill('180');
+  await page.getByRole('button', { name: 'Turn carousel forward one slot' }).click();
+  await expect(page.locator('[data-slot-out]')).toHaveText('Slot 1 under lift');
+  await page.waitForTimeout(2000);
+  await page.locator('#view-dock canvas').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'shots/dock-mechanisms.png' });
+  await page.getByRole('button', { name: 'Section' }).click();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'shots/dock-section.png' });
+  await page.getByRole('button', { name: 'Section' }).click();
+  await page.getByRole('button', { name: 'Build it' }).click();
+  await expect(page.locator('[data-bcap]')).toContainText('Step 1 of');
+  for (let i = 0; i < 14; i++) await page.getByRole('button', { name: 'Next build step' }).click();
+  await expect(page.locator('[data-bcap]')).toContainText('Step 15 of');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'shots/dock-build.png' });
+  await page.getByRole('button', { name: 'Reset all' }).click();
+  expect(errors).toEqual([]);
+});
+
+test('cartridge: payload picker swaps the contents', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#cartridge');
+  await page.getByRole('button', { name: /Flotation/ }).first().click();
+  await expect(page.locator('#view-cartridge [data-pick="3"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel('Explode amount').fill('100');
+  await page.getByLabel('Explode amount').dispatchEvent('change');
+  await page.waitForTimeout(2000);
+  await page.locator('#view-cartridge canvas').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'shots/cartridge-flotation.png' });
+  expect(errors).toEqual([]);
+});

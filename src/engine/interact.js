@@ -23,18 +23,19 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
     line.visible = false;
     line.frustumCulled = false;
     v.scene.add(line);
-    parts.set(d.id, { ...d, home: d.object.position.clone(), vec: new THREE.Vector3(...d.explode), drag: new THREE.Vector3(), snap: null, pulse: 0, line, see: false });
+    parts.set(d.id, { ...d, home: d.object.position.clone(), vec: new THREE.Vector3(...d.explode), drag: new THREE.Vector3(), offset: new THREE.Vector3(), snap: null, pulse: 0, line, see: false, intro: 0 });
   }
 
-  let explode = 0, explodeTarget = 0, selected = null, hovered = null, xray = false, edges = false;
+  let explode = 0, explodeTarget = 0, selected = null, hovered = null, xray = false, edges = false, clip = null;
   const snapDist = v.size * 0.1;
 
   // Material variants are cached per base material so shared materials are never mutated.
   const variants = new Map();
   function variant(base, kind) {
-    const key = base.uuid + kind;
+    const key = base.uuid + kind + (clip ? 'c' : '');
     if (!variants.has(key)) {
       const m = base.clone();
+      if (clip) m.clippingPlanes = [clip];
       if (kind === 'ghost' || kind === 'xray') Object.assign(m, { transparent: true, opacity: kind === 'ghost' ? 0.08 : 0.22, depthWrite: false });
       if (kind === 'glow' || kind === 'hover') { m.emissive = ACCENT.clone(); m.emissiveIntensity = kind === 'glow' ? 0.4 : 0.18; }
       variants.set(key, m);
@@ -46,7 +47,7 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
       const kind = selected ? (p.id === selected ? 'glow' : 'ghost') : p.id === hovered ? 'hover' : xray || p.see ? 'xray' : null;
       p.object.traverse((o) => {
         if (!o.isMesh || !o.userData.base) return;
-        o.material = kind ? variant(o.userData.base, kind) : o.userData.base;
+        o.material = kind || clip ? variant(o.userData.base, kind || 'base') : o.userData.base;
         o.castShadow = !kind || kind === 'glow' || kind === 'hover';
       });
     }
@@ -148,7 +149,8 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
         p.drag.copy(p.snap.from).multiplyScalar(1 - ease(p.snap.t));
         if (p.snap.t >= 1) { p.snap = null; p.drag.set(0, 0, 0); p.pulse = reducedMotion() ? 0 : 1; }
       }
-      const seat = p.home.clone().addScaledVector(p.vec, e);
+      if (p.intro > 0) p.intro = reducedMotion() ? 0 : Math.max(0, p.intro - dt * 1.3);
+      const seat = p.home.clone().add(p.offset).addScaledVector(p.vec, e + 1.2 * ease(p.intro));
       p.object.position.copy(seat).add(p.drag);
       if (p.pulse > 0) {
         p.pulse = Math.max(0, p.pulse - dt * 5);
@@ -201,5 +203,17 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
       select(null, { focus: false });
     },
     get edges() { return edges; },
+    refresh: paint,
+    /** Cross-section: a THREE.Plane (keeps the side its normal points to), or null to turn it off. */
+    setClip(plane) { clip = plane; v.renderer.localClippingEnabled = !!plane; edgeMat.clippingPlanes = plane ? [plane] : null; paint(); },
+    /** Build mode: show order[0..step]; the newest part flies in along its explode vector. */
+    setBuild(order, step) {
+      for (const p of parts.values()) {
+        const i = order ? order.indexOf(p.id) : 0;
+        p.object.visible = !order || (i >= 0 && i <= step);
+        if (order && i === step) p.intro = 1;
+      }
+      select(null, { focus: false });
+    },
   };
 }

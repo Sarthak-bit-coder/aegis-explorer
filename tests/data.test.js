@@ -48,3 +48,6 @@ test('nothing exceeds the 400 mm bed warning; packing keeps parts on the bed', (
 test('every mesh has a procedural model in src/parts/<id>.js', () => {
   for (const m of meshes) assert.ok(existsSync(new URL(`../src/parts/${m.id}.js`, import.meta.url)), m.id);
 });
+test('every buy line links to at least one 3D part', () => {
+  for (const b of buy) assert.ok(b.meshIds.length > 0, b.id);
+});

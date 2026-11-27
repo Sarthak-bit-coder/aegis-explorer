@@ -741,6 +741,290 @@
         200,
         0
       ]
+    },
+    {
+      "id": "bench-filament",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Filament spools",
+      "does": "Four 1 kg PLA spools (white) and two 1 kg PETG spools (black) for every printed part.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        120,
+        0
+      ]
+    },
+    {
+      "id": "bench-calipers",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Digital calipers, 150 mm",
+      "does": "Measure printed parts and the real drone before the CAD is final.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-solder",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Solder, flux and heat-shrink",
+      "does": "For the cartridge wiring, pogo pads and the dock harness.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-scale",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Digital scale, 0.1 g",
+      "does": "Weigh each loaded cartridge against the 250 g target and the 385 g limit (unverified).",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-spare-esp32",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Spare ESP32 boards",
+      "does": "Two spares in case a cartridge board is damaged.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-spare-servos",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Spare micro servos",
+      "does": "Four spare MG90S latch servos.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-m3-kit",
+      "scene": "dock",
+      "group": "bench",
+      "name": "M3 screw and nut kit",
+      "does": "Every M3 screw, nut and washer in the dock and cartridges comes from this kit.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-inserts",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Brass heat-set inserts",
+      "does": "Pressed into the printed housings so screws can be undone many times.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-springs",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Compression spring assortment",
+      "does": "Springs for the mount catch and the pogo contacts.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-breadboard",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Breadboard and jumper wires",
+      "does": "For testing circuits on the bench before soldering the harness.",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "bench-x10-tag",
+      "scene": "dock",
+      "group": "bench",
+      "name": "Real Skydio X10 fit check",
+      "does": "Placeholder tag for the fit check on a real Skydio X10, which needs an agency loan (optional, after CAD).",
+      "goesIn": "Workbench",
+      "mountsTo": "Bench (not part of the dock)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "opt-mgn12",
+      "scene": "dock",
+      "group": "optional",
+      "name": "MGN12 linear rail (optional)",
+      "does": "Optional upgrade: a linear rail and carriage that could replace the smooth rods for a stiffer lift.",
+      "goesIn": "Lift",
+      "mountsTo": "Beside the lift tower",
+      "explode": [
+        0,
+        0,
+        340
+      ],
+      "optional": true
+    },
+    {
+      "id": "opt-display",
+      "scene": "dock",
+      "group": "optional",
+      "name": "Status display (optional)",
+      "does": "Optional 3.5 to 7 inch screen on the deck edge showing the dock state and which module is aboard.",
+      "goesIn": "Dock",
+      "mountsTo": "Landing deck, front edge",
+      "explode": [
+        0,
+        120,
+        260
+      ],
+      "optional": true
+    },
+    {
+      "id": "opt-acrylic",
+      "scene": "dock",
+      "group": "optional",
+      "name": "Clear acrylic panels (optional)",
+      "does": "Optional side panels that keep hands and dust out of the lift and carousel.",
+      "goesIn": "Dock frame",
+      "mountsTo": "Deck posts",
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "optional": true
+    },
+    {
+      "id": "fifth-module",
+      "scene": "dock",
+      "group": "optional",
+      "name": "Fifth module: light and warmth (optional)",
+      "does": "Optional fifth cartridge in carousel slot 4 with a light and a foil warming blanket.",
+      "goesIn": "Carousel slot cups",
+      "mountsTo": "Slot 4 cup",
+      "explode": [
+        -220,
+        200,
+        0
+      ],
+      "optional": true
+    },
+    {
+      "id": "payload-tourniquet",
+      "scene": "cartridge",
+      "group": "contents",
+      "name": "Training tourniquet (bleed control)",
+      "does": "Bleed-control module contents: a training tourniquet. Bench training item only.",
+      "goesIn": "Payload pouch",
+      "mountsTo": "Inside the pouch",
+      "explode": [
+        0,
+        -170,
+        110
+      ]
+    },
+    {
+      "id": "payload-naloxone",
+      "scene": "cartridge",
+      "group": "contents",
+      "name": "Dummy naloxone spray (overdose response)",
+      "does": "Overdose-response module contents: a printed dummy nasal spray. No real medicine on the bench.",
+      "goesIn": "Payload pouch",
+      "mountsTo": "Inside the pouch",
+      "explode": [
+        0,
+        -170,
+        110
+      ]
+    },
+    {
+      "id": "payload-phone",
+      "scene": "cartridge",
+      "group": "contents",
+      "name": "Old phone or toy radio (communications)",
+      "does": "Communications module contents: a phone or radio so a stranded person can talk to responders.",
+      "goesIn": "Payload pouch",
+      "mountsTo": "Inside the pouch",
+      "explode": [
+        0,
+        -170,
+        110
+      ]
+    },
+    {
+      "id": "payload-flotation",
+      "scene": "cartridge",
+      "group": "contents",
+      "name": "Flotation dummy (flotation)",
+      "does": "Flotation module contents: a weighted printed dummy. The real one may exceed the 385 g limit (unverified).",
+      "goesIn": "Payload pouch",
+      "mountsTo": "Inside the pouch",
+      "explode": [
+        0,
+        -170,
+        110
+      ]
+    },
+    {
+      "id": "payload-light",
+      "scene": "cartridge",
+      "group": "contents",
+      "name": "Light and warmth kit (fifth module)",
+      "does": "Optional fifth module contents: a small light and a foil warming blanket.",
+      "goesIn": "Payload pouch",
+      "mountsTo": "Inside the pouch",
+      "explode": [
+        0,
+        -170,
+        110
+      ]
     }
   ],
   "buy": [
@@ -954,7 +1238,9 @@
       "tier": "Optional",
       "buyWhen": "After CAD",
       "notes": "Upgrade path for the lift guides",
-      "meshIds": []
+      "meshIds": [
+        "opt-mgn12"
+      ]
     },
     {
       "id": "pi4",
@@ -1008,7 +1294,9 @@
       "tier": "Optional",
       "buyWhen": "After CAD",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "opt-display"
+      ]
     },
     {
       "id": "psu",
@@ -1049,7 +1337,8 @@
       "buyWhen": "Week 1",
       "notes": "",
       "meshIds": [
-        "wiring"
+        "wiring",
+        "bench-breadboard"
       ]
     },
     {
@@ -1078,7 +1367,9 @@
       "tier": "Must-have",
       "buyWhen": "Week 1",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-m3-kit"
+      ]
     },
     {
       "id": "inserts",
@@ -1090,7 +1381,9 @@
       "tier": "Must-have",
       "buyWhen": "Week 1",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-inserts"
+      ]
     },
     {
       "id": "springs",
@@ -1103,7 +1396,8 @@
       "buyWhen": "Week 1",
       "notes": "",
       "meshIds": [
-        "cart-catch"
+        "cart-catch",
+        "bench-springs"
       ]
     },
     {
@@ -1116,7 +1410,9 @@
       "tier": "Optional",
       "buyWhen": "After CAD",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "opt-acrylic"
+      ]
     },
     {
       "id": "pla",
@@ -1128,7 +1424,9 @@
       "tier": "Must-have",
       "buyWhen": "Week 1",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-filament"
+      ]
     },
     {
       "id": "petg",
@@ -1140,7 +1438,9 @@
       "tier": "Must-have",
       "buyWhen": "Week 1",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-filament"
+      ]
     },
     {
       "id": "mock-plate",
@@ -1167,6 +1467,7 @@
       "buyWhen": "Week 2",
       "notes": "",
       "meshIds": [
+        "payload-tourniquet",
         "pouch"
       ]
     },
@@ -1181,7 +1482,7 @@
       "buyWhen": "Week 2",
       "notes": "",
       "meshIds": [
-        "pouch"
+        "payload-naloxone"
       ]
     },
     {
@@ -1195,7 +1496,7 @@
       "buyWhen": "Week 2",
       "notes": "",
       "meshIds": [
-        "pouch"
+        "payload-phone"
       ]
     },
     {
@@ -1209,7 +1510,7 @@
       "buyWhen": "After CAD",
       "notes": "May exceed the 385 g limit (unverified)",
       "meshIds": [
-        "pouch"
+        "payload-flotation"
       ]
     },
     {
@@ -1222,7 +1523,9 @@
       "tier": "Must-have",
       "buyWhen": "Week 1",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-calipers"
+      ]
     },
     {
       "id": "solder",
@@ -1234,7 +1537,9 @@
       "tier": "Must-have",
       "buyWhen": "Week 1",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-solder"
+      ]
     },
     {
       "id": "scale",
@@ -1246,7 +1551,9 @@
       "tier": "Optional",
       "buyWhen": "Week 2",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-scale"
+      ]
     },
     {
       "id": "spare-esp32",
@@ -1258,7 +1565,9 @@
       "tier": "Optional",
       "buyWhen": "Week 2",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-spare-esp32"
+      ]
     },
     {
       "id": "spare-servos",
@@ -1270,7 +1579,9 @@
       "tier": "Optional",
       "buyWhen": "Week 2",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-spare-servos"
+      ]
     },
     {
       "id": "fifth-module",
@@ -1282,7 +1593,10 @@
       "tier": "Optional",
       "buyWhen": "After CAD",
       "notes": "Light and warmth module",
-      "meshIds": []
+      "meshIds": [
+        "fifth-module",
+        "payload-light"
+      ]
     },
     {
       "id": "x10-fit",
@@ -1294,7 +1608,9 @@
       "tier": "Optional",
       "buyWhen": "After CAD",
       "notes": "",
-      "meshIds": []
+      "meshIds": [
+        "bench-x10-tag"
+      ]
     }
   ]
 }
