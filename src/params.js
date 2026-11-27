@@ -19,6 +19,8 @@ export const P = {
     cradle: [110, 70, 40],
     lipo: [30, 25, 5],
   },
+  // Placement of parts the brief did not dimension (placeholders, kept here so every number lives in one file).
+  layout: { liftTowerX: 110, armPivotOffset: 38, releasePin: [-95, 40], nfcMountX: -62, tray: { x: 205, w: 90, l: 220 } },
   bed: { name: 'Anycubic Kobra 3 Max', x: 420, y: 420, z: 500, warnOver: 400 },
   // Team estimate for supports, failed and test prints. Fitted so totals match the team budget; not measured.
   wasteFactor: { PLA: 1.5695, PETG: 1.7808 },

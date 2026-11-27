@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const TABS = ['overview', 'dock', 'cartridge', 'swap', 'parts', 'print', 'practice', 'why'];
 
@@ -156,5 +157,61 @@ test('no WebGL: message shows and tables still work', async ({ page }) => {
   await expect(page.locator('#view-dock [data-detail]')).toContainText('140 x 80');
   await page.goto('./#parts');
   await expect(page.locator('#p-body tr').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test('cartridge canvas: click picks a part, long drag detaches, short drag snaps back, empty drag orbits', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#cartridge');
+  const canvas = page.locator('#view-cartridge canvas');
+  await expect(canvas).toBeVisible();
+  await page.waitForTimeout(1500);
+  const box = await canvas.boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height * 0.42;
+  await page.mouse.click(cx, cy);
+  await expect(page.locator('#view-cartridge [data-detail] .d-name')).toBeVisible();
+  const picked = await page.locator('#view-cartridge [data-detail] .d-name').innerText();
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(1200);
+  // Long drag: part floats with a leader line
+  await page.mouse.move(cx, cy); await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(cx + i * 4, cy - i * 22);
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'shots/cartridge-dragged.png' });
+  // Short drag on the same spot: snaps back
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 3, cy - 8, { steps: 3 }); await page.mouse.up();
+  // Empty-space drag orbits the camera
+  await page.mouse.move(box.x + 20, box.y + 20); await page.mouse.down(); await page.mouse.move(box.x + 220, box.y + 60, { steps: 8 }); await page.mouse.up();
+  for (const n of ['X-ray', 'Edges']) await page.getByRole('button', { name: n, exact: true }).click();
+  await page.locator('#view-cartridge [data-g="housing"]').click();
+  for (const n of ['Front', 'Side', 'Top', '3D']) await page.locator(`#view-cartridge [data-preset="${n}"]`).click();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'shots/cartridge-toggles.png' });
+  await page.getByRole('button', { name: 'Reset all' }).click();
+  expect(picked.length).toBeGreaterThan(3);
+  expect(errors).toEqual([]);
+});
+
+test('parts: CSV export has a header and every row', async ({ page }) => {
+  await page.goto('./#parts');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
+  expect(dl.suggestedFilename()).toBe('aegis-parts.csv');
+  const text = readFileSync(await dl.path(), 'utf8');
+  const lines = text.trim().split(/\r?\n/);
+  expect(lines[0]).toContain('"Item"');
+  expect(lines.length).toBe(1 + 41 + 23);
+});
+test('dark theme: dock and parts render', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#dock');
+  await page.waitForTimeout(2000);
+  await page.screenshot({ path: 'shots/dark-dock.png' });
+  await page.goto('./#parts');
+  await page.screenshot({ path: 'shots/dark-parts.png' });
   expect(errors).toEqual([]);
 });

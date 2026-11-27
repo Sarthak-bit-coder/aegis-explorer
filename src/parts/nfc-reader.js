@@ -4,7 +4,7 @@ import { layout } from './_dock.js';
 // PN532 reader board facing the lift path, so it reads each cartridge's tag as it rises.
 export function build(P) {
   const L = layout(P);
-  const g = part([-56.5, L.deckBottom - 50, 0]);
+  const g = part([P.layout.nfcMountX + 5.5, L.deckBottom - 50, 0]);
   add(g, rbox(1.6, 40, 43, 0.5), M.petgRed);
   const loop = [[1, -15, -16], [1, -15, 16], [1, 15, 16], [1, 15, -16], [1, -15, -16]];
   add(g, tube(loop, 0.5, 40), M.copper);

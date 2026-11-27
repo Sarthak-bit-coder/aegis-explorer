@@ -3,7 +3,7 @@ import { layout } from './_dock.js';
 
 export const armPivot = (P, side) => {
   const L = layout(P);
-  return [side * (P.arms.mockPlate / 2 + 38), L.dronePlateY - 2, -P.arms.length / 2];
+  return [side * (P.arms.mockPlate / 2 + P.layout.armPivotOffset), L.dronePlateY - 2, -P.arms.length / 2];
 };
 
 // Two MG996R servos on printed towers at the deck's back corners; their horns are the arm pivots.

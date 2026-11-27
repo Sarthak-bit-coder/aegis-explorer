@@ -14,7 +14,7 @@ export function layout(P) {
   const dronePlateY = adapterBottom + P.adapter.t; // underside of the drone mock plate
   const carouselX = -P.carousel.centerOffset;
   const discTop = slotY - 6;                 // cup ledge is 6 mm tall
-  const towerX = 110;                        // lift screw and rods: outside the carousel disc (placeholder)
+  const towerX = P.layout.liftTowerX;        // lift screw and rods sit outside the carousel disc
   const slot = (i, turn = 0) => {
     const a = (i * 2 * Math.PI) / P.carousel.slots + turn;
     return { x: carouselX + P.carousel.slotRadius * Math.cos(a), z: P.carousel.slotRadius * Math.sin(a), rotY: -a };

@@ -1,7 +1,8 @@
 import { part, add, rbox, screw, finish, M } from './_kit.js';
 import { layout } from './_dock.js';
 
-export const PIN_SPOT = [-95, 40]; // x, z beside the swap opening, in line with the cartridge's catch
+import { P as PARAMS } from '../params.js';
+export const PIN_SPOT = PARAMS.layout.releasePin; // x, z beside the swap opening, in line with the cartridge's catch
 
 // Printed post on the funnel that holds the release servo level with the mount catch.
 export function build(P) {
