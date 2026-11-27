@@ -167,6 +167,36 @@ tfoot td { font-weight: 600; background: var(--surface); }
 .steps button[aria-current=true] { background: var(--surface); border-color: var(--line); font-weight: 600; }
 .steps button[aria-current=true] b { background: var(--accent); color: #fff; }
 
+/* Overview */
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+a.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+a.btn:hover { border-color: var(--muted); }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 40px); align-items: center; }
+.hero h1 { font-size: clamp(30px, 3.6vw, 46px); }
+.eyebrow { font-size: 13px; font-weight: 600; color: var(--accent-ink); letter-spacing: .02em; text-transform: uppercase; }
+.hero-stage { height: min(72vh, 640px); }
+.section-title { margin-top: 40px; }
+.cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.feature { padding: 20px; }
+.feature p { margin: 0; color: var(--muted); }
+.num-badge { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+
+/* Why */
+.why { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
+.why-item { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.why-item h2 { font-size: 20px; }
+.why-item p { margin: 0; max-width: 68ch; }
+.limits { border-left: 4px solid var(--accent); position: sticky; top: 72px; }
+.limits h2 { font-size: 20px; }
+.limits ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
+@media (max-width: 960px) {
+  .hero, .why { grid-template-columns: minmax(0, 1fr); }
+  .hero-stage { height: 56vh; }
+  .cards3 { grid-template-columns: minmax(0, 1fr); }
+  .limits { position: static; }
+}
+
 /* Practice run */
 .notice { border-left: 4px solid var(--accent); background: var(--surface); padding: 10px 14px; border-radius: 0 8px 8px 0; max-width: 72ch; }
 .app { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }

@@ -5,21 +5,19 @@ import * as cartridge from './views/cartridge.js';
 import * as dock from './views/dock.js';
 import * as swap from './views/swap.js';
 import * as practice from './views/practice.js';
-
-const placeholder = (title, text) => ({
-  mount(el) { el.innerHTML = `<h1>${title}</h1><p class="lead">${text}</p>`; },
-});
+import * as overview from './views/overview.js';
+import * as why from './views/why.js';
 
 // Order = tab order. Each view: mount(el, arg) once, then optional show(arg) / hide().
 const VIEWS = [
-  ['overview', 'Overview', placeholder('Aegis', 'Overview comes in step 7.')],
+  ['overview', 'Overview', overview],
   ['dock', 'Dock', dock],
   ['cartridge', 'Cartridge', cartridge],
   ['swap', 'Swap', swap],
   ['parts', 'Parts', parts],
   ['print', 'Print', print],
   ['practice', 'Practice run', practice],
-  ['why', 'Why Aegis', placeholder('Why Aegis', 'Comes in step 7.')],
+  ['why', 'Why Aegis', why],
 ];
 
 const main = document.getElementById('main');
