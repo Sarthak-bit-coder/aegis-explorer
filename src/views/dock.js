@@ -69,13 +69,13 @@ function mechanisms(ia, el, v) {
 }
 
 /** Show the X10-class drone and its clamp bracket in place of the bench mock and adapter plate. */
-function swapDrone(root, ia, on) {
+function swapDrone(root, ia, on, pick = true) {
   ia.setGroupVisible('x10', on);
   for (const g of ['drone', 'adapter']) {
     ia.setGroupVisible(g, !on);
     root.querySelector(`[data-g="${g}"]`).setAttribute('aria-pressed', String(!on));
   }
-  if (on) ia.select('x10-bracket');
+  if (on && pick) ia.select('x10-bracket');
 }
 
 export function mount(root, arg) {
@@ -84,7 +84,7 @@ export function mount(root, arg) {
   ex = createExplorer(root, {
     scene: 'dock',
     title: 'Dock',
-    lead: 'The full bench dock with the drone mock landed, next to the workbench of tools and spares. Pull it apart, drag any part out, run the mechanisms, cut a section or build it part by part. Dimensions are placeholders until CAD.',
+    lead: 'The full bench dock with an X10-class drone (approximate shape, published size) and its clamp bracket landed, next to the workbench of tools and spares. Pull it apart, drag any part out, run the mechanisms, cut a section or build it part by part. Dimensions are placeholders until CAD.',
     intro: 'Select a part to see what it does, where it goes and what it costs. Turn on Optional to see the optional parts.',
     viewer: { size: 700, target: [80, 240, 0], floorY: 0 },
     groups: [['frame', 'Frame'], ['carousel', 'Carousel'], ['lift', 'Lift'], ['arms', 'Arms'], ['sensors', 'Sensors'], ['electronics', 'Electronics'],
@@ -101,8 +101,12 @@ export function mount(root, arg) {
       [[L.towerX + 60, L.slotY, 0], [L.towerX + 60, L.seatY, 0], `Lift travel ${P.lift.travel} mm`, [1, 0, 0]],
       [[L.carouselX - P.carousel.dia / 2, L.discTop + 4, -h - 30], [L.carouselX + P.carousel.dia / 2, L.discTop + 4, -h - 30], `Carousel ⌀${P.carousel.dia} mm`, [0, 0, 1]],
     ],
-    ready: (ia, el, v) => { resetMech = mechanisms(ia, el, v); },
-    onReset: () => { resetMech(); root.querySelector('[data-x="0"]').setAttribute('aria-pressed', 'false'); },
+    ready: (ia, el, v) => {
+      resetMech = mechanisms(ia, el, v);
+      root.querySelector('[data-x="0"]').setAttribute('aria-pressed', 'true'); // X10 + bracket shown by default
+      swapDrone(root, ia, true, false);
+    },
+    onReset: (ia) => { resetMech(); root.querySelector('[data-x="0"]').setAttribute('aria-pressed', 'true'); swapDrone(root, ia, true, false); },
   });
   ex.ready.then(() => arg && ex.select(arg));
 }

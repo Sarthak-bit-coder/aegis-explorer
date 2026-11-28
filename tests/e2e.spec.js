@@ -284,7 +284,8 @@ test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#dock');
-  await page.getByRole('button', { name: 'X10 drone + bracket' }).click();
+  await expect(page.getByRole('button', { name: 'X10 drone + bracket' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('./#dock/x10-bracket');
   await expect(page.locator('#view-dock [data-detail]')).toContainText('clamp');
   await page.waitForTimeout(2200);
   await page.locator('#view-dock canvas').scrollIntoViewIfNeeded();
