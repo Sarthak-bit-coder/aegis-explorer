@@ -163,7 +163,7 @@ tfoot td { font-weight: 600; background: var(--surface); }
 .mech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 20px; align-items: center; }
 .mech-grid label { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; font-weight: 500; }
 .mech-grid input[type=range] { accent-color: var(--accent); width: 100%; }
-.mech-grid .row span:first-child { width: 110px; font-weight: 500; }
+.mech-grid .row > span:first-child { width: 110px; font-weight: 500; }
 
 /* Wiring */
 .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 4px; }
@@ -274,3 +274,11 @@ mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: in
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Drone tab */
+.mech-grid.one { grid-template-columns: 1fr; }
+.mech-grid.one .row { flex-wrap: wrap; }
+.meter { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin: 10px 0 6px; }
+.meter span { display: block; height: 100%; background: var(--muted); }
+.meter span.over { background: var(--accent); opacity: 1; }
+.warn { color: var(--accent-ink); }

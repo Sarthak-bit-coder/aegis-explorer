@@ -3,6 +3,7 @@ import * as parts from './views/parts.js';
 import * as print from './views/print.js';
 import * as cartridge from './views/cartridge.js';
 import * as dock from './views/dock.js';
+import * as drone from './views/drone.js';
 import * as swap from './views/swap.js';
 import * as practice from './views/practice.js';
 import * as overview from './views/overview.js';
@@ -13,6 +14,7 @@ import * as wiring from './views/wiring.js';
 const VIEWS = [
   ['overview', 'Overview', overview],
   ['dock', 'Dock', dock],
+  ['drone', 'Drone', drone],
   ['cartridge', 'Cartridge', cartridge],
   ['swap', 'Swap', swap],
   ['parts', 'Parts', parts],

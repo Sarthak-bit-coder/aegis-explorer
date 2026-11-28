@@ -294,4 +294,25 @@ test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
   await page.waitForTimeout(2000);
   await page.screenshot({ path: 'shots/x10-dock.png' });
   expect(errors).toEqual([]);
+});test('drone: bracket options, module latch and weight check', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#drone');
+  const view = page.locator('#view-drone');
+  await expect(view.locator('[data-weight]')).toContainText('max takeoff');
+  await page.waitForTimeout(1500);
+  await view.locator('canvas').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'shots/drone.png' });
+  await view.getByRole('button', { name: 'Accessory mount (guessed)' }).click();
+  await view.getByRole('button', { name: 'Flotation' }).click();
+  await view.getByRole('button', { name: 'Release module' }).click();
+  await expect(view.locator('[data-weight]')).toContainText('0 g');
+  await view.getByRole('button', { name: 'Fold arms' }).click();
+  await page.waitForTimeout(2000);
+  await view.locator('canvas').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'shots/drone-folded.png' });
+  await page.goto('./#drone/drone-mount');
+  await expect(view.locator('[data-detail]')).toContainText('Guessed');
+  expect(errors).toEqual([]);
 });
