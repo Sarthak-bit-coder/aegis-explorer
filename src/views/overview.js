@@ -14,7 +14,7 @@ export function mount(root) {
   root.innerHTML = `
     <div class="hero">
       <div class="hero-text">
-        <p class="eyebrow">Conrad Challenge entry · Aerospace &amp; Aviation · bench design</p>
+        <p class="eyebrow">Conrad Challenge entry, Aerospace and Aviation</p>
         <h1>A drone dock that swaps in the right emergency payload, and proves it is ready.</h1>
         <p class="lead">Aegis is a drone-as-first-responder dock. A police drone lands, and the dock swaps a small self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The cartridge's latch opens only after a signed one-time approval. Each drone model gets a cheap printed adapter plate; the cartridge and rail stay the same. The first target is a Skydio X10 placeholder (${P.drone.attachLimitG} g attachment limit, unverified).</p>
         <div class="row" style="margin-top:18px">
@@ -29,7 +29,7 @@ export function mount(root) {
       </div>
     </div>
     <h2 class="section-title">What makes it different</h2>
-    <div class="cards3">${CARDS.map(([h, p], i) => `<article class="card feature"><span class="num-badge">${i + 1}</span><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
+    <div class="cards3">${CARDS.map(([h, p]) => `<article class="card feature"><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
     <p class="small muted" style="margin-top:16px">Bench prototype: nothing has flown or been flight tested. Skydio figures are unverified and part prices are estimates. See <a href="#why">Why Aegis</a> for the limits.</p>`;
 
   if (!hasWebGL()) { root.querySelector('.nogl').hidden = false; return; }

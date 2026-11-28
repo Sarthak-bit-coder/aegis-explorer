@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import files from 'virtual:aegis-models';
 
-const builders = import.meta.glob('../parts/[!_]*.js', { eager: true });
+const builders = import.meta.glob('../parts/[!_]*.js'); // loaded on demand, one small chunk per part
 
 export const hasBuilder = (id) => !!builders[`../parts/${id}.js`];
 
@@ -22,9 +22,19 @@ async function load(file) {
   return new OBJLoader().loadAsync(url);
 }
 
+// Give the browser a turn about every 50 ms of building, so the page paints and stays responsive.
+let lastYield = 0;
+async function breathe() {
+  if (performance.now() - lastYield < 50) return;
+  await new Promise((r) => setTimeout(r));
+  lastYield = performance.now();
+}
+
 export async function buildPart(id, P) {
-  const mod = builders[`../parts/${id}.js`];
-  if (!mod) throw new Error(`No procedural model for part "${id}"`);
+  const load = builders[`../parts/${id}.js`];
+  if (!load) throw new Error(`No procedural model for part "${id}"`);
+  const mod = await load();
+  await breathe();
   const group = mod.build(P);
   const file = ['glb', 'stl', 'obj'].map((x) => `${id}.${x}`).find((f) => files.includes(f));
   if (!file) return group;

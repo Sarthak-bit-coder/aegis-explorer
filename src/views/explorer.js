@@ -155,6 +155,7 @@ export function createExplorer(root, opts) {
     })));
     const ia = createInteraction(v, defs, { onSelect: showDetail, draggable: opts.draggable !== false });
     api.ia = ia;
+    v.loaded();
     const ov = createOverlays(v, ia);
     for (const d of opts.dims || []) ov.addDim(...d);
     const ex = $('[data-explode]'), out = $('[data-explode-out]');

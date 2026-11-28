@@ -35,7 +35,13 @@ export const MODULES = [
   { id: 'FLT-01', type: 'FLT', grams: 350, expires: '2029-06', charge: 95, seated: true },
 ];
 
-/** Keyword scoring. Abstains with fewer than two matching facts or when the top two tie. */
+/**
+ * Keyword scoring. Abstains with fewer than two matching facts or when the top two tie.
+ * Slot for the team's generative AI: replace this function with a model call that returns the same shape,
+ * { abstain, reason } or { abstain: false, type: 'BLD'|'NAL'|'COM'|'FLT', evidence: [phrases from the call] }.
+ * Keep the abstain rule, and keep the module checks and the signed approval in plain code. The model only advises.
+ * A model API key must live on a small server, never in this static site or this repo.
+ */
 export function recommend(text) {
   const low = text.toLowerCase();
   const scores = Object.entries(KEYWORDS)

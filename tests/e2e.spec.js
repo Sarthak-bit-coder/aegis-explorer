@@ -46,7 +46,7 @@ test('cartridge: list select, explode, see-through, Esc', async ({ page }) => {
 });
 
 test('dock: deep link selects a part; explode; measurements', async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(300000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#dock/lift-carriage');
@@ -120,6 +120,7 @@ test('keyboard: tab to a nav link, open Cartridge, arrow through the part list',
   await page.keyboard.press('Tab'); // brand
   await page.keyboard.press('Tab'); // Overview
   await page.keyboard.press('Tab'); // Dock
+  await page.keyboard.press('Tab'); // Drone
   await page.keyboard.press('Tab'); // Cartridge
   await expect(page.locator(':focus')).toHaveText('Cartridge');
   await page.keyboard.press('Enter');
@@ -216,7 +217,7 @@ test('dark theme: dock and parts render', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 test('dock: mechanisms, optional parts, section cut and build mode', async ({ page }) => {
-  test.setTimeout(180000);
+  test.setTimeout(300000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#dock');

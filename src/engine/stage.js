@@ -45,7 +45,8 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  // Reflections are built after the page has painted: this step is slow on weak GPUs.
+  setTimeout(() => { scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose(); });
   scene.environmentIntensity = 0.75;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 1, 6000);
@@ -136,6 +137,7 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   }
   function frame(t) {
     if (!running) return;
+    if (host.classList.contains('loading')) { requestAnimationFrame(frame); return; } // no drawing while parts build
     const dt = Math.min((t - (last || t)) / 1000, 0.05);
     last = t;
     if (goal) {
@@ -159,7 +161,9 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   }
   new ResizeObserver(resize).observe(host);
 
+  host.classList.add('loading'); // CSS shows a note until the parts are built
   return {
+    loaded: () => host.classList.remove('loading'),
     THREE, renderer, scene, camera, controls, content, canvas, size, home,
     preset, focus, glide, fit,
     onFrame: (f) => (ticks.add(f), () => ticks.delete(f)),

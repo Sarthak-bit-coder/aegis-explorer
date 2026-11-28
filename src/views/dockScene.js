@@ -9,7 +9,7 @@ import { buildArm, ARM_OPEN } from '../parts/centering-arms.js';
 import { buildCartridge, MODULES } from '../parts/_cartridge.js';
 import { PIN_TRAVEL } from '../parts/release-pin.js';
 
-const SKIP = new Set(['centering-arms', 'cartridge-unit', 'cartridge-spares']);
+const SKIP = new Set(['centering-arms', 'cartridge-unit', 'cartridge-spares', 'drone-mock', 'adapter-plate']); // the X10-class drone and its bracket stand in for the mock
 const LIFT = ['lift-carriage', 'load-cell', 'load-cell-mount'];
 const SPIN = new Set(['carousel-disc', 'slot-cups']);
 
@@ -53,5 +53,6 @@ export async function buildDockScene(v) {
     place(next, s.next, s);
   }
 
+  v.loaded();
   return { apply, L, liftMax: L.seatY - L.discTop, step: (2 * Math.PI) / P.carousel.slots, objs, used, next };
 }
