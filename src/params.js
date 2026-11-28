@@ -9,6 +9,9 @@ export const P = {
   arms: { length: 220, mockPlate: 300, servo: 'MG996R' },
   lift: {
     screwLength: 300, travel: 240, slotHeight: 110, seatHeight: 350, // heights above base top
+    // Team decision (2026-11-27): keep rod spacing 170 (rods either side of the screw, outside the 140 mm carriage).
+    // Carriage kept at 140 x 80 for now. Known clash: it is larger than the cup opening (132 x 72), so the CAD
+    // must either shrink it (about 120 x 60) or open the cup floor. Resolve in CAD.
     rodDia: 8, rodLength: 300, rodSpacing: 170, carriage: [140, 80],
   },
   carousel: { dia: 380, slots: 5, slotRadius: 130, cup: [140, 80], centerOffset: 130, bearing: 152.4 },
