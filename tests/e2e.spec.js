@@ -279,3 +279,18 @@ test('detail close-ups: dock electronics and cartridge interior', async ({ page 
   await page.locator('#view-cartridge canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/detail-cartridge.png' });
 });
+test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#dock');
+  await page.getByRole('button', { name: 'X10 drone + bracket' }).click();
+  await expect(page.locator('#view-dock [data-detail]')).toContainText('clamp');
+  await page.waitForTimeout(2200);
+  await page.locator('#view-dock canvas').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'shots/x10-bracket.png' });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(2000);
+  await page.screenshot({ path: 'shots/x10-dock.png' });
+  expect(errors).toEqual([]);
+});

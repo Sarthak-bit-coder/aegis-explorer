@@ -1039,6 +1039,35 @@
         -170,
         110
       ]
+    },
+    {
+      "id": "x10-approx",
+      "scene": "dock",
+      "group": "x10",
+      "name": "Skydio X10-class drone (approximate)",
+      "does": "Sized to Skydio's published envelope: 790 x 650 x 145 mm unfolded with propellers, 2.11 to 2.14 kg with battery, 2.49 kg maximum takeoff weight. The body shape is a generic stand-in, not Skydio's design, and the real attachment points are not modelled.",
+      "goesIn": "Dock (lands on the funnel)",
+      "mountsTo": "Landing funnel",
+      "explode": [
+        0,
+        640,
+        0
+      ]
+    },
+    {
+      "id": "x10-bracket",
+      "scene": "dock",
+      "group": "x10",
+      "name": "Custom X10 clamp bracket (proposed)",
+      "does": "Printed clamp that wraps the drone body with two padded bands, carries the standard Aegis rail under the belly, and adds leg extenders so the cartridge clears the deck. It does not use Skydio's own mounts. Mass budget: max takeoff 2.49 kg minus 2.14 kg leaves about 350 g for this bracket plus a loaded cartridge.",
+      "goesIn": "Drone",
+      "mountsTo": "Drone body (clamped)",
+      "explode": [
+        0,
+        480,
+        0
+      ],
+      "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
     }
   ],
   "buy": [
@@ -1624,7 +1653,8 @@
       "buyWhen": "After CAD",
       "notes": "",
       "meshIds": [
-        "bench-x10-tag"
+        "bench-x10-tag",
+        "x10-approx"
       ]
     }
   ]

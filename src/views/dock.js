@@ -9,7 +9,7 @@ let ex;
 
 const LABELS = new Set(['deck', 'funnel', 'centering-arms', 'lift-carriage', 'lead-screw', 'carousel-disc', 'slot-cups', 'release-pin',
   'nfc-reader', 'load-cell', 'controller', 'psu', 'drone-mock', 'adapter-plate', 'cartridge-unit', 'cartridge-spares',
-  'bench-filament', 'bench-m3-kit', 'bench-scale', 'opt-display', 'opt-mgn12']);
+  'bench-filament', 'bench-m3-kit', 'bench-scale', 'opt-display', 'opt-mgn12', 'x10-approx', 'x10-bracket']);
 
 const BUILD = ['base', 'corner-brackets', 'deck-posts', 'carousel-motor-bracket', 'carousel-motor', 'turntable-bearing', 'carousel-disc', 'slot-cups',
   'lift-motor-bracket', 'lift-motor', 'rod-holders', 'smooth-rods', 'lead-screw', 'limit-switches', 'lift-carriage', 'load-cell-mount', 'load-cell',
@@ -68,6 +68,16 @@ function mechanisms(ia, el, v) {
   };
 }
 
+/** Show the X10-class drone and its clamp bracket in place of the bench mock and adapter plate. */
+function swapDrone(root, ia, on) {
+  ia.setGroupVisible('x10', on);
+  for (const g of ['drone', 'adapter']) {
+    ia.setGroupVisible(g, !on);
+    root.querySelector(`[data-g="${g}"]`).setAttribute('aria-pressed', String(!on));
+  }
+  if (on) ia.select('x10-bracket');
+}
+
 export function mount(root, arg) {
   const L = layout(P), h = P.deck.w / 2;
   let resetMech = () => {};
@@ -78,8 +88,10 @@ export function mount(root, arg) {
     intro: 'Select a part to see what it does, where it goes and what it costs. Turn on Optional to see the optional parts.',
     viewer: { size: 700, target: [80, 240, 0], floorY: 0 },
     groups: [['frame', 'Frame'], ['carousel', 'Carousel'], ['lift', 'Lift'], ['arms', 'Arms'], ['sensors', 'Sensors'], ['electronics', 'Electronics'],
-      ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['optional', 'Optional']],
-    hiddenGroups: ['optional'],
+      ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['optional', 'Optional'], ['x10', 'X10 drone']],
+    hiddenGroups: ['optional', 'x10'],
+    noChip: ['x10'],
+    extra: [{ label: 'X10 drone + bracket', on: (on, ia) => swapDrone(root, ia, on) }],
     labelIds: LABELS,
     build: BUILD,
     dims: [
@@ -90,7 +102,7 @@ export function mount(root, arg) {
       [[L.carouselX - P.carousel.dia / 2, L.discTop + 4, -h - 30], [L.carouselX + P.carousel.dia / 2, L.discTop + 4, -h - 30], `Carousel ⌀${P.carousel.dia} mm`, [0, 0, 1]],
     ],
     ready: (ia, el, v) => { resetMech = mechanisms(ia, el, v); },
-    onReset: () => resetMech(),
+    onReset: () => { resetMech(); root.querySelector('[data-x="0"]').setAttribute('aria-pressed', 'false'); },
   });
   ex.ready.then(() => arg && ex.select(arg));
 }

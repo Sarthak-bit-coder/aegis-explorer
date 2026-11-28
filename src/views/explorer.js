@@ -30,7 +30,7 @@ export function detailHtml(m) {
       <div><dt>Mounts to</dt><dd>${esc(m.mountsTo)}</dd></div>
       <div><dt>Subsystem</dt><dd>${esc(m.group[0].toUpperCase() + m.group.slice(1))}</dd></div>
     </dl>
-    ${rows.length ? `<ul class="src">${rows.join('')}</ul>` : '<p class="muted small">Covered by shared hardware (screws, inserts, filament).</p>'}`;
+    ${m.sourceNote ? `<p class="small notice">${esc(m.sourceNote)}</p>` : ''}${rows.length ? `<ul class="src">${rows.join('')}</ul>` : m.sourceNote ? '' : '<p class="muted small">Covered by shared hardware (screws, inserts, filament).</p>'}`;
 }
 
 /**

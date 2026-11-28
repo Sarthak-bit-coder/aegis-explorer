@@ -16,6 +16,9 @@ export const P = {
   },
   carousel: { dia: 380, slots: 5, slotRadius: 130, cup: [140, 80], centerOffset: 130, bearing: 152.4 },
   drone: { plate: 300, plateT: 8, attachLimitG: 385, dropperRef: [160, 67], dropperRefG: 257 }, // Skydio numbers unverified
+  // Skydio X10 published envelope (skydio.com/x10/technical-specs, read 2026-11-27): unfolded with propellers
+  // 790 x 650 x 145 mm; 2.11 to 2.14 kg with battery; max takeoff 2.49 kg. The shape inside the envelope is a guess.
+  x10: { length: 790, width: 650, height: 145, massKg: [2.11, 2.14], mtowKg: 2.49, body: [140, 90, 300], rotorR: 140, legH: 50 },
   adapter: { length: 180, width: 80, t: 8, railLength: 100 },
   cartridge: {
     l: 130, w: 70, h: 60, fillet: 6, targetMassG: 250,
