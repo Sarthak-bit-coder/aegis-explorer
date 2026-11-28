@@ -37,6 +37,10 @@ addEventListener('resize', moveIndicator);
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.15 });
 function enhance(el) {
+  const i = VIEWS.findIndex((v) => `view-${v[0]}` === el.id), next = VIEWS[i + 1];
+  el.insertAdjacentHTML('beforeend', next
+    ? `<p class="next-link"><a href="#${next[0]}">Next: ${next[1]}</a></p>`
+    : '<p class="next-link"><a href="#overview">Back to the overview</a></p>');
   const h1 = el.querySelector('h1');
   if (h1 && !h1.querySelector('.w')) {
     const text = h1.textContent;
@@ -80,6 +84,7 @@ async function route() {
   current = vid;
   tabs.querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.dataset.v === vid ? 'page' : 'false'));
   moveIndicator();
+  if (matchMedia('(max-width: 1099px)').matches) tabs.querySelector('[aria-current=page]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   document.title = `${label} · Aegis Explorer`;
   if (changed) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   const mod = await s.ready;

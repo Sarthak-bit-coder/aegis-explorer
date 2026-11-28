@@ -52,14 +52,16 @@ export function createExplorer(root, opts) {
         <div class="toolbar">
           <label class="slider">Explode <input type="range" min="0" max="100" value="0" data-explode aria-label="Explode amount"><output data-explode-out>0%</output></label>
           <button type="button" data-reset>Reset all</button>
-          <span class="sep" aria-hidden="true"></span>
+          ${opts.build ? '<button type="button" aria-pressed="false" data-build-toggle>Build it</button>' : ''}
+          ${(opts.extra || []).map((x, i) => `<button type="button" aria-pressed="false" data-x="${i}">${x.label}</button>`).join('')}
+          <button type="button" class="view-btn" aria-expanded="false" aria-controls="${opts.scene}-viewbar" data-viewbtn>View options</button>
+        </div>
+        <div class="toolbar subbar" id="${opts.scene}-viewbar" data-viewbar hidden>
           <button type="button" aria-pressed="false" data-t="xray">X-ray</button>
           <button type="button" aria-pressed="false" data-t="edges">Edges</button>
           <button type="button" aria-pressed="false" data-t="labels">Labels</button>
           <button type="button" aria-pressed="false" data-t="dims">Measure</button>
-          ${(opts.extra || []).map((x, i) => `<button type="button" aria-pressed="false" data-x="${i}">${x.label}</button>`).join('')}
           <button type="button" aria-pressed="false" data-section-toggle>Section</button>
-          ${opts.build ? '<button type="button" aria-pressed="false" data-build-toggle>Build it</button>' : ''}
         </div>
         <div class="toolbar subbar" data-section hidden>
           <label class="small">Cut along <select data-axis aria-label="Section axis"><option value="z">front to back</option><option value="x">left to right</option><option value="y">top to bottom</option></select></label>
@@ -71,10 +73,10 @@ export function createExplorer(root, opts) {
           <span class="small" data-bcap aria-live="polite"></span>
         </div>
         <div data-panel></div>
+        <details class="groups-d"><summary>Show or hide part groups</summary>
         <div class="toolbar groups" role="group" aria-label="Show or hide groups">
-          <span class="muted small">Show:</span>
           ${groups.filter(([g]) => !(opts.noChip || []).includes(g)).map(([g, l]) => `<button type="button" class="chip" aria-pressed="${(opts.hiddenGroups || []).includes(g) ? 'false' : 'true'}" data-g="${g}">${l}</button>`).join('')}
-        </div>
+        </div></details>
       </div>
       <aside class="side" data-side>
         <button type="button" class="sheet-handle" data-sheet aria-expanded="true">Parts</button>
@@ -127,6 +129,11 @@ export function createExplorer(root, opts) {
   };
   $('[data-q]').addEventListener('input', filter);
   $('[data-f]').addEventListener('input', filter);
+  $('[data-viewbtn]').addEventListener('click', (e) => {
+    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    $('[data-viewbar]').hidden = !open;
+  });
   $('[data-sheet]').addEventListener('click', (e) => {
     const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
     e.currentTarget.setAttribute('aria-expanded', String(open));

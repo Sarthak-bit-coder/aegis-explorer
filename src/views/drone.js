@@ -46,8 +46,11 @@ function controls(ia, el, v) {
   const weight = () => {
     const bracket = g['drone-plate'] + g['drone-legs'] + g[mount === 'clamp' ? 'drone-clamps' : 'drone-mount'];
     const attached = goal.slide === 0 ? cart : 0;
-    const total = droneKg * 1000 + bracket + attached, margin = mtow - total;
-    const pct = Math.min(100, (total / mtow) * 100);
+    const drone = droneKg * 1000, total = drone + bracket + attached, margin = mtow - total;
+    const budget = mtow - drone, emptyMargin = mtow - drone - bracket;   // grams left for bracket + cartridge, and with no cartridge
+    const scale = Math.max(total, mtow) * 1.04;                          // bar shows the limit as a marker, so "over" is measured
+    const at = (gr) => `${((gr / scale) * 100).toFixed(1)}%`;
+    const over = margin < 0;
     el.querySelector('[data-weight]').innerHTML = `
       <table class="small"><tbody>
         <tr><td>Drone with battery (Skydio published, upper value)</td><td class="num">${(droneKg * 1000).toFixed(0)} g</td></tr>
@@ -55,10 +58,18 @@ function controls(ia, el, v) {
         <tr><td>Loaded cartridge (team target)</td><td class="num">${attached} g</td></tr>
         <tr><th>Total vs max takeoff ${mtow} g (Skydio published)</th><th class="num">${total.toFixed(0)} g</th></tr>
       </tbody></table>
-      <div class="meter" role="img" aria-label="${pct.toFixed(0)}% of max takeoff weight"><span style="width:${pct}%" class="${margin < 0 ? 'over' : ''}"></span></div>
-      <p class="small ${margin < 0 ? 'warn' : 'muted'}"><b>${margin < 0 ? `Over by ${(-margin).toFixed(0)} g.` : `${margin.toFixed(0)} g to spare.`}</b>
-        Bracket grams come from the 3D volume × PETG ${PETG} g/cm³ × ${FILL * 100}% printed fill, an estimate until it is printed and weighed.
-        Bench design, not flown.</p>`;
+      <div class="meter" role="img" aria-label="${over ? `${(-margin).toFixed(0)} g over` : `${margin.toFixed(0)} g under`} the ${mtow} g max takeoff weight">
+        <span class="fill" style="width:${at(Math.min(total, mtow))}"></span>
+        ${over ? `<span class="excess" style="left:${at(mtow)};width:${at(-margin)}"></span>` : ''}
+        <i class="limit" style="left:${at(mtow)}"></i>
+      </div>
+      <div class="finding">
+        <p><b>${over ? `Finding: ${(-margin).toFixed(0)} g over the published max takeoff weight.` : `${margin.toFixed(0)} g under the published max takeoff weight.`}</b>
+          The X10 leaves about ${budget} g for the bracket and a loaded cartridge together. This setup uses ${(bracket + attached).toFixed(0)} g.
+          With no cartridge latched the margin is ${emptyMargin.toFixed(0)} g.</p>
+        ${over ? `<p>Next step: slim the belly plate (the heaviest piece, about ${g['drone-plate'].toFixed(0)} g) with pockets and a thinner section, so the bracket plus a ${cart} g cartridge fits the budget.</p>` : ''}
+        <p class="small muted">Bracket grams come from the 3D volume × PETG ${PETG} g/cm³ × ${FILL * 100}% printed fill, an estimate until it is printed and weighed. Bench design, not flown.</p>
+      </div>`;
   };
 
   const press = (sel, on) => el.querySelectorAll(sel).forEach((b) => b.setAttribute('aria-pressed', String(on(b))));

@@ -2,6 +2,8 @@
 // The part catalog loads the first time the palette opens.
 
 const SCENES = { dock: 'Dock', cartridge: 'Cartridge', drone: 'Drone' };
+/** A few words around the first match, so the reader sees why a row came up. */
+const snip = (t, q) => { const k = t.toLowerCase().indexOf(q), a = Math.max(0, k - 30); return `${a ? '…' : ''}${t.slice(a, k + q.length + 40)}…`; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function startPalette(tabs, button) {
@@ -29,7 +31,7 @@ export function startPalette(tabs, button) {
     shown = items.filter((i) => !q || `${i.name} ${i.where} ${i.text || ''}`.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b)).slice(0, 40);
     active = Math.min(active, Math.max(0, shown.length - 1));
     list.innerHTML = shown.length
-      ? shown.map((i, k) => `<li role="option" id="pal-${k}" aria-selected="${k === active}" data-k="${k}"><span>${esc(i.name)}</span><span class="small muted">${i.where}</span></li>`).join('')
+      ? shown.map((i, k) => `<li role="option" id="pal-${k}" aria-selected="${k === active}" data-k="${k}"><span>${esc(i.name)}${q && i.text && !i.name.toLowerCase().includes(q) ? `<small class="pal-snip">${esc(snip(i.text, q))}</small>` : ''}</span><span class="small muted">${i.where}</span></li>`).join('')
       : '<li class="muted small pal-empty">No tab or part matches. Try a shorter word, like "servo" or "rail".</li>';
     input.setAttribute('aria-activedescendant', shown.length ? `pal-${active}` : '');
     list.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
@@ -56,6 +58,7 @@ export function startPalette(tabs, button) {
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // click outside the box closes it
   addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); } });
   button.addEventListener('click', open);
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) { button.querySelector('kbd').textContent = '⌘ K'; button.setAttribute('aria-label', 'Search tabs and parts (Command+K)'); }
 }
 
 /** Soft gold glow that follows the cursor over 3D stages, buttons and cards (CSS reads --mx and --my). */

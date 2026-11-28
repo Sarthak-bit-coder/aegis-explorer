@@ -12,7 +12,7 @@ export function startBackground() {
   c.setAttribute('aria-hidden', 'true');
   document.body.prepend(c);
   const g = c.getContext('2d');
-  let w = 0, h = 0, dpr = 1, paths = [], gold = '#c9a227';
+  let w = 0, h = 0, dpr = 1, paths = [], gold = '#c9a227', alpha = 0.32;
   const mouse = { x: -9999, y: -9999 };
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -27,7 +27,9 @@ export function startBackground() {
     w = innerWidth; h = innerHeight;
     c.width = w * dpr; c.height = h * dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    gold = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || gold;
+    const css = getComputedStyle(document.documentElement);
+    gold = css.getPropertyValue('--gold').trim() || gold;
+    alpha = +css.getPropertyValue('--field-alpha') || alpha;
     seed();
     draw(0);
   }
@@ -44,7 +46,7 @@ export function startBackground() {
     g.lineWidth = 1.2;
     for (const p of paths) {
       const pts = p.pts.map((q) => push(q.x, q.y + Math.sin(t * q.s + q.p) * 26));
-      g.strokeStyle = gold; g.globalAlpha = 0.32;
+      g.strokeStyle = gold; g.globalAlpha = alpha;
       g.setLineDash([2, 7]); g.lineDashOffset = -t * p.speed - p.off;
       g.beginPath(); g.moveTo(...pts[0]);
       for (let i = 1; i < pts.length - 1; i++) {
@@ -52,11 +54,11 @@ export function startBackground() {
         g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
       }
       g.lineTo(...pts[pts.length - 1]); g.stroke();
-      g.setLineDash([]); g.globalAlpha = 0.45; g.fillStyle = gold;
+      g.setLineDash([]); g.globalAlpha = alpha + 0.13; g.fillStyle = gold;
       for (const [x, y] of pts.slice(1, -1)) {                         // waypoints
         const near = Math.hypot(x - mouse.x, y - mouse.y) < BEND;
         g.beginPath(); g.arc(x, y, near ? 3.2 : 2, 0, 7); g.fill();
-        if (near) { g.globalAlpha = 0.25; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke(); g.globalAlpha = 0.45; }
+        if (near) { g.globalAlpha = 0.25; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke(); g.globalAlpha = alpha + 0.13; }
       }
     }
     g.globalAlpha = 1;

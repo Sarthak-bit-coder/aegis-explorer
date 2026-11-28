@@ -23,11 +23,12 @@ function armed(on) {
 
 function start(i) {
   R = { i, t: -2, type: null, mod: null, tok: null, used: new Set(), armed: false, flown: false };
+  document.querySelector('#view-practice [data-act=release]')?.classList.remove('accent');
   const c = CALLS[i];
   el.querySelectorAll('[data-call]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.call === i)));
   $('[data-card="call"]').innerHTML = `<h2>${esc(c.title)} <small>${c.id} · ${esc(c.place)}</small></h2><p data-text style="margin:0">${esc(c.text)}</p>`;
   $('[data-ai]').innerHTML = '<p class="muted small">Reads the call and suggests a module the drone can carry. Advisory only.</p>';
-  $('[data-dock]').innerHTML = '<p class="muted small">Checks each matching module\'s passport against the X10 profile.</p>';
+  $('[data-dock]').innerHTML = '<p class="muted small">Checks each matching module\'s passport (its stored record: type, expiry, charge and mass) against the X10 profile.</p>';
   $('[data-tok]').innerHTML = '';
   $('[data-drone]').innerHTML = '';
   $('[data-log]').innerHTML = '';
@@ -72,6 +73,7 @@ const actions = {
     const body = { incident: CALLS[R.i].id, module: R.mod.id, drone: DRONE, expires: R.t + 600, nonce: nonce() };
     R.tok = await signToken(body);
     $('[data-tok]').innerHTML = `<p style="margin:10px 0 4px">Approved by <b>${role}</b>. One-time token for ${R.mod.id} on ${DRONE}, valid 10 minutes:</p>
+      <p class="small muted" style="margin:8px 0 4px">A one-time approval code. The cartridge checks the signature and refuses anything changed or reused.</p>
       <div class="mono">${esc(R.tok.msg)}<br>HMAC-SHA256 ${R.tok.sig.slice(0, 32)}…</div>`;
     log(`${role} approved launch of ${R.mod.id}. Token signed.`, 12);
     dim('drone', false);
@@ -97,6 +99,7 @@ const actions = {
     log(`${DRONE} launched toward the scene (simulated).`, 3);
     log('Over the scene. Pilot confirms the drop spot on camera.', 75);
     $('[data-drone]').innerHTML = '<p style="margin:10px 0 0">On scene (simulated). Release is live.</p>';
+    $('[data-act=release]').classList.add('accent'); // red only once a release would really happen
     live();
   },
   release() {
@@ -138,7 +141,7 @@ export function mount(root) {
             <button type="button" class="primary" data-act="approve">Approve launch</button><button type="button" data-act="reject">Reject</button></div><div data-tok></div></section>
           <section class="card" data-card="drone"><h2>Drone ${DRONE} <span class="armed"><span class="dot" data-arm></span><span data-arm-txt>Not armed</span></span></h2>
             <div class="row"><button type="button" data-act="send">Send token to cartridge</button><button type="button" data-act="launch">Launch</button>
-            <button type="button" class="accent" data-act="release">Release</button><button type="button" data-act="forge">Try a forged token</button></div><div data-drone></div></section>
+            <button type="button" class="release" data-act="release">Release</button><button type="button" data-act="forge">Try a forged token</button></div><div data-drone></div></section>
         </div>
         <div class="logcol"><h2>Event log</h2><p class="small muted">Simulated clock from when the call is entered.</p><ol class="log" data-log aria-live="polite"></ol>
           <button type="button" data-restart>Start this call over</button></div>

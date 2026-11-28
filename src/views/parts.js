@@ -29,10 +29,10 @@ export function mount(root) {
   const t = buyTotals(data.buy);
   const opts = (k) => [...new Set(rows.map((r) => r[k]))].sort().map((v) => `<option>${v}</option>`).join('');
   root.innerHTML = `
-    <h1>Parts</h1>
-    <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p>
+    <div class="view-head"><h1>Parts</h1>
+    <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p></div>
     <div class="stats">
-      <div class="stat accent"><b>${money(t.must)}</b><span>Must-have</span></div>
+      <div class="stat"><b>${money(t.must)}</b><span>Must-have</span></div>
       <div class="stat"><b>${money(t.optional)}</b><span>Optional</span></div>
       <div class="stat"><b>${money(t.all)}</b><span>All lines</span></div>
       <div class="stat"><b id="p-ordered">$0</b><span>Ticked as ordered</span></div>
@@ -45,7 +45,7 @@ export function mount(root) {
       <select id="p-when" aria-label="Filter by buy when"><option value="">Any time</option>${opts('buyWhen')}</select>
       <button type="button" id="p-csv">Export CSV</button>
     </div>
-    <div class="table-wrap"><table>
+    <div class="table-wrap"><table class="parts-table">
       <caption class="sr-only">Parts list</caption>
       <thead><tr>${COLS.map(([k, l]) => `<th scope="col" data-k="${k}" ${['ordered', 'view'].includes(k) ? '' : 'aria-sort="none"'}>${['ordered', 'view'].includes(k) ? l : `<button type="button">${l}</button>`}</th>`).join('')}</tr></thead>
       <tbody id="p-body"></tbody>

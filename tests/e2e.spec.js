@@ -1,6 +1,16 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+/** View toggles (X-ray, Edges, Labels, Measure, Section) and group chips sit behind disclosures. */
+async function openView(page, view) {
+  const b = page.locator(`#view-${view} [data-viewbtn]`);
+  if ((await b.getAttribute('aria-expanded')) !== 'true') await b.click();
+}
+async function openGroups(page, view) {
+  const d = page.locator(`#view-${view} details.groups-d`);
+  if (!(await d.getAttribute('open') !== null)) await d.locator('summary').click();
+}
+
 const TABS = ['overview', 'dock', 'cartridge', 'swap', 'parts', 'print', 'wiring', 'practice', 'why'];
 
 for (const tab of TABS) {
@@ -39,6 +49,7 @@ test('cartridge: list select, explode, see-through, Esc', async ({ page }) => {
   await expect(page.locator('[data-detail]')).toContainText('Select a part');
   await page.getByRole('button', { name: 'See-through' }).click();
   await page.getByLabel('Explode amount').fill('100');
+  await openView(page, 'cartridge');
   await page.getByRole('button', { name: 'Labels' }).click();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'shots/cartridge-exploded.png' });
@@ -54,6 +65,7 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'shots/dock-selected.png' });
   await page.keyboard.press('Escape');
+  await openView(page, 'dock');
   await page.getByRole('button', { name: 'Measure' }).click();
   await page.getByRole('button', { name: 'Labels' }).click();
   await page.waitForTimeout(1200);
@@ -185,7 +197,9 @@ test('cartridge canvas: click picks a part, long drag detaches, short drag snaps
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 3, cy - 8, { steps: 3 }); await page.mouse.up();
   // Empty-space drag orbits the camera
   await page.mouse.move(box.x + 20, box.y + 20); await page.mouse.down(); await page.mouse.move(box.x + 220, box.y + 60, { steps: 8 }); await page.mouse.up();
+  await openView(page, 'cartridge');
   for (const n of ['X-ray', 'Edges']) await page.getByRole('button', { name: n, exact: true }).click();
+  await openGroups(page, 'cartridge');
   await page.locator('#view-cartridge [data-g="housing"]').click();
   for (const n of ['Front', 'Side', 'Top', '3D']) await page.locator(`#view-cartridge [data-preset="${n}"]`).click();
   await page.waitForTimeout(1200);
@@ -222,6 +236,7 @@ test('dock: mechanisms, optional parts, section cut and build mode', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#dock');
   await expect(page.locator('#view-dock .mech')).toBeVisible();
+  await openGroups(page, 'dock');
   await page.locator('#view-dock [data-g="optional"]').click();
   await page.getByLabel('Arms: closed to open').fill('100');
   await page.getByLabel('Lift height in millimetres').fill('180');
@@ -230,6 +245,7 @@ test('dock: mechanisms, optional parts, section cut and build mode', async ({ pa
   await page.waitForTimeout(2000);
   await page.locator('#view-dock canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/dock-mechanisms.png' });
+  await openView(page, 'dock');
   await page.getByRole('button', { name: 'Section' }).click();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'shots/dock-section.png' });
@@ -323,7 +339,7 @@ test('ui: stats count up, Ctrl+K search jumps to a part', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#overview');
   await page.locator('[data-stats]').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-stats] b').first()).toHaveText('$641');
+  await expect(page.locator('[data-stats] b').last()).toHaveText('$641');
   await page.keyboard.press('Control+k');
   await expect(page.locator('dialog.palette')).toBeVisible();
   await page.keyboard.type('lift carriage');

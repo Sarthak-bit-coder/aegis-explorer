@@ -89,7 +89,7 @@ export function mount(root, arg) {
     viewer: { size: 700, target: [80, 240, 0], floorY: 0 },
     groups: [['frame', 'Frame'], ['carousel', 'Carousel'], ['lift', 'Lift'], ['arms', 'Arms'], ['sensors', 'Sensors'], ['electronics', 'Electronics'],
       ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['optional', 'Optional'], ['x10', 'X10 drone']],
-    hiddenGroups: ['optional', 'x10'],
+    hiddenGroups: ['optional', 'x10', 'bench'], // the workbench stays one click away so the dock leads
     noChip: ['x10'],
     extra: [{ label: 'X10 drone + bracket', on: (on, ia) => swapDrone(root, ia, on) }],
     labelIds: LABELS,

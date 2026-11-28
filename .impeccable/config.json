@@ -32,6 +32,15 @@
         ],
         "createdAt": "2026-11-28T21:45:05.359Z",
         "reason": "Same AccessForge sidebar marker, flagged via the linked stylesheet"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "src/styles/main.css"
+        ],
+        "createdAt": "2026-11-28T22:35:01.580Z",
+        "reason": "Agent: dashed swatch is the wiring legend key for dashed wireless/optional links, not decoration"
       }
     ]
   }
