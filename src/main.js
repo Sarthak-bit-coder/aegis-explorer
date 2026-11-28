@@ -1,4 +1,6 @@
 import { initTheme } from './theme.js';
+import { startBackground } from './ui/background.js';
+import { startPalette, startSpotlight } from './ui/palette.js';
 
 // Order = tab order. Each view: mount(el, arg) once, then optional show(arg) / hide().
 const VIEWS = [
@@ -19,7 +21,39 @@ const tabs = document.getElementById('tabs');
 const state = new Map(); // id -> { el, mod }
 let current = null;
 
-tabs.innerHTML = VIEWS.map(([id, label]) => `<a href="#${id}" data-v="${id}">${label}</a>`).join('');
+// Sidebar groups (wide screens show the headings; phones show one scrolling row of tabs).
+const GROUPS = [['Explore', ['overview', 'dock', 'drone', 'cartridge', 'swap']], ['Build', ['parts', 'print', 'wiring']], ['Try and judge', ['practice', 'why']]];
+tabs.innerHTML = GROUPS.map(([g, ids]) => `<p class="tab-group" aria-hidden="true">${g}</p>${ids.map((id) => `<a href="#${id}" data-v="${id}">${VIEWS.find((v) => v[0] === id)[1]}</a>`).join('')}`).join('')
+  + '<span class="tab-ind" aria-hidden="true"></span>';
+const ind = tabs.querySelector('.tab-ind');
+/** Slide the gold marker to the active tab (sidebar only; hidden on phones). */
+function moveIndicator() {
+  const a = tabs.querySelector('[aria-current=page]');
+  if (a) ind.style.transform = `translateY(${a.offsetTop}px)`, ind.style.height = `${a.offsetHeight}px`;
+}
+addEventListener('resize', moveIndicator);
+
+/** Page polish: the h1's words rise in, section headings wipe in, and blocks fade up as they scroll into view. */
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.15 });
+function enhance(el) {
+  const h1 = el.querySelector('h1');
+  if (h1 && !h1.querySelector('.w')) {
+    const text = h1.textContent;
+    h1.setAttribute('aria-label', text);
+    h1.innerHTML = `<span aria-hidden="true">${text.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ')}</span>`;
+  }
+  if (still()) return;
+  el.querySelectorAll('.feature, .statbar, .why-item p, .beds, .wiring-svg').forEach((n) => { n.setAttribute('data-reveal', ''); seen.observe(n); });
+  // A heading that starts fully clipped has no visible area, so watch its parent and wipe it in from there.
+  el.querySelectorAll('h2.section-title, .why-item h2').forEach((h) => { h.setAttribute('data-reveal', ''); wipes.set(h.parentElement, [...(wipes.get(h.parentElement) || []), h]); wiper.observe(h.parentElement); });
+}
+const wipes = new Map();
+const wiper = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  wipes.get(e.target)?.forEach((h) => h.classList.add('in'));
+  wipes.delete(e.target); wiper.unobserve(e.target);
+}), { threshold: 0 });
 
 async function route() {
   const [id, arg] = decodeURIComponent(location.hash.slice(1)).split('/');
@@ -38,13 +72,14 @@ async function route() {
     el.innerHTML = '<p class="muted view-loading">Loading…</p>';
     main.append(el);
     s = { el, mod: null };
-    s.ready = load().then((mod) => { s.mod = mod; mod.mount(el, arg); return mod; });
+    s.ready = load().then((mod) => { s.mod = mod; mod.mount(el, arg); enhance(el); return mod; });
     state.set(vid, s);
   }
   s.el.hidden = false;
   const changed = current !== null && current !== vid;
   current = vid;
   tabs.querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', a.dataset.v === vid ? 'page' : 'false'));
+  moveIndicator();
   document.title = `${label} · Aegis Explorer`;
   if (changed) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   const mod = await s.ready;
@@ -54,4 +89,7 @@ async function route() {
 
 addEventListener('hashchange', route);
 initTheme(document.getElementById('theme'));
+startBackground();
+startSpotlight();
+startPalette(VIEWS, document.getElementById('search'));
 route();

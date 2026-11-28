@@ -8,6 +8,30 @@
         "value": "inter",
         "createdAt": "2026-11-27T08:06:50.516Z",
         "reason": "user brief: 'Fonts: Inter (self-hosted)'"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-11-28T21:45:04.572Z",
+        "reason": "User chose the AccessForge blend with Fraunces headings"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/main.css"
+        ],
+        "createdAt": "2026-11-28T21:45:04.962Z",
+        "reason": "User chose the AccessForge blend: its sidebar spec is a 3px inset bar on the active item; palette option also uses it"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-28T21:45:05.359Z",
+        "reason": "Same AccessForge sidebar marker, flagged via the linked stylesheet"
       }
     ]
   }

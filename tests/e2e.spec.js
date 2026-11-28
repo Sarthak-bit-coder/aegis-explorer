@@ -317,3 +317,19 @@ test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
   await expect(view.locator('[data-detail]')).toContainText('Guessed');
   expect(errors).toEqual([]);
 });
+test('ui: stats count up, Ctrl+K search jumps to a part', async ({ page }) => {
+  test.setTimeout(180000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#overview');
+  await page.locator('[data-stats]').scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-stats] b').first()).toHaveText('$641');
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('dialog.palette')).toBeVisible();
+  await page.keyboard.type('lift carriage');
+  await expect(page.locator('.palette [aria-selected=true]')).toContainText('Lift carriage');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#dock\/lift-carriage$/);
+  await expect(page.locator('#view-dock [data-detail]')).toContainText('Lift carriage platform');
+  expect(errors).toEqual([]);
+});

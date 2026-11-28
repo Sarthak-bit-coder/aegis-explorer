@@ -104,7 +104,8 @@ export function createExplorer(root, opts) {
       else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
     }
   }
-  api.select = (id) => (api.ia ? api.ia.select(id) : showDetail(id));
+  let pending = null; // a part picked from the list before the 3D model finished loading
+  api.select = (id) => { if (api.ia) api.ia.select(id); else { pending = id; showDetail(id); } };
 
   // List: click, arrows, filter
   list.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) api.select(b.dataset.id); });
@@ -137,7 +138,10 @@ export function createExplorer(root, opts) {
   const setSheet = (open) => { sheetBtn.setAttribute('aria-expanded', String(open)); side.classList.toggle('collapsed', !open); };
   if (matchMedia('(max-width: 960px)').matches) setSheet(false);
 
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden && api.ia?.selected) { api.select(null); api.viewer.preset('3D'); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || root.hidden) return;
+    if (api.ia?.selected) { api.select(null); api.viewer.preset('3D'); } else if (!api.ia && pending) api.select(null);
+  });
 
   if (!hasWebGL()) {
     $('.nogl').hidden = false;
@@ -155,6 +159,7 @@ export function createExplorer(root, opts) {
     })));
     const ia = createInteraction(v, defs, { onSelect: showDetail, draggable: opts.draggable !== false });
     api.ia = ia;
+    if (pending) ia.select(pending);
     v.loaded();
     const ov = createOverlays(v, ia);
     for (const d of opts.dims || []) ov.addDim(...d);

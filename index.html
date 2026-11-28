@@ -14,11 +14,22 @@
   <header class="top">
     <a class="brand" href="#overview" aria-label="Aegis Explorer home"><span class="mark" aria-hidden="true"></span>Aegis</a>
     <nav class="tabs" aria-label="Sections" id="tabs"></nav>
-    <button class="icon-btn" id="theme" type="button" aria-label="Switch color theme"></button>
+    <div class="side-tools">
+      <button class="search-btn" id="search" type="button" aria-label="Search tabs and parts (Ctrl+K)"><span>Search parts</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch color theme"></button>
+    </div>
+    <p class="side-tag">Bench design. Nothing here has flown.</p>
   </header>
   <main id="main" tabindex="-1"></main>
   <footer class="foot">
-    Bench design for the Conrad Challenge (Aerospace &amp; Aviation). Nothing has flown. Skydio numbers are unverified; prices are estimates.
+    <div class="foot-brand"><span class="brand"><span class="mark" aria-hidden="true"></span>Aegis</span>
+      <p>A drone-as-first-responder dock and smart cartridge. Conrad Challenge entry, Aerospace and Aviation.</p></div>
+    <div class="foot-notes"><h2>Important notes</h2>
+      <ol>
+        <li><b>01</b><span>This is a bench design. Nothing has flown or been flight tested.</span></li>
+        <li><b>02</b><span>Skydio X10 figures come from published specs or are unverified, and the drone's shape is approximate.</span></li>
+        <li><b>03</b><span>Prices, print weights and bracket weights are estimates until parts are bought, printed and weighed.</span></li>
+      </ol></div>
   </footer>
   <script type="module" src="./src/main.js"></script>
 </body>
