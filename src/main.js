@@ -33,7 +33,7 @@ const BLURBS = {
 tabs.innerHTML = GROUPS.map(([g, ids]) => `<p class="tab-group" aria-hidden="true">${g}</p>${ids.map((id) => `<a href="#${id}" data-v="${id}"><span>${VIEWS.find((v) => v[0] === id)[1]}</span><small class="tab-blurb">${BLURBS[id]}</small></a>`).join('')}`).join('')
   + '<span class="tab-ind" aria-hidden="true"></span>';
 const ind = tabs.querySelector('.tab-ind');
-/** Slide the gold marker to the active tab (sidebar only; hidden on phones). */
+/** Slide the accent marker to the active tab (sidebar only; hidden on phones). */
 function moveIndicator() {
   const a = tabs.querySelector('[aria-current=page]');
   if (a) ind.style.transform = `translateY(${a.offsetTop}px)`, ind.style.height = `${a.offsetHeight}px`;
