@@ -397,3 +397,22 @@ test('chrome: no background canvas, stage corners, cursor glow or glass blur', a
   expect(found.corners === 'none' || found.corners === 'normal').toBe(true);
   expect(found.blurred).toEqual([]);
 });
+test('icons: controls use drawn icons, not glyph text; no focus ring around main after a search jump', async ({ page }) => {
+  test.setTimeout(180000);
+  const glyphs = /[◀▶←→☀☾▲▼]/;
+  for (const v of ['dock', 'swap']) {
+    await page.goto(`./#${v}`);
+    await expect(page.locator(`#view-${v} h1`)).toBeVisible();
+    const texts = await page.locator('button').allTextContents();
+    expect(texts.filter((t) => glyphs.test(t))).toEqual([]);
+  }
+  await expect(page.locator('#theme svg')).toBeVisible();
+  const sortArrow = await page.evaluate(() => { const b = document.createElement('th'); b.setAttribute('aria-sort', 'ascending'); b.innerHTML = '<button>x</button>'; document.body.append(b); return getComputedStyle(b.querySelector('button'), '::after').content; });
+  expect(glyphs.test(sortArrow)).toBe(false);
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('lift carriage');
+  await expect(page.locator('.palette [aria-selected=true]')).toContainText('Lift carriage');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#dock\/lift-carriage$/);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('main')).outlineStyle)).toBe('none');
+});

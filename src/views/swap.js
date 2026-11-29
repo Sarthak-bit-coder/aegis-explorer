@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { P } from '../params.js';
 import { createViewer, hasWebGL, reducedMotion } from '../engine/stage.js';
 import { buildDockScene } from './dockScene.js';
+import { icon } from '../ui/icons.js';
 
 const CAPTIONS = [
   'The drone has landed with a used cartridge.',
@@ -107,9 +108,9 @@ export function mount(root) {
           <div class="nogl" hidden><p><b>3D needs WebGL, which this browser has turned off.</b><br>The steps below still describe the swap.</p></div>
         </div>
         <div class="toolbar">
-          <button type="button" data-prev aria-label="Previous step">← Previous</button>
+          <button type="button" data-prev aria-label="Previous step">${icon('chevron-left')}Previous</button>
           <button type="button" class="primary" data-play aria-pressed="false">Play</button>
-          <button type="button" data-next aria-label="Next step">Next →</button>
+          <button type="button" data-next aria-label="Next step">Next${icon('chevron-right')}</button>
           <button type="button" data-reset>Reset</button>
           <span class="muted small" data-count></span>
         </div>

@@ -12,7 +12,7 @@ export function startPalette(tabs, button) {
   dlg.setAttribute('aria-label', 'Search tabs and parts');
   dlg.innerHTML = `<input type="search" placeholder="Search tabs and parts" aria-label="Search tabs and parts" aria-controls="pal-list" aria-autocomplete="list">
     <ul id="pal-list" role="listbox" aria-label="Results"></ul>
-    <p class="small muted pal-help">↑ ↓ to move, Enter to open, Esc to close</p>`;
+    <p class="small muted pal-help">Arrow keys to move, Enter to open, Esc to close</p>`;
   document.body.append(dlg);
   const input = dlg.querySelector('input'), list = dlg.querySelector('ul');
   let items = tabs.map(([id, label]) => ({ name: label, where: 'Tab', hash: id }));
