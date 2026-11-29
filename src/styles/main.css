@@ -6,16 +6,16 @@
 }
 
 :root {
-  /* Crisp & trustworthy: off-white paper, navy ink, muted gray, and one bold blue accent
+  /* Crisp & trustworthy: white paper, navy ink, muted gray, and one bold blue accent
      for what you can click (buttons, links, the active tab). Red means warning, nothing else.
-     Light ratios on --bg: ink 15.0:1, muted 6.3:1, accent-ink 6.3:1; white on accent-btn 6.7:1. */
+     Light ratios on --bg: ink 15.9:1, muted 6.6:1, accent-ink 6.7:1; white on accent-btn 6.7:1. */
   --accent: #1d4ed8;        /* fills, markers, focus rings */
   --accent-ink: #1d4ed8;    /* accent as text */
   --accent-btn: #1d4ed8;    /* primary button fill, white label */
   --accent-btn-hover: #1e40af;
   --danger: #d92d20;
   --danger-ink: #b42318;
-  --bg: #f7f8fa;
+  --bg: #ffffff;
   --surface: #ffffff;
   --surface-2: #eceff3;
   --ink: #14213d;           /* navy */
