@@ -31,12 +31,7 @@ export function mount(root) {
   root.innerHTML = `
     <div class="view-head"><h1>Parts</h1>
     <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p></div>
-    <div class="stats">
-      <div class="stat"><b>${money(t.must)}</b><span>Must-have</span></div>
-      <div class="stat"><b>${money(t.optional)}</b><span>Optional</span></div>
-      <div class="stat"><b>${money(t.all)}</b><span>All lines</span></div>
-      <div class="stat"><b id="p-ordered">$0</b><span>Ticked as ordered</span></div>
-    </div>
+    <p class="ledger"><span><b>${money(t.must)}</b> must-have</span><span><b>${money(t.optional)}</b> optional</span><span><b>${money(t.all)}</b> all lines</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
     <div class="row" role="search" style="margin-bottom:12px">
       <input type="search" id="p-q" placeholder="Search parts" aria-label="Search parts">
       <select id="p-kind" aria-label="Filter by type"><option value="">Buy and print</option>${opts('kind')}</select>

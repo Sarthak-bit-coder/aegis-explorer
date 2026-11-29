@@ -28,7 +28,7 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./#parts');
-  await expect(page.locator('.stat').first()).toContainText('$497');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$497');
   await page.getByLabel('Search parts').fill('servo');
   await expect(page.locator('#p-body tr')).toHaveCount(4);
   await page.getByLabel('Ordered: Micro servo MG90S').check();
@@ -80,9 +80,27 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 
 test('print: grams and bed flags', async ({ page }) => {
   await page.goto('./#print');
-  await expect(page.locator('.stats')).toContainText('1,303 g');
-  await expect(page.locator('.stats')).toContainText('2,045 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('1,303 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('2,045 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
+});
+test('print: page header like every page; PETG drawn in ink to match the legend, not the click colour', async ({ page }) => {
+  await page.goto('./#print');
+  await expect(page.locator('#view-print .view-head h1')).toHaveText('Print');
+  await expect(page.locator('#view-print h2.section-title')).toBeVisible();
+  const c = await page.evaluate(() => {
+    const r = [...document.querySelectorAll('#view-print .bed rect')].find((x) => x.querySelector('title')?.textContent.includes('PETG'));
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    return { stroke: r.getAttribute('stroke'), accent };
+  });
+  expect(c.stroke).toBe('var(--ink)');
+  await expect(page.locator('#view-print')).toContainText('PETG navy');
+});
+test('parts: totals read as one ledger line, ticks still add up', async ({ page }) => {
+  await page.goto('./#parts');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$641');
+  await expect(page.locator('#view-parts .stat')).toHaveCount(0);
+  await expect(page.locator('#p-ordered')).toHaveText('$0');
 });
 
 test('swap: steps advance, NFC card shows, reset', async ({ page }) => {
