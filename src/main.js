@@ -40,31 +40,12 @@ function moveIndicator() {
 }
 addEventListener('resize', moveIndicator);
 
-/** Page polish: the h1's words rise in, section headings wipe in, and blocks fade up as they scroll into view. */
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: 0.15 });
 function enhance(el) {
   const i = VIEWS.findIndex((v) => `view-${v[0]}` === el.id), next = VIEWS[i + 1];
   el.insertAdjacentHTML('beforeend', next
     ? `<p class="next-link"><a href="#${next[0]}">Next: ${next[1]}</a></p>`
     : '<p class="next-link"><a href="#overview">Back to the overview</a></p>');
-  const h1 = el.querySelector('h1');
-  if (h1 && !h1.querySelector('.w')) {
-    const text = h1.textContent;
-    h1.setAttribute('aria-label', text);
-    h1.innerHTML = `<span aria-hidden="true">${text.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ')}</span>`;
-  }
-  if (still()) return;
-  el.querySelectorAll('.feature, .why-item p, .beds, .wiring-svg').forEach((n) => { n.setAttribute('data-reveal', ''); seen.observe(n); });
-  // A heading that starts fully clipped has no visible area, so watch its parent and wipe it in from there.
-  el.querySelectorAll('h2.section-title, .why-item h2').forEach((h) => { h.setAttribute('data-reveal', ''); wipes.set(h.parentElement, [...(wipes.get(h.parentElement) || []), h]); wiper.observe(h.parentElement); });
 }
-const wipes = new Map();
-const wiper = new IntersectionObserver((es) => es.forEach((e) => {
-  if (!e.isIntersecting) return;
-  wipes.get(e.target)?.forEach((h) => h.classList.add('in'));
-  wipes.delete(e.target); wiper.unobserve(e.target);
-}), { threshold: 0 });
 
 async function route() {
   const [id, arg] = decodeURIComponent(location.hash.slice(1)).split('/');

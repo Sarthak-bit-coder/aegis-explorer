@@ -359,3 +359,25 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   await expect(page.locator('#view-dock [data-detail]')).toContainText('Lift carriage platform');
   expect(errors).toEqual([]);
 });
+test('motion: titles are static text and nothing replays when a tab is revisited', async ({ page }) => {
+  await page.goto('./#overview');
+  await expect(page.locator('#view-overview h1')).toBeVisible();
+  expect(await page.locator('main h1 .w').count()).toBe(0);
+  await page.goto('./#parts');
+  await expect(page.locator('#view-parts h1')).toBeVisible();
+  await page.goto('./#overview');
+  await expect(page.locator('#view-overview h1')).toBeVisible();
+  const replays = await page.evaluate(() => document.getAnimations()
+    .map((a) => a.effect?.target)
+    .filter((t) => t && t.closest?.('#view-overview') && t.matches?.('h1, h1 *, .view-head, .view-head *')).length);
+  expect(replays).toBe(0);
+});
+test('motion: reduced motion stops every animation, pseudo-elements included', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
+  const page = await ctx.newPage();
+  await page.goto('./#parts');
+  await expect(page.locator('#view-parts h1')).toBeVisible();
+  const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName || a.transitionProperty));
+  expect(running).toEqual([]);
+  await ctx.close();
+});
