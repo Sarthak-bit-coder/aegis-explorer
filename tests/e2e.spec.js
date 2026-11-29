@@ -134,7 +134,7 @@ test('keyboard: tab to a nav link, open Cartridge, arrow through the part list',
   await page.keyboard.press('Tab'); // Dock
   await page.keyboard.press('Tab'); // Drone
   await page.keyboard.press('Tab'); // Cartridge
-  await expect(page.locator(':focus')).toHaveText('Cartridge');
+  await expect(page.locator(':focus')).toContainText('Cartridge');
   await page.keyboard.press('Enter');
   await expect(page.locator('#view-cartridge')).toBeVisible();
   await page.locator('[data-list] button').first().focus();

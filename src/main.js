@@ -23,7 +23,14 @@ let current = null;
 
 // Sidebar groups (wide screens show the headings; phones show one scrolling row of tabs).
 const GROUPS = [['Explore', ['overview', 'dock', 'drone', 'cartridge', 'swap']], ['Build', ['parts', 'print', 'wiring']], ['Try and judge', ['practice', 'why']]];
-tabs.innerHTML = GROUPS.map(([g, ids]) => `<p class="tab-group" aria-hidden="true">${g}</p>${ids.map((id) => `<a href="#${id}" data-v="${id}">${VIEWS.find((v) => v[0] === id)[1]}</a>`).join('')}`).join('')
+// One line under each tab on wide screens says what you will find there (hidden in the phone tab row).
+const BLURBS = {
+  overview: 'The claim and a 2-minute tour', dock: 'Pull the bench dock apart', drone: 'X10-class drone and the bracket',
+  cartridge: 'Inside one smart cartridge', swap: 'Eight steps from landing to ready', parts: 'Every buy line and printed part',
+  print: 'Filament, beds and print waves', wiring: 'Every connection, pin by pin', practice: 'Approve a drop, try a forged token',
+  why: 'How it differs, and its limits',
+};
+tabs.innerHTML = GROUPS.map(([g, ids]) => `<p class="tab-group" aria-hidden="true">${g}</p>${ids.map((id) => `<a href="#${id}" data-v="${id}"><span>${VIEWS.find((v) => v[0] === id)[1]}</span><small class="tab-blurb">${BLURBS[id]}</small></a>`).join('')}`).join('')
   + '<span class="tab-ind" aria-hidden="true"></span>';
 const ind = tabs.querySelector('.tab-ind');
 /** Slide the gold marker to the active tab (sidebar only; hidden on phones). */

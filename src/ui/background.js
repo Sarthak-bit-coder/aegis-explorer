@@ -28,7 +28,7 @@ export function startBackground() {
     c.width = w * dpr; c.height = h * dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const css = getComputedStyle(document.documentElement);
-    gold = css.getPropertyValue('--gold').trim() || gold;
+    gold = (css.getPropertyValue('--field-color') || css.getPropertyValue('--gold')).trim() || gold; // flight paths use the quiet field color
     alpha = +css.getPropertyValue('--field-alpha') || alpha;
     seed();
     draw(0);
