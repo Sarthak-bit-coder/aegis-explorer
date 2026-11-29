@@ -333,13 +333,18 @@ test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
   await expect(view.locator('[data-detail]')).toContainText('Guessed');
   expect(errors).toEqual([]);
 });
-test('ui: stats count up, Ctrl+K search jumps to a part', async ({ page }) => {
+test('ui: overview build links carry live facts, Ctrl+K search jumps to a part', async ({ page }) => {
   test.setTimeout(180000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#overview');
-  await page.locator('[data-stats]').scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-stats] b').last()).toHaveText('$641');
+  const build = page.locator('[data-build]');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$641');
+  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,741 g');
+  await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
+  await build.getByRole('link', { name: /Parts/ }).click();
+  await expect(page.locator('#view-parts')).toBeVisible();
+  await page.goto('./#overview');
   await page.keyboard.press('Control+k');
   await expect(page.locator('dialog.palette')).toBeVisible();
   await page.keyboard.type('lift carriage');

@@ -55,7 +55,7 @@ function enhance(el) {
     h1.innerHTML = `<span aria-hidden="true">${text.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ')}</span>`;
   }
   if (still()) return;
-  el.querySelectorAll('.feature, .statbar, .why-item p, .beds, .wiring-svg').forEach((n) => { n.setAttribute('data-reveal', ''); seen.observe(n); });
+  el.querySelectorAll('.feature, .why-item p, .beds, .wiring-svg').forEach((n) => { n.setAttribute('data-reveal', ''); seen.observe(n); });
   // A heading that starts fully clipped has no visible area, so watch its parent and wipe it in from there.
   el.querySelectorAll('h2.section-title, .why-item h2').forEach((h) => { h.setAttribute('data-reveal', ''); wipes.set(h.parentElement, [...(wipes.get(h.parentElement) || []), h]); wiper.observe(h.parentElement); });
 }

@@ -347,14 +347,6 @@ button:hover:not(:disabled), .btn:hover { background-image: radial-gradient(90px
 .hero-title .w { display: inline-block; animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 45ms + 80ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(.45em); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 
-/* Count-up stat strip */
-.statbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 36px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(4px); }
-.statbar > div { padding: 18px 22px; }
-.statbar > div + div { border-left: 1px solid var(--line); }
-.statbar b { display: block; font-size: clamp(26px, 3vw, 38px); font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
-.statbar b::after { content: ''; display: block; width: 28px; height: 2px; margin-top: 8px; background: var(--accent); }
-.statbar span { color: var(--muted); font-size: 13px; }
-@media (max-width: 760px) { .statbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .statbar > div:nth-child(3) { border-left: 0; } .statbar > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
 .palette input::-webkit-search-cancel-button { appearance: none; }
 
 /* ===== AccessForge structure ===== */
@@ -365,7 +357,7 @@ button:hover:not(:disabled), .btn:hover { background-image: radial-gradient(90px
 h1, .section-title, .why-item h2, .limits h2, .foot-notes h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; }
 h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.05; }
 .hero h1 { font-size: clamp(36px, 4.4vw, 58px); line-height: 1.02; }
-.statbar b, .foot-notes b { font-family: var(--display); font-weight: 600; }
+.foot-notes b { font-family: var(--display); font-weight: 600; }
 
 /* Eyebrow: small tracked label led by an accent dash */
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
@@ -476,18 +468,20 @@ h1 .w { display: inline-block; animation: rise .6s cubic-bezier(.16, 1, .3, 1) b
 .meter .limit { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
 .finding p { margin: 6px 0; }
 
-/* Guided path on the overview: a real sequence, so the steps are numbered */
-.path { margin-top: 36px; }
-.path h2 { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 2.4vw, 28px); }
-.path ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.path a { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; height: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px;
+/* Overview doors: the 2-minute tour (a real sequence, so numbered) and the build reference (live facts) */
+.doors { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; align-items: start; }
+.door h2 { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 2.4vw, 28px); }
+.door ol, .door ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.door a { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center; padding: 14px 18px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s cubic-bezier(.2, 0, 0, 1); }
-.path a:hover { border-color: var(--accent); transform: translateY(-2px); }
-.path b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--accent); font-family: var(--display); font-size: 17px; color: var(--ink); }
-.path strong { display: block; font-size: 16px; margin-bottom: 2px; }
-.path span { color: var(--muted); font-size: 14px; }
-.path strong { color: var(--ink); }
-@media (max-width: 760px) { .path ol { grid-template-columns: minmax(0, 1fr); } }
+.door a:hover { border-color: var(--accent-ink); transform: translateY(-2px); }
+.door b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); font-family: var(--display); font-size: 17px; color: var(--ink); }
+.door strong { display: block; font-size: 16px; margin-bottom: 2px; color: var(--ink); }
+.door span { color: var(--muted); font-size: 14px; }
+/* Build door: the number is the label, set in the display face like a ledger figure */
+.door-build a { grid-template-columns: 6.2em 1fr; }
+.door-build b { display: block; width: auto; height: auto; border: 0; border-radius: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+@media (max-width: 960px) { .doors { grid-template-columns: minmax(0, 1fr); } }
 
 /* Next link at the end of every page */
 .next-link { margin: 40px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
@@ -522,9 +516,6 @@ h1 .w { display: inline-block; animation: rise .6s cubic-bezier(.16, 1, .3, 1) b
 .view-head::after { background: var(--ink); }
 .detail { box-shadow: inset 0 3px 0 var(--ink); }
 .cards3 { border-top-color: var(--ink); }
-.statbar b::after { background: var(--line); }
-.path b { border-color: var(--ink); }
-.path a:hover { border-color: var(--accent-ink); }
 .stage::before { --c: color-mix(in srgb, var(--muted) 55%, transparent); }
 .stage { background:
   radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), color-mix(in srgb, var(--ink) 6%, transparent), transparent 70%),
@@ -551,3 +542,15 @@ button:hover:not(:disabled), .btn:hover { background-image: none; }
 }
 /* The "everything is fictional" note is an aside, not a warning: navy tint, not red */
 .notice { border-color: color-mix(in srgb, var(--ink) 22%, var(--line)); background: color-mix(in srgb, var(--ink) 5%, var(--bg)); }
+
+/* Hero honesty note: plain ink, read before the claims, never fine print */
+.hero-note { margin: 2px 0 14px; font-size: 14.5px; font-weight: 500; color: var(--ink); }
+.hero-note a { color: var(--accent-ink); text-underline-offset: 3px; white-space: nowrap; }
+
+/* Phones: a shorter 3D hero so the two doors show sooner */
+@media (max-width: 960px) { .hero-stage { height: 42vh; min-height: 280px; } }
+
+/* Dark theme: the sidebar sits a step lighter than the page, and outline buttons keep a visible edge */
+:root[data-theme=dark] { --navy: #17243d; --navy-2: #1e2d4a; --navy-3: #283b5e; }
+:root[data-theme=dark] a.btn:not(.primary), :root[data-theme=dark] button:not(.primary):not(:disabled) { border-color: var(--control); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --navy: #17243d; --navy-2: #1e2d4a; --navy-3: #283b5e; } }

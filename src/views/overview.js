@@ -1,72 +1,73 @@
-import { P } from '../params.js';
 import { createViewer, hasWebGL, reducedMotion } from '../engine/stage.js';
 import { buildDockScene } from './dockScene.js';
 import data from '../data/parts.json';
-import { buyTotals } from '../data/totals.js';
-import { MODULES } from '../parts/_cartridge.js';
+import prints from '../data/prints.json';
+import { buyTotals, gramsByMaterial } from '../data/totals.js';
+import { DOCK, CARTRIDGE } from '../data/wiring.js';
 
-const HEADLINE = 'A drone dock that swaps in the right emergency payload, and proves it is ready.';
+const HEADLINE = 'A drone dock that swaps in the right emergency payload, and checks it is ready.';
 const words = (t) => t.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
+const n = (x) => x.toLocaleString('en-US');
+const budget = () => `$${n(Math.round(buyTotals(data.buy).all))}`;
 
-function stats() {
+// Two ways in: a reviewer's short tour, and the build team's reference tabs with live facts from the data.
+const TOUR = [
+  ['#dock', 'Pull the dock apart', 'Drag any part out, run the lift and carousel.'],
+  ['#swap', 'Watch the swap', 'Eight steps from landing to a ready cartridge.'],
+  ['#practice', 'Try a practice call', 'Approve a drop, then try a forged token and watch it fail.'],
+];
+function build() {
+  const grams = Object.values(gramsByMaterial(prints)).reduce((a, g) => a + g, 0);
+  const printed = prints.reduce((a, p) => a + p.qty, 0);
   return [
-    [MODULES.length, '', '', 'Payload modules: bleed control, overdose, comms, flotation'],
-    [P.carousel.slots, '', '', 'Ready cartridges the dock holds'],
-    [data.meshes.length, '', '', 'Parts modelled in 3D, every one explorable'],
-    [buyTotals(data.buy).all, '$', '', 'Bench parts budget (estimate)'],
+    ['#parts', budget(), 'Parts', `${data.buy.length} buy lines at estimated prices`],
+    ['#print', `${n(grams)} g`, 'Print', `${printed} printed parts in PLA and PETG`],
+    ['#wiring', `${DOCK.length + CARTRIDGE.length}`, 'Wiring', 'connections, each with a proposed pin'],
   ];
 }
 
-/** Count each stat up from zero the first time the strip scrolls into view. */
-function countUp(el) {
-  const run = () => el.querySelectorAll('[data-to]').forEach((b) => {
-    const to = +b.dataset.to, t0 = performance.now();
-    const fmt = (n) => `${b.dataset.pre}${Math.round(n).toLocaleString('en-US')}${b.dataset.post}`;
-    if (reducedMotion()) { b.textContent = fmt(to); return; }
-    const step = (t) => { const k = Math.min(1, (t - t0) / 1200); b.textContent = fmt(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  });
-  new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); run(); } }, { threshold: 0.4 }).observe(el);
-}
+// The three claims carry equal weight (PRODUCT.md), so each gets one column.
+const CLAIMS = () => [
+  ['Buildable from a parts list', `Every buy line, printed part and wire is listed with a price, a print bed or a pin. The bench build is about ${budget()} in parts, at estimated prices.`],
+  ['Nothing drops without a person', 'The cartridge latch opens only after a person signs a one-time approval; a forged or reused approval token is refused. Before launch the dock checks the cartridge’s mass, expiry, charge and seating against the drone. The AI only suggests a module, and stays silent when unsure.'],
+  ['One cartridge, any drone', 'Each drone model gets one printed adapter plate. The cartridge and the rail it slides on stay the same, so the dock does not care which drone landed. Four modules, plus an optional fifth, fill the carousel\'s five slots.'],
+];
+
+const links = (items, mark) => items.map((it, i) => {
+  const [href, h, p, fact] = it;
+  return `<li><a href="${href}"><b>${mark ? fact : i + 1}</b><span><strong>${h}</strong>${p}</span></a></li>`;
+}).join('');
 
 let v;
-
-const CARDS = [
-  ['Fits the drones agencies already fly', 'Each drone model gets one cheap printed adapter plate. The cartridge and its rail stay the same, so the dock does not care which drone landed.'],
-  ['Each cartridge proves it is ready', 'Every cartridge carries its own battery, chip and passport. Before launch the dock checks mass, expiry, charge and seating against the drone\'s profile.'],
-  ['The latch is hardware-locked', 'The latch opens only after a signed one-time approval from a person. The AI only recommends, and it abstains when it is unsure.'],
-];
 
 export function mount(root) {
   root.innerHTML = `
     <div class="hero">
       <div class="hero-text">
         <h1 class="hero-title" aria-label="${HEADLINE}"><span aria-hidden="true">${words(HEADLINE)}</span></h1>
-        <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a signed one-time approval. One printed adapter plate per drone model; the cartridge stays the same.</p>
-        <div class="row" style="margin-top:18px">
-          <a class="btn primary" href="#dock">Explore the dock</a>
-          <a class="btn" href="#practice">Try a practice call</a>
-        </div>
+        <p class="hero-note">Bench design: nothing has flown, and costs are estimates. <a href="#why">See the limits</a></p>
+        <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a person signs a one-time approval. One printed adapter plate per drone model; the cartridge stays the same.</p>
+        <div class="row" style="margin-top:18px"><a class="btn primary" href="#dock">Explore the dock</a></div>
       </div>
       <div class="stage hero-stage" data-stage>
+        <p class="hint" aria-hidden="true">Drag to turn the dock</p>
         <div class="nogl" hidden><p><b>3D needs WebGL, which this browser has turned off.</b><br>The <a href="#parts">Parts</a> and <a href="#print">Print</a> tables still work.</p></div>
       </div>
     </div>
-    <nav class="path" aria-label="See Aegis in 2 minutes">
-      <h2>See it in 2 minutes</h2>
-      <ol>
-        <li><a href="#dock"><b>1</b><span><strong>Pull the dock apart</strong>Drag any part out, run the lift and carousel.</span></a></li>
-        <li><a href="#swap"><b>2</b><span><strong>Watch the swap</strong>Eight steps from landing to a ready cartridge.</span></a></li>
-        <li><a href="#practice"><b>3</b><span><strong>Try a practice call</strong>Approve a drop, then try a forged token and watch it fail.</span></a></li>
-      </ol>
-    </nav>
-    <div class="statbar" data-stats>${stats().map(([to, pre, post, l]) => `<div><b data-to="${to}" data-pre="${pre}" data-post="${post}">${pre}${to.toLocaleString('en-US')}${post}</b><span>${l}</span></div>`).join('')}</div>
-    <h2 class="section-title">What makes it different</h2>
-    <div class="cards3">${CARDS.map(([h, p]) => `<article class="card feature"><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
-    <p class="small muted" style="margin-top:16px">Bench prototype: nothing has flown or been flight tested. Skydio figures are unverified and part prices are estimates. See <a href="#why">Why Aegis</a> for the limits.</p>`;
+    <div class="doors">
+      <nav class="door" aria-label="See Aegis in 2 minutes">
+        <h2>See it in 2 minutes</h2>
+        <ol>${links(TOUR, false)}</ol>
+      </nav>
+      <nav class="door door-build" aria-label="Build it" data-build>
+        <h2>Build it</h2>
+        <ul>${links(build().map(([href, fact, h, p]) => [href, h, p, fact]), true)}</ul>
+      </nav>
+    </div>
+    <h2 class="section-title">The design in three claims</h2>
+    <div class="cards3">${CLAIMS().map(([h, p]) => `<article class="card feature"><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>`;
 
-  countUp(root.querySelector('[data-stats]'));
-  if (!hasWebGL()) { root.querySelector('.nogl').hidden = false; return; }
+  if (!hasWebGL()) { root.querySelector('.nogl').hidden = false; root.querySelector('.hint').hidden = true; return; }
   v = createViewer(root.querySelector('[data-stage]'), { size: 620, target: [-40, 280, 0], floorY: 0, label: 'Assembled Aegis dock with the drone mock and a loaded cartridge, slowly rotating' });
   v.controls.autoRotate = !reducedMotion();
   v.controls.autoRotateSpeed = 0.6;
