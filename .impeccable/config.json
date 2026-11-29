@@ -50,6 +50,15 @@
         ],
         "createdAt": "2026-11-28T22:56:56.335Z",
         "reason": "Agent: wiring legend key for dashed wireless/optional links, reported via the linked stylesheet"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-29T04:52:51.214Z",
+        "reason": "Agent: sidebar secondary text is --navy-muted #aab4c6, a blue-gray tint of the navy background (7.65:1, AA); the audit judged it a style call, not a contrast problem"
       }
     ]
   }
