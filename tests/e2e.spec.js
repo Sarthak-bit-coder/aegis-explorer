@@ -218,9 +218,14 @@ test('parts: CSV export has a header and every row', async ({ page }) => {
   expect(lines[0]).toContain('"Item"');
   expect(lines.length).toBe(1 + 41 + 23);
 });
+test('white page by default, even when the system prefers dark', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('./#overview');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
+});
 test('dark theme: dock and parts render', async ({ page }) => {
   test.setTimeout(120000);
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('aegis-theme', 'dark'));
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#dock');

@@ -33,14 +33,6 @@
   --font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) {
-    --accent: #60a5fa; --accent-ink: #93c5fd; --accent-btn: #2563eb; --accent-btn-hover: #1d4ed8; --danger: #f97066; --danger-ink: #fda29b;
-    --bg: #0c1424; --surface: #121c30; --surface-2: #1a2640; --ink: #f2f4f7; --muted: #9aa5b8; --line: #243149; --control: #5d6b85;
-    --good: #4fd07e; --warn: #f0b43c; --stage: #0f182b; --navy: #0f1a30; --navy-2: #17233b; --navy-3: #22314f;
-    --field-color: #9aa5b8; --field-alpha: .22; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 4px 16px rgb(0 0 0 / .3); color-scheme: dark;
-  }
-}
 :root[data-theme=dark] {
   --accent: #60a5fa; --accent-ink: #93c5fd; --accent-btn: #2563eb; --accent-btn-hover: #1d4ed8; --danger: #f97066; --danger-ink: #fda29b;
   --bg: #0c1424; --surface: #121c30; --surface-2: #1a2640; --ink: #f2f4f7; --muted: #9aa5b8; --line: #243149; --control: #5d6b85;
@@ -553,4 +545,3 @@ button:hover:not(:disabled), .btn:hover { background-image: none; }
 /* Dark theme: the sidebar sits a step lighter than the page, and outline buttons keep a visible edge */
 :root[data-theme=dark] { --navy: #17243d; --navy-2: #1e2d4a; --navy-3: #283b5e; }
 :root[data-theme=dark] a.btn:not(.primary), :root[data-theme=dark] button:not(.primary):not(:disabled) { border-color: var(--control); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --navy: #17243d; --navy-2: #1e2d4a; --navy-3: #283b5e; } }
