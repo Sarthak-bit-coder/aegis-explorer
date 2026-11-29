@@ -545,4 +545,3 @@ button:hover:not(:disabled), .btn:hover { background-image: none; }
 /* Dark theme: the sidebar sits a step lighter than the page, and outline buttons keep a visible edge */
 :root[data-theme=dark] { --navy: #17243d; --navy-2: #1e2d4a; --navy-3: #283b5e; }
 :root[data-theme=dark] a.btn:not(.primary), :root[data-theme=dark] button:not(.primary):not(:disabled) { border-color: var(--control); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --navy: #17243d; --navy-2: #1e2d4a; --navy-3: #283b5e; } }
