@@ -1,8 +1,6 @@
-// Follows prefers-color-scheme until the user picks; the pick is saved.
+// Light (white page) by default, whatever the system setting; dark only when the visitor picks it. The pick is saved.
 const KEY = 'aegis-theme';
-const media = matchMedia('(prefers-color-scheme: dark)');
-
-export const isDark = () => (document.documentElement.dataset.theme || (media.matches ? 'dark' : 'light')) === 'dark';
+export const isDark = () => document.documentElement.dataset.theme === 'dark';
 
 export function initTheme(btn) {
   const saved = localStorage.getItem(KEY);
@@ -18,6 +16,5 @@ export function initTheme(btn) {
     localStorage.setItem(KEY, next);
     paint();
   });
-  media.addEventListener('change', paint);
   paint();
 }
