@@ -381,3 +381,19 @@ test('motion: reduced motion stops every animation, pseudo-elements included', a
   expect(running).toEqual([]);
   await ctx.close();
 });
+test('chrome: no background canvas, stage corners, cursor glow or glass blur', async ({ page }) => {
+  await page.goto('./#dock');
+  await expect(page.locator('#view-dock canvas')).toBeVisible();
+  expect(await page.locator('canvas.bg-field').count()).toBe(0);
+  const found = await page.evaluate(() => {
+    const stage = document.querySelector('#view-dock .stage');
+    const s = getComputedStyle(stage), before = getComputedStyle(stage, '::before');
+    const blurred = [...document.querySelectorAll('*')].filter((el) => {
+      const c = getComputedStyle(el); return (c.backdropFilter && c.backdropFilter !== 'none');
+    }).map((el) => el.className);
+    return { image: s.backgroundImage, corners: before.content, blurred };
+  });
+  expect(found.image).toBe('none');
+  expect(found.corners === 'none' || found.corners === 'normal').toBe(true);
+  expect(found.blurred).toEqual([]);
+});

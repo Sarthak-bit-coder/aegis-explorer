@@ -1,6 +1,5 @@
 import { initTheme } from './theme.js';
-import { startBackground } from './ui/background.js';
-import { startPalette, startSpotlight } from './ui/palette.js';
+import { startPalette } from './ui/palette.js';
 
 // Order = tab order. Each view: mount(el, arg) once, then optional show(arg) / hide().
 const VIEWS = [
@@ -82,7 +81,5 @@ async function route() {
 
 addEventListener('hashchange', route);
 initTheme(document.getElementById('theme'));
-startBackground();
-startSpotlight();
 startPalette(VIEWS, document.getElementById('search'));
 route();

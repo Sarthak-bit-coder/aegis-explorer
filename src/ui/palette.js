@@ -61,13 +61,3 @@ export function startPalette(tabs, button) {
   if (/Mac|iPhone|iPad/.test(navigator.platform)) { button.querySelector('kbd').textContent = '⌘ K'; button.setAttribute('aria-label', 'Search tabs and parts (Command+K)'); }
 }
 
-/** Soft glow that follows the cursor over 3D stages, buttons and cards (CSS reads --mx and --my). */
-export function startSpotlight() {
-  addEventListener('pointermove', (e) => {
-    const el = e.target.closest?.('.stage, button, .btn, .card');
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    el.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, { passive: true });
-}
