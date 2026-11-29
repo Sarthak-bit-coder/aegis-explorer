@@ -37,7 +37,7 @@ export function mount(root) {
       const items = prints.filter((p) => p.wave === w).flatMap((p) =>
         Array.from({ length: p.qty }, () => ({ size: p.longest, name: p.name, material: p.material })));
       const beds = packBeds(items, P.bed.x, P.bed.y);
-      return `<h3 style="margin-top:20px">Wave ${w} · ${items.length} parts · ${beds.length} plate${beds.length > 1 ? 's' : ''}</h3>
+      return `<h3 style="margin-top:20px">Wave ${w} · ${items.length} part${items.length === 1 ? '' : 's'} · ${beds.length} plate${beds.length > 1 ? 's' : ''}</h3>
         <div class="beds">${beds.map((b, i) => bedSvg(b, `Wave ${w}, plate ${i + 1}`)).join('')}</div>`;
     }).join('')}`;
 }
@@ -47,5 +47,5 @@ function bedSvg(bed, label) {
       fill="${it.material === 'PETG' ? 'var(--ink)' : 'var(--muted)'}" fill-opacity=".28" stroke="${it.material === 'PETG' ? 'var(--ink)' : 'var(--muted)'}" stroke-width="1.5"><title>${it.name} (${it.material}, ${it.size} mm)</title></rect>`).join('');
   return `<figure class="bed" style="margin:0"><svg viewBox="0 0 ${P.bed.x} ${P.bed.y}" role="img" aria-label="${label}: ${bed.length} parts">
       <rect x="0" y="0" width="${P.bed.x}" height="${P.bed.y}" fill="none" stroke="var(--line)" stroke-width="2"/>${rects}</svg>
-    <figcaption>${label} · ${bed.length} parts</figcaption></figure>`;
+    <figcaption>${label} · ${bed.length} part${bed.length === 1 ? '' : 's'}</figcaption></figure>`;
 }

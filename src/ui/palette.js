@@ -2,8 +2,15 @@
 // The part catalog loads the first time the palette opens.
 
 const SCENES = { dock: 'Dock', cartridge: 'Cartridge', drone: 'Drone' };
-/** A few words around the first match, so the reader sees why a row came up. */
-const snip = (t, q) => { const k = t.toLowerCase().indexOf(q), a = Math.max(0, k - 30); return `${a ? '…' : ''}${t.slice(a, k + q.length + 40)}…`; };
+/** A few whole words around the first match, so the reader sees why a row came up. */
+export function snip(t, q) {
+  const k = Math.max(0, t.toLowerCase().indexOf(q));
+  let a = Math.max(0, k - 30), b = Math.min(t.length, k + q.length + 40);
+  if (a > 0) { const s = t.indexOf(' ', a); a = s >= 0 && s < k ? s + 1 : k; }
+  if (b < t.length) { const s = t.lastIndexOf(' ', b); b = s >= k + q.length ? s : b; }
+  const body = t.slice(a, b);
+  return `${a ? '…' : ''}${body}${b < t.length && !/[.!?]$/.test(body) ? '…' : ''}`;
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function startPalette(tabs, button) {

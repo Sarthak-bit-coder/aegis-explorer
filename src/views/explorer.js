@@ -47,7 +47,7 @@ export function createExplorer(root, opts) {
       <div class="stage-col">
         <div class="stage" data-stage>
           <div class="presets" role="group" aria-label="Camera">${PRESET_NAMES.map((n) => `<button type="button" data-preset="${n}">${n}</button>`).join('')}</div>
-          <p class="hint">Drag empty space to orbit · drag a part to pull it out · click a part to select · Esc clears</p>
+          <p class="hint">Drag to turn · drag a part to pull it out · click to select</p>
           <div class="nogl" hidden><p><b>3D needs WebGL, which this browser has turned off.</b><br>The part list, the <a href="#parts">Parts</a> and <a href="#print">Print</a> tables still work.</p></div>
         </div>
         <div class="toolbar">

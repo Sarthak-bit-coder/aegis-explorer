@@ -24,7 +24,7 @@ let current = null;
 const GROUPS = [['Explore', ['overview', 'dock', 'drone', 'cartridge', 'swap']], ['Build', ['parts', 'print', 'wiring']], ['Try and judge', ['practice', 'why']]];
 // One line under each tab on wide screens says what you will find there (hidden in the phone tab row).
 const BLURBS = {
-  overview: 'The claim and a 2-minute tour', dock: 'Pull the bench dock apart', drone: 'X10-class drone and the bracket',
+  overview: 'Three claims and a 2-minute tour', dock: 'Pull the bench dock apart', drone: 'X10-class drone and the bracket',
   cartridge: 'Inside one smart cartridge', swap: 'Eight steps from landing to ready', parts: 'Every buy line and printed part',
   print: 'Filament, beds and print waves', wiring: 'Every connection, pin by pin', practice: 'Approve a drop, try a forged token',
   why: 'How it differs, and its limits',

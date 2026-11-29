@@ -85,8 +85,8 @@ export function mount(root, arg) {
   ex = createExplorer(root, {
     scene: 'dock',
     title: 'Dock',
-    lead: 'The full bench dock with an X10-class drone (approximate shape, published size) and its clamp bracket landed, next to the workbench of tools and spares. Pull it apart, drag any part out, run the mechanisms, cut a section or build it part by part. Dimensions are placeholders until CAD.',
-    intro: 'Select a part to see what it does, where it goes and what it costs. Turn on Optional to see the optional parts.',
+    lead: 'The full bench dock with an X10-class drone (approximate shape, published size) and its clamp bracket landed, next to the workbench of tools and spares. Drag any part out, run the lift and carousel, or build it in assembly order. Dimensions are placeholders until CAD.',
+    intro: 'Select a part to see what it does, where it goes and what it costs. Optional parts start hidden; open Show or hide part groups below to show them.',
     viewer: { size: 700, target: [80, 240, 0], floorY: 0 },
     groups: [['frame', 'Frame'], ['carousel', 'Carousel'], ['lift', 'Lift'], ['arms', 'Arms'], ['sensors', 'Sensors'], ['electronics', 'Electronics'],
       ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['optional', 'Optional'], ['x10', 'X10 drone']],

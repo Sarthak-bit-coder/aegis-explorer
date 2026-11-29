@@ -47,3 +47,14 @@ test('signed token verifies once; replay, wrong module, expiry and forgery are r
   const edited = { ...tok, msg: tok.msg.replace('NAL-02', 'BLD-01') };
   assert.equal((await verifyToken(edited, { ...ctx, used: new Set(), module: 'BLD-01' })).reason, 'signature does not match');
 });
+
+test('abstain reasons read as sentences: no details, one detail', () => {
+  assert.equal(recommend(CALLS[2].text).reason, 'Nothing in the call points to one module.');
+  assert.equal(recommend('A man fell near the river.').reason, 'Only one detail in the call points to a module.');
+});
+
+test('a good token reports what matched in plain words', async () => {
+  const body = { incident: 'INC-4100', module: 'NAL-02', drone: DRONE, expires: 600, nonce: nonce() };
+  const v = await verifyToken(await signToken(body), { module: 'NAL-02', drone: DRONE, now: 100, used: new Set() });
+  assert.equal(v.reason, 'signature, module, drone, expiry and one-time number all match');
+});
