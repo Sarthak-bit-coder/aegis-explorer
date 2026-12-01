@@ -39,7 +39,13 @@ try {
     }
   }
   for (const id of ids) {
-    const r = await page.evaluate(async (pid) => (await import('/scripts/blender/export-probe.js')).exportPart(pid), id);
+    let r;
+    for (let tries = 0; ; tries++) { // a part with a new dependency can make Vite reload the page once; just try it again
+      try { r = await page.evaluate(async (pid) => (await import('/scripts/blender/export-probe.js')).exportPart(pid), id); break; } catch (e) {
+        if (tries > 5) throw e;
+        await page.waitForLoadState('load'); await new Promise((res) => setTimeout(res, 2000));
+      }
+    }
     if (r.skipped) { skipped[id] = r.skipped; continue; }
     writeFileSync(join(RAW, `${id}.glb`), Buffer.from(r.glb, 'base64'));
   }

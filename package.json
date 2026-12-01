@@ -13,7 +13,9 @@
     "e2e": "playwright test",
     "fit": "node scripts/fit-check.mjs",
     "models": "node scripts/models.mjs",
-    "models:check": "node scripts/models-check.mjs"
+    "models:check": "node scripts/models-check.mjs",
+    "endurance": "node scripts/endurance.mjs",
+    "speed": "node scripts/speed.mjs"
   },
   "type": "module",
   "dependencies": {
