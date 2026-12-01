@@ -29,11 +29,22 @@ export const FIFTH = ['LGT-01', 'Light and warmth', 0xd9dde1]; // optional fifth
 
 const pouchMats = new Map();
 
+// The parts in a cartridge, by part id, so a whole cartridge can use the Blender models where they exist.
+const PARTS = [['cart-shell-upper', upper], ['cart-shell-lower', lower], ['cart-rail-block', rail], ['cart-catch', catchPart], ['cart-tray', tray],
+  ['cart-esp32', esp], ['cart-battery-sled', sled], ['cart-lipo', lipo], ['cart-charger', charger], ['cart-switch', sw], ['cart-nfc-tag', nfc],
+  ['cart-leds', leds], ['cart-pogo-pads', pogo], ['cart-servo', servo], ['cart-hook', hook], ['cart-cradle', cradle]];
+const models = new Map();
+let loading = null;
+/** Load each cartridge part once through the model loader (Blender .glb, else code); later cartridges reuse them. */
+export function loadCartridgeModels(P) {
+  return (loading ||= import('../models/loader.js').then(({ buildPart }) =>
+    Promise.all(PARTS.map(async ([id]) => models.set(id, await buildPart(id, P))))));
+}
+
 /** A whole cartridge, merged per material, in cartridge coordinates (origin = housing centre). */
 export function buildCartridge(P, [id, name, color] = MODULES[0], { withPouch = true } = {}) {
   const g = new THREE.Group();
-  const parts = [upper, lower, rail, catchPart, tray, esp, sled, lipo, charger, sw, nfc, leds, pogo, servo, hook, cradle];
-  for (const m of parts) g.add(m.build(P));
+  for (const [id, m] of PARTS) g.add(models.has(id) ? models.get(id).clone() : m.build(P));
   g.add(label.build(P, [`${id}  ${name}`, 'Sample ID · fictional']));
   if (withPouch) {
     const p = pouch.build(P);

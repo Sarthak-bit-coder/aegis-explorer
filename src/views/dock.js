@@ -43,7 +43,7 @@ function mechanisms(ia, el, v) {
     const t = e.target.closest('[data-turn]');
     if (t) {
       slot = (slot + +t.dataset.turn + P.carousel.slots) % P.carousel.slots;
-      goal.turn += +t.dataset.turn * step;
+      goal.turn = slot * step; // always 0 to 288° from home: it reverses rather than winding the charge loop
       slotOut.textContent = `Slot ${slot} under lift`;
     }
     if (e.target.closest('[data-pin]')) {

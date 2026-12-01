@@ -1,6 +1,6 @@
 import { part } from './_kit.js';
 import { layout } from './_dock.js';
-import { buildCartridge, MODULES } from './_cartridge.js';
+import { buildCartridge, MODULES, loadCartridgeModels } from './_cartridge.js';
 
 // Three charging cartridges in carousel slots 1-3. Slot 0 (under the lift) and slot 4 stay empty.
 export function build(P) {
@@ -14,3 +14,6 @@ export function build(P) {
   }
   return g;
 }
+
+// The loader waits for this before building, so cartridges here use the Blender models too.
+export const prepare = loadCartridgeModels;

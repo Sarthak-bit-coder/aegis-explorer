@@ -480,10 +480,12 @@ button.release { border-color: var(--control); }
 
 /* Structure and decoration stay navy or gray; the blue accent is kept for what you can click */
 .view-head::after { background: var(--ink); }
-.detail { box-shadow: inset 0 3px 0 var(--ink); }
 .foot { background: var(--surface); border-top: 1px solid var(--line); }
 .foot-notes li b { color: var(--muted); }
-.palette { box-shadow: inset 0 3px 0 var(--ink), 0 24px 64px rgb(10 17 32 / .28); }
+.palette { box-shadow: 0 24px 64px rgb(10 17 32 / .28); }
+/* Parts table: sort buttons and order ticks big enough for a thumb */
+.parts-table th button { min-height: 32px; }
+.parts-table input[type=checkbox] { width: 20px; height: 20px; }
 
 /* Red stays for warnings only; decorative marks are navy or blue */
 .dimtag { background: var(--ink); color: var(--bg); }
@@ -515,6 +517,14 @@ button, .btn, .pick, .chip, .tabs a, .door a, .link-btn, .search-btn, .icon-btn 
 button:active:not(:disabled), .btn:active { transform: translateY(1px); background-color: var(--surface-2); }
 button.primary:active:not(:disabled), .btn.primary:active { background-color: var(--accent-btn-hover); border-color: var(--accent-btn-hover); }
 .door a:active { transform: translateY(1px); }
+/* Wiring: the charging path, one numbered step per part, each a link to that part in 3D */
+.power-path { list-style: none; counter-reset: step; margin: 0 0 28px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.power-path li { counter-increment: step; }
+.power-path a { display: grid; gap: 4px; height: 100%; padding: 14px 16px 14px 52px; position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); text-decoration: none; font-size: 14px; }
+.power-path a::before { content: counter(step); position: absolute; left: 14px; top: 13px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font: 600 14px var(--display); color: var(--ink); }
+.power-path strong { color: var(--ink); font-size: 15px; }
+.power-path small { color: var(--accent-ink); font-weight: 500; }
+.power-path a:hover { border-color: var(--accent-ink); }
 /* Cards: a soft resting shadow; the ones you can click lift a little on hover */
 .door a { box-shadow: 0 1px 2px rgb(20 33 61 / .05); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
 .door a:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(20 33 61 / .09); }

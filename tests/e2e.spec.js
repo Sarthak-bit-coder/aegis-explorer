@@ -462,7 +462,10 @@ test('scroll: claim cards slide in and build numbers count up to their real valu
   await card.scrollIntoViewIfNeeded();
   await expect(card).toHaveClass(/(^| )in( |$)/);
   await expect(card).toHaveCSS('opacity', '1');
-  for (const b of await facts.all()) await expect(b).toHaveText(await b.getAttribute('aria-label') || /\d/);
+  for (const b of await facts.all()) {
+    const real = await b.locator('.sr-only').textContent();
+    await expect(b.locator('[aria-hidden]')).toHaveText(real);
+  }
 });
 test('scroll: reduced motion shows every card at once, nothing hidden', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });

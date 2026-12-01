@@ -10,6 +10,12 @@ function aegisModels() {
   return {
     name: 'aegis-models',
     resolveId: (i) => (i === id ? rid : null),
+    // In `npm run dev`, re-check which models are fresh when their source changes, and reload the page.
+    handleHotUpdate({ file, server }) {
+      if (!/src[\\/](params\.js|parts[\\/]|engine[\\/]materials\.js)/.test(file)) return;
+      const mod = server.moduleGraph.getModuleById(rid);
+      if (mod) { server.moduleGraph.invalidateModule(mod); server.ws.send({ type: 'full-reload' }); }
+    },
     load(i) {
       if (i !== rid) return null;
       const dir = 'public/models';

@@ -1319,14 +1319,14 @@
     },
     {
       "id": "pogo",
-      "name": "Spring pogo pin charge contacts",
+      "name": "Low-force spring pogo pins (about 35 gf), charge contacts",
       "subsystem": "Cartridge electronics",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 8,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "Two per cup. Pick low-force springs (about 35 gf at mid-stroke): standard pins (60 gf mid, 95 gf full stroke) can push up more than the lightest module weighs (tests/stress.test.js). Mill-Max lists lower-force spring options.",
       "meshIds": [
         "cart-pogo-pads",
         "slot-cups"
