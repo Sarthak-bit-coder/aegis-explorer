@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { partHash, sharedSource } from './scripts/model-hash.mjs';
 
 // Lists CAD exports in public/models so the site only requests files that exist (no 404s).
+// Models made by `npm run models` (listed in manifest.json) are used only while the code they came from is unchanged,
+// so editing params.js or a part file falls back to the code model until the models are rebuilt.
 function aegisModels() {
   const id = 'virtual:aegis-models', rid = '\0' + id;
   return {
@@ -10,7 +13,10 @@ function aegisModels() {
     load(i) {
       if (i !== rid) return null;
       const dir = 'public/models';
-      const files = existsSync(dir) ? readdirSync(dir).filter((f) => /\.(glb|stl|obj)$/i.test(f)) : [];
+      const manifest = existsSync(`${dir}/manifest.json`) ? JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8')) : {};
+      const base = sharedSource();
+      const fresh = (f) => { const pid = f.replace(/\.\w+$/, ''); return !(pid in manifest) || manifest[pid] === partHash(pid, base); };
+      const files = existsSync(dir) ? readdirSync(dir).filter((f) => /\.(glb|stl|obj)$/i.test(f) && fresh(f)) : [];
       return `export default ${JSON.stringify(files)};`;
     },
   };

@@ -234,7 +234,7 @@ test('parts: CSV export has a header and every row', async ({ page }) => {
   const text = readFileSync(await dl.path(), 'utf8');
   const lines = text.trim().split(/\r?\n/);
   expect(lines[0]).toContain('"Item"');
-  expect(lines.length).toBe(1 + 41 + 23);
+  expect(lines.length).toBe(1 + 41 + 25); // header + buy lines + print lines
 });
 test('white page by default, even when the system prefers dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });

@@ -48,3 +48,13 @@ All dimensions live in `src/params.js`. When the CAD changes a dimension, change
 ## Checking an import
 
 Run `npm run dev`, open the Dock or Cartridge tab and select the part. If it appears in the wrong place, the export origin or the up axis is off. If it is 1000 times too small or too big, the units were meters, not millimeters.
+
+## Blender models (`npm run models`)
+
+`public/models` also holds models made by `npm run models`. It builds each part from its code model, runs it through Blender (smooth shading, weighted normals, and a 0.4 mm edge bevel on hero parts such as the cartridge shell, cups and brackets) and writes `<id>.glb`. The shapes and dimensions still come from `src/params.js` and `src/parts/`.
+
+- `public/models/manifest.json` stores a hash of the code each model came from. If you change `params.js` or a part file, the site ignores that model and uses the code model until you run `npm run models` again. Real CAD exports are not in the manifest, so they always win.
+- `npm run models:check` confirms each model sits where its code model does (bounding boxes within 0.5 mm).
+- A real CAD export uses the same file name (`<id>.glb`). Delete the part's line from `manifest.json` when you drop one in.
+- Needs Blender 4.2 or newer. Set `BLENDER` to its path if it is not the Microsoft Store install.
+- Cartridges placed in the Dock, Swap and Overview scenes are assembled in code (`src/parts/_cartridge.js`), so they keep the code models there; the Cartridge tab uses the Blender models.

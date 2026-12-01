@@ -39,6 +39,7 @@ function moveIndicator() {
   if (a) ind.style.transform = `translateY(${a.offsetTop}px)`, ind.style.height = `${a.offsetHeight}px`;
 }
 addEventListener('resize', moveIndicator);
+document.fonts?.ready.then(moveIndicator); // tab heights change once the web fonts load
 
 /** Cards slide up once as they scroll into view; build numbers count up once. Off under reduced motion. */
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
