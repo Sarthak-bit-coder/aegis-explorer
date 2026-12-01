@@ -1,5 +1,5 @@
 import data from '../data/parts.json';
-import { NETS, DOCK, CARTRIDGE, NOTES } from '../data/wiring.js';
+import { NETS, DOCK, CARTRIDGE, NOTES, POWER_PATH } from '../data/wiring.js';
 
 const mesh = Object.fromEntries(data.meshes.map((m) => [m.id, m]));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -59,6 +59,8 @@ export function mount(root) {
     <div class="view-head"><h1>Wiring</h1>
       <p class="lead">How the electronics connect, in the dock and inside every cartridge. The same list drives the coloured harness in the 3D models. Click any block or name to see that part in 3D.</p>
       <p class="notice"><b>Proposed pin map.</b> Pin numbers are a starting plan, not a tested build. Confirm every pin on the bench before soldering.</p></div>
+    <h2 class="section-title">How a module gets charged</h2>
+    <ol class="power-path">${POWER_PATH.map(([id, h, p]) => `<li><a href="#${mesh[id].scene}/${id}"><strong>${esc(h)}</strong><span>${esc(p)}</span><small>${esc(mesh[id].name)} in 3D</small></a></li>`).join('')}</ol>
     <div class="legend">${[...used].map((k) => `<span class="net"><i style="background:${NETS[k].color}"></i>${NETS[k].label}</span>`).join('')}<span class="net"><i class="dash"></i>Wireless or optional</span></div>
     <h2 class="section-title">Dock</h2>
     ${diagram(DOCK_NODES, DOCK, 580, 'Dock wiring diagram')}

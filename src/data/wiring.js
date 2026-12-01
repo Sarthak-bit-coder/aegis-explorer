@@ -27,7 +27,7 @@ export const DOCK = [
   { id: 'w9', from: 'controller', to: 'limit-switches', net: 'SENSE', what: 'Bottom and top end stops', pins: 'GPIO33 bottom, GPIO19 top (internal pull-ups), GND' },
   { id: 'w10', from: 'controller', to: 'arm-servos', net: 'PWM', what: 'Two servo leads; power from the buck', pins: 'GPIO16 left, GPIO17 right; 5 V and GND from the buck' },
   { id: 'w11', from: 'controller', to: 'release-pin', net: 'PWM', what: 'Release servo lead; power from the buck', pins: 'GPIO18; 5 V and GND from the buck' },
-  { id: 'w12', from: 'buck', to: 'slot-cups', net: '5V', what: 'Charge rail to every cup\'s pogo pins', pins: 'Buck OUT+ / OUT- to the two pogo pins in each cup' },
+  { id: 'w12', from: 'buck', to: 'slot-cups', net: '5V', what: 'Charge rail to every cup\'s pogo pins; enters the carousel through the turntable\'s centre hole as a coiled service loop', pins: 'Buck OUT+ / OUT- to a ring bus under the disc, then the two pogo pins in each cup' },
   { id: 'w13', from: 'controller', to: 'opt-display', net: 'IO', what: 'SPI display (optional part)', pins: 'SPI: GPIO23 MOSI, GPIO4 SCK, GPIO5 CS, GPIO2 DC', optional: true },
   { id: 'r1', from: 'nfc-reader', to: 'cart-nfc-tag', net: 'RF', what: 'Reads the module ID tag at the swap point', pins: '13.56 MHz NFC, no wire', wireless: true },
   { id: 'r2', from: 'controller', to: 'cart-esp32', net: 'RF', what: 'Sends the signed one-time approval token', pins: 'Bluetooth LE, no wire', wireless: true },
@@ -42,6 +42,18 @@ export const CARTRIDGE = [
   { id: 'c6', from: 'cart-switch', to: 'cart-esp32', net: 'SENSE', what: 'Seat-sense switch', pins: 'GPIO5 (internal pull-up), GND' },
 ];
 
+// How a module gets charged, from the wall socket to the payload latch. Each step names the part that does it.
+export const POWER_PATH = [
+  ['psu', 'Wall to 12 V', 'The 12 V 5 A adapter plugs into the wall and feeds the dock.'],
+  ['buck', '12 V to 5 V', 'The 10 A buck converter makes 5 V for the controller, the servos and the charge rail.'],
+  ['slot-cups', 'Onto the carousel', 'A two-wire charge rail goes up through the turntable\'s centre hole as a coiled loop and rings the disc underside to every cup. The carousel never turns more than 288° from home, so the loop never winds up.'],
+  ['slot-cups', 'Cup to module', 'Two spring pogo pins in each cup press on the brass pads under the module. No plug: setting a module in any cup connects it.'],
+  ['cart-pogo-pads', 'Pads to charger', 'The pads feed the TP4056 charger board inside the module (IN+ and IN-).'],
+  ['cart-charger', 'Charger to battery', 'The TP4056 charges the cell at 400 mA (3 kΩ program resistor) and stops when it is full. A light pipe shows its charge LED; the cup\'s green light shows full.'],
+  ['cart-battery-sled', 'Where the battery goes', 'The 400 mAh LiPo rides in the slide-out sled at the +x end, under the LEDs. Pull the tab to swap it; its JST plug meets the charger lead at the sled\'s inner stop.'],
+  ['cart-esp32', 'Battery to the module\'s brain', 'The charger\'s protected output powers the ESP32-C3 and the latch servo, so the module works on its own once it leaves the cup.'],
+];
+
 export const NOTES = [
   'Pin numbers are a proposed map. Confirm every pin on the bench before soldering.',
   'The MG90S is commonly listed for 4.8 to 6 V. A 1S LiPo gives 3.7 to 4.2 V, so check the latch servo\'s torque on the bench (or add a small boost converter).',
@@ -49,4 +61,5 @@ export const NOTES = [
   'Grounds are shared: PSU, buck, ESP32 and drivers all meet at one ground point.',
   'Power budget: the firmware moves one mechanism at a time and pauses cup charging while the arm servos move, so the 5 V rail peaks near 6 A, not 11 A.',
   'GPIO12, 0, 2 and 15 are boot strapping pins on the ESP32; keep them off switches and drivers.',
+  'The carousel turns back and forth within 288° of home (five slots, 72° apart) instead of all the way round, so the charge rail needs a coiled loop, not a slip ring.',
 ];
