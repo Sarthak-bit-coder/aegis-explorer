@@ -13,17 +13,17 @@ test('buy totals: must-have $393 (under the $400 cap), optional $181, all $574',
   assert.ok(buyTotals(buy).must < 400);
 });
 
-test('print grams as listed: PLA 1,327 g, PETG 438 g', () => {
-  assert.deepEqual(gramsByMaterial(prints), { PLA: 1327, PETG: 438 });
+test('print grams as listed: PLA 1,327 g, PETG 674 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 1327, PETG: 674 });
 });
 
-test('print grams with waste factor: PLA 2,083 g, PETG 780 g', () => {
-  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2083, PETG: 780 });
+test('print grams with waste factor: PLA 2,083 g, PETG 1,200 g', () => {
+  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2083, PETG: 1200 });
 });
 
 test('line counts match the brief', () => {
   assert.equal(buy.length, 41);
-  assert.equal(prints.length, 24);
+  assert.equal(prints.length, 25);
 });
 
 test('every meshId points to a known mesh; ids are unique', () => {

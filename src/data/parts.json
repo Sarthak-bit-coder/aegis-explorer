@@ -1174,6 +1174,34 @@
       "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
     },
     {
+      "id": "m4td-approx",
+      "scene": "drone",
+      "group": "m4td",
+      "name": "Matrice 4TD-class drone (approximate)",
+      "does": "A second police DFR drone, sized to DJI's published Matrice 4TD numbers (377.7 x 416.2 x 212.5 mm without propellers, 1,850 g). The shape is a guess. DJI drones are restricted for many US agencies.",
+      "goesIn": "Drone tab",
+      "mountsTo": "Its own bracket",
+      "explode": [
+        0,
+        160,
+        0
+      ]
+    },
+    {
+      "id": "m4td-plate",
+      "scene": "drone",
+      "group": "m4td-bracket",
+      "name": "Matrice 4TD bracket plate",
+      "does": "A narrower belly plate with the same Aegis rail, held by two clamp bands. Only this plate changes per drone; the cartridge stays the same. Mounting points are guessed until fitted to a real aircraft.",
+      "goesIn": "Drone tab",
+      "mountsTo": "Matrice 4TD belly",
+      "explode": [
+        0,
+        -40,
+        0
+      ]
+    },
+    {
       "scene": "drone",
       "id": "drone-module",
       "group": "module",
@@ -1598,7 +1626,7 @@
       "unitCost": 20,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). Need 780 g with the waste estimate, so one spool is enough.",
+      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). Need 780 g with the waste estimate, so one spool is enough. The optional Matrice 4TD bracket adds about 420 g with waste, so fitting a 4TD needs a second spool.",
       "meshIds": [
         "bench-filament"
       ]

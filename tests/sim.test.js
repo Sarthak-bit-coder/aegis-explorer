@@ -72,11 +72,20 @@ test('torque: each centering-arm servo can push a full X10 with 2x margin', () =
 });
 
 test('print: filament bought covers filament needed, waste included', () => {
-  const need = gramsByMaterial(prints, P.wasteFactor);
+  const need = gramsByMaterial(prints.filter((p) => !p.optional), P.wasteFactor); // the 4TD bracket is printed only if a 4TD is borrowed
   const kg = (id) => { const b = buy.find((x) => x.id === id); return b.qty * (id === 'pla' ? 4 : 1); }; // the PLA line is a 4 x 1 kg pack
   const have = { PLA: kg('pla') * 1000, PETG: kg('petg') * 1000 };
   for (const m of ['PLA', 'PETG']) {
     log(`${m}: need ${need[m]} g with waste, buying ${have[m]} g`);
     assert.ok(have[m] >= need[m], m);
   }
+});
+
+test('weight: on the Matrice 4TD no module fits with the current bracket (a real limit, shown on the Drone tab)', () => {
+  const headroom = (P.m4td.mtowKg - P.m4td.massKg[1]) * 1000, plate = printG('p-m4td-plate');
+  const fits = Object.keys(S.payloadG).filter((t) => loaded(t) + plate <= headroom);
+  const lightest = Math.min(...Object.keys(S.payloadG).map(loaded));
+  log(`M4TD: ${headroom.toFixed(0)} g headroom; with the ${plate} g bracket these fit: ${fits.join(', ') || 'none'}; the lightest module needs a bracket under ${Math.round(headroom - lightest)} g`);
+  assert.deepEqual(fits, []);
+  assert.ok(headroom - lightest > 0, 'a light enough bracket could still carry the lightest module');
 });

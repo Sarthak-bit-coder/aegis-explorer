@@ -9,22 +9,24 @@ export const shell = new THREE.MeshStandardMaterial({ color: 0x3b4046, roughness
 const propMat = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.5 });
 const disc = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, roughness: 0.3, transparent: true, opacity: 0.12, depthWrite: false });
 
-/** Numbers for a drone whose belly sits at height `belly` (drone forward = +z). */
-export function dims(P, belly) {
-  const X = P.x10, [bw, bh, bl] = X.body, r = X.rotorR;
+/** Numbers for a drone whose belly sits at height `belly` (drone forward = +z). X = P.x10 or P.m4td. */
+export function dims(P, belly, X = P.x10) {
+  const [bw, bh, bl] = X.body, r = X.rotorR;
+  const half = X.wheelbase && X.frontRear / 2;
   return {
     X, bw, bh, bl, r, belly,
-    rotor: { x: X.width / 2 - r, z: X.length / 2 - r }, // rotor tips touch the published envelope
+    // X10: rotor tips touch the published envelope. M4TD: motors on the published wheelbase.
+    rotor: half ? { x: Math.sqrt((X.wheelbase / 2) ** 2 - half ** 2), z: half } : { x: X.width / 2 - r, z: X.length / 2 - r },
     feetY: belly - X.legH,
     legs: [[-bw / 2 + 15, -bl / 2 + 40], [bw / 2 - 15, -bl / 2 + 40], [-bw / 2 + 15, bl / 2 - 40], [bw / 2 - 15, bl / 2 - 40]],
   };
 }
 
 /** Drone tab layout, ground at y = 0: the pouch hangs 68 mm under the cartridge centre, 25 mm clear of the ground. */
-export function standalone(P) {
+export function standalone(P, X = P.x10) {
   const cartY = 68 + 25;
   const plateBottom = cartY + P.cartridge.h / 2 + 14; // same gap as the dock adapter (rail block on top of the cartridge)
-  return { ...dims(P, plateBottom + P.adapter.t + 2), cartY, plateBottom };
+  return { ...dims(P, plateBottom + P.adapter.t + 2, X), cartY, plateBottom };
 }
 
 /** Fuselage, cameras, short legs and label, in belly-local coordinates. */
