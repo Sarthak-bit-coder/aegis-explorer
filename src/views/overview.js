@@ -34,7 +34,7 @@ const CLAIMS = () => [
 
 const links = (items, mark) => items.map((it, i) => {
   const [href, h, p, fact] = it;
-  return `<li><a href="${href}"><b>${mark ? fact : i + 1}</b><span><strong>${h}</strong>${p}</span></a></li>`;
+  return `<li><a href="${href}"><b${mark ? ' data-count' : ''}>${mark ? fact : i + 1}</b><span><strong>${h}</strong>${p}</span></a></li>`;
 }).join('');
 
 let v;

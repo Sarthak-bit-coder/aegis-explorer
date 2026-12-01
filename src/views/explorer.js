@@ -100,7 +100,7 @@ export function createExplorer(root, opts) {
     if (m && matchMedia('(max-width: 960px)').matches) setSheet(true);
     detail.innerHTML = m ? detailHtml(m) : `<p class="muted">${opts.intro || 'Select a part in the model or the list.'}</p>`;
     list.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
-    const btn = list.querySelector(`[data-id="${id}"]`);
+    const btn = (id && list.querySelector(`[data-id="${CSS.escape(id)}"]`));
     if (btn) { // keep the row visible without scrolling the page
       const top = btn.offsetTop - list.offsetTop, bottom = top + btn.offsetHeight;
       if (top < list.scrollTop) list.scrollTop = top;
