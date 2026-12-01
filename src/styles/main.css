@@ -480,10 +480,12 @@ button.release { border-color: var(--control); }
 
 /* Structure and decoration stay navy or gray; the blue accent is kept for what you can click */
 .view-head::after { background: var(--ink); }
-.detail { box-shadow: inset 0 3px 0 var(--ink); }
 .foot { background: var(--surface); border-top: 1px solid var(--line); }
 .foot-notes li b { color: var(--muted); }
-.palette { box-shadow: inset 0 3px 0 var(--ink), 0 24px 64px rgb(10 17 32 / .28); }
+.palette { box-shadow: 0 24px 64px rgb(10 17 32 / .28); }
+/* Parts table: sort buttons and order ticks big enough for a thumb */
+.parts-table th button { min-height: 32px; }
+.parts-table input[type=checkbox] { width: 20px; height: 20px; }
 
 /* Red stays for warnings only; decorative marks are navy or blue */
 .dimtag { background: var(--ink); color: var(--bg); }

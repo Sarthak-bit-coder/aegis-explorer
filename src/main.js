@@ -53,10 +53,12 @@ function countUp(b) {
   const text = b.textContent, m = text.match(/\d[\d,]*/);
   if (!m) return;
   const end = +m[0].replace(/,/g, ''), t0 = performance.now();
-  b.setAttribute('aria-label', text); // screen readers get the real value at once
+  // Screen readers read the real value at once; only the hidden-from-them copy counts up.
+  b.innerHTML = `<span aria-hidden="true"></span><span class="sr-only">${text}</span>`;
+  const shown = b.firstChild;
   const tick = (now) => {
     const k = Math.min(1, (now - t0) / 600);
-    b.textContent = text.replace(m[0], Math.round(end * (1 - (1 - k) ** 3)).toLocaleString('en-US'));
+    shown.textContent = text.replace(m[0], Math.round(end * (1 - (1 - k) ** 3)).toLocaleString('en-US'));
     if (k < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

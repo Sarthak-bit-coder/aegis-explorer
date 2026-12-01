@@ -23,6 +23,10 @@ async function load(file) {
   return new OBJLoader().loadAsync(url);
 }
 
+// Each model file is fetched and parsed once; every part that uses it gets its own copy.
+const loaded = new Map();
+const loadOnce = (file) => { if (!loaded.has(file)) loaded.set(file, load(file)); return loaded.get(file); };
+
 // Give the browser a turn about every 50 ms of building, so the page paints and stays responsive.
 let lastYield = 0;
 async function breathe() {
@@ -41,12 +45,12 @@ export async function buildPart(id, P) {
   const file = ['glb', 'stl', 'obj'].map((x) => `${id}.${x}`).find((f) => files.includes(f));
   if (!file) return group;
   try {
-    const cad = await load(file);
+    const cad = (await loadOnce(file)).clone(); // geometry is shared between copies; materials are set per copy below
     let mat = null;
     group.traverse((o) => { if (!mat && o.isMesh) mat = o.material; }); // the part's main material
     // Blender models name each material after the shared set (M.petg, M.brass...); map them back so selection, x-ray
     // and the weight estimates keep working. A CAD export with unknown materials gets the part's main material.
-    cad.traverse((o) => { if (o.isMesh) { o.material = M[o.material?.name] || mat; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); } });
+    cad.traverse((o) => { if (o.isMesh) { o.material = (Object.hasOwn(M, o.material?.name || '') && M[o.material.name]) || mat; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); } });
     group.clear();
     group.add(cad);
   } catch (err) {
