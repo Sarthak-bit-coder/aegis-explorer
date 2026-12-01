@@ -2,22 +2,20 @@ import { part, add, rbox, silk, finish, M } from './_kit.js';
 import { layout } from './_dock.js';
 import { TRAY } from './_elec.js';
 
-// Raspberry Pi 4 (85 x 56 mm) on standoffs, USB and Ethernet toward +z.
+// ESP32 DevKitC-32E dock controller (about 55 x 28 mm) in two header sockets, micro-USB toward +z.
+// It replaced the Raspberry Pi 4 to cut cost; the team laptop runs the dispatcher app and talks to it over Wi-Fi.
 export function build(P) {
   const L = layout(P);
   const g = part([TRAY.x, L.baseTop + 10.7, -55]);
-  add(g, rbox(56, 1.4, 85, 2.5), M.pcb);
-  add(g, rbox(15, 1.4, 15, 0.4), M.alu, [4, 1.4, 4]);                 // SoC lid
-  add(g, rbox(10, 1.2, 14, 0.3), M.chip, [4, 1.3, -14]);             // RAM
-  for (const x of [-18, 0]) add(g, rbox(13, 16, 17.5, 0.8), M.steel, [x, 8.7, 37]); // USB stacks
-  add(g, rbox(16, 13.5, 21, 0.8), M.steel, [18, 7.4, 34]);           // Ethernet
-  add(g, rbox(5, 8.5, 51, 0.5), M.chip, [-24, 5, -9]);              // GPIO header
-  add(g, rbox(3, 3, 49, 0.3), M.brass, [-24, 9.8, -9]);
-  add(g, rbox(9, 3.2, 7.4, 1.3), M.steel, [27, 2.3, -30]);          // USB-C power
-  for (const z of [-17, -4]) add(g, rbox(8, 3, 6.5, 1), M.steel, [27, 2.2, z]);   // micro HDMI
-  for (let i = 0; i < 20; i++) for (const dx of [-1.27, 1.27]) add(g, rbox(0.64, 6, 0.64, 0.1), M.brass, [-24 + dx, 12, -33 + i * 2.54]); // GPIO pins
-  add(g, rbox(2.5, 0.6, 2.5, 0.2), M.ledRed, [-20, 1, -40]);
-  add(g, rbox(2.5, 0.6, 2.5, 0.2), M.ledGreen, [-20, 1, -36]);
-  silk(g, 'Raspberry Pi 4 Model B', 30, 5, [6, 0.75, 22]);
+  for (const x of [-12.7, 12.7]) add(g, rbox(2.6, 8.5, 50, 0.4), M.chip, [x, -4.2, 0]); // header sockets
+  add(g, rbox(28, 1.4, 55, 1.5), M.pcb);
+  add(g, rbox(18, 3, 25.5, 0.6), M.alu, [0, 2.2, -12]);               // WROOM-32E module can
+  add(g, rbox(18, 0.9, 6, 0.3), M.pcb, [0, 1.2, -27]);               // PCB antenna
+  add(g, rbox(8, 3, 6, 0.8), M.steel, [0, 2.2, 25]);                  // micro-USB
+  for (const x of [-8, 8]) add(g, rbox(4, 1.6, 3, 0.4), M.chip, [x, 1.5, 21]); // EN and BOOT buttons
+  add(g, rbox(5, 1.2, 5, 0.3), M.chip, [0, 1.3, 12]);                 // USB-serial chip
+  for (let i = 0; i < 19; i++) for (const x of [-12.7, 12.7]) add(g, rbox(0.64, 4, 0.64, 0.1), M.brass, [x, 2, -23 + i * 2.54]); // pins
+  add(g, rbox(2, 0.6, 1.4, 0.2), M.ledRed, [6, 1, 16]);
+  silk(g, 'ESP32-DevKitC', 22, 4, [0, 0.75, 4]);
   return finish(g);
 }

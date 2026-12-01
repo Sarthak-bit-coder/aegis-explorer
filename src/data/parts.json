@@ -340,7 +340,7 @@
       "id": "arm-servos",
       "scene": "dock",
       "group": "arms",
-      "name": "MG996R arm servos",
+      "name": "DS3218 arm servos",
       "does": "Drive the centering arms.",
       "goesIn": "Dock",
       "mountsTo": "Landing deck",
@@ -606,10 +606,10 @@
       "id": "controller",
       "scene": "dock",
       "group": "electronics",
-      "name": "Raspberry Pi 4",
-      "does": "Runs the readiness check, talks to the app and sends approval tokens to the cartridge.",
+      "name": "ESP32 DevKitC dock controller",
+      "does": "Runs the readiness check, drives the lift, carousel and servos, and sends approval tokens to the cartridge. The team laptop runs the dispatcher app and talks to it over Wi-Fi.",
       "goesIn": "Dock",
-      "mountsTo": "Pi and driver tray",
+      "mountsTo": "Controller and driver tray",
       "explode": [
         300,
         60,
@@ -623,7 +623,7 @@
       "name": "TMC2209 stepper drivers",
       "does": "Drive the lift and carousel steppers quietly.",
       "goesIn": "Dock",
-      "mountsTo": "Pi and driver tray",
+      "mountsTo": "Controller and driver tray",
       "explode": [
         300,
         90,
@@ -634,7 +634,7 @@
       "id": "controller-tray",
       "scene": "dock",
       "group": "electronics",
-      "name": "Pi and driver tray",
+      "name": "Controller and driver tray",
       "does": "Printed tray that holds the controller boards.",
       "goesIn": "Dock",
       "mountsTo": "Base",
@@ -1195,10 +1195,10 @@
       "subsystem": "Cartridge electronics",
       "store": "Adafruit",
       "qty": 4,
-      "unitCost": 7,
+      "unitCost": 8,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "SparkFun PRT-13851 is $7.98 (checked 2026-11-30). Set each TP4056 to 400 mA (3 k program resistor) so the cell charges at 1C.",
       "meshIds": [
         "cart-lipo"
       ]
@@ -1223,10 +1223,10 @@
       "subsystem": "Cartridge electronics",
       "store": "Amazon",
       "qty": 5,
-      "unitCost": 4,
+      "unitCost": 3,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "4 cartridge latches + 1 dock release pin",
+      "notes": "4 cartridge latches + 1 dock release pin. Waveshare lists the MG90S at $2.59 (checked 2026-11-30).",
       "meshIds": [
         "cart-servo",
         "release-pin"
@@ -1299,7 +1299,7 @@
       "unitCost": 22,
       "tier": "Must-have",
       "buyWhen": "After CAD",
-      "notes": "",
+      "notes": "Olimex SM-300L (NEMA 17 with 300 mm T8 screw) is 20 EUR (checked 2026-11-30); US listings run $22 to $33.",
       "meshIds": [
         "lift-motor",
         "lead-screw"
@@ -1321,28 +1321,28 @@
     },
     {
       "id": "tmc2209",
-      "name": "Stepper drivers TMC2209",
+      "name": "Stepper drivers TMC2209 (2)",
       "subsystem": "Dock motion",
       "store": "Amazon",
-      "qty": 1,
-      "unitCost": 9,
+      "qty": 2,
+      "unitCost": 7,
       "tier": "Must-have",
       "buyWhen": "Week 2",
-      "notes": "",
+      "notes": "One driver per stepper. BIGTREETECH V1.3 is about $6.30 to $6.80 each (checked 2026-11-30).",
       "meshIds": [
         "driver-boards"
       ]
     },
     {
       "id": "mg996r",
-      "name": "Standard servo MG996R",
+      "name": "Standard servo DS3218 (20 kg)",
       "subsystem": "Dock motion",
       "store": "Amazon",
       "qty": 2,
-      "unitCost": 8,
+      "unitCost": 15,
       "tier": "Must-have",
       "buyWhen": "Week 2",
-      "notes": "",
+      "notes": "Was MG996R ($8): too little torque to push a full X10 (1.2x margin). DS3218 gives 19 kg·cm at 5 V (2.3x), same standard servo size, about $15 (checked 2026-11-30).",
       "meshIds": [
         "arm-servos"
       ]
@@ -1367,10 +1367,10 @@
       "subsystem": "Dock motion",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 14,
+      "unitCost": 22,
       "tier": "Must-have",
       "buyWhen": "After CAD",
-      "notes": "",
+      "notes": "Zyltech 300 mm kit (2 rods, 4 LM8UU in blocks) from $21.95 (checked 2026-11-30).",
       "meshIds": [
         "smooth-rods"
       ]
@@ -1391,14 +1391,14 @@
     },
     {
       "id": "pi4",
-      "name": "Raspberry Pi 4 2 GB (or team laptop)",
+      "name": "ESP32 DevKitC-32E dock controller",
       "subsystem": "Dock sensing and control",
-      "store": "Adafruit",
+      "store": "DigiKey",
       "qty": 1,
-      "unitCost": 45,
+      "unitCost": 8,
       "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "",
+      "buyWhen": "Week 1",
+      "notes": "Replaces the Raspberry Pi 4 ($45). DigiKey lists it at $8.09 (checked 2026-11-30). The team laptop runs the dispatcher app and talks to it over Wi-Fi. Draws about 0.25 A, against up to 3 A for the Pi.",
       "meshIds": [
         "controller"
       ]
@@ -1451,24 +1451,24 @@
       "subsystem": "Dock power",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 15,
+      "unitCost": 18,
       "tier": "Must-have",
       "buyWhen": "Week 2",
-      "notes": "",
+      "notes": "12 V 5 A adapters run about $17 to $19 (checked 2026-11-30). Check the plug is 5.5 x 2.1 mm.",
       "meshIds": [
         "psu"
       ]
     },
     {
       "id": "buck",
-      "name": "5 V buck converter",
+      "name": "5 V 10 A buck converter",
       "subsystem": "Dock power",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 6,
+      "unitCost": 10,
       "tier": "Must-have",
       "buyWhen": "Week 2",
-      "notes": "",
+      "notes": "Was a small 3 A buck. The 5 V rail peaks near 6 A (see the power check), so it needs a 10 A module, about $9 to $11 (checked 2026-11-30).",
       "meshIds": [
         "buck"
       ]
@@ -1525,9 +1525,9 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 12,
-      "tier": "Must-have",
+      "tier": "Optional",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "Optional: print captive-nut pockets instead (the M3 kit has the nuts). Buy inserts only if the nut pockets strip.",
       "meshIds": [
         "bench-inserts"
       ]
@@ -1563,14 +1563,14 @@
     },
     {
       "id": "pla",
-      "name": "PLA filament 1 kg",
+      "name": "PLA filament, 4 x 1 kg pack",
       "subsystem": "Printed material",
       "store": "Amazon",
-      "qty": 4,
-      "unitCost": 20,
+      "qty": 1,
+      "unitCost": 37,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "Elegoo 4-pack seen at $36.99 on Amazon (checked 2026-11-30). Need 2,045 g with the waste estimate, so 4 kg leaves spare.",
       "meshIds": [
         "bench-filament"
       ]
@@ -1580,11 +1580,11 @@
       "name": "PETG filament 1 kg",
       "subsystem": "Printed material",
       "store": "Amazon",
-      "qty": 2,
+      "qty": 1,
       "unitCost": 20,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). Need 780 g with the waste estimate, so one spool is enough.",
       "meshIds": [
         "bench-filament"
       ]
@@ -1612,7 +1612,7 @@
       "unitCost": 15,
       "tier": "Must-have",
       "buyWhen": "Week 2",
-      "notes": "",
+      "notes": "Cheapest blue trainer found: DAN Tourniquet Trainer, $15 (checked 2026-11-30).",
       "meshIds": [
         "payload-tourniquet",
         "pouch"
@@ -1667,9 +1667,9 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 15,
-      "tier": "Must-have",
+      "tier": "Optional",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "Optional if the team or school already has one; buy only if missing.",
       "meshIds": [
         "bench-calipers"
       ]
@@ -1681,9 +1681,9 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 10,
-      "tier": "Must-have",
+      "tier": "Optional",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "Optional if the team or school already has one; buy only if missing.",
       "meshIds": [
         "bench-solder",
         "cart-wiring"

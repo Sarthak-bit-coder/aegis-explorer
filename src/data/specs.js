@@ -1,0 +1,24 @@
+// Spec numbers the bench checks (tests/sim.test.js) run on. Each has a source; prices and specs checked 2026-11-30.
+// Reseller numbers vary, so each check uses the conservative end of the range. Measure on the bench before trusting any of them.
+
+export const SPECS = {
+  // Dock 5 V rail
+  armServo: { model: 'DS3218', torqueKgCm5V: 19, stallA5V: 2.1, qty: 2, src: 'DSSERVO DS3218 listings: 19 kg·cm at 5 V; stall 2.1 A at 5 V (DS3218 PRO listing)' },
+  releaseServo: { model: 'MG90S', stallA: 0.7, src: 'protosupplies.com MG90S: measured stall about 700 mA' },
+  controller: { model: 'ESP32 DevKitC-32E', peakA: 0.25, src: 'Espressif ESP32 datasheet: Wi-Fi TX up to about 240 mA' },
+  cupCharge: { perCupA: 0.4, cups: 5, src: 'TP4056 datasheet: I = 1200 / Rprog; 3 kΩ gives 400 mA' },
+  buck: { outV: 5, ratedA: 10, derate: 0.8, efficiency: 0.88, src: '12 V to 5 V 10 A (50 W) buck modules; run at 80% of rating' },
+  psu: { v: 12, ratedA: 5, derate: 0.8, src: '12 V 5 A (60 W) adapter; run at 80% of rating' },
+  // Steppers: 17HS4401-class NEMA 17, 0.40 N·m holding, 1.5 Ω coils, run at 1.0 A RMS on TMC2209
+  stepper: { holdingNm: 0.40, usableFraction: 0.5, coilOhm: 1.5, runA: 1.0, supplyA12V: 0.6, src: '17HS4401 listings: 40 N·cm holding, 1.5 to 1.7 A; usable torque at speed taken as half of holding' },
+  leadScrew: { leadMm: 8, efficiency: 0.3, src: 'T8 x 8 trapezoidal screw with brass nut; 0.25 to 0.4 efficiency is typical, 0.3 used' },
+  // Mechanics
+  drone: { massKg: 2.14, friction: 0.35, src: 'Skydio X10 published 2.11 to 2.14 kg with battery; PLA on PLA sliding friction about 0.3 to 0.4' },
+  // Cartridge masses (grams). Electronics from seller listings, payloads are team estimates.
+  cartElectronicsG: { esp32c3: 3, lipo: 10, tp4056: 3, mg90s: 13.4, nfcTag: 1, ledsAndSwitch: 2, pogoPads: 2, wiresAndScrews: 8 },
+  // Payloads are estimates: trainer tourniquet about 2.7 oz; printed spray 6 g. The COM phone (100 g) and FLT ballast (82 g)
+  // were set to match the practice-run passports; weigh the real items and update both.
+  payloadG: { BLD: 77, NAL: 6, COM: 100, FLT: 222 },
+};
+
+export const g = 9.81;

@@ -249,7 +249,7 @@
   },
   {
     "id": "p-pi-tray",
-    "name": "Pi and driver board tray",
+    "name": "Controller and driver board tray",
     "goesIn": "Dock",
     "qty": 1,
     "material": "PLA",

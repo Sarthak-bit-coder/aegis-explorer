@@ -8,8 +8,9 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('buy totals: must-have $497, optional $144, all $641', () => {
-  assert.deepEqual(buyTotals(buy), { must: 497, optional: 144, all: 641 });
+test('buy totals: must-have $393 (under the $400 cap), optional $181, all $574', () => {
+  assert.deepEqual(buyTotals(buy), { must: 393, optional: 181, all: 574 });
+  assert.ok(buyTotals(buy).must < 400);
 });
 
 test('print grams as listed: PLA 1,303 g, PETG 438 g', () => {

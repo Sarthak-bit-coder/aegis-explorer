@@ -7,7 +7,7 @@ import { DOCK, CARTRIDGE } from '../data/wiring.js';
 
 const HEADLINE = 'A drone dock that swaps in the right emergency payload, and checks it is ready.';
 const n = (x) => x.toLocaleString('en-US');
-const budget = () => `$${n(Math.round(buyTotals(data.buy).all))}`;
+const budget = () => `$${n(Math.round(buyTotals(data.buy).must))}`; // the bench build: must-have lines only
 
 // Two ways in: a reviewer's short tour, and the build team's reference tabs with live facts from the data.
 const TOUR = [
@@ -19,7 +19,7 @@ function build() {
   const grams = Object.values(gramsByMaterial(prints)).reduce((a, g) => a + g, 0);
   const printed = prints.reduce((a, p) => a + p.qty, 0);
   return [
-    ['#parts', budget(), 'Parts', `${data.buy.length} buy lines at estimated prices`],
+    ['#parts', budget(), 'Parts', `must-have parts, ${data.buy.filter((b) => b.tier === 'Must-have').length} buy lines, prices checked`],
     ['#print', `${n(grams)} g`, 'Print', `${printed} printed parts in PLA and PETG`],
     ['#wiring', `${DOCK.length + CARTRIDGE.length}`, 'Wiring', 'connections, each with a proposed pin'],
   ];
@@ -27,7 +27,7 @@ function build() {
 
 // The three claims carry equal weight (PRODUCT.md), so each gets one column.
 const CLAIMS = () => [
-  ['Buildable from a parts list', `Every buy line, printed part and wire is listed with a price, a print bed or a pin. The bench build is about ${budget()} in parts, at estimated prices.`],
+  ['Buildable from a parts list', `Every buy line, printed part and wire is listed with a price, a print bed or a pin. The bench build needs about ${budget()} in must-have parts, at prices checked in November 2026.`],
   ['Nothing drops without a person', 'The cartridge latch opens only after a person signs a one-time approval; a forged or reused approval token is refused. Before launch the dock checks the cartridge’s mass, expiry, charge and seating against the drone. The AI only suggests a module, and stays silent when unsure.'],
   ['One cartridge, any drone', 'Each drone model gets one printed adapter plate. The cartridge and the rail it slides on stay the same, so the dock does not care which drone landed. Four modules, plus an optional fifth, fill the carousel\'s five slots.'],
 ];
