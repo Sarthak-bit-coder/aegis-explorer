@@ -288,7 +288,7 @@ test('cartridge: payload picker swaps the contents', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#cartridge');
-  await page.getByRole('button', { name: /Flotation/ }).first().click();
+  await page.locator('#view-cartridge [data-pick="3"]').click(); // the picker appears once the parts have loaded
   await expect(page.locator('#view-cartridge [data-pick="3"]')).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Explode amount').fill('100');
   await page.getByLabel('Explode amount').dispatchEvent('change');
