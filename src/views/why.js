@@ -2,7 +2,7 @@ const POINTS = [
   ['Other docks', 'BRINC\'s station swaps payloads, but for its own drones; we have not verified any cross-maker support. Other drone-agnostic docks are mostly chargers or enclosures.'],
   ['Any drone, one plate', 'Aegis fits a drone through a cheap printed adapter plate per model. Each cartridge carries its own battery, chip and passport, so the drone needs no payload port.'],
   ['Checked before launch', 'The dock verifies each module before launch: mass against the drone\'s limit, passport expiry, charge, and that the pouch is seated.'],
-  ['Hardware-locked latch', 'The latch opens only after a signed one-time approval, and only the dock\'s release pin opens the mount catch.'],
+  ['Two locks on the drop', 'The latch opens only after a signed one-time approval, and only the dock\'s release pin opens the mount catch.'],
   ['The AI only recommends', 'Plain code, not the AI, decides what the drone can carry. The AI shows its evidence and abstains when it is unsure.'],
 ];
 

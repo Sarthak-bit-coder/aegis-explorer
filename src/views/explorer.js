@@ -4,6 +4,7 @@ import prints from '../data/prints.json';
 import { P } from '../params.js';
 import { createViewer, hasWebGL, PRESET_NAMES } from '../engine/stage.js';
 import { createInteraction } from '../engine/interact.js';
+import { icon } from '../ui/icons.js';
 import { createOverlays } from '../engine/overlays.js';
 import { buildPart } from '../models/loader.js';
 import * as THREE from 'three';
@@ -46,7 +47,7 @@ export function createExplorer(root, opts) {
       <div class="stage-col">
         <div class="stage" data-stage>
           <div class="presets" role="group" aria-label="Camera">${PRESET_NAMES.map((n) => `<button type="button" data-preset="${n}">${n}</button>`).join('')}</div>
-          <p class="hint">Drag empty space to orbit · drag a part to pull it out · click a part to select · Esc clears</p>
+          <p class="hint">Drag to turn · drag a part to pull it out · click to select</p>
           <div class="nogl" hidden><p><b>3D needs WebGL, which this browser has turned off.</b><br>The part list, the <a href="#parts">Parts</a> and <a href="#print">Print</a> tables still work.</p></div>
         </div>
         <div class="toolbar">
@@ -68,8 +69,8 @@ export function createExplorer(root, opts) {
           <label class="slider">Position <input type="range" min="0" max="100" value="50" data-cut aria-label="Section position"></label>
         </div>
         <div class="toolbar subbar" data-buildbar hidden>
-          <button type="button" data-bprev aria-label="Previous build step">←</button>
-          <button type="button" data-bnext class="primary" aria-label="Next build step">Next part →</button>
+          <button type="button" data-bprev aria-label="Previous build step">${icon('chevron-left')}</button>
+          <button type="button" data-bnext class="primary" aria-label="Next build step">Next part${icon('chevron-right')}</button>
           <span class="small" data-bcap aria-live="polite"></span>
         </div>
         <div data-panel></div>
@@ -213,7 +214,7 @@ export function createExplorer(root, opts) {
     const showStep = () => {
       ia.setBuild(order, step);
       const m = meshes.find((x) => x.id === order[step]);
-      $('[data-bcap]').innerHTML = `<b>Step ${step + 1} of ${order.length}:</b> ${esc(m.name)} → ${esc(m.mountsTo)}`;
+      $('[data-bcap]').innerHTML = `<b>Step ${step + 1} of ${order.length}:</b> ${esc(m.name)}, mounts to ${esc(m.mountsTo)}`;
       $('[data-bprev]').disabled = step === 0;
       $('[data-bnext]').disabled = step === order.length - 1;
     };

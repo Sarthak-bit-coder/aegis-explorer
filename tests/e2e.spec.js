@@ -28,7 +28,7 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./#parts');
-  await expect(page.locator('.stat').first()).toContainText('$497');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$497');
   await page.getByLabel('Search parts').fill('servo');
   await expect(page.locator('#p-body tr')).toHaveCount(4);
   await page.getByLabel('Ordered: Micro servo MG90S').check();
@@ -80,9 +80,27 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 
 test('print: grams and bed flags', async ({ page }) => {
   await page.goto('./#print');
-  await expect(page.locator('.stats')).toContainText('1,303 g');
-  await expect(page.locator('.stats')).toContainText('2,045 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('1,303 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('2,045 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
+});
+test('print: page header like every page; PETG drawn in ink to match the legend, not the click colour', async ({ page }) => {
+  await page.goto('./#print');
+  await expect(page.locator('#view-print .view-head h1')).toHaveText('Print');
+  await expect(page.locator('#view-print h2.section-title')).toBeVisible();
+  const c = await page.evaluate(() => {
+    const r = [...document.querySelectorAll('#view-print .bed rect')].find((x) => x.querySelector('title')?.textContent.includes('PETG'));
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    return { stroke: r.getAttribute('stroke'), accent };
+  });
+  expect(c.stroke).toBe('var(--ink)');
+  await expect(page.locator('#view-print')).toContainText('PETG navy');
+});
+test('parts: totals read as one ledger line, ticks still add up', async ({ page }) => {
+  await page.goto('./#parts');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$641');
+  await expect(page.locator('#view-parts .stat')).toHaveCount(0);
+  await expect(page.locator('#p-ordered')).toHaveText('$0');
 });
 
 test('swap: steps advance, NFC card shows, reset', async ({ page }) => {
@@ -358,4 +376,70 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   await expect(page).toHaveURL(/#dock\/lift-carriage$/);
   await expect(page.locator('#view-dock [data-detail]')).toContainText('Lift carriage platform');
   expect(errors).toEqual([]);
+});
+test('motion: titles are static text and nothing replays when a tab is revisited', async ({ page }) => {
+  await page.goto('./#overview');
+  await expect(page.locator('#view-overview h1')).toBeVisible();
+  expect(await page.locator('main h1 .w').count()).toBe(0);
+  await page.goto('./#parts');
+  await expect(page.locator('#view-parts h1')).toBeVisible();
+  await page.goto('./#overview');
+  await expect(page.locator('#view-overview h1')).toBeVisible();
+  const replays = await page.evaluate(() => document.getAnimations()
+    .map((a) => a.effect?.target)
+    .filter((t) => t && t.closest?.('#view-overview') && t.matches?.('h1, h1 *, .view-head, .view-head *')).length);
+  expect(replays).toBe(0);
+});
+test('motion: reduced motion stops every animation, pseudo-elements included', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
+  const page = await ctx.newPage();
+  await page.goto('./#parts');
+  await expect(page.locator('#view-parts h1')).toBeVisible();
+  const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName || a.transitionProperty));
+  expect(running).toEqual([]);
+  await ctx.close();
+});
+test('chrome: no background canvas, stage corners, cursor glow or glass blur', async ({ page }) => {
+  await page.goto('./#dock');
+  await expect(page.locator('#view-dock canvas')).toBeVisible();
+  expect(await page.locator('canvas.bg-field').count()).toBe(0);
+  const found = await page.evaluate(() => {
+    const stage = document.querySelector('#view-dock .stage');
+    const s = getComputedStyle(stage), before = getComputedStyle(stage, '::before');
+    const blurred = [...document.querySelectorAll('*')].filter((el) => {
+      const c = getComputedStyle(el); return (c.backdropFilter && c.backdropFilter !== 'none');
+    }).map((el) => el.className);
+    return { image: s.backgroundImage, corners: before.content, blurred };
+  });
+  expect(found.image).toBe('none');
+  expect(found.corners === 'none' || found.corners === 'normal').toBe(true);
+  expect(found.blurred).toEqual([]);
+});
+test('icons: controls use drawn icons, not glyph text; no focus ring around main after a search jump', async ({ page }) => {
+  test.setTimeout(180000);
+  const glyphs = /[◀▶←→☀☾▲▼]/;
+  for (const v of ['dock', 'swap']) {
+    await page.goto(`./#${v}`);
+    await expect(page.locator(`#view-${v} h1`)).toBeVisible();
+    const texts = await page.locator('button').allTextContents();
+    expect(texts.filter((t) => glyphs.test(t))).toEqual([]);
+  }
+  await expect(page.locator('#theme svg')).toBeVisible();
+  const sortArrow = await page.evaluate(() => { const b = document.createElement('th'); b.setAttribute('aria-sort', 'ascending'); b.innerHTML = '<button>x</button>'; document.body.append(b); return getComputedStyle(b.querySelector('button'), '::after').content; });
+  expect(glyphs.test(sortArrow)).toBe(false);
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('lift carriage');
+  await expect(page.locator('.palette [aria-selected=true]')).toContainText('Lift carriage');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#dock\/lift-carriage$/);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('main')).outlineStyle)).toBe('none');
+});
+test('parts: only the sorted column shows a sort mark', async ({ page }) => {
+  await page.goto('./#parts');
+  await expect(page.locator('#view-parts table')).toBeVisible();
+  const marks = await page.evaluate(() => [...document.querySelectorAll('#view-parts th[aria-sort] button')]
+    .map((b) => [b.closest('th').getAttribute('aria-sort'), getComputedStyle(b, '::after').content]));
+  const unsortedWithMark = marks.filter(([s, c]) => s === 'none' && c !== 'none' && c !== 'normal');
+  expect(unsortedWithMark).toEqual([]);
+  expect(marks.some(([s, c]) => s !== 'none' && c !== 'none')).toBe(true);
 });

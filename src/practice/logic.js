@@ -48,7 +48,8 @@ export function recommend(text) {
     .map(([type, words]) => ({ type, hits: words.filter((w) => low.includes(w)) }))
     .sort((a, b) => b.hits.length - a.hits.length);
   const [best, next] = scores;
-  if (best.hits.length < 2) return { abstain: true, reason: `Only ${best.hits.length} matching fact${best.hits.length === 1 ? '' : 's'}.`, scores };
+  if (best.hits.length === 0) return { abstain: true, reason: 'Nothing in the call points to one module.', scores };
+  if (best.hits.length < 2) return { abstain: true, reason: 'Only one detail in the call points to a module.', scores };
   if (best.hits.length === next.hits.length) return { abstain: true, reason: 'No clear winner between two module types.', scores };
   return { abstain: false, type: best.type, evidence: best.hits, runnerUp: next.hits.length ? next.type : null, scores };
 }
@@ -102,5 +103,5 @@ export async function verifyToken(tok, { module, drone, now, used }, key = DEMO_
   if (b.drone !== drone) return { ok: false, reason: `token is for drone ${b.drone}` };
   if (now > b.expires) return { ok: false, reason: 'token expired' };
   if (used.has(b.nonce)) return { ok: false, reason: 'token already used' };
-  return { ok: true, reason: 'signature, module, drone, expiry and one-time number all check out' };
+  return { ok: true, reason: 'signature, module, drone, expiry and one-time number all match' };
 }

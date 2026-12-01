@@ -6,7 +6,6 @@ import { buyTotals, gramsByMaterial } from '../data/totals.js';
 import { DOCK, CARTRIDGE } from '../data/wiring.js';
 
 const HEADLINE = 'A drone dock that swaps in the right emergency payload, and checks it is ready.';
-const words = (t) => t.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
 const n = (x) => x.toLocaleString('en-US');
 const budget = () => `$${n(Math.round(buyTotals(data.buy).all))}`;
 
@@ -44,10 +43,10 @@ export function mount(root) {
   root.innerHTML = `
     <div class="hero">
       <div class="hero-text">
-        <h1 class="hero-title" aria-label="${HEADLINE}"><span aria-hidden="true">${words(HEADLINE)}</span></h1>
+        <h1 class="hero-title">${HEADLINE}</h1>
         <p class="hero-note">Bench design: nothing has flown, and costs are estimates. <a href="#why">See the limits</a></p>
         <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a person signs a one-time approval. One printed adapter plate per drone model; the cartridge stays the same.</p>
-        <div class="row" style="margin-top:18px"><a class="btn primary" href="#dock">Explore the dock</a></div>
+        <div class="row" style="margin-top:18px"><a class="btn primary" href="#dock">Pull the dock apart</a></div>
       </div>
       <div class="stage hero-stage" data-stage>
         <p class="hint" aria-hidden="true">Drag to turn the dock</p>

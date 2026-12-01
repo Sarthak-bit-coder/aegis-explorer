@@ -27,7 +27,7 @@ function start(i) {
   const c = CALLS[i];
   el.querySelectorAll('[data-call]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.call === i)));
   $('[data-card="call"]').innerHTML = `<h2>${esc(c.title)} <small>${c.id} · ${esc(c.place)}</small></h2><p data-text style="margin:0">${esc(c.text)}</p>`;
-  $('[data-ai]').innerHTML = '<p class="muted small">Reads the call and suggests a module the drone can carry. Advisory only.</p>';
+  $('[data-ai]').innerHTML = '<p class="muted small">Reads the call and suggests a module the drone can carry.</p>';
   $('[data-dock]').innerHTML = '<p class="muted small">Checks each matching module\'s passport (its stored record: type, expiry, charge and mass) against the X10 profile.</p>';
   $('[data-tok]').innerHTML = '';
   $('[data-drone]').innerHTML = '';
@@ -52,7 +52,7 @@ const actions = {
     }
     R.type = r.type;
     $('[data-ai]').innerHTML = `<p><b>${TYPES[r.type]}</b></p><p class="small" style="margin:0">Evidence: ${r.evidence.map((h) => `<mark>${h}</mark>`).join(', ')}. Runner-up: ${r.runnerUp ? TYPES[r.runnerUp] : 'none'}.</p>`;
-    log(`AI suggested ${TYPES[r.type]} (${r.evidence.length} matching facts).`, 4);
+    log(`AI suggested ${TYPES[r.type]} (${r.evidence.length} details in the call point to it).`, 4);
     dim('dock', false);
     live('dock');
   },
@@ -90,7 +90,7 @@ const actions = {
     if (!v.ok) { log(`<b>Cartridge refused the token:</b> ${v.reason}.`, 1, 'bad'); return; }
     R.used.add(R.tok.body.nonce);
     armed(true);
-    $('[data-drone]').innerHTML = `<p style="margin:10px 0 0">${R.mod.id} checked the ${v.reason}. Latch armed.</p>`;
+    $('[data-drone]').innerHTML = `<p style="margin:10px 0 0">${R.mod.id} checked the token: ${v.reason}. Latch armed.</p>`;
     log(`${R.mod.id} verified the token and armed its latch.`, 2);
     live('launch');
   },

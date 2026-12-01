@@ -23,7 +23,7 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
     line.visible = false;
     line.frustumCulled = false;
     v.scene.add(line);
-    parts.set(d.id, { ...d, home: d.object.position.clone(), vec: new THREE.Vector3(...d.explode), drag: new THREE.Vector3(), offset: new THREE.Vector3(), snap: null, pulse: 0, line, see: false, intro: 0 });
+    parts.set(d.id, { ...d, home: d.object.position.clone(), vec: new THREE.Vector3(...d.explode), drag: new THREE.Vector3(), offset: new THREE.Vector3(), snap: null, line, see: false, intro: 0 });
   }
 
   let explode = 0, explodeTarget = 0, selected = null, hovered = null, xray = false, edges = false, clip = null;
@@ -147,15 +147,11 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
       if (p.snap) {
         p.snap.t = reducedMotion() ? 1 : Math.min(1, p.snap.t + dt * 5);
         p.drag.copy(p.snap.from).multiplyScalar(1 - ease(p.snap.t));
-        if (p.snap.t >= 1) { p.snap = null; p.drag.set(0, 0, 0); p.pulse = reducedMotion() ? 0 : 1; }
+        if (p.snap.t >= 1) { p.snap = null; p.drag.set(0, 0, 0); }
       }
       if (p.intro > 0) p.intro = reducedMotion() ? 0 : Math.max(0, p.intro - dt * 1.3);
       const seat = p.home.clone().add(p.offset).addScaledVector(p.vec, e + 1.2 * ease(p.intro));
       p.object.position.copy(seat).add(p.drag);
-      if (p.pulse > 0) {
-        p.pulse = Math.max(0, p.pulse - dt * 5);
-        p.object.scale.setScalar(1 + Math.sin(p.pulse * Math.PI) * 0.035);
-      }
       const floating = p.drag.length() >= snapDist && !p.snap && p.object.visible;
       p.line.visible = floating;
       if (floating) {

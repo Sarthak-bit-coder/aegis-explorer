@@ -3,6 +3,7 @@ import { layout } from '../parts/_dock.js';
 import { ARM_OPEN } from '../parts/centering-arms.js';
 import { PIN_TRAVEL } from '../parts/release-pin.js';
 import { reducedMotion } from '../engine/stage.js';
+import { icon } from '../ui/icons.js';
 import { createExplorer } from './explorer.js';
 
 let ex;
@@ -24,11 +25,11 @@ function mechanisms(ia, el, v) {
   const L = layout(P), maxLift = L.seatY - L.discTop, step = (2 * Math.PI) / P.carousel.slots;
   const cur = { arms: 0, lift: 0, turn: 0, pin: 0 }, goal = { ...cur };
   el.innerHTML = `<div class="card mech"><h2>Operate the dock</h2>
-    <div class="mech-grid">
-      <label>Centering arms <input type="range" min="0" max="100" value="0" data-m="arms" aria-label="Arms: closed to open"><span class="small muted">closed → open</span></label>
-      <label>Lift height <input type="range" min="0" max="${Math.round(maxLift)}" value="0" data-m="lift" aria-label="Lift height in millimetres"><output data-lift-out>0 mm</output></label>
-      <div class="row"><span>Carousel</span><button type="button" data-turn="-1" aria-label="Turn carousel back one slot">◀ slot</button><button type="button" data-turn="1" aria-label="Turn carousel forward one slot">slot ▶</button><output data-slot-out>Slot 0 under lift</output></div>
-      <div class="row"><span>Release pin</span><button type="button" data-pin>Press the catch</button></div>
+    <div class="mech-rows">
+      <div class="mech-row"><label for="m-arms">Centering arms</label><div class="ctl"><span class="small muted">Closed</span><input id="m-arms" type="range" min="0" max="100" value="0" data-m="arms" aria-label="Arms: closed to open"><span class="small muted">Open</span></div><span></span></div>
+      <div class="mech-row"><label for="m-lift">Lift height</label><div class="ctl"><input id="m-lift" type="range" min="0" max="${Math.round(maxLift)}" value="0" data-m="lift" aria-label="Lift height in millimetres"></div><output data-lift-out>0 mm</output></div>
+      <div class="mech-row"><span>Carousel</span><div class="ctl"><button type="button" data-turn="-1" aria-label="Turn carousel back one slot">${icon('chevron-left')}Slot</button><button type="button" data-turn="1" aria-label="Turn carousel forward one slot">Slot${icon('chevron-right')}</button></div><output data-slot-out>Slot 0 under lift</output></div>
+      <div class="mech-row"><span>Release pin</span><div class="ctl"><button type="button" data-pin>Press the catch</button></div><span></span></div>
     </div>
     <p class="small muted" style="margin:8px 0 0">Moves the parts in place. The full sequence with cartridges is on the <a href="#swap">Swap</a> tab.</p></div>`;
   const slotOut = el.querySelector('[data-slot-out]');
@@ -84,8 +85,8 @@ export function mount(root, arg) {
   ex = createExplorer(root, {
     scene: 'dock',
     title: 'Dock',
-    lead: 'The full bench dock with an X10-class drone (approximate shape, published size) and its clamp bracket landed, next to the workbench of tools and spares. Pull it apart, drag any part out, run the mechanisms, cut a section or build it part by part. Dimensions are placeholders until CAD.',
-    intro: 'Select a part to see what it does, where it goes and what it costs. Turn on Optional to see the optional parts.',
+    lead: 'The full bench dock with an X10-class drone (approximate shape, published size) and its clamp bracket landed, next to the workbench of tools and spares. Drag any part out, run the lift and carousel, or build it in assembly order. Dimensions are placeholders until CAD.',
+    intro: 'Select a part to see what it does, where it goes and what it costs. Optional parts start hidden; open Show or hide part groups below to show them.',
     viewer: { size: 700, target: [80, 240, 0], floorY: 0 },
     groups: [['frame', 'Frame'], ['carousel', 'Carousel'], ['lift', 'Lift'], ['arms', 'Arms'], ['sensors', 'Sensors'], ['electronics', 'Electronics'],
       ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['optional', 'Optional'], ['x10', 'X10 drone']],

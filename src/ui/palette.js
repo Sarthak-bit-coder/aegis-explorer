@@ -2,8 +2,15 @@
 // The part catalog loads the first time the palette opens.
 
 const SCENES = { dock: 'Dock', cartridge: 'Cartridge', drone: 'Drone' };
-/** A few words around the first match, so the reader sees why a row came up. */
-const snip = (t, q) => { const k = t.toLowerCase().indexOf(q), a = Math.max(0, k - 30); return `${a ? '…' : ''}${t.slice(a, k + q.length + 40)}…`; };
+/** A few whole words around the first match, so the reader sees why a row came up. */
+export function snip(t, q) {
+  const k = Math.max(0, t.toLowerCase().indexOf(q));
+  let a = Math.max(0, k - 30), b = Math.min(t.length, k + q.length + 40);
+  if (a > 0) { const s = t.indexOf(' ', a); a = s >= 0 && s < k ? s + 1 : k; }
+  if (b < t.length) { const s = t.lastIndexOf(' ', b); b = s >= k + q.length ? s : b; }
+  const body = t.slice(a, b);
+  return `${a ? '…' : ''}${body}${b < t.length && !/[.!?]$/.test(body) ? '…' : ''}`;
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function startPalette(tabs, button) {
@@ -12,7 +19,7 @@ export function startPalette(tabs, button) {
   dlg.setAttribute('aria-label', 'Search tabs and parts');
   dlg.innerHTML = `<input type="search" placeholder="Search tabs and parts" aria-label="Search tabs and parts" aria-controls="pal-list" aria-autocomplete="list">
     <ul id="pal-list" role="listbox" aria-label="Results"></ul>
-    <p class="small muted pal-help">↑ ↓ to move, Enter to open, Esc to close</p>`;
+    <p class="small muted pal-help">Arrow keys to move, Enter to open, Esc to close</p>`;
   document.body.append(dlg);
   const input = dlg.querySelector('input'), list = dlg.querySelector('ul');
   let items = tabs.map(([id, label]) => ({ name: label, where: 'Tab', hash: id }));
@@ -61,13 +68,3 @@ export function startPalette(tabs, button) {
   if (/Mac|iPhone|iPad/.test(navigator.platform)) { button.querySelector('kbd').textContent = '⌘ K'; button.setAttribute('aria-label', 'Search tabs and parts (Command+K)'); }
 }
 
-/** Soft glow that follows the cursor over 3D stages, buttons and cards (CSS reads --mx and --my). */
-export function startSpotlight() {
-  addEventListener('pointermove', (e) => {
-    const el = e.target.closest?.('.stage, button, .btn, .card');
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    el.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, { passive: true });
-}
