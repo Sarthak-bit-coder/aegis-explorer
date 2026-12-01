@@ -14,6 +14,9 @@ export const SPECS = {
   leadScrew: { leadMm: 8, efficiency: 0.3, src: 'T8 x 8 trapezoidal screw with brass nut; 0.25 to 0.4 efficiency is typical, 0.3 used' },
   // Mechanics
   drone: { massKg: 2.14, friction: 0.35, src: 'Skydio X10 published 2.11 to 2.14 kg with battery; PLA on PLA sliding friction about 0.3 to 0.4' },
+  // Cup charge pins: low-force pogo pins. Standard Mill-Max pins are 60 gf at mid-stroke and 95 gf at full stroke, so two of them
+  // can push up 190 g, more than the lightest module weighs. Low-force springs (about 35 gf) keep it seated.
+  pogo: { count: 2, midStrokeGf: 35, src: 'mill-max.com: standard 25 gf initial, 60 gf mid-stroke, 95 gf full; lower-force springs available' },
   // Cartridge masses (grams). Electronics from seller listings, payloads are team estimates.
   cartElectronicsG: { esp32c3: 3, lipo: 9, tp4056: 3, mg90s: 13.4, nfcTag: 1, ledsAndSwitch: 2, pogoPads: 2, wiresAndScrews: 8 },
   // Payloads are estimates: trainer tourniquet about 2.7 oz; printed spray 6 g. The COM phone (100 g) and FLT ballast (82 g)
