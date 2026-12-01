@@ -13,7 +13,7 @@ const bundle = (pts, mats, r = 1.1, step = [0, 0, 2.6]) =>
 
 export function routes(P) {
   const L = layout(P), b = L.baseTop + 3, x = TRAY.x, post = P.deck.w / 2 - P.deck.post - 2;
-  const pi = [x - 24, L.baseTop + 21, -60];          // Pi GPIO header area
+  const pi = [x - 12.7, L.baseTop + 21, -60];        // ESP32 controller header row
   const drvIn = [x - 27, L.baseTop + 16, 15], drvPow = [x - 27, L.baseTop + 16, 50];
   const buckIn = [x - 5, L.baseTop + 12, 66], buckOut = [x + 5, L.baseTop + 12, 104];
   const psuOut = [x - 55, L.baseTop + 18, -150];
@@ -27,7 +27,7 @@ export function routes(P) {
   return {
     w1: bundle([psuOut, [x - 47, b, -130], [x - 43, b, 0], [x - 35, b + 4, 50], drvPow], ['wireRed', 'wireBlack'], 1.4, [2.8, 0, 0]),
     w2: bundle([[psuOut[0], psuOut[1], psuOut[2] + 8], [x - 51, b, -120], [x - 49, b, 60], [x - 15, b + 4, 64], buckIn], ['wireRed', 'wireBlack'], 1.2, [2.6, 0, 0]),
-    w3: bundle([buckOut, [x + 35, b, 108], [x + 39, b, -40], [x + 35, b + 6, -86], [x - 10, pi[1], -88], [pi[0], pi[1], -86]], ['wireOrange', 'wireBlack'], 1.1, [0, 0, 2.4]),
+    w3: bundle([buckOut, [x + 35, b, 108], [x + 39, b, -40], [x + 35, b + 6, -86], [x - 10, pi[1], -80], [pi[0], pi[1], -78]], ['wireOrange', 'wireBlack'], 1.1, [0, 0, 2.4]),
     w4: bundle([[pi[0], pi[1], -40], [x - 30, b + 6, -20], [x - 32, b + 6, 0], drvIn], ['wireBlue', 'wireBlue', 'wireBlue', 'wireBlue', 'white'], 0.7, [0, 1.6, 0]),
     w5: [{ mat: 'rubber', r: 2.2, pts: [[x - 29, b + 8, 30], [150, b, 30], [L.towerX + 22, b + 2, 26], [L.towerX, L.baseTop + 6, 22]] }],
     w6: [{ mat: 'rubber', r: 2.2, pts: [[x - 29, b + 8, 42], [150, b, 120], [40, b, 200], [-130, b, 200], [-130, b, 60], [L.carouselX, L.baseTop + 28, 22]] }],

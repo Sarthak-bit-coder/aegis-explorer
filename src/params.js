@@ -6,7 +6,7 @@ export const P = {
   base: { w: 600, d: 420, t: 20, cornerBrackets: 8, offsetX: -30 },
   deck: { w: 420, d: 420, t: 6, heightAboveBase: 360, post: 20, opening: [150, 90] },
   funnel: { outer: 380, inner: 150, height: 40 },
-  arms: { length: 220, mockPlate: 300, servo: 'MG996R' },
+  arms: { length: 220, mockPlate: 300, servo: 'DS3218' },
   lift: {
     screwLength: 300, travel: 240, slotHeight: 110, seatHeight: 350, // heights above base top
     // Team decision (2026-11-27): keep rod spacing 170 (rods either side of the screw, outside the 140 mm carriage).
