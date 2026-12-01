@@ -1,6 +1,6 @@
 import { part } from './_kit.js';
 import { layout } from './_dock.js';
-import { buildCartridge, MODULES } from './_cartridge.js';
+import { buildCartridge, MODULES, loadCartridgeModels } from './_cartridge.js';
 
 // The loaded cartridge, hanging in the adapter rail. Long axis along z (drone forward).
 export function build(P) {
@@ -10,3 +10,6 @@ export function build(P) {
   g.add(c);
   return g;
 }
+
+// The loader waits for this before building, so cartridges here use the Blender models too.
+export const prepare = loadCartridgeModels;

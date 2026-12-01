@@ -1,6 +1,6 @@
 import { part } from './_kit.js';
 import { layout } from './_dock.js';
-import { buildCartridge, FIFTH } from './_cartridge.js';
+import { buildCartridge, FIFTH, loadCartridgeModels } from './_cartridge.js';
 
 // Optional fifth cartridge (light and warmth) charging in carousel slot 4.
 export function build(P) {
@@ -12,3 +12,6 @@ export function build(P) {
   g.add(c);
   return g;
 }
+
+// The loader waits for this before building, so cartridges here use the Blender models too.
+export const prepare = loadCartridgeModels;

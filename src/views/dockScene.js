@@ -6,7 +6,7 @@ import { P } from '../params.js';
 import { layout } from '../parts/_dock.js';
 import { buildPart } from '../models/loader.js';
 import { buildArm, ARM_OPEN } from '../parts/centering-arms.js';
-import { buildCartridge, MODULES } from '../parts/_cartridge.js';
+import { buildCartridge, MODULES, loadCartridgeModels } from '../parts/_cartridge.js';
 import { PIN_TRAVEL } from '../parts/release-pin.js';
 
 const SKIP = new Set(['centering-arms', 'cartridge-unit', 'cartridge-spares', 'drone-mock', 'adapter-plate']); // the X10-class drone and its bracket stand in for the mock
@@ -15,6 +15,7 @@ const SPIN = new Set(['carousel-disc', 'slot-cups']);
 
 export async function buildDockScene(v) {
   const L = layout(P);
+  await loadCartridgeModels(P);
   const ids = data.meshes.filter((m) => m.scene === 'dock' && !SKIP.has(m.id) && !['bench', 'optional'].includes(m.group)).map((m) => m.id);
   const objs = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await buildPart(id, P)])));
   const pivot = new THREE.Group();

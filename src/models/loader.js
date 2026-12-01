@@ -35,6 +35,7 @@ export async function buildPart(id, P) {
   const builder = builders[`../parts/${id}.js`]; // not `load`: that name is the model-file loader above
   if (!builder) throw new Error(`No procedural model for part "${id}"`);
   const mod = await builder();
+  await mod.prepare?.(P); // e.g. load the cartridge part models a whole-cartridge part is made of
   await breathe();
   const group = mod.build(P);
   const file = ['glb', 'stl', 'obj'].map((x) => `${id}.${x}`).find((f) => files.includes(f));

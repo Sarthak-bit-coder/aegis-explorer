@@ -1,6 +1,6 @@
 import { part } from './_kit.js';
 import { standalone } from './_drone.js';
-import { buildCartridge, MODULES } from './_cartridge.js';
+import { buildCartridge, MODULES, loadCartridgeModels } from './_cartridge.js';
 
 // Drone tab: one cartridge per sample module; the view shows the picked one and slides it along the rail.
 export function build(P) {
@@ -13,3 +13,6 @@ export function build(P) {
   });
   return g;
 }
+
+// The loader waits for this before building, so cartridges here use the Blender models too.
+export const prepare = loadCartridgeModels;
