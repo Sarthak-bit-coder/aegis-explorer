@@ -14,7 +14,7 @@ const prints = load('prints.json');
 const printG = (id) => prints.find((p) => p.id === id).grams;
 const log = (...a) => console.log('  sim:', ...a);
 
-const shellG = ['p-housing', 'p-rail', 'p-catch', 'p-hook', 'p-tray', 'p-cradle'].reduce((s, id) => s + printG(id), 0);
+const shellG = ['p-housing', 'p-rail', 'p-catch', 'p-hook', 'p-tray', 'p-sled', 'p-cradle'].reduce((s, id) => s + printG(id), 0);
 const elecG = Object.values(S.cartElectronicsG).reduce((a, b) => a + b, 0);
 const loaded = (type) => Math.round(shellG + elecG + S.payloadG[type]);
 

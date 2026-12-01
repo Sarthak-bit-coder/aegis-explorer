@@ -38,5 +38,5 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 - `tests/sim.test.js` runs the bench checks on the parts list: cartridge weight, 5 V and 12 V power budget, lift and arm torque, and filament. Its spec numbers and sources are in `src/data/specs.js` (checked 2026-11-30).
 - Must-have parts come to $393, under the team's $400 cap. The dock runs on an ESP32 DevKitC; the team laptop runs the dispatcher app.
 
-- The print totals show the part grams as listed (PLA 1,303 g, PETG 438 g) and a team waste estimate that brings them to 2,045 g and 780 g. The waste factors are in `src/params.js` and are not measured.
+- The print totals show the part grams as listed (PLA 1,327 g, PETG 438 g) and a team waste estimate that brings them to 2,083 g and 780 g. The waste factors are in `src/params.js` and are not measured.
 - Vite is pinned to version 6, because Vite 8's native binary was blocked by Windows Application Control on the team laptop.

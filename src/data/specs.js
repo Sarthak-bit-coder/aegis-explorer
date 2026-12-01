@@ -15,7 +15,7 @@ export const SPECS = {
   // Mechanics
   drone: { massKg: 2.14, friction: 0.35, src: 'Skydio X10 published 2.11 to 2.14 kg with battery; PLA on PLA sliding friction about 0.3 to 0.4' },
   // Cartridge masses (grams). Electronics from seller listings, payloads are team estimates.
-  cartElectronicsG: { esp32c3: 3, lipo: 10, tp4056: 3, mg90s: 13.4, nfcTag: 1, ledsAndSwitch: 2, pogoPads: 2, wiresAndScrews: 8 },
+  cartElectronicsG: { esp32c3: 3, lipo: 9, tp4056: 3, mg90s: 13.4, nfcTag: 1, ledsAndSwitch: 2, pogoPads: 2, wiresAndScrews: 8 },
   // Payloads are estimates: trainer tourniquet about 2.7 oz; printed spray 6 g. The COM phone (100 g) and FLT ballast (82 g)
   // were set to match the practice-run passports; weigh the real items and update both.
   payloadG: { BLD: 77, NAL: 6, COM: 100, FLT: 222 },

@@ -7,6 +7,7 @@ import * as catchPart from './cart-catch.js';
 import * as tray from './cart-tray.js';
 import * as esp from './cart-esp32.js';
 import * as lipo from './cart-lipo.js';
+import * as sled from './cart-battery-sled.js';
 import * as charger from './cart-charger.js';
 import * as sw from './cart-switch.js';
 import * as nfc from './cart-nfc-tag.js';
@@ -31,7 +32,7 @@ const pouchMats = new Map();
 /** A whole cartridge, merged per material, in cartridge coordinates (origin = housing centre). */
 export function buildCartridge(P, [id, name, color] = MODULES[0], { withPouch = true } = {}) {
   const g = new THREE.Group();
-  const parts = [upper, lower, rail, catchPart, tray, esp, lipo, charger, sw, nfc, leds, pogo, servo, hook, cradle];
+  const parts = [upper, lower, rail, catchPart, tray, esp, sled, lipo, charger, sw, nfc, leds, pogo, servo, hook, cradle];
   for (const m of parts) g.add(m.build(P));
   g.add(label.build(P, [`${id}  ${name}`, 'Sample ID · fictional']));
   if (withPouch) {

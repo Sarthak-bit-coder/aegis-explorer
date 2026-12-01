@@ -80,8 +80,8 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 
 test('print: grams and bed flags', async ({ page }) => {
   await page.goto('./#print');
-  await expect(page.locator('#view-print .ledger')).toContainText('1,303 g');
-  await expect(page.locator('#view-print .ledger')).toContainText('2,045 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('1,327 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('2,083 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
 });
 test('print: page header like every page; PETG drawn in ink to match the legend, not the click colour', async ({ page }) => {
@@ -363,7 +363,7 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   await page.goto('./#overview');
   const build = page.locator('[data-build]');
   await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$393');
-  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,741 g');
+  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,765 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
   await expect(page.locator('#view-parts')).toBeVisible();
