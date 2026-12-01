@@ -1,0 +1,20 @@
+{
+  "cart-shell-upper": "cc42686dabf81434",
+  "cart-battery-sled": "cc89fddae38543cd",
+  "cart-catch": "31fd2b26880083bf",
+  "cart-charger": "38db578c88493ee6",
+  "cart-cradle": "d655f50b2f997c8b",
+  "cart-esp32": "46192e54e9c27dcc",
+  "cart-hook": "4fd702a80fb23ebf",
+  "cart-leds": "cf9f421d875281ff",
+  "cart-lipo": "167c850d6f4a8335",
+  "cart-nfc-tag": "9cd84efc6d9da2f9",
+  "cart-pogo-pads": "278803ce9febb3d1",
+  "cart-rail-block": "fc6accca7c3476c1",
+  "cart-servo": "b008a5a955e531c5",
+  "cart-shell-lower": "cd5e2abf8b5dd25c",
+  "cart-switch": "ce743855961760d0",
+  "cart-tray": "93b36db11d222d26",
+  "cart-wiring": "a28d54521c0e7aa3",
+  "slot-cups": "096bc513c60e4f46"
+}

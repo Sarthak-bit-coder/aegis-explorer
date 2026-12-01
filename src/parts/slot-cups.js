@@ -13,6 +13,7 @@ export function cup(P) {
     add(g, cyl(3, 40, 16), M.pla, [x, 20, -22]);
     add(g, cyl(1.2, 4, 12), M.brass, [x, 42, -22]); // spring pogo tip
   }
+  add(g, cyl(1.6, 1.2, 12), M.ledGreen, [cw / 2 + 0.6, h - 8, 30], [0, 0, Math.PI / 2]); // cup charge light: green when its module is full
   return g;
 }
 

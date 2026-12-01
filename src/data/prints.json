@@ -66,6 +66,19 @@
     ]
   },
   {
+    "id": "p-sled",
+    "name": "Battery sled",
+    "goesIn": "Cartridge",
+    "qty": 4,
+    "material": "PLA",
+    "grams": 6,
+    "longest": 50,
+    "wave": 1,
+    "meshIds": [
+      "cart-battery-sled"
+    ]
+  },
+  {
     "id": "p-cradle",
     "name": "Payload pouch cradle",
     "goesIn": "Cartridge",
@@ -90,6 +103,20 @@
     "meshIds": [
       "adapter-plate"
     ]
+  },
+  {
+    "id": "p-m4td-plate",
+    "name": "Matrice 4TD bracket: plate, bands and leg extenders (optional, only if fitting a 4TD)",
+    "goesIn": "Drone",
+    "qty": 1,
+    "material": "PETG",
+    "grams": 236,
+    "longest": 200,
+    "wave": 3,
+    "meshIds": [
+      "m4td-plate"
+    ],
+    "optional": true
   },
   {
     "id": "p-pin-holder",

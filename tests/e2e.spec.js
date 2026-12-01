@@ -80,8 +80,8 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 
 test('print: grams and bed flags', async ({ page }) => {
   await page.goto('./#print');
-  await expect(page.locator('#view-print .ledger')).toContainText('1,303 g');
-  await expect(page.locator('#view-print .ledger')).toContainText('2,045 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('1,327 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('2,083 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
 });
 test('print: page header like every page; PETG drawn in ink to match the legend, not the click colour', async ({ page }) => {
@@ -234,7 +234,7 @@ test('parts: CSV export has a header and every row', async ({ page }) => {
   const text = readFileSync(await dl.path(), 'utf8');
   const lines = text.trim().split(/\r?\n/);
   expect(lines[0]).toContain('"Item"');
-  expect(lines.length).toBe(1 + 41 + 23);
+  expect(lines.length).toBe(1 + 41 + 25); // header + buy lines + print lines
 });
 test('white page by default, even when the system prefers dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -288,7 +288,7 @@ test('cartridge: payload picker swaps the contents', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#cartridge');
-  await page.getByRole('button', { name: /Flotation/ }).first().click();
+  await page.locator('#view-cartridge [data-pick="3"]').click(); // the picker appears once the parts have loaded
   await expect(page.locator('#view-cartridge [data-pick="3"]')).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Explode amount').fill('100');
   await page.getByLabel('Explode amount').dispatchEvent('change');
@@ -363,7 +363,7 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   await page.goto('./#overview');
   const build = page.locator('[data-build]');
   await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$393');
-  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,741 g');
+  await expect(build.getByRole('link', { name: /Print/ })).toContainText('2,001 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
   await expect(page.locator('#view-parts')).toBeVisible();

@@ -2,6 +2,7 @@
 // See docs/CAD-IMPORT.md. The file list comes from the build (vite.config.js), so missing files are never fetched.
 import * as THREE from 'three';
 import files from 'virtual:aegis-models';
+import { M } from '../engine/materials.js';
 
 const builders = import.meta.glob('../parts/[!_]*.js'); // loaded on demand, one small chunk per part
 
@@ -31,9 +32,9 @@ async function breathe() {
 }
 
 export async function buildPart(id, P) {
-  const load = builders[`../parts/${id}.js`];
-  if (!load) throw new Error(`No procedural model for part "${id}"`);
-  const mod = await load();
+  const builder = builders[`../parts/${id}.js`]; // not `load`: that name is the model-file loader above
+  if (!builder) throw new Error(`No procedural model for part "${id}"`);
+  const mod = await builder();
   await breathe();
   const group = mod.build(P);
   const file = ['glb', 'stl', 'obj'].map((x) => `${id}.${x}`).find((f) => files.includes(f));
@@ -42,7 +43,9 @@ export async function buildPart(id, P) {
     const cad = await load(file);
     let mat = null;
     group.traverse((o) => { if (!mat && o.isMesh) mat = o.material; }); // the part's main material
-    cad.traverse((o) => { if (o.isMesh) { o.material = mat; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); } });
+    // Blender models name each material after the shared set (M.petg, M.brass...); map them back so selection, x-ray
+    // and the weight estimates keep working. A CAD export with unknown materials gets the part's main material.
+    cad.traverse((o) => { if (o.isMesh) { o.material = M[o.material?.name] || mat; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); } });
     group.clear();
     group.add(cad);
   } catch (err) {

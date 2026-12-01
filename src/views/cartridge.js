@@ -6,7 +6,7 @@ import { MODULES, FIFTH } from '../parts/_cartridge.js';
 const SHELL = ['cart-shell-upper', 'cart-shell-lower', 'cart-label'];
 const CONTENTS = ['payload-tourniquet', 'payload-naloxone', 'payload-phone', 'payload-flotation', 'payload-light'];
 const PICKS = [...MODULES, FIFTH].map(([id, name, color], i) => ({ id, name, color, content: CONTENTS[i], optional: i === 4 }));
-const BUILD = ['cart-shell-lower', 'cart-nfc-tag', 'cart-pogo-pads', 'cart-servo', 'cart-tray', 'cart-esp32', 'cart-lipo', 'cart-charger',
+const BUILD = ['cart-shell-lower', 'cart-nfc-tag', 'cart-pogo-pads', 'cart-servo', 'cart-tray', 'cart-esp32', 'cart-battery-sled', 'cart-lipo', 'cart-charger',
   'cart-leds', 'cart-switch', 'cart-shell-upper', 'cart-label', 'cart-rail-block', 'cart-catch', 'cart-hook', 'cart-cradle', 'pouch', 'payload-tourniquet'];
 
 let ex, ia, panel, current = 0;
