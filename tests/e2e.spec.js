@@ -399,10 +399,11 @@ test('motion: reduced motion stops every animation, pseudo-elements included', a
   expect(running).toEqual([]);
   await ctx.close();
 });
-test('chrome: no background canvas, stage corners, cursor glow or glass blur', async ({ page }) => {
+test('chrome: one airflow background canvas, no stage corners, cursor glow or glass blur', async ({ page }) => {
   await page.goto('./#dock');
   await expect(page.locator('#view-dock canvas')).toBeVisible();
-  expect(await page.locator('canvas.bg-field').count()).toBe(0);
+  expect(await page.locator('canvas.bg-field').count()).toBe(1);
+  await expect(page.locator('canvas.bg-field')).toHaveAttribute('aria-hidden', 'true');
   const found = await page.evaluate(() => {
     const stage = document.querySelector('#view-dock .stage');
     const s = getComputedStyle(stage), before = getComputedStyle(stage, '::before');
@@ -442,4 +443,32 @@ test('parts: only the sorted column shows a sort mark', async ({ page }) => {
   const unsortedWithMark = marks.filter(([s, c]) => s === 'none' && c !== 'none' && c !== 'normal');
   expect(unsortedWithMark).toEqual([]);
   expect(marks.some(([s, c]) => s !== 'none' && c !== 'none')).toBe(true);
+});
+
+test('links: a mangled link still opens a tab instead of a blank page', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#dock/%E0');
+  await expect(page.locator('#view-dock h1')).toBeVisible();
+  await page.goto('./#dock/a%22b');
+  await expect(page.locator('#view-dock [data-detail]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test('scroll: claim cards slide in and build numbers count up to their real values', async ({ page }) => {
+  await page.goto('./#overview');
+  const facts = page.locator('[data-build] b[data-count]');
+  await expect(facts.first()).toBeVisible();
+  const card = page.locator('#view-overview .feature').last();
+  await card.scrollIntoViewIfNeeded();
+  await expect(card).toHaveClass(/(^| )in( |$)/);
+  await expect(card).toHaveCSS('opacity', '1');
+  for (const b of await facts.all()) await expect(b).toHaveText(await b.getAttribute('aria-label') || /\d/);
+});
+test('scroll: reduced motion shows every card at once, nothing hidden', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
+  const page = await ctx.newPage();
+  await page.goto('./#overview');
+  await expect(page.locator('#view-overview h1')).toBeVisible();
+  expect(await page.locator('[data-reveal]').count()).toBe(0);
+  await ctx.close();
 });

@@ -1,5 +1,6 @@
 import { initTheme } from './theme.js';
 import { startPalette } from './ui/palette.js';
+import { startBackground } from './ui/background.js';
 
 // Order = tab order. Each view: mount(el, arg) once, then optional show(arg) / hide().
 const VIEWS = [
@@ -39,7 +40,35 @@ function moveIndicator() {
 }
 addEventListener('resize', moveIndicator);
 
+/** Cards slide up once as they scroll into view; build numbers count up once. Off under reduced motion. */
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seen = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  seen.unobserve(e.target);
+  e.target.classList.add('in');
+  e.target.querySelectorAll('[data-count]').forEach(countUp);
+}), { rootMargin: '0px 0px -8% 0px' });
+function countUp(b) {
+  const text = b.textContent, m = text.match(/\d[\d,]*/);
+  if (!m) return;
+  const end = +m[0].replace(/,/g, ''), t0 = performance.now();
+  b.setAttribute('aria-label', text); // screen readers get the real value at once
+  const tick = (now) => {
+    const k = Math.min(1, (now - t0) / 600);
+    b.textContent = text.replace(m[0], Math.round(end * (1 - (1 - k) ** 3)).toLocaleString('en-US'));
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function reveal(el) {
+  if (still()) return;
+  el.querySelectorAll('.door li, .card, .why-item, .beds, .wiring-svg, .table-wrap').forEach((n, i) => {
+    n.setAttribute('data-reveal', ''); n.style.setProperty('--i', i % 4); seen.observe(n);
+  });
+}
+
 function enhance(el) {
+  reveal(el);
   const i = VIEWS.findIndex((v) => `view-${v[0]}` === el.id), next = VIEWS[i + 1];
   el.insertAdjacentHTML('beforeend', next
     ? `<p class="next-link"><a href="#${next[0]}">Next: ${next[1]}</a></p>`
@@ -47,7 +76,9 @@ function enhance(el) {
 }
 
 async function route() {
-  const [id, arg] = decodeURIComponent(location.hash.slice(1)).split('/');
+  let hash = location.hash.slice(1);
+  try { hash = decodeURIComponent(hash); } catch { /* a mangled link (bad %-escape) still opens a tab */ }
+  const [id, arg] = hash.split('/');
   const [vid, label, load] = VIEWS.find((v) => v[0] === id) || VIEWS[0];
   if (current && current !== vid) {
     const prev = state.get(current);
@@ -81,5 +112,6 @@ async function route() {
 
 addEventListener('hashchange', route);
 initTheme(document.getElementById('theme'));
+startBackground();
 startPalette(VIEWS, document.getElementById('search'));
 route();
