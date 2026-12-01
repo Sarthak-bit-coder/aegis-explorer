@@ -434,3 +434,12 @@ test('icons: controls use drawn icons, not glyph text; no focus ring around main
   await expect(page).toHaveURL(/#dock\/lift-carriage$/);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('main')).outlineStyle)).toBe('none');
 });
+test('parts: only the sorted column shows a sort mark', async ({ page }) => {
+  await page.goto('./#parts');
+  await expect(page.locator('#view-parts table')).toBeVisible();
+  const marks = await page.evaluate(() => [...document.querySelectorAll('#view-parts th[aria-sort] button')]
+    .map((b) => [b.closest('th').getAttribute('aria-sort'), getComputedStyle(b, '::after').content]));
+  const unsortedWithMark = marks.filter(([s, c]) => s === 'none' && c !== 'none' && c !== 'normal');
+  expect(unsortedWithMark).toEqual([]);
+  expect(marks.some(([s, c]) => s !== 'none' && c !== 'none')).toBe(true);
+});
