@@ -460,7 +460,7 @@ test('scroll: claim cards slide in and build numbers count up to their real valu
   await expect(facts.first()).toBeVisible();
   const card = page.locator('#view-overview .feature').last();
   await card.scrollIntoViewIfNeeded();
-  await expect(card).toHaveClass(/in/);
+  await expect(card).toHaveClass(/(^| )in( |$)/);
   await expect(card).toHaveCSS('opacity', '1');
   for (const b of await facts.all()) await expect(b).toHaveText(await b.getAttribute('aria-label') || /\d/);
 });
