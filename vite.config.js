@@ -29,4 +29,9 @@ function aegisModels() {
 }
 
 // Relative base so the build works on GitHub Pages project URLs and on Vercel.
-export default defineConfig({ base: './', plugins: [aegisModels()] });
+// The officer approval site (Module/Police app software) is a second page built beside the explorer.
+export default defineConfig({
+  base: './',
+  plugins: [aegisModels()],
+  build: { rollupOptions: { input: { main: 'index.html', police: 'Module/Police app software/index.html' } } },
+});

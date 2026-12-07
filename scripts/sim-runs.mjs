@@ -3,7 +3,8 @@
 // Usage: node scripts/sim-runs.mjs [runs=100] [seed=1]
 import { SPECS as S } from '../src/data/specs.js';
 import { LEXICON } from '../src/practice/layer.js';
-import { recommend, pickModule, signToken, verifyToken, nonce, DRONE } from '../src/practice/logic.js';
+import { recommend, pickModule, signToken, verifyToken, nonce, DRONE, MODULES } from '../src/practice/logic.js';
+import { checkTag, tagText } from '../Module/Police app software/flow.js';
 
 const RUNS = +process.argv[2] || 100, SEED = +process.argv[3] || 1;
 let s = SEED >>> 0; // mulberry32: same seed, same runs
@@ -52,6 +53,10 @@ async function chain() {
   if ((await verifyToken(tok, { ...ctx, used: new Set([body.nonce]) })).ok) fails.push('replay accepted');
   if ((await verifyToken({ ...tok, sig: nonce().repeat(4) }, ctx)).ok) fails.push('forgery accepted');
   if ((await verifyToken(tok, { ...ctx, now: 601 })).ok) fails.push('expired token accepted');
+  if (!checkTag(tagText(chosen.id), chosen.id).ok) fails.push('right NFC tag refused');
+  const other = MODULES.find((m) => m.id !== chosen.id);
+  if (checkTag(tagText(other.id), chosen.id).ok) fails.push('wrong NFC tag accepted');
+  if (checkTag(`aegis:${chosen.id.toLowerCase()}`, chosen.id).ok) fails.push('malformed NFC tag accepted');
   return fails;
 }
 

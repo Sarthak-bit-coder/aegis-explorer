@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Aegis Field Approval</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="bar"><b>Aegis Field Approval</b><span>For the first responder or officer on scene</span></header>
+  <main id="app">
+    <p class="notice"><b>Everything here is fictional.</b> The calls, modules and passports are made up, nothing flies, and no real dispatch system is connected.</p>
+
+    <section class="card" aria-labelledby="h-call">
+      <h2 id="h-call">1. Incoming call</h2>
+      <div class="row" role="group" aria-label="Sample calls" id="samples"></div>
+      <label for="call-text" class="muted small">Call text (edit it to try your own)</label>
+      <textarea id="call-text" rows="3"></textarea>
+      <button type="button" class="primary" id="analyse">Get suggestion</button>
+    </section>
+
+    <section class="card" aria-labelledby="h-ai">
+      <h2 id="h-ai">2. Module suggestion <small>advisory only</small></h2>
+      <div id="ai" aria-live="polite"><p class="muted">Pick a call, then press Get suggestion.</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-mod">
+      <h2 id="h-mod">3. Module readiness</h2>
+      <div id="mod" aria-live="polite"><p class="muted">Passports are checked after a suggestion.</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-nfc">
+      <h2 id="h-nfc">4. Scan the module tag</h2>
+      <p class="muted small" id="nfc-note"></p>
+      <div class="row">
+        <button type="button" id="scan" disabled>Scan tag with phone</button>
+        <button type="button" id="sim-ok" disabled>Simulate scan: right tag</button>
+        <button type="button" id="sim-bad" disabled>Simulate scan: wrong tag</button>
+        <button type="button" id="write" disabled>Write tag</button>
+      </div>
+      <div id="nfc" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-ok">
+      <h2 id="h-ok">5. Approve launch <small>a person decides</small></h2>
+      <div class="row">
+        <label for="role" class="muted small">Approver</label>
+        <select id="role"><option>Police officer</option><option>First responder</option><option>Dispatcher</option></select>
+        <button type="button" class="primary" id="approve" disabled>Approve launch</button>
+        <button type="button" id="reject" disabled>Reject</button>
+      </div>
+      <div id="tok" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-log">
+      <h2 id="h-log">Event log</h2>
+      <ol class="log" id="log" aria-live="polite"></ol>
+      <button type="button" id="restart">Start over</button>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
