@@ -1,6 +1,7 @@
 import { initTheme } from './theme.js';
 import { startPalette } from './ui/palette.js';
 import { startBackground } from './ui/background.js';
+import { icon } from './ui/icons.js';
 
 // Order = tab order. Each view: mount(el, arg) once, then optional show(arg) / hide().
 const VIEWS = [
@@ -113,8 +114,34 @@ async function route() {
   else mod.hide?.(); // the user moved on while this tab was loading
 }
 
+/** Sidebar collapse (wide screens only): the page takes the full width. The choice is remembered; the [ key toggles it. */
+function initNav() {
+  const KEY = 'aegis-nav', root = document.documentElement, header = document.querySelector('.top');
+  const wide = matchMedia('(min-width: 1100px)'), buttons = [...document.querySelectorAll('[data-nav-toggle]')];
+  buttons.forEach((b) => { b.innerHTML = icon('panel-left'); });
+  const apply = (collapsed, focus = false) => {
+    root.dataset.nav = collapsed ? 'collapsed' : 'open';
+    buttons.forEach((b) => b.setAttribute('aria-expanded', String(!collapsed)));
+    header.inert = collapsed && wide.matches; // a hidden sidebar must not take Tab focus
+    try { localStorage.setItem(KEY, collapsed ? 'collapsed' : 'open'); } catch { /* private mode: still works this visit */ }
+    if (focus) document.querySelector(collapsed ? '.nav-open' : '.nav-close').focus();
+    setTimeout(moveIndicator, 320);
+  };
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch { /* ignore */ }
+  apply(saved === 'collapsed');
+  buttons.forEach((b) => b.addEventListener('click', () => apply(root.dataset.nav !== 'collapsed', true)));
+  wide.addEventListener('change', () => apply(root.dataset.nav === 'collapsed'));
+  addEventListener('keydown', (e) => {
+    if (e.key !== '[' || e.ctrlKey || e.metaKey || e.altKey || !wide.matches) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return; // typing a bracket is not a shortcut
+    apply(root.dataset.nav !== 'collapsed', true);
+  });
+}
+
 addEventListener('hashchange', route);
 initTheme(document.getElementById('theme'));
+initNav();
 startBackground();
 startPalette(VIEWS, document.getElementById('search'));
 route();

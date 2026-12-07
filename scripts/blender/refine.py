@@ -89,7 +89,7 @@ def process(name):
         if mat_key(o) in PRINTED:
             hero = pid in heroes
             bev = o.modifiers.new('bevel', 'BEVEL')
-            bev.width = 0.4 if hero else 0.25; bev.segments = 3 if hero else 2
+            bev.width = 0.4 if hero else 0.25; bev.segments = 2 if hero else 1
             bev.limit_method = 'ANGLE'; bev.angle_limit = math.radians(50); bev.harden_normals = True
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
         wn = o.modifiers.new('weighted', 'WEIGHTED_NORMAL'); wn.keep_sharp = True

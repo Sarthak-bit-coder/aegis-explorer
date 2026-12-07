@@ -475,3 +475,33 @@ test('scroll: reduced motion shows every card at once, nothing hidden', async ({
   expect(await page.locator('[data-reveal]').count()).toBe(0);
   await ctx.close();
 });
+
+test('sidebar: collapses, page widens, state survives reload, [ toggles, not while typing', async ({ page }) => {
+  await page.goto('./#overview');
+  const width = () => page.locator('#main').evaluate((el) => el.getBoundingClientRect().width);
+  const before = await width();
+  await page.locator('.nav-close').click();
+  await expect(page.locator('html')).toHaveAttribute('data-nav', 'collapsed');
+  await expect(page.locator('.nav-open')).toBeFocused();
+  await expect.poll(width).toBeGreaterThan(before + 200);
+  expect(await page.evaluate(() => localStorage.getItem('aegis-nav'))).toBe('collapsed');
+  expect(await page.locator('.top').evaluate((el) => el.inert)).toBe(true);   // hidden sidebar takes no Tab focus
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-nav', 'collapsed');
+  await page.keyboard.press('[');
+  await expect(page.locator('html')).toHaveAttribute('data-nav', 'open');
+  await expect(page.locator('.nav-close')).toBeFocused();
+  await page.keyboard.press('Control+k');                                      // search box: a typed [ must not toggle
+  await page.keyboard.type('[');
+  await expect(page.locator('html')).toHaveAttribute('data-nav', 'open');
+  await page.keyboard.press('Escape');
+});
+test('sidebar: phones keep the tab row and no collapse button', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: 'http://localhost:4173/' });
+  const page = await ctx.newPage();
+  await page.goto('./#overview');
+  await expect(page.locator('.nav-close')).toBeHidden();
+  await expect(page.locator('.nav-open')).toBeHidden();
+  await expect(page.locator('#tabs a').first()).toBeVisible();
+  await ctx.close();
+});

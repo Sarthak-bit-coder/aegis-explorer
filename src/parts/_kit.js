@@ -23,21 +23,21 @@ export function add(g, geo, mat, pos = [0, 0, 0], rot = [0, 0, 0]) {
 }
 
 /** Rounded box: w (x) x h (y) x d (z), edge radius r. */
-export const rbox = (w, h, d, r = 1, seg = 4) =>
+export const rbox = (w, h, d, r = 1, seg = 3) =>
   new RoundedBoxGeometry(w, h, d, seg, Math.max(0.05, Math.min(r, w / 2 - 0.01, h / 2 - 0.01, d / 2 - 0.01)));
 
 /** Cylinder along Y. */
-export const cyl = (r, h, seg = 48, rTop = r) => new THREE.CylinderGeometry(rTop, r, h, seg);
+export const cyl = (r, h, seg = 32, rTop = r) => new THREE.CylinderGeometry(rTop, r, h, seg);
 
 /** Chamfered/sloped ring (lathe) from [radius, y] profile points. */
-export const lathe = (pts, seg = 96) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+export const lathe = (pts, seg = 64) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 
 /** Extrude a 2D outline [[x,y],...] by depth along Z, centred on Z. */
 export function extrude(outline, depth, bevel = 0.6, holes = []) {
   const s = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
   for (const h of holes) s.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
   const geo = new THREE.ExtrudeGeometry(s, {
-    depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 32,
+    depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 20,
   });
   geo.translate(0, 0, -depth / 2);
   return geo;
@@ -45,7 +45,7 @@ export function extrude(outline, depth, bevel = 0.6, holes = []) {
 
 /** Wire or cable as a tube through points. */
 export const tube = (pts, r = 0.7, seg = 40) =>
-  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V)), seg, r, 12);
+  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V)), seg, r, 8);
 
 /** Coil spring along Y. */
 export function spring(r, h, turns, wire = 0.4) {
