@@ -65,3 +65,7 @@ Run `npm run dev`, open the Dock or Cartridge tab and select the part. If it app
 - **STL files.** `npm run models` also writes one binary STL per part to `stl/<id>.stl`, in millimetres, at the part's home position (the assembly origin). Printed parts hold only the printed plastic (no screw heads or inserts); bought parts hold the whole model. Parts with moving children (the centering arms) get an STL but keep their code model on the site.
 - **Ownership marks.** The GLB copyright field, the 80-byte STL header and `stl/OWNERSHIP.txt` carry the text in `scripts/ownership.json`. Edit that file (owner, notice, contact) before sharing. This marks the files; it cannot stop anyone saving a model the browser has downloaded.
 - **`npm run audit`.** Builds every part and checks that each wired link starts and ends on the right parts, that every screw or insert on a printed part has a hole that lies on the part, and that no part is empty or mis-sized. It exits 1 on any failure. Mechanical stress checks (`npm test`) cover the load-carrying parts only.
+
+## STL downloads and renders
+
+`npm run models` also writes one STL per part to `stl/` and the site serves them at `/stl/<id>.stl`, plus `/stl/aegis-stl.zip` (built by `vite.config.js`). `npm run renders` writes `public/renders/<id>.jpg`. Both lists are read at build time, so a part with no STL or no render simply shows no link or image.
