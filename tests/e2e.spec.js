@@ -524,3 +524,22 @@ test('dock: enclosure door opens and closes, Reset all closes it', async ({ page
   await expect(page.locator('[data-door]')).toHaveAttribute('aria-pressed', 'false');
   expect(errors).toEqual([]);
 });
+
+test('downloads: a part offers its STL with the ownership header, and the zip holds every STL', async ({ page }) => {
+  await page.goto('./#dock/base');
+  const link = page.locator('#view-dock [data-detail] a[href$="stl/base.stl"]');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveText('Download STL');
+  const stl = await page.request.get((await link.getAttribute('href')) || '');
+  expect(stl.ok()).toBe(true);
+  const head = (await stl.body()).subarray(0, 80).toString('latin1');
+  expect(head).toContain('Aegis');                                  // binary STL header carries the ownership notice
+  await page.goto('./#parts');
+  const zip = page.getByRole('link', { name: /Download all STL files/ });
+  await expect(zip).toBeVisible();
+  const z = await page.request.get((await zip.getAttribute('href')) || '');
+  expect(z.ok()).toBe(true);
+  const bytes = await z.body();
+  expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK');
+  expect(bytes.length).toBeGreaterThan(1_000_000);
+});

@@ -1,3 +1,4 @@
+import { stlZip } from '../models/downloads.js';
 import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, lineCost } from '../data/totals.js';
@@ -30,7 +31,8 @@ export function mount(root) {
   const opts = (k) => [...new Set(rows.map((r) => r[k]))].sort().map((v) => `<option>${v}</option>`).join('');
   root.innerHTML = `
     <div class="view-head"><h1>Parts</h1>
-    <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p></div>
+    <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p>
+      <p class="small"><a class="btn" href="${stlZip.url}" download>Download all STL files (.zip)</a> <span class="muted">${stlZip.count} parts, millimetres, one file per part at its place in the assembly. Marked "All rights reserved"; see OWNERSHIP.txt inside.</span></p></div>
     <p class="ledger"><span><b>${money(t.must)}</b> must-have</span><span><b>${money(t.optional)}</b> optional</span><span><b>${money(t.all)}</b> all lines</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
     <div class="row" role="search" style="margin-bottom:12px">
       <input type="search" id="p-q" placeholder="Search parts" aria-label="Search parts">
