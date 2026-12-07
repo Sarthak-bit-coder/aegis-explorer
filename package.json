@@ -20,6 +20,8 @@
   },
   "type": "module",
   "dependencies": {
+    "fflate": "^0.8.4",
+    "manifold-3d": "^3.5.5",
     "three": "^0.187.0"
   },
   "devDependencies": {

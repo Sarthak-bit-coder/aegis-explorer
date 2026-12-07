@@ -1,0 +1,4 @@
+{
+  "cart-shell-upper": { "material": "PETG", "printPose": { "rotate": [180, 0, 0] }, "note": "Outer face on the bed, open side up. No supports: the light pipe and screw holes are vertical or short bridges." },
+  "cart-shell-lower": { "material": "PETG", "printPose": { "rotate": [180, 0, 0] }, "note": "Floor on the bed, open side up. The sled slot is a 9 mm bridge; keep bridging on or add a thin support if it sags." }
+}

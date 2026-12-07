@@ -2,6 +2,7 @@ import prints from '../data/prints.json';
 import data from '../data/parts.json';
 import { gramsByMaterial, packBeds } from '../data/totals.js';
 import { P } from '../params.js';
+import { exportPanel, printableIds } from '../print/ui.js';
 
 const meshScene = Object.fromEntries(data.meshes.map((m) => [m.id, m.scene]));
 const fmt = (n) => n.toLocaleString('en-US');
@@ -31,6 +32,10 @@ export function mount(root) {
       <tfoot><tr><td colspan="5">Total, parts as listed</td><td class="num">${fmt(raw.PLA + raw.PETG)}</td><td colspan="4"></td></tr></tfoot>
     </table></div>
 
+    <h2 class="section-title">Export for printing</h2>
+    <p class="muted">Test geometry made from code, in millimetres, flat in print pose. <b>Untested</b>: nothing here has been printed. These are not editable parametric CAD; the real CAD is built later from the numbers in params.js.</p>
+    <div data-exports></div>
+
     <h2 class="section-title">Bed layout by wave</h2>
     <p class="muted">Top-down view. Each part is drawn as a square of its longest side, a conservative guess until CAD gives real footprints. Colors: <span class="swatch" style="background:var(--muted)"></span>PLA gray, <span class="swatch" style="background:var(--ink)"></span>PETG navy.</p>
     ${waves.map((w) => {
@@ -40,6 +45,12 @@ export function mount(root) {
       return `<h3 style="margin-top:20px">Wave ${w} · ${items.length} part${items.length === 1 ? '' : 's'} · ${beds.length} plate${beds.length > 1 ? 's' : ''}</h3>
         <div class="beds">${beds.map((b, i) => bedSvg(b, `Wave ${w}, plate ${i + 1}`)).join('')}</div>`;
     }).join('')}`;
+  const ex = root.querySelector('[data-exports]');
+  for (const id of printableIds) {
+    const name = data.meshes.find((m) => m.id === id)?.name || id;
+    const box = document.createElement('div'); box.className = 'card'; box.innerHTML = `<h3 class="d-name">${name}</h3>`;
+    box.append(exportPanel(id)); ex.append(box);
+  }
 }
 
 function bedSvg(bed, label) {
