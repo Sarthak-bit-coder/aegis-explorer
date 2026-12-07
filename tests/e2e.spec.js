@@ -98,7 +98,7 @@ test('print: page header like every page; PETG drawn in ink to match the legend,
 });
 test('parts: totals read as one ledger line, ticks still add up', async ({ page }) => {
   await page.goto('./#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$574');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$607');
   await expect(page.locator('#view-parts .stat')).toHaveCount(0);
   await expect(page.locator('#p-ordered')).toHaveText('$0');
 });
@@ -234,7 +234,7 @@ test('parts: CSV export has a header and every row', async ({ page }) => {
   const text = readFileSync(await dl.path(), 'utf8');
   const lines = text.trim().split(/\r?\n/);
   expect(lines[0]).toContain('"Item"');
-  expect(lines.length).toBe(1 + 41 + 25); // header + buy lines + print lines
+  expect(lines.length).toBe(1 + 43 + 27); // header + buy lines + print lines
 });
 test('white page by default, even when the system prefers dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -363,7 +363,7 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   await page.goto('./#overview');
   const build = page.locator('[data-build]');
   await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$393');
-  await expect(build.getByRole('link', { name: /Print/ })).toContainText('2,001 g');
+  await expect(build.getByRole('link', { name: /Print/ })).toContainText('2,087 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
   await expect(page.locator('#view-parts')).toBeVisible();
@@ -504,4 +504,23 @@ test('sidebar: phones keep the tab row and no collapse button', async ({ browser
   await expect(page.locator('.nav-open')).toBeHidden();
   await expect(page.locator('#tabs a').first()).toBeVisible();
   await ctx.close();
+});
+
+test('dock: enclosure door opens and closes, Reset all closes it', async ({ page }) => {
+  test.setTimeout(180000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./#dock');
+  await expect(page.locator('#view-dock .mech')).toBeVisible();
+  const door = page.getByRole('button', { name: 'Open door' });
+  await expect(page.locator('[data-door-out]')).toHaveText('Door closed');
+  await door.click();
+  await expect(page.locator('[data-door-out]')).toHaveText('Door open');
+  await expect(page.locator('[data-door]')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'shots/dock-door-open.png' });
+  await page.getByRole('button', { name: 'Reset all' }).click();
+  await expect(page.locator('[data-door-out]')).toHaveText('Door closed');
+  await expect(page.locator('[data-door]')).toHaveAttribute('aria-pressed', 'false');
+  expect(errors).toEqual([]);
 });

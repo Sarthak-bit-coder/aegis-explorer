@@ -11,7 +11,7 @@ const rows = [
   ...data.buy.map((b) => ({ ...b, kind: 'Buy', group: b.subsystem, cost: lineCost(b) })),
   ...prints.map((p) => ({
     id: p.id, name: p.name, kind: 'Print', group: `Printed · ${p.goesIn}`, store: 'Your printer', qty: p.qty,
-    unitCost: null, cost: 0, tier: 'Must-have', buyWhen: `Print wave ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
+    unitCost: null, cost: 0, tier: p.optional ? 'Optional' : 'Must-have', buyWhen: `Print wave ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
   })),
 ];
 
