@@ -35,7 +35,7 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoft is deprecated in this three version; shadow.radius softens
   const canvas = renderer.domElement;
@@ -47,7 +47,7 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   const pmrem = new THREE.PMREMGenerator(renderer);
   // Reflections are built after the page has painted: this step is slow on weak GPUs.
   setTimeout(() => { scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose(); });
-  scene.environmentIntensity = 0.75;
+  scene.environmentIntensity = 0.85;
 
   const camera = new THREE.PerspectiveCamera(32, 1, 1, 6000);
   const controls = new OrbitControls(camera, canvas);
@@ -71,6 +71,13 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   key.shadow.normalBias = 0.6;
   key.shadow.radius = 6;
   scene.add(key, key.target);
+  // Studio-style depth without extra shadow maps: a cool fill from the opposite side and a rim from behind that lifts edges.
+  const fill = new THREE.DirectionalLight(0xbcd0ff, 0.55);
+  fill.position.set(-size * 1.4, size * 0.9, size * 0.6);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.9);
+  rim.position.set(-size * 0.4, size * 1.4, -size * 1.8);
+  fill.target.position.copy(home); rim.target.position.copy(home);
+  scene.add(fill, fill.target, rim, rim.target);
 
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(size * 5, size * 5), new THREE.ShadowMaterial({ opacity: 0.22 }));
   catcher.rotation.x = -Math.PI / 2;
