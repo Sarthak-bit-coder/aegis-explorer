@@ -1,0 +1,39 @@
+{
+  "note": "Counts come from the joints below, not by hand. Positions are in cartridge coordinates (mm, Y up, origin at the housing centre). Prices and pack sizes are estimates until the team orders; nothing here has been built or tested.",
+  "units": { "cartridge": 4 },
+  "spares": 0.1,
+  "catalog": [
+    { "id": "m3x30-shcs", "name": "M3 × 30 socket cap screw", "pack": 25, "price": 7, "status": "estimate" },
+    { "id": "m3x25-csk", "name": "M3 × 25 flat head (countersunk) screw", "pack": 25, "price": 7, "status": "estimate" },
+    { "id": "m3x14-btn", "name": "M3 × 14 button head screw", "pack": 50, "price": 6, "status": "estimate" },
+    { "id": "m3-insert", "name": "M3 heat-set insert, 5.7 mm", "pack": 100, "price": 12, "status": "estimate" },
+    { "id": "m2x5-selftap", "name": "M2 × 5 self-tapping pan head screw", "pack": 100, "price": 6, "status": "estimate" },
+    { "id": "m2x6-servo", "name": "M2 × 6 servo mounting screw (comes with the servo)", "pack": 0, "price": 0, "status": "supplied with the MG90S, count 2 each" },
+    { "id": "pin-2.4x16", "name": "Steel dowel pin 2.4 × 16 mm", "pack": 20, "price": 6, "status": "guess: the code model draws a 12 mm pin; 16 mm spans both pivot ears" },
+    { "id": "spring-4.4x6", "name": "Compression spring 4.4 mm OD × 6 mm", "pack": 0, "price": 0, "status": "from the spring assortment already on the Parts list" }
+  ],
+  "joints": [
+    { "id": "lid", "name": "Housing lid to lower half", "scene": "cartridge", "parts": ["cart-shell-upper", "cart-shell-lower"], "a": [0, 1, 0],
+      "at": [[56, 0, 27], [56, 0, -27], [-56, 0, 27], [-56, 0, -27]],
+      "hardware": [{ "item": "m3x30-shcs", "per": 1 }, { "item": "m3-insert", "per": 1 }],
+      "note": "Socket cap in a 6.0 × 3.2 mm counterbore, into a heat-set insert. 3.2 mm of thread engages the 5.7 mm insert: fine for a lid, confirm on the calibration print." },
+    { "id": "rail", "name": "Rail block to housing top", "scene": "cartridge", "parts": ["cart-rail-block", "cart-shell-upper"], "a": [0, 1, 0],
+      "at": [[30, 30, 0], [-30, 30, 0]],
+      "hardware": [{ "item": "m3x25-csk", "per": 1 }, { "item": "m3-insert", "per": 1 }], "note": "Flat head, flush with the dovetail top. The insert sits in a boss under the lid top." },
+    { "id": "cradle", "name": "Cradle to housing floor", "scene": "cartridge", "parts": ["cart-cradle", "cart-shell-lower"], "a": [0, 1, 0],
+      "at": [[51.5, 0, 20], [-51.5, 0, -20]],
+      "hardware": [{ "item": "m3x14-btn", "per": 1 }, { "item": "m3-insert", "per": 1 }], "note": "Screw from below, head inside the frame, into an insert in a floor boss." },
+    { "id": "servo", "name": "Servo ears to housing", "scene": "cartridge", "parts": ["cart-shell-lower"], "bought": ["cart-servo"], "a": [0, 1, 0],
+      "at": [[-56, 0, 0], [-28, 0, 0]],
+      "hardware": [{ "item": "m2x6-servo", "per": 1 }], "note": "Self-tapping into 1.6 mm pilot holes; the servo's own screws." },
+    { "id": "hook", "name": "Latch hook to servo horn", "scene": "cartridge", "parts": ["cart-hook"], "bought": ["cart-servo"], "a": [0, 1, 0],
+      "at": [[-39.5, 0, 0]],
+      "hardware": [{ "item": "m2x5-selftap", "per": 1 }], "note": "Guess: the screw position must match the real horn's end hole." },
+    { "id": "pivot", "name": "Catch pivot pin", "scene": "cartridge", "parts": ["cart-rail-block", "cart-catch"], "a": [0, 0, 1],
+      "at": [[-49, 44.8, 0]],
+      "hardware": [{ "item": "pin-2.4x16", "per": 1 }], "note": "Press fit in the rail ears, free to turn in the catch." },
+    { "id": "spring", "name": "Catch spring", "scene": "cartridge", "parts": ["cart-rail-block", "cart-catch"], "a": [0, 1, 0], "check": false,
+      "at": [[-38, 41.2, 0]],
+      "hardware": [{ "item": "spring-4.4x6", "per": 1 }], "note": "Sits in a 5.0 mm seat in the rail block under the lever." }
+  ]
+}

@@ -46,3 +46,18 @@ export const holeZ = (d, z0, z1, x, y, seg = 32) => cylZ(d / 2, z0, z1, x, y, se
 export const holeX = (d, x0, x1, y, z, seg = 32) => lib().Manifold.cylinder(x1 - x0, d / 2, d / 2, seg, false).rotate([0, 90, 0]).translate([x0, y, z]);
 /** Hole along Y. */
 export const holeY = (d, y0, y1, x, z, seg = 32) => lib().Manifold.cylinder(y1 - y0, d / 2, d / 2, seg, false).rotate([-90, 0, 0]).translate([x, y0, z]);
+
+export const sphere = (r, x, y, z, seg = 24) => lib().Manifold.sphere(r, seg).translate([x, y, z]);
+/** Rod of radius r through model-frame points (hull of spheres per segment). */
+export function rod(pts, r) { const out = []; for (let i = 0; i < pts.length - 1; i++) out.push(hull([sphere(r, ...pts[i]), sphere(r, ...pts[i + 1])])); return union(out); }
+/** Extrude a polygon [[a,b],...] by len and map it so the profile lies in the Y-Z plane and the length runs along X (centred on x0). */
+export function extrudeAlongX(poly, len, x0 = 0) {
+  const { CrossSection, Manifold } = lib();
+  return Manifold.extrude(new CrossSection([poly]), len).rotate([90, 0, 90]).translate([x0 - len / 2, 0, 0]);
+}
+/** Extrude a polygon given in the X-Z plane by thickness t along Y, centred on y0. */
+export function extrudeAlongY(polyXZ, t, y0 = 0) {
+  const { CrossSection, Manifold } = lib();
+  return Manifold.extrude(new CrossSection([polyXZ]), t).rotate([90, 0, 0]).translate([0, y0 + t / 2, 0]);
+}
+export const cone = (rLow, rHigh, z0, z1, x, y, seg = 32) => lib().Manifold.cylinder(z1 - z0, rLow, rHigh, seg, false).translate([x, y, z0]);

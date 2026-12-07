@@ -1,4 +1,90 @@
 {
-  "cart-shell-upper": { "material": "PETG", "printPose": { "rotate": [180, 0, 0] }, "note": "Outer face on the bed, open side up. No supports: the light pipe and screw holes are vertical or short bridges." },
-  "cart-shell-lower": { "material": "PETG", "printPose": { "rotate": [180, 0, 0] }, "note": "Floor on the bed, open side up. The sled slot is a 9 mm bridge; keep bridging on or add a thin support if it sags." }
+  "cart-shell-upper": {
+    "material": "PETG",
+    "printPose": {
+      "rotate": [
+        180,
+        0,
+        0
+      ]
+    },
+    "note": "Outer face on the bed, open side up. No supports: the light pipe and screw holes are vertical or short bridges."
+  },
+  "cart-shell-lower": {
+    "material": "PETG",
+    "printPose": {
+      "rotate": [
+        180,
+        0,
+        0
+      ]
+    },
+    "note": "Floor on the bed, open side up. The sled slot is a 9 mm bridge; keep bridging on or add a thin support if it sags."
+  },
+  "cart-rail-block": {
+    "material": "PETG",
+    "printPose": {
+      "rotate": [
+        0,
+        0,
+        0
+      ]
+    },
+    "note": "Pad on the bed, dovetail up. The dovetail flares 31 degrees from vertical, so no supports."
+  },
+  "cart-catch": {
+    "material": "PETG",
+    "printPose": {
+      "rotate": [
+        90,
+        0,
+        0
+      ]
+    },
+    "note": "On its side so the pivot hole is vertical and round. Red PETG."
+  },
+  "cart-hook": {
+    "material": "PETG",
+    "printPose": {
+      "rotate": [
+        90,
+        0,
+        0
+      ]
+    },
+    "note": "The J lies flat on the bed; the pilot hole prints horizontal, so drill it out to 1.6 mm."
+  },
+  "cart-tray": {
+    "material": "PLA",
+    "printPose": {
+      "rotate": [
+        0,
+        0,
+        0
+      ]
+    },
+    "note": "Flat, posts and rails up."
+  },
+  "cart-battery-sled": {
+    "material": "PLA",
+    "printPose": {
+      "rotate": [
+        0,
+        0,
+        0
+      ]
+    },
+    "note": "Floor on the bed, walls up."
+  },
+  "cart-cradle": {
+    "material": "PLA",
+    "printPose": {
+      "rotate": [
+        0,
+        0,
+        0
+      ]
+    },
+    "note": "Bottom ring on the bed, posts up. Bridges are under 5 mm."
+  }
 }

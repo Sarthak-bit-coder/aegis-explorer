@@ -1,6 +1,7 @@
 import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, lineCost } from '../data/totals.js';
+import { schedule, scheduleCsv, hardwareNote, joints } from '../data/hardware.js';
 
 const KEY = 'aegis-ordered';
 const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
@@ -46,8 +47,22 @@ export function mount(root) {
       <tbody id="p-body"></tbody>
       <tfoot><tr><td colspan="7">Shown lines</td><td class="num" id="p-shown"></td><td colspan="3"></td></tr></tfoot>
     </table></div>
-    <p class="small muted" style="margin-top:8px">Printed parts cost nothing extra: their filament is in the PLA and PETG lines.</p>`;
+    <p class="small muted" style="margin-top:8px">Printed parts cost nothing extra: their filament is in the PLA and PETG lines.</p>
+    <h2 class="section-title" id="hardware">Hardware, computed from the joints</h2>
+    <p class="muted">${hardwareNote} Four cartridges, 10 % spares shown separately. The cartridge only: the dock's screws are still in the M3 kit line above, and none of this is in the totals at the top yet.</p>
+    <div class="table-wrap"><table>
+      <caption class="sr-only">Cartridge fastener schedule</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col" class="num">Needed</th><th scope="col" class="num">Spares</th><th scope="col" class="num">Pack</th><th scope="col" class="num">Packs</th><th scope="col" class="num">Est. cost</th><th scope="col">Used in</th></tr></thead>
+      <tbody>${schedule().map((r) => `<tr><td>${r.name}<br><span class="muted small">${r.status}</span></td><td class="num">${r.needed}</td><td class="num">${r.spares}</td><td class="num">${r.pack || '–'}</td><td class="num">${r.packs || '–'}</td><td class="num">${r.cost ? money(r.cost) : '–'}</td>
+        <td>${r.joints.map((id) => `<span class="pill" title="${joints.find((j) => j.id === id).name}">${id}</span>`).join(' ')}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="5">Estimated hardware cost, cartridge</td><td class="num">${money(schedule().reduce((t, r) => t + r.cost, 0))}</td><td></td></tr></tfoot>
+    </table></div>
+    <p><button type="button" id="p-hw-csv">Export fastener schedule (CSV)</button></p>`;
 
+  root.querySelector('#p-hw-csv').addEventListener('click', () => {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([scheduleCsv()], { type: 'text/csv' })), download: 'aegis_fastener_schedule.csv' });
+    document.body.append(a); a.click(); a.remove();
+  });
   root.querySelectorAll('#p-q, select').forEach((i) => i.addEventListener('input', render));
   root.querySelector('thead').addEventListener('click', (e) => {
     const th = e.target.closest('th[aria-sort]');

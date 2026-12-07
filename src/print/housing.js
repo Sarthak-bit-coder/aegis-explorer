@@ -25,20 +25,19 @@ function columns(g) {
   }
   return union(out);
 }
+export const CRADLE_BOSSES = [[51.5, 20], [-51.5, -20]]; // lower half frame: (x, width); width axis = cartridge z
+export const RAIL_BOSSES = [[30, 0], [-30, 0]]; // upper half
 const colCentres = (g) => [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sy]) => [sx * g.colX, sy * g.colY]);
 
 /** hole record: kind, diameter, depth into the material, entry point and direction (half frame). */
-const rec = (kind, d, depth, p, a) => ({ kind, d, depth, p, a });
+const rec = (kind, d, depth, p, a, fastener = false) => ({ kind, d, depth, p, a, fastener });
 
 export function lowerHalf(P) {
   const g = geom(P), pr = PRINT, s = P.cartridge.batterySled, zf = g.H - g.t; // zf: inner floor
   const holes = [];
   let m = shell(g).add(columns(g));
   const add = [];
-  // Battery sled guide ribs along the x end, either side of the slot.
   const slotY = [s.z - s.slot[0] / 2, s.z + s.slot[0] / 2], slotZ = [-s.y - s.slot[1] / 2, -s.y + s.slot[1] / 2];
-  for (const y of [slotY[0] - pr.clearSlide - pr.rib / 2, slotY[1] + pr.clearSlide + pr.rib / 2])
-    add.push(boxMM([g.L / 2 - 42, y - pr.rib / 2, slotZ[0]], [g.L / 2 - g.t + 0.5, y + pr.rib / 2, zf + 0.5]));
   // Servo ear seats (MG90S at x = -42): a pillar under each mounting ear with a pilot hole for the ear screw.
   const sx = -42, tabZ = 7.25, earX = [[-60.5, -53.4 - PRINT.clearTight], [-30.6 + PRINT.clearTight, -23.5]];
   for (const [a, b] of earX) add.push(boxMM([a, -6.1, tabZ], [b, 6.1, zf + 0.5]));
@@ -48,11 +47,17 @@ export function lowerHalf(P) {
   const wallIn = g.W / 2 - g.t;
   const ring = cylZ(13.6, 0, 1, 0, 0).rotate([90, 0, 0]).translate([-5, -wallIn + 0.2, 12]).subtract(cylZ(12.8, -1, 2, 0, 0).rotate([90, 0, 0]).translate([-5, -wallIn + 0.2, 12]));
   add.push(ring.intersect(boxMM([-40, -40, 0], [40, 40, g.H])));
+  // Cradle bosses: two posts for the M3 screws that hold the cradle (screw from below through the floor, insert from the open side).
+  for (const [cx, cy] of CRADLE_BOSSES) add.push(cylZ(4, 20, zf + 0.5, cx, cy));
   m = m.add(union(add));
 
   const cut = [];
-  for (const [cx, cy] of colCentres(g)) { cut.push(holeZ(pr.m3.insertD, -1, pr.m3.insertDepth, cx, cy)); holes.push(rec('insert', pr.m3.insertD, pr.m3.insertDepth, [cx, cy, 0], [0, 0, 1])); }
-  for (const x of [sx - 14, sx + 14]) { cut.push(holeZ(pr.m2pilot, tabZ - 0.01, tabZ + 6, x, 0)); holes.push(rec('servo pilot', pr.m2pilot, 6, [x, 0, tabZ], [0, 0, 1])); }
+  for (const [cx, cy] of CRADLE_BOSSES) {
+    cut.push(holeZ(pr.m3.insertD, 19, 26.5, cx, cy), holeZ(pr.m3.clear, 26, g.H + 1, cx, cy));
+    holes.push(rec('insert (cradle)', pr.m3.insertD, 6.5, [cx, cy, 20], [0, 0, 1], true), rec('screw clearance (cradle)', pr.m3.clear, g.H - 26.5, [cx, cy, 26.5], [0, 0, 1], true));
+  }
+  for (const [cx, cy] of colCentres(g)) { cut.push(holeZ(pr.m3.insertD, -1, pr.m3.insertDepth, cx, cy)); holes.push(rec('insert', pr.m3.insertD, pr.m3.insertDepth, [cx, cy, 0], [0, 0, 1], true)); }
+  for (const x of [sx - 14, sx + 14]) { cut.push(holeZ(pr.m2pilot, tabZ - 0.01, tabZ + 6, x, 0)); holes.push(rec('servo pilot', pr.m2pilot, 6, [x, 0, tabZ], [0, 0, 1], true)); }
   const spline = 4.8 + 2 * pr.clearSlide;
   cut.push(holeZ(spline, zf - 1, g.H + 1, sx + 5, 0)); holes.push(rec('servo spline', spline, g.t, [sx + 5, 0, zf], [0, 0, 1]));
   for (const y of [-12, 12]) { cut.push(holeZ(2, zf - 2, g.H + 1, 22, y)); holes.push(rec('pogo lead', 2, g.t + 1.2, [22, y, zf - 1.2], [0, 0, 1])); }
@@ -71,11 +76,16 @@ export function lowerHalf(P) {
 export function upperHalf(P) {
   const g = geom(P), pr = PRINT, zf = g.H - g.t;
   const holes = [];
-  const m = shell(g).add(columns(g));
+  const bosses = RAIL_BOSSES.map(([cx, cy]) => cylZ(4.5, 20, zf + 0.5, cx, cy));
+  const m = shell(g).add(columns(g)).add(union(bosses));
   const cut = [];
+  for (const [cx, cy] of RAIL_BOSSES) {
+    cut.push(holeZ(pr.m3.insertD, 19, 26.5, cx, cy), holeZ(pr.m3.clear, 26, g.H + 1, cx, cy));
+    holes.push(rec('insert (rail)', pr.m3.insertD, 6.5, [cx, cy, 20], [0, 0, 1], true), rec('screw clearance (rail)', pr.m3.clear, g.H - 26.5, [cx, cy, 26.5], [0, 0, 1], true));
+  }
   for (const [cx, cy] of colCentres(g)) {
     cut.push(holeZ(pr.m3.clear, -1, g.H + 1, cx, cy), holeZ(pr.m3.cbD, g.H - pr.m3.cbDepth, g.H + 1, cx, cy));
-    holes.push(rec('screw clearance', pr.m3.clear, g.H - pr.m3.cbDepth, [cx, cy, g.H - pr.m3.cbDepth], [0, 0, -1]), rec('counterbore', pr.m3.cbD, pr.m3.cbDepth, [cx, cy, g.H], [0, 0, -1]));
+    holes.push(rec('screw clearance', pr.m3.clear, g.H - pr.m3.cbDepth, [cx, cy, g.H - pr.m3.cbDepth], [0, 0, -1], true), rec('counterbore', pr.m3.cbD, pr.m3.cbDepth, [cx, cy, g.H], [0, 0, -1]));
   }
   // Light pipe holes in the +x end wall: armed, ready, charging.
   for (const cartZ of [16, 8, 0]) { const y = -cartZ; cut.push(holeX(3.2, g.L / 2 - g.t - 1, g.L / 2 + 1, y, 6)); holes.push(rec('light pipe', 3.2, g.t, [g.L / 2 - g.t, y, 6], [1, 0, 0])); }
