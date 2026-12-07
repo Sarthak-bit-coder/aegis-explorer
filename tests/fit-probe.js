@@ -3,6 +3,9 @@
 // It is a bounding-box check, not CAD interference: rotated parts get loose boxes, so treat hits as "look here".
 import * as THREE from 'three';
 import { buildDockScene } from '../src/views/dockScene.js';
+import { M } from '../src/engine/materials.js';
+
+const WIRES = new Set(Object.entries(M).filter(([k]) => /^wire/.test(k)).map(([, v]) => v)); // cables flex and are not rigid parts
 
 // Contacts that are meant to happen (a part sitting in, on or around another).
 const ALLOW = [
@@ -14,6 +17,7 @@ const ALLOW = [
   ['release-pin', 'cartridge'], ['release-pin', 'x10-bracket'], // the pin enters the catch window
   ['lift-carriage', 'limit-switches'],              // the carriage presses the bottom end stop
   ['cartridge', 'x10-bracket'], ['cartridge', 'funnel'], // a loaded cartridge latches under the bracket, inside the funnel ring
+  ['carousel-disc', 'carousel-motor'],              // the motor shaft sits in the disc hub
 ];
 // Parts that run across the whole dock have boxes as big as the dock, so a box test says nothing about them.
 const SPANS = new Set(['wiring', 'cable-clips', 'corner-brackets', 'deck-posts', 'base', 'deck', 'x10-approx']);
@@ -46,11 +50,16 @@ export async function sweep(samples = 6) {
   const moving = new Set(['lift-carriage', 'load-cell', 'load-cell-mount', 'release-pin', 'carousel-disc', 'slot-cups', 'cartridge-used', 'cartridge-next']);
   named.forEach(([id]) => { if (id.startsWith('arm-')) moving.add(id); });
   const hits = new Map();
-  const box = (o) => new THREE.Box3().setFromObject(o).expandByScalar(-0.5); // half a millimetre of touching is fine
+  const box = (o) => { // rigid meshes only: a wire along a part would stretch its box
+    const b = new THREE.Box3();
+    o.traverse((m) => { if (m.isMesh && !WIRES.has(m.material)) b.union(new THREE.Box3().setFromObject(m)); });
+    return (b.isEmpty() ? new THREE.Box3().setFromObject(o) : b).expandByScalar(-0.5); // half a millimetre of touching is fine
+  };
   for (let s = 0; s < states.length; s++) {
     const a = states[s], b = states[(s + 1) % states.length];
     for (let k = 0; k < samples; k++) {
-      const t = k / samples, mix = (x, y) => (typeof x === 'number' && typeof y === 'number' ? x + (y - x) * t : t < 0.5 ? x : y);
+      // The swap view glides the numbers (arms, lift, pin, turn) and jumps where each cartridge sits straight to the next step's place.
+      const t = k / samples, mix = (x, y) => (typeof x === 'number' && typeof y === 'number' ? x + (y - x) * t : y);
       D.apply(Object.fromEntries(Object.keys(a).map((key) => [key, mix(a[key], b[key])])));
       v.content.updateMatrixWorld(true);
       const boxes = named.map(([id, o]) => [id, box(o)]);

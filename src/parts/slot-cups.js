@@ -1,4 +1,4 @@
-import { THREE, part, add, rbox, cyl, finish, M } from './_kit.js';
+import { THREE, part, add, rbox, cyl, tube, finish, M } from './_kit.js';
 import { layout } from './_dock.js';
 
 /** One cup in slot-0 orientation (long side along z), with two pogo charge posts. */
@@ -27,5 +27,25 @@ export function build(P) {
     c.rotation.y = s.rotY;
     g.add(c);
   }
+  chargeBus(P, g);
   return finish(g);
+}
+
+// The charge rail (w12) comes up through the turntable's centre hole as a coiled loop; from there a ring bus under the disc
+// carries 5 V and ground round to each cup, with a drop to each of the cup's two pogo posts (red to -x, black to +x).
+// It rides with the cups, so it turns with the carousel.
+function chargeBus(P, g) {
+  const n = P.carousel.slots, y = -9, ring = (r, a, yy = y) => [r * Math.cos(a), yy, r * Math.sin(a)];
+  [['wireRed', 108, -12], ['wireBlack', 114, 12]].forEach(([mat, r, px], k) => {
+    const pts = []; for (let d = 0; d <= 360; d += 12) pts.push(ring(r, (d * Math.PI) / 180));
+    add(g, tube(pts, 1, 120), M[mat]);
+    add(g, tube([[0, -30, 20], [k ? 14 : 8, -20, 14 + 6 * k], ring(r, 0)], 1, 24), M[mat]);       // spoke from the centre loop
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n, th = -a, pz = -22;
+      const post = [P.carousel.slotRadius * Math.cos(a) + px * Math.cos(th) + pz * Math.sin(th), 1,
+        P.carousel.slotRadius * Math.sin(a) - px * Math.sin(th) + pz * Math.cos(th)];
+      const r0 = ring(r, a);
+      add(g, tube([r0, [(r0[0] + post[0]) / 2, y + 5, (r0[2] + post[2]) / 2], post], 0.8, 16), M[mat]);
+    }
+  });
 }
