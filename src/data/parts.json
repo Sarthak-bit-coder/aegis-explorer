@@ -1558,7 +1558,8 @@
       "notes": "",
       "meshIds": [
         "bench-m3-kit"
-      ]
+      ],
+      "supersededBy": "hardware"
     },
     {
       "id": "inserts",
@@ -1572,7 +1573,8 @@
       "notes": "Optional: print captive-nut pockets instead (the M3 kit has the nuts). Buy inserts only if the nut pockets strip.",
       "meshIds": [
         "bench-inserts"
-      ]
+      ],
+      "supersededBy": "hardware"
     },
     {
       "id": "springs",

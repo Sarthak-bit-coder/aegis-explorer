@@ -1,39 +1,1124 @@
 {
   "note": "Counts come from the joints below, not by hand. Positions are in cartridge coordinates (mm, Y up, origin at the housing centre). Prices and pack sizes are estimates until the team orders; nothing here has been built or tested.",
-  "units": { "cartridge": 4 },
+  "units": {
+    "cartridge": 4,
+    "dock": 1
+  },
   "spares": 0.1,
   "catalog": [
-    { "id": "m3x30-shcs", "name": "M3 × 30 socket cap screw", "pack": 25, "price": 7, "status": "estimate" },
-    { "id": "m3x25-csk", "name": "M3 × 25 flat head (countersunk) screw", "pack": 25, "price": 7, "status": "estimate" },
-    { "id": "m3x14-btn", "name": "M3 × 14 button head screw", "pack": 50, "price": 6, "status": "estimate" },
-    { "id": "m3-insert", "name": "M3 heat-set insert, 5.7 mm", "pack": 100, "price": 12, "status": "estimate" },
-    { "id": "m2x5-selftap", "name": "M2 × 5 self-tapping pan head screw", "pack": 100, "price": 6, "status": "estimate" },
-    { "id": "m2x6-servo", "name": "M2 × 6 servo mounting screw (comes with the servo)", "pack": 0, "price": 0, "status": "supplied with the MG90S, count 2 each" },
-    { "id": "pin-2.4x16", "name": "Steel dowel pin 2.4 × 16 mm", "pack": 20, "price": 6, "status": "guess: the code model draws a 12 mm pin; 16 mm spans both pivot ears" },
-    { "id": "spring-4.4x6", "name": "Compression spring 4.4 mm OD × 6 mm", "pack": 0, "price": 0, "status": "from the spring assortment already on the Parts list" }
+    {
+      "id": "m3x30-shcs",
+      "name": "M3 × 30 socket cap screw",
+      "pack": 25,
+      "price": 7,
+      "status": "estimate"
+    },
+    {
+      "id": "m3x25-csk",
+      "name": "M3 × 25 flat head (countersunk) screw",
+      "pack": 25,
+      "price": 7,
+      "status": "estimate"
+    },
+    {
+      "id": "m3x14-btn",
+      "name": "M3 × 14 button head screw",
+      "pack": 50,
+      "price": 6,
+      "status": "estimate"
+    },
+    {
+      "id": "m3-insert",
+      "name": "M3 heat-set insert, 5.7 mm",
+      "pack": 100,
+      "price": 12,
+      "status": "estimate"
+    },
+    {
+      "id": "m2x5-selftap",
+      "name": "M2 × 5 self-tapping pan head screw",
+      "pack": 100,
+      "price": 6,
+      "status": "estimate"
+    },
+    {
+      "id": "m2x6-servo",
+      "name": "M2 × 6 servo mounting screw (comes with the servo)",
+      "pack": 0,
+      "price": 0,
+      "status": "supplied with the MG90S, count 2 each"
+    },
+    {
+      "id": "pin-2.4x16",
+      "name": "Steel dowel pin 2.4 × 16 mm",
+      "pack": 20,
+      "price": 6,
+      "status": "guess: the code model draws a 12 mm pin; 16 mm spans both pivot ears"
+    },
+    {
+      "id": "spring-4.4x6",
+      "name": "Compression spring 4.4 mm OD × 6 mm",
+      "pack": 0,
+      "price": 0,
+      "status": "from the spring assortment already on the Parts list"
+    },
+    {
+      "id": "m3x16-shcs",
+      "name": "M3 � 16 socket cap screw",
+      "pack": 50,
+      "price": 7,
+      "status": "estimate"
+    },
+    {
+      "id": "m3x10-shcs",
+      "name": "M3 � 10 socket cap screw",
+      "pack": 50,
+      "price": 6,
+      "status": "estimate"
+    },
+    {
+      "id": "m3x12-shcs",
+      "name": "M3 � 12 socket cap screw",
+      "pack": 50,
+      "price": 6,
+      "status": "estimate; bearing hole thread depth is a guess"
+    },
+    {
+      "id": "m3x8-shcs",
+      "name": "M3 � 8 socket cap screw",
+      "pack": 50,
+      "price": 6,
+      "status": "estimate"
+    },
+    {
+      "id": "m3x10-pan",
+      "name": "M3 � 10 pan head thread-forming screw",
+      "pack": 50,
+      "price": 6,
+      "status": "estimate"
+    },
+    {
+      "id": "m3x25-btn",
+      "name": "M3 � 25 button head screw",
+      "pack": 25,
+      "price": 7,
+      "status": "estimate"
+    },
+    {
+      "id": "m3-nut",
+      "name": "M3 nut",
+      "pack": 100,
+      "price": 4,
+      "status": "estimate"
+    },
+    {
+      "id": "wood-screw",
+      "name": "No. 6 � 3/4 in pan head wood screw",
+      "pack": 100,
+      "price": 7,
+      "status": "estimate"
+    },
+    {
+      "id": "wood-screw-1in",
+      "name": "No. 6 � 1 in pan head wood screw",
+      "pack": 100,
+      "price": 7,
+      "status": "estimate"
+    }
   ],
   "joints": [
-    { "id": "lid", "name": "Housing lid to lower half", "scene": "cartridge", "parts": ["cart-shell-upper", "cart-shell-lower"], "a": [0, 1, 0],
-      "at": [[56, 0, 27], [56, 0, -27], [-56, 0, 27], [-56, 0, -27]],
-      "hardware": [{ "item": "m3x30-shcs", "per": 1 }, { "item": "m3-insert", "per": 1 }],
-      "note": "Socket cap in a 6.0 × 3.2 mm counterbore, into a heat-set insert. 3.2 mm of thread engages the 5.7 mm insert: fine for a lid, confirm on the calibration print." },
-    { "id": "rail", "name": "Rail block to housing top", "scene": "cartridge", "parts": ["cart-rail-block", "cart-shell-upper"], "a": [0, 1, 0],
-      "at": [[30, 30, 0], [-30, 30, 0]],
-      "hardware": [{ "item": "m3x25-csk", "per": 1 }, { "item": "m3-insert", "per": 1 }], "note": "Flat head, flush with the dovetail top. The insert sits in a boss under the lid top." },
-    { "id": "cradle", "name": "Cradle to housing floor", "scene": "cartridge", "parts": ["cart-cradle", "cart-shell-lower"], "a": [0, 1, 0],
-      "at": [[51.5, 0, 20], [-51.5, 0, -20]],
-      "hardware": [{ "item": "m3x14-btn", "per": 1 }, { "item": "m3-insert", "per": 1 }], "note": "Screw from below, head inside the frame, into an insert in a floor boss." },
-    { "id": "servo", "name": "Servo ears to housing", "scene": "cartridge", "parts": ["cart-shell-lower"], "bought": ["cart-servo"], "a": [0, 1, 0],
-      "at": [[-56, 0, 0], [-28, 0, 0]],
-      "hardware": [{ "item": "m2x6-servo", "per": 1 }], "note": "Self-tapping into 1.6 mm pilot holes; the servo's own screws." },
-    { "id": "hook", "name": "Latch hook to servo horn", "scene": "cartridge", "parts": ["cart-hook"], "bought": ["cart-servo"], "a": [0, 1, 0],
-      "at": [[-39.5, 0, 0]],
-      "hardware": [{ "item": "m2x5-selftap", "per": 1 }], "note": "Guess: the screw position must match the real horn's end hole." },
-    { "id": "pivot", "name": "Catch pivot pin", "scene": "cartridge", "parts": ["cart-rail-block", "cart-catch"], "a": [0, 0, 1],
-      "at": [[-49, 44.8, 0]],
-      "hardware": [{ "item": "pin-2.4x16", "per": 1 }], "note": "Press fit in the rail ears, free to turn in the catch." },
-    { "id": "spring", "name": "Catch spring", "scene": "cartridge", "parts": ["cart-rail-block", "cart-catch"], "a": [0, 1, 0], "check": false,
-      "at": [[-38, 41.2, 0]],
-      "hardware": [{ "item": "spring-4.4x6", "per": 1 }], "note": "Sits in a 5.0 mm seat in the rail block under the lever." }
+    {
+      "id": "lid",
+      "name": "Housing lid to lower half",
+      "scene": "cartridge",
+      "parts": [
+        "cart-shell-upper",
+        "cart-shell-lower"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          56,
+          0,
+          27
+        ],
+        [
+          56,
+          0,
+          -27
+        ],
+        [
+          -56,
+          0,
+          27
+        ],
+        [
+          -56,
+          0,
+          -27
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x30-shcs",
+          "per": 1
+        },
+        {
+          "item": "m3-insert",
+          "per": 1
+        }
+      ],
+      "note": "Socket cap in a 6.0 × 3.2 mm counterbore, into a heat-set insert. 3.2 mm of thread engages the 5.7 mm insert: fine for a lid, confirm on the calibration print."
+    },
+    {
+      "id": "rail",
+      "name": "Rail block to housing top",
+      "scene": "cartridge",
+      "parts": [
+        "cart-rail-block",
+        "cart-shell-upper"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          30,
+          30,
+          0
+        ],
+        [
+          -30,
+          30,
+          0
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x25-csk",
+          "per": 1
+        },
+        {
+          "item": "m3-insert",
+          "per": 1
+        }
+      ],
+      "note": "Flat head, flush with the dovetail top. The insert sits in a boss under the lid top."
+    },
+    {
+      "id": "cradle",
+      "name": "Cradle to housing floor",
+      "scene": "cartridge",
+      "parts": [
+        "cart-cradle",
+        "cart-shell-lower"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          51.5,
+          0,
+          20
+        ],
+        [
+          -51.5,
+          0,
+          -20
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x14-btn",
+          "per": 1
+        },
+        {
+          "item": "m3-insert",
+          "per": 1
+        }
+      ],
+      "note": "Screw from below, head inside the frame, into an insert in a floor boss."
+    },
+    {
+      "id": "servo",
+      "name": "Servo ears to housing",
+      "scene": "cartridge",
+      "parts": [
+        "cart-shell-lower"
+      ],
+      "bought": [
+        "cart-servo"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -56,
+          0,
+          0
+        ],
+        [
+          -28,
+          0,
+          0
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m2x6-servo",
+          "per": 1
+        }
+      ],
+      "note": "Self-tapping into 1.6 mm pilot holes; the servo's own screws."
+    },
+    {
+      "id": "hook",
+      "name": "Latch hook to servo horn",
+      "scene": "cartridge",
+      "parts": [
+        "cart-hook"
+      ],
+      "bought": [
+        "cart-servo"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -39.5,
+          0,
+          0
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m2x5-selftap",
+          "per": 1
+        }
+      ],
+      "note": "Guess: the screw position must match the real horn's end hole."
+    },
+    {
+      "id": "pivot",
+      "name": "Catch pivot pin",
+      "scene": "cartridge",
+      "parts": [
+        "cart-rail-block",
+        "cart-catch"
+      ],
+      "a": [
+        0,
+        0,
+        1
+      ],
+      "at": [
+        [
+          -49,
+          44.8,
+          0
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "pin-2.4x16",
+          "per": 1
+        }
+      ],
+      "note": "Press fit in the rail ears, free to turn in the catch."
+    },
+    {
+      "id": "spring",
+      "name": "Catch spring",
+      "scene": "cartridge",
+      "parts": [
+        "cart-rail-block",
+        "cart-catch"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "check": false,
+      "at": [
+        [
+          -38,
+          41.2,
+          0
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "spring-4.4x6",
+          "per": 1
+        }
+      ],
+      "note": "Sits in a 5.0 mm seat in the rail block under the lever."
+    },
+    {
+      "id": "adapter-drone",
+      "name": "Adapter plate to drone plate",
+      "scene": "dock",
+      "parts": [
+        "adapter-plate"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          30,
+          490,
+          75
+        ],
+        [
+          30,
+          490,
+          -75
+        ],
+        [
+          -30,
+          490,
+          75
+        ],
+        [
+          -30,
+          490,
+          -75
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x16-shcs",
+          "per": 1
+        },
+        {
+          "item": "m3-nut",
+          "per": 1
+        }
+      ],
+      "note": "Bolts through the 3.4 mm slots; the drone-side pattern is a placeholder until the real drone plate is measured.",
+      "bought": [
+        "drone-mock"
+      ]
+    },
+    {
+      "id": "lead-nut",
+      "name": "Lead nut flange to carriage",
+      "scene": "dock",
+      "parts": [
+        "lift-carriage"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          115.65688,
+          100,
+          5.65688
+        ],
+        [
+          115.65688,
+          100,
+          -5.65688
+        ],
+        [
+          104.34312,
+          100,
+          5.65688
+        ],
+        [
+          104.34312,
+          100,
+          -5.65688
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x10-pan",
+          "per": 1
+        }
+      ],
+      "note": "T8 flange nut, 16 mm circle, self-tapping into 2.4 mm pilots.",
+      "bought": [
+        "lead-screw"
+      ]
+    },
+    {
+      "id": "loadcell-arm",
+      "name": "Load cell cradle to carriage arm",
+      "scene": "dock",
+      "parts": [
+        "load-cell-mount",
+        "lift-carriage"
+      ],
+      "a": [
+        1,
+        0,
+        0
+      ],
+      "at": [
+        [
+          20,
+          110,
+          8
+        ],
+        [
+          20,
+          110,
+          -8
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x25-btn",
+          "per": 1
+        },
+        {
+          "item": "m3-insert",
+          "per": 1
+        }
+      ],
+      "note": "Button head, into inserts in the arm end face."
+    },
+    {
+      "id": "loadcell",
+      "name": "Load cell to cradle",
+      "scene": "dock",
+      "parts": [
+        "load-cell-mount"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          0,
+          100,
+          38
+        ],
+        [
+          0,
+          100,
+          -38
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x10-shcs",
+          "per": 1
+        }
+      ],
+      "note": "Guess: the load cell's thread size and hole spacing must be checked against the real cell.",
+      "bought": [
+        "load-cell"
+      ]
+    },
+    {
+      "id": "rod-pinch-bottom",
+      "name": "Bottom rod clamp pinch screw",
+      "scene": "dock",
+      "parts": [
+        "rod-clamp-bottom"
+      ],
+      "a": [
+        0,
+        0,
+        1
+      ],
+      "at": [
+        [
+          119,
+          32,
+          85
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x16-shcs",
+          "per": 1
+        },
+        {
+          "item": "m3-nut",
+          "per": 1
+        }
+      ],
+      "note": "Closes the slit round the 8 mm rod.",
+      "copies": 2
+    },
+    {
+      "id": "rod-pinch-top",
+      "name": "Top rod clamp pinch screw",
+      "scene": "dock",
+      "parts": [
+        "rod-clamp-top"
+      ],
+      "a": [
+        0,
+        0,
+        1
+      ],
+      "at": [
+        [
+          119,
+          330,
+          85
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x16-shcs",
+          "per": 1
+        },
+        {
+          "item": "m3-nut",
+          "per": 1
+        }
+      ],
+      "note": "Closes the slit round the 8 mm rod.",
+      "copies": 2
+    },
+    {
+      "id": "rod-foot",
+      "name": "Bottom rod clamp to base",
+      "scene": "dock",
+      "parts": [
+        "rod-clamp-bottom"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          92,
+          22,
+          76
+        ],
+        [
+          128,
+          22,
+          76
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "wood-screw",
+          "per": 1
+        }
+      ],
+      "note": "Into the 20 mm plywood base.",
+      "copies": 2
+    },
+    {
+      "id": "rod-deck",
+      "name": "Top rod clamp to deck",
+      "scene": "dock",
+      "parts": [
+        "rod-clamp-top"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          110,
+          380,
+          85
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "wood-screw-1in",
+          "per": 1
+        }
+      ],
+      "note": "Up through the 6 mm deck into the post.",
+      "copies": 2
+    },
+    {
+      "id": "lift-motor",
+      "name": "Lift motor to its bracket",
+      "scene": "dock",
+      "parts": [
+        "lift-motor-bracket"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          125.5,
+          60,
+          15.5
+        ],
+        [
+          125.5,
+          60,
+          -15.5
+        ],
+        [
+          94.5,
+          60,
+          15.5
+        ],
+        [
+          94.5,
+          60,
+          -15.5
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x10-shcs",
+          "per": 1
+        }
+      ],
+      "note": "NEMA 17, 31 mm pattern, into the motor face.",
+      "bought": [
+        "lift-motor"
+      ]
+    },
+    {
+      "id": "lift-feet",
+      "name": "Lift motor bracket to base",
+      "scene": "dock",
+      "parts": [
+        "lift-motor-bracket"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          152,
+          23,
+          18
+        ],
+        [
+          152,
+          23,
+          -18
+        ],
+        [
+          68,
+          23,
+          18
+        ],
+        [
+          68,
+          23,
+          -18
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "wood-screw",
+          "per": 1
+        }
+      ],
+      "note": "Into the plywood base."
+    },
+    {
+      "id": "carousel-motor",
+      "name": "Carousel motor to its cage",
+      "scene": "dock",
+      "parts": [
+        "carousel-motor-bracket"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -114.5,
+          90,
+          15.5
+        ],
+        [
+          -114.5,
+          90,
+          -15.5
+        ],
+        [
+          -145.5,
+          90,
+          15.5
+        ],
+        [
+          -145.5,
+          90,
+          -15.5
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x10-shcs",
+          "per": 1
+        }
+      ],
+      "note": "NEMA 17, 31 mm pattern.",
+      "bought": [
+        "carousel-motor"
+      ]
+    },
+    {
+      "id": "carousel-bearing",
+      "name": "Turntable bearing to the cage",
+      "scene": "dock",
+      "parts": [
+        "carousel-motor-bracket"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -100,
+          90,
+          30
+        ],
+        [
+          -100,
+          90,
+          -30
+        ],
+        [
+          -160,
+          90,
+          30
+        ],
+        [
+          -160,
+          90,
+          -30
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x12-shcs",
+          "per": 1
+        }
+      ],
+      "note": "Guess: the real bearing's hole circle must be measured.",
+      "bought": [
+        "turntable-bearing"
+      ]
+    },
+    {
+      "id": "carousel-feet",
+      "name": "Carousel cage to base",
+      "scene": "dock",
+      "parts": [
+        "carousel-motor-bracket"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -117,
+          22,
+          28
+        ],
+        [
+          -117,
+          22,
+          -28
+        ],
+        [
+          -143,
+          22,
+          28
+        ],
+        [
+          -143,
+          22,
+          -28
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "wood-screw",
+          "per": 1
+        }
+      ],
+      "note": "Into the plywood base."
+    },
+    {
+      "id": "release-deck",
+      "name": "Release post to deck",
+      "scene": "dock",
+      "parts": [
+        "release-pin-holder"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -110,
+          390,
+          40
+        ],
+        [
+          -80,
+          390,
+          40
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x16-shcs",
+          "per": 1
+        },
+        {
+          "item": "m3-nut",
+          "per": 1
+        }
+      ],
+      "note": "Through the 6 mm deck, nut below."
+    },
+    {
+      "id": "release-servo",
+      "name": "Release servo to its post",
+      "scene": "dock",
+      "parts": [
+        "release-pin-holder"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -109,
+          480,
+          40
+        ],
+        [
+          -81,
+          480,
+          40
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m2x6-servo",
+          "per": 1
+        }
+      ],
+      "note": "Servo ears, self-tapping.",
+      "bought": [
+        "arm-servos"
+      ]
+    },
+    {
+      "id": "nfc-deck",
+      "name": "NFC bracket to deck",
+      "scene": "dock",
+      "parts": [
+        "nfc-mount"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -74,
+          380,
+          28
+        ],
+        [
+          -74,
+          380,
+          -28
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x16-shcs",
+          "per": 1
+        },
+        {
+          "item": "m3-nut",
+          "per": 1
+        }
+      ],
+      "note": "Down through the deck and the bracket, nut trapped in the bracket."
+    },
+    {
+      "id": "nfc-board",
+      "name": "PN532 to NFC bracket",
+      "scene": "dock",
+      "parts": [
+        "nfc-mount"
+      ],
+      "a": [
+        1,
+        0,
+        0
+      ],
+      "at": [
+        [
+          -57.5,
+          325,
+          17
+        ],
+        [
+          -57.5,
+          325,
+          -17
+        ],
+        [
+          -57.5,
+          355,
+          17
+        ],
+        [
+          -57.5,
+          355,
+          -17
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "m3x8-shcs",
+          "per": 1
+        },
+        {
+          "item": "m3-insert",
+          "per": 1
+        }
+      ],
+      "note": "Guess: the PN532 board's hole pattern must be measured.",
+      "bought": [
+        "nfc-reader"
+      ]
+    },
+    {
+      "id": "corner-post-x",
+      "name": "Corner bracket to post (side one)",
+      "scene": "dock",
+      "parts": [
+        "corner-bracket"
+      ],
+      "a": [
+        1,
+        0,
+        0
+      ],
+      "at": [
+        [
+          -185,
+          38,
+          -200
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "wood-screw",
+          "per": 1
+        }
+      ],
+      "note": "Eight brackets: four on the base, four flipped under the deck.",
+      "copies": 8
+    },
+    {
+      "id": "corner-post-z",
+      "name": "Corner bracket to post (side two)",
+      "scene": "dock",
+      "parts": [
+        "corner-bracket"
+      ],
+      "a": [
+        0,
+        0,
+        1
+      ],
+      "at": [
+        [
+          -200,
+          38,
+          -185
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "wood-screw",
+          "per": 1
+        }
+      ],
+      "note": "",
+      "copies": 8
+    },
+    {
+      "id": "corner-base",
+      "name": "Corner bracket to base or deck",
+      "scene": "dock",
+      "parts": [
+        "corner-bracket"
+      ],
+      "a": [
+        0,
+        1,
+        0
+      ],
+      "at": [
+        [
+          -172,
+          22,
+          -172
+        ]
+      ],
+      "hardware": [
+        {
+          "item": "wood-screw",
+          "per": 1
+        }
+      ],
+      "note": "",
+      "copies": 8
+    }
   ]
 }

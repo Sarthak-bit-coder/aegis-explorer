@@ -8,8 +8,11 @@ const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
 const meshScene = Object.fromEntries(data.meshes.map((m) => [m.id, m.scene]));
 
 // One row model for buy lines and printed parts.
+const hw = schedule().filter((r) => r.packs > 0);
 const rows = [
-  ...data.buy.map((b) => ({ ...b, kind: 'Buy', group: b.subsystem, cost: lineCost(b) })),
+  ...data.buy.map((b) => ({ ...b, kind: 'Buy', group: b.subsystem, cost: b.supersededBy ? 0 : lineCost(b), name: b.supersededBy ? `${b.name} (replaced by the computed hardware lines)` : b.name })),
+  ...hw.map((r) => ({ id: `hw-${r.id}`, name: `${r.name}, ${r.needed} needed + ${r.spares} spare`, kind: 'Hardware', group: 'Hardware', store: 'Any (estimate)', qty: r.packs, unitCost: r.price,
+    cost: r.cost, tier: 'Must-have', buyWhen: 'With the build', notes: `Pack of ${r.pack}. Used in: ${r.joints.join(', ')}`, meshIds: [] })),
   ...prints.map((p) => ({
     id: p.id, name: p.name, kind: 'Print', group: `Printed · ${p.goesIn}`, store: 'Your printer', qty: p.qty,
     unitCost: null, cost: 0, tier: 'Must-have', buyWhen: `Print wave ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
@@ -27,12 +30,14 @@ let el;
 
 export function mount(root) {
   el = root;
-  const t = buyTotals(data.buy);
+  const t = buyTotals(data.buy), hwCost = hw.reduce((n, r) => n + r.cost, 0);
+  t.must += hwCost; t.all += hwCost;
   const opts = (k) => [...new Set(rows.map((r) => r[k]))].sort().map((v) => `<option>${v}</option>`).join('');
   root.innerHTML = `
     <div class="view-head"><h1>Parts</h1>
     <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p></div>
     <p class="ledger"><span><b>${money(t.must)}</b> must-have</span><span><b>${money(t.optional)}</b> optional</span><span><b>${money(t.all)}</b> all lines</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
+    ${t.must > 400 ? `<p class="small notice">Must-have is over the $400 cap once the computed hardware (${money(hwCost)}, estimated pack prices) replaces the old M3 kit lines. A mixed M3 kit may cover several sizes for less: check before ordering.</p>` : ''}
     <div class="row" role="search" style="margin-bottom:12px">
       <input type="search" id="p-q" placeholder="Search parts" aria-label="Search parts">
       <select id="p-kind" aria-label="Filter by type"><option value="">Buy and print</option>${opts('kind')}</select>
@@ -49,7 +54,7 @@ export function mount(root) {
     </table></div>
     <p class="small muted" style="margin-top:8px">Printed parts cost nothing extra: their filament is in the PLA and PETG lines.</p>
     <h2 class="section-title" id="hardware">Hardware, computed from the joints</h2>
-    <p class="muted">${hardwareNote} Four cartridges, 10 % spares shown separately. The cartridge only: the dock's screws are still in the M3 kit line above, and none of this is in the totals at the top yet.</p>
+    <p class="muted">${hardwareNote} Four cartridges, 10 % spares shown separately. Cartridge and dock (adapter, lift, carousel, deck and corner fixings); the totals at the top include these lines.</p>
     <div class="table-wrap"><table>
       <caption class="sr-only">Cartridge fastener schedule</caption>
       <thead><tr><th scope="col">Item</th><th scope="col" class="num">Needed</th><th scope="col" class="num">Spares</th><th scope="col" class="num">Pack</th><th scope="col" class="num">Packs</th><th scope="col" class="num">Est. cost</th><th scope="col">Used in</th></tr></thead>

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { schedule } from '../src/data/hardware.js';
 import { buyTotals, gramsByMaterial, packBeds } from '../src/data/totals.js';
 import { P } from '../src/params.js';
 
@@ -8,9 +9,15 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('buy totals: must-have $393 (under the $400 cap), optional $181, all $574', () => {
-  assert.deepEqual(buyTotals(buy), { must: 393, optional: 181, all: 574 });
-  assert.ok(buyTotals(buy).must < 400);
+test('buy totals without the two lines replaced by computed hardware: must-have $381, optional $169, all $550', () => {
+  assert.deepEqual(buyTotals(buy), { must: 381, optional: 169, all: 550 });
+  assert.deepEqual(buy.filter((b) => b.supersededBy).map((b) => b.id), ['m3-kit', 'inserts']);
+});
+
+test('computed hardware adds $100 (estimated pack prices): must-have $481 is OVER the $400 cap, flagged on the Parts tab', () => {
+  const hw = schedule().reduce((n, r) => n + r.cost, 0), t = buyTotals(buy);
+  assert.equal(hw, 100);
+  assert.deepEqual({ must: t.must + hw, all: t.all + hw }, { must: 481, all: 650 });
 });
 
 test('print grams as listed: PLA 1,327 g, PETG 674 g', () => {

@@ -36,7 +36,7 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 ## Notes
 
 - `tests/sim.test.js` runs the bench checks on the parts list: cartridge weight, 5 V and 12 V power budget, lift and arm torque, and filament. Its spec numbers and sources are in `src/data/specs.js` (checked 2026-11-30).
-- Must-have parts come to $393, under the team's $400 cap. The dock runs on an ESP32 DevKitC; the team laptop runs the dispatcher app.
+- Must-have parts come to $481 with the computed hardware lines (estimated pack prices), over the team's $400 cap; the old M3 kit lines were $24, so check whether a mixed kit covers several sizes. The dock runs on an ESP32 DevKitC; the team laptop runs the dispatcher app.
 
 - The print totals show the part grams as listed (PLA 1,327 g, PETG 674 g, including the optional 236 g Matrice 4TD bracket) and a team waste estimate that brings them to 2,083 g and 1,200 g (780 g of PETG without the 4TD bracket). The waste factors are in `src/params.js` and are not measured.
 - Vite is pinned to version 6, because Vite 8's native binary was blocked by Windows Application Control on the team laptop.

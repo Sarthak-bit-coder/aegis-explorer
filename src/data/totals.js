@@ -5,6 +5,7 @@ export const lineCost = (b) => b.qty * b.unitCost;
 export function buyTotals(buy) {
   const t = { must: 0, optional: 0, all: 0 };
   for (const b of buy) {
+    if (b.supersededBy) continue; // replaced by the computed hardware lines
     const c = lineCost(b);
     t.all += c;
     if (b.tier === 'Must-have') t.must += c; else t.optional += c;

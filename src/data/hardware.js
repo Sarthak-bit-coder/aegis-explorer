@@ -1,7 +1,7 @@
 // Fastener schedule computed from the joints in fasteners.json. Pure functions shared by the Parts tab, the CSV export and the tests.
 import f from './fasteners.json' with { type: 'json' };
 
-export const jointQty = (j) => j.at.length * (f.units[j.scene] ?? 1);
+export const jointQty = (j) => j.at.length * (f.units[j.scene] ?? 1) * (j.copies ?? 1);
 
 export function schedule() {
   return f.catalog.map((c) => {
@@ -19,3 +19,4 @@ export function scheduleCsv() {
 }
 export const joints = f.joints;
 export const hardwareNote = f.note;
+export const hardwareCost = () => schedule().reduce((n, r) => n + r.cost, 0);

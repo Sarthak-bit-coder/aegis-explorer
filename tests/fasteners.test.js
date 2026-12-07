@@ -31,8 +31,15 @@ test('every fastener hole in every printed part is used by a joint', () => {
 test('hardware counts come from the joints', () => {
   const s = Object.fromEntries(schedule().map((r) => [r.id, r]));
   assert.equal(s['m3x30-shcs'].needed, 16);           // 4 per cartridge x 4 cartridges
-  assert.equal(s['m3-insert'].needed, 4 * 4 + 2 * 4 + 2 * 4); // lid + rail + cradle
+  assert.equal(s['m3-insert'].needed, 4 * 4 + 2 * 4 + 2 * 4 + 2 + 4); // lid + rail + cradle (per cartridge, x4), carriage arm, PN532
   assert.equal(s['m3x30-shcs'].spares, 2);            // 10 % spares, rounded up
   assert.equal(s['m3x30-shcs'].packs, 1);
   assert.ok(fj.joints.every((j) => jointQty(j) > 0));
+});
+
+test('copies multiply the count: eight corner brackets, three wood screws each', () => {
+  const s = Object.fromEntries(schedule().map((r) => [r.id, r]));
+  const corner = fj.joints.filter((j) => j.id.startsWith('corner-')).reduce((n, j) => n + jointQty(j), 0);
+  assert.equal(corner, 24);
+  assert.ok(s['wood-screw'].needed >= 24);
 });

@@ -6,6 +6,7 @@ import prints from '../data/prints.json' with { type: 'json' };
 import { PRINT } from './printParams.js';
 import { upperHalf, lowerHalf } from './housing.js';
 import { railBlock, catchLever, hookPart, trayPart, sledPart, cradlePart } from './cartParts.js';
+import * as dock from './dockParts.js';
 import { toAssembly } from './housing.js';
 import { toCart } from './cart.js';
 import { seatOnBed, toMesh, toStl, analyse, massG, minWall } from './mesh.js';
@@ -13,6 +14,9 @@ import { seatOnBed, toMesh, toStl, analyse, massG, minWall } from './mesh.js';
 export const BUILDERS = {
   'cart-shell-upper': upperHalf, 'cart-shell-lower': lowerHalf, 'cart-rail-block': railBlock, 'cart-catch': catchLever,
   'cart-hook': hookPart, 'cart-tray': trayPart, 'cart-battery-sled': sledPart, 'cart-cradle': cradlePart,
+  'adapter-plate': dock.adapterPlate, 'lift-carriage': dock.liftCarriage, 'rod-clamp-bottom': dock.rodClampBottom, 'rod-clamp-top': dock.rodClampTop,
+  'lift-motor-bracket': dock.liftMotorBracket, 'carousel-motor-bracket': dock.carouselMotorBracket, 'release-pin-holder': dock.releasePinHolder,
+  'nfc-mount': dock.nfcMount, 'load-cell-mount': dock.loadCellMount, 'corner-bracket': dock.cornerBracket,
 };
 export const printable = (id) => id in BUILDERS;
 const cache = new Map();
