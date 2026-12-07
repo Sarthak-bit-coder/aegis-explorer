@@ -51,7 +51,7 @@ const actions = {
       return live();
     }
     R.type = r.type;
-    $('[data-ai]').innerHTML = `<p><b>${TYPES[r.type]}</b></p><p class="small" style="margin:0">Evidence: ${r.evidence.map((h) => `<mark>${h}</mark>`).join(', ')}. Runner-up: ${r.runnerUp ? TYPES[r.runnerUp] : 'none'}.</p>`;
+    $('[data-ai]').innerHTML = `<p><b>${TYPES[r.type]}</b></p><p class="small" style="margin:0">Evidence: ${r.evidence.map((h) => `<mark>${h}</mark>`).join(', ')}. Runner-up: ${r.runnerUp ? TYPES[r.runnerUp] : 'none'}.</p><p class="small muted" style="margin:6px 0 0">Research: ${esc(r.research)}</p>`;
     log(`AI suggested ${TYPES[r.type]} (${r.evidence.length} details in the call point to it).`, 4);
     dim('dock', false);
     live('dock');

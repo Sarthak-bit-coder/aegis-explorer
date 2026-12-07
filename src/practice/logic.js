@@ -1,6 +1,8 @@
 // Practice-run logic: fictional calls, a rules-based "AI" that can abstain, module passport checks,
 // and one-time approval tokens signed with HMAC-SHA256. Pure functions so tests can run them in Node.
 
+import { LEXICON, extract } from './layer.js';
+
 export const DEMO_DATE = '2026-11-23'; // fixed so the demo always behaves the same
 export const MASS_LIMIT_G = 385;      // Skydio X10 attachment limit, unverified
 export const MIN_CHARGE = 50;
@@ -19,12 +21,7 @@ export const CALLS = [
 
 export const TYPES = { BLD: 'Bleed control', NAL: 'Overdose response', COM: 'Communications', FLT: 'Flotation' };
 
-export const KEYWORDS = {
-  BLD: ['bleeding', 'blood', 'stab', 'cut', 'wound'],
-  NAL: ['overdose', 'unresponsive', 'blue lips', 'pills', 'not breathing', 'needle'],
-  COM: ['no phone', 'stranded', 'trapped', 'lost'],
-  FLT: ['water', 'swimmer', 'drowning', 'reservoir', 'river', 'shore', 'struggling'],
-};
+export const KEYWORDS = LEXICON; // the separate AI layer (layer.js) owns the keywords
 
 // Sample passports. NAL-01 is expired and COM-01 is low on charge, to show blocking.
 export const MODULES = [
@@ -43,15 +40,15 @@ export const MODULES = [
  * A model API key must live on a small server, never in this static site or this repo.
  */
 export function recommend(text) {
-  const low = text.toLowerCase();
-  const scores = Object.entries(KEYWORDS)
-    .map(([type, words]) => ({ type, hits: words.filter((w) => low.includes(w)) }))
+  const layer = extract(text);
+  const scores = Object.entries(layer.hits)
+    .map(([type, hits]) => ({ type, hits }))
     .sort((a, b) => b.hits.length - a.hits.length);
   const [best, next] = scores;
   if (best.hits.length === 0) return { abstain: true, reason: 'Nothing in the call points to one module.', scores };
   if (best.hits.length < 2) return { abstain: true, reason: 'Only one detail in the call points to a module.', scores };
   if (best.hits.length === next.hits.length) return { abstain: true, reason: 'No clear winner between two module types.', scores };
-  return { abstain: false, type: best.type, evidence: best.hits, runnerUp: next.hits.length ? next.type : null, scores };
+  return { abstain: false, type: best.type, evidence: best.hits, runnerUp: next.hits.length ? next.type : null, scores, research: layer.research[best.type] };
 }
 
 /** Passport checks against the drone profile. Plain code decides, not the AI. */
