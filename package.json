@@ -15,7 +15,8 @@
     "models": "node scripts/models.mjs",
     "models:check": "node scripts/models-check.mjs",
     "endurance": "node scripts/endurance.mjs",
-    "speed": "node scripts/speed.mjs"
+    "speed": "node scripts/speed.mjs",
+    "audit": "node scripts/audit.mjs"
   },
   "type": "module",
   "dependencies": {
