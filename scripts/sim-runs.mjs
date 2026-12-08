@@ -38,8 +38,10 @@ function call() {
 const STOP = { none: null, tag: 'nfc', heavy: 'weigh', forged: 'token', overlap: 'sequence' };
 const COM_START = MODULES.find((m) => m.type === 'COM').charge;
 
+let meta; // what the last run did, for --json
 async function chain() {
   const fails = [], { text, expect } = call(), r = recommend(text);
+  meta = { scenario: expect === null ? 'vague call' : 'clean', type: expect ?? 'none', fault: 'none', idleMin: 0, a5: 0, a12: 0, secs: 0, stop: null };
   if (expect === null) { if (!r.abstain) fails.push(`should abstain: "${text}"`); return fails; }
   if (r.abstain || r.type !== expect) return [`wanted ${expect}, got ${r.abstain ? 'abstain' : r.type}: "${text}"`];
   if (!r.research) fails.push('no research point');
@@ -54,6 +56,7 @@ async function chain() {
 
   const lowCom = r.type === 'COM' && COM_START + idleMin * CHARGE_PCT_PER_MIN < 50;
   const want = lowCom ? 'pick' : STOP[fault], tag = `${r.type} idle ${idleMin} min fault ${fault}`;
+  meta = { scenario: lowCom ? 'low charge' : fault === 'none' ? 'clean' : fault, type: r.type, fault, idleMin, a5: d.rail.a5, a12: d.rail.a12, secs: d.steps.at(-1).t, stop: d.blockedAt };
   if ((d.blockedAt ?? null) !== want) return [...fails, `${tag}: dock stopped at ${d.blockedAt} (${d.reason}), wanted ${want}`];
   if (want !== null) return fails;
   if (!d.ok || d.steps.length !== 9) fails.push(`${tag}: ${d.steps.length} steps, ok ${d.ok}`);
@@ -69,11 +72,13 @@ async function chain() {
 }
 
 let pass = 0, streak = 0, best = 0;
-const failed = [];
+const failed = [], rows = [], json = process.argv.includes('--json'), say = json ? console.error : console.log;
 for (let i = 1; i <= RUNS; i++) {
   const fails = await chain();
+  rows.push({ run: i, pass: !fails.length, ...meta });
   if (fails.length) { streak = 0; failed.push(`run ${i}: ${fails.join('; ')}`); } else { pass++; best = Math.max(best, ++streak); }
 }
-failed.slice(0, 10).forEach((f) => console.log('  FAIL', f));
-console.log(`sim-runs seed ${SEED}: ${pass}/${RUNS} passed, longest streak ${best}`);
+failed.slice(0, 10).forEach((f) => say('  FAIL', f));
+say(`sim-runs seed ${SEED}: ${pass}/${RUNS} passed, longest streak ${best}`);
+if (json) console.log(JSON.stringify(rows)); // per-run scenario, rail peaks and dock time, for graphs
 process.exit(pass >= 50 && best >= 5 && RUNS >= 100 ? 0 : 1);
