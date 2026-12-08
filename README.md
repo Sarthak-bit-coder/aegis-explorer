@@ -32,6 +32,12 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 - `src/views/`: one module per tab.
 - `src/practice/logic.js`: the practice-run rules and token signing.
 - `src/data/wiring.js`: every electrical connection (proposed pins). It drives the 3D harness, the Wiring tab diagram and its table.
+- `src/print/`: printable parts as closed solids (manifold-3d): `housing.js`, `cartParts.js`, `dockParts.js`, the hole registry, STL writer and mesh checks, plate packer (`plates.js`), Wave 0 coupons (`calib.js`), zip bundle (`bundle.js`) and fit checks (`fit.js`). Print settings and clearances: `printParams.js`. Print poses: `src/data/printpose.json`.
+- `src/data/fasteners.json`: every screw joint. The Parts tab hardware lines, spares and CSV schedule are computed from it.
+- `src/data/purchased.json`: sizes of bought parts, each marked standard, typical or guess.
+- Printing: the Print tab exports one STL per part, plates per wave (one filament per plate) and a zip with a manifest and README. Print Wave 0 first.
+- Reports (regenerate with the scripts): `docs/FIT-REPORT.md` (`node scripts/fit-report.mjs`), `docs/SLICER-REPORT.md` (`node scripts/slicer-test.mjs`, needs Anycubic Slicer Next). `node scripts/export-stl.mjs <folder>` writes every STL to disk.
+- All printable geometry is test geometry made from code, never printed. After changing `params.js`, run `npm run models` (Blender) to rebuild the viewer models, or the site shows the code models.
 
 ## Notes
 

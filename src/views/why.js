@@ -11,7 +11,10 @@ const LIMITS = [
   'Skydio X10 numbers (385 g attachment limit, Dropper reference 160 x 67 mm and 257 g) are unverified.',
   'Part prices are estimates.',
   'Patents have not been searched.',
-  'All dimensions are placeholders until the CAD is done.',
+  'Printable parts (18 so far) are test geometry made from code, in millimetres: not editable CAD, and never printed. Nine print-list items still have no printable model.',
+  'Bought-part sizes (servos, bearing, load cell, boards) are typical or guessed values, not measured. The Parts tab says which.',
+  'The slicer accepts every file (Anycubic Slicer Next 2.0.0.7), but no print has confirmed a clearance, hole size or weight. Print the Wave 0 plate first.',
+  'The fit report lists open problems: payloads over the 250 g cartridge cap, and model masses that differ from the Print tab. Other dimensions are placeholders until the CAD is done.',
 ];
 
 export function mount(root) {
