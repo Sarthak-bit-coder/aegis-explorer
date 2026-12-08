@@ -1,3 +1,4 @@
+import { stlZip } from '../models/downloads.js';
 import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, lineCost } from '../data/totals.js';
@@ -11,7 +12,7 @@ const rows = [
   ...data.buy.map((b) => ({ ...b, kind: 'Buy', group: b.subsystem, cost: lineCost(b) })),
   ...prints.map((p) => ({
     id: p.id, name: p.name, kind: 'Print', group: `Printed · ${p.goesIn}`, store: 'Your printer', qty: p.qty,
-    unitCost: null, cost: 0, tier: 'Must-have', buyWhen: `Print wave ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
+    unitCost: null, cost: 0, tier: p.optional ? 'Optional' : 'Must-have', buyWhen: `Print wave ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
   })),
 ];
 
@@ -30,7 +31,8 @@ export function mount(root) {
   const opts = (k) => [...new Set(rows.map((r) => r[k]))].sort().map((v) => `<option>${v}</option>`).join('');
   root.innerHTML = `
     <div class="view-head"><h1>Parts</h1>
-    <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p></div>
+    <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p>
+      <p class="small"><a class="btn" href="${stlZip.url}" download>Download all STL files (.zip)</a> <span class="muted">${stlZip.count} parts, millimetres, one file per part in its own coordinates. Marked "All rights reserved"; see OWNERSHIP.txt inside.</span></p></div>
     <p class="ledger"><span><b>${money(t.must)}</b> must-have</span><span><b>${money(t.optional)}</b> optional</span><span><b>${money(t.all)}</b> all lines</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
     <div class="row" role="search" style="margin-bottom:12px">
       <input type="search" id="p-q" placeholder="Search parts" aria-label="Search parts">

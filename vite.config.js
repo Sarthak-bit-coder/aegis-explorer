@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { partHash, sharedSource } from './scripts/model-hash.mjs';
+import { zip } from './scripts/zip.mjs';
 
 // Lists CAD exports in public/models so the site only requests files that exist (no 404s).
 // Models made by `npm run models` (listed in manifest.json) are used only while the code they came from is unchanged,
@@ -28,5 +29,33 @@ function aegisModels() {
   };
 }
 
+// Downloads: the STL files in stl/ (one per part, millimetres) and a zip of them are served at /stl/, and the part and render
+// lists are given to the site. The STLs stay in stl/ (no second copy in the repo); the build emits them into dist/stl/.
+function aegisDownloads() {
+  const id = 'virtual:aegis-assets', rid = '\0' + id;
+  const ids = (dir, ext) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)) : []);
+  const stlFiles = () => (existsSync('stl') ? readdirSync('stl').filter((f) => /\.(stl|txt)$/.test(f)) : []);
+  let zipped = null;
+  const zipFile = () => (zipped ||= zip(stlFiles().map((name) => ({ name, data: readFileSync(`stl/${name}`) }))));
+  const type = (f) => (f.endsWith('.stl') ? 'model/stl' : f.endsWith('.zip') ? 'application/zip' : 'text/plain');
+  return {
+    name: 'aegis-downloads',
+    resolveId: (i) => (i === id ? rid : null),
+    load: (i) => (i === rid ? `export default ${JSON.stringify({ stl: ids('stl', '.stl'), renders: ids('public/renders', '.jpg') })};` : null),
+    configureServer(server) {
+      server.middlewares.use('/stl', (req, res, next) => {
+        const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''));
+        if (f === 'aegis-stl.zip') { res.setHeader('Content-Type', type(f)); return res.end(zipFile()); }
+        if (!/^[\w.-]+$/.test(f) || !stlFiles().includes(f)) return next();
+        res.setHeader('Content-Type', type(f)); res.end(readFileSync(`stl/${f}`));
+      });
+    },
+    generateBundle() {
+      for (const f of stlFiles()) this.emitFile({ type: 'asset', fileName: `stl/${f}`, source: readFileSync(`stl/${f}`) });
+      this.emitFile({ type: 'asset', fileName: 'stl/aegis-stl.zip', source: zipFile() });
+    },
+  };
+}
+
 // Relative base so the build works on GitHub Pages project URLs and on Vercel.
-export default defineConfig({ base: './', plugins: [aegisModels()] });
+export default defineConfig({ base: './', plugins: [aegisModels(), aegisDownloads()] });

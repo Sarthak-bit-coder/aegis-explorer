@@ -8,22 +8,22 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('buy totals: must-have $393 (under the $400 cap), optional $181, all $574', () => {
-  assert.deepEqual(buyTotals(buy), { must: 393, optional: 181, all: 574 });
+test('buy totals: must-have $393 (under the $400 cap), optional $214, all $607', () => {
+  assert.deepEqual(buyTotals(buy), { must: 393, optional: 214, all: 607 });
   assert.ok(buyTotals(buy).must < 400);
 });
 
-test('print grams as listed: PLA 1,327 g, PETG 674 g', () => {
-  assert.deepEqual(gramsByMaterial(prints), { PLA: 1327, PETG: 674 });
+test('print grams as listed: PLA 1,327 g, PETG 760 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 1327, PETG: 760 });
 });
 
-test('print grams with waste factor: PLA 2,083 g, PETG 1,200 g', () => {
-  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2083, PETG: 1200 });
+test('print grams with waste factor: PLA 2,083 g, PETG 1,353 g', () => {
+  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2083, PETG: 1353 });
 });
 
 test('line counts match the brief', () => {
-  assert.equal(buy.length, 41);
-  assert.equal(prints.length, 25);
+  assert.equal(buy.length, 43);
+  assert.equal(prints.length, 27);
 });
 
 test('every meshId points to a known mesh; ids are unique', () => {
