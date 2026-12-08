@@ -517,10 +517,14 @@ button, .btn, .pick, .chip, .tabs a, .door a, .link-btn, .search-btn, .icon-btn 
 button:active:not(:disabled), .btn:active { transform: translateY(1px); background-color: var(--surface-2); }
 button.primary:active:not(:disabled), .btn.primary:active { background-color: var(--accent-btn-hover); border-color: var(--accent-btn-hover); }
 .door a:active { transform: translateY(1px); }
+/* Part detail: Blender render and the STL download */
+.d-render { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); margin: 0 0 12px; }
+.d-dl { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px 0 12px; }
+
 /* Collapsible sidebar (wide screens): slides away and the page takes the full width */
 html button.nav-open, html .top button.nav-close { display: none; }
 @media (min-width: 1100px) {
-  html .top button.nav-close { display: grid; }
+  html .top button.nav-close { display: grid; position: absolute; top: 20px; right: 14px; width: 34px; height: 34px; z-index: 2; }
   .top { transition: transform var(--dur-slow) var(--ease-out); }
   body { transition: padding-left var(--dur-slow) var(--ease-out); }
   html[data-nav=collapsed] .top { transform: translateX(-100%); }

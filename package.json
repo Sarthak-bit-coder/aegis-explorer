@@ -17,7 +17,8 @@
     "endurance": "node scripts/endurance.mjs",
     "speed": "node scripts/speed.mjs",
     "audit": "node scripts/audit.mjs",
-    "sim": "node scripts/sim-runs.mjs"
+    "sim": "node scripts/sim-runs.mjs",
+    "renders": "node scripts/renders.mjs"
   },
   "type": "module",
   "dependencies": {

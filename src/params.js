@@ -24,6 +24,8 @@ export const P = {
   // radius and where a bracket could attach are guesses. DJI drones are restricted for many US agencies.
   m4td: { length: 377.7, width: 416.2, height: 212.5, massKg: [1.85, 1.85], mtowKg: 2.09, wheelbase: 498.5, frontRear: 341.6,
     body: [150, 95, 280], rotorR: 135, legH: 70 },
+  // Enclosure around the base (mm): 6 mm plywood side and back panels, a 3 mm clear acrylic front door on a left-edge hinge.
+  enclosure: { panelT: 6, doorT: 3, doorGap: 1.5, handle: { len: 90, w: 14, standoff: 14 }, openMax: 1.75 }, // openMax: door swing in radians (100 degrees)
   adapter: { length: 180, width: 80, t: 8, railLength: 100 },
   cartridge: {
     l: 130, w: 70, h: 60, fillet: 6, targetMassG: 250,

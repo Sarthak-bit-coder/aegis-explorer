@@ -1,4 +1,5 @@
 import { THREE, part, add, rbox, cyl, tube, finish, M } from './_kit.js';
+import { pogoPin } from './_detail.js';
 import { layout } from './_dock.js';
 
 /** One cup in slot-0 orientation (long side along z), with two pogo charge posts. */
@@ -11,7 +12,7 @@ export function cup(P) {
   for (const z of [-cl / 2 + wall + 7, cl / 2 - wall - 7]) add(g, rbox(cw - 2 * wall, 6, 14, 1), M.pla, [0, 3, z]); // ledges under the cradle ends
   for (const x of [-12, 12]) {
     add(g, cyl(3, 40, 16), M.pla, [x, 20, -22]);
-    add(g, cyl(1.2, 4, 12), M.brass, [x, 42, -22]); // spring pogo tip
+    pogoPin(g, [x, 40, -22]);                       // spring pogo pin on the post
   }
   add(g, cyl(1.6, 1.2, 12), M.ledGreen, [cw / 2 + 0.6, h - 8, 30], [0, 0, Math.PI / 2]); // cup charge light: green when its module is full
   return g;

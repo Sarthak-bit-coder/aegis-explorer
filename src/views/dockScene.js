@@ -16,7 +16,7 @@ const SPIN = new Set(['carousel-disc', 'slot-cups']);
 export async function buildDockScene(v) {
   const L = layout(P);
   await loadCartridgeModels(P);
-  const ids = data.meshes.filter((m) => m.scene === 'dock' && !SKIP.has(m.id) && !['bench', 'optional'].includes(m.group)).map((m) => m.id);
+  const ids = data.meshes.filter((m) => m.scene === 'dock' && !SKIP.has(m.id) && !['bench', 'optional', 'enclosure'].includes(m.group)).map((m) => m.id);
   const objs = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await buildPart(id, P)])));
   const pivot = new THREE.Group();
   pivot.position.set(L.carouselX, 0, 0);
