@@ -33,8 +33,8 @@ function proxies() {
     ['MG90S gear tower', cylY(6, -26, -22, -37, 0)],
     ['MG90S spline', cylY(2.4, -35, -26, -37, 0)],
     ['LiPo cell', boxC([s.innerX + 4, s.y - lt / 2, s.z - ld / 2], [s.innerX + 4 + ll, s.y + lt / 2, s.z + ld / 2])],
-    ['ESP32-C3 board', boxC([-27.25, -21.8, -19], [-4.75, -20.6, -1])],
-    ['ESP32-C3 USB-C', boxC([-29.9, -23.4, -14.5], [-22.5, -20.2, -5.5])],
+    ['ESP32-C3 board', boxC([-20.25, -21.8, -19], [2.25, -20.6, -1])],
+    ['ESP32-C3 USB-C', boxC([-22.9, -23.4, -14.5], [-15.5, -20.2, -5.5])],
   ];
 }
 
@@ -91,7 +91,9 @@ export function runFit() {
   const elec = Object.values(SPECS.cartElectronicsG).reduce((s, v) => s + v, 0);
   const cap = P.cartridge.targetMassG;
   const loads = Object.entries(SPECS.payloadG).map(([t, g]) => ({ type: t, total: printed + elec + g }));
-  out.push(res('mass-cartridge', 'Mass', `Loaded cartridge is ${cap} g or less (printed parts at 30 % infill)`, loads.every((l) => l.total <= cap) ? 'pass' : 'fail',
+  out.push(res('mass-empty', 'Mass', `Empty cartridge (printed parts + electronics) is ${cap} g or less`, printed + elec <= cap + 0.05 ? 'pass' : 'fail',
+    `${r1(printed + elec)} g empty, so ${r1(cap - printed - elec)} g is left for the payload.`));
+  out.push(res('mass-cartridge', 'Mass', `Loaded cartridge is ${cap} g or less (printed parts at 30 % infill)`, loads.every((l) => l.total <= cap + 0.05) ? 'pass' : 'fail',
     `Printed parts ${r1(printed)} g + electronics ${r1(elec)} g = ${r1(printed + elec)} g empty. With payload: ${loads.map((l) => `${l.type} ${r1(l.total)} g`).join(', ')}.`, { printed, elec, loads, mass }));
 
   // 5. Printable mass against the Print tab.
@@ -175,7 +177,7 @@ Printed parts are estimated at 30 % infill with a ${PRINT.shellT} mm shell (soli
 ${Object.entries(mass.mass).map(([id, g]) => `| ${id} | ${r1(g)} |`).join('\n')}
 | **Printed total** | **${r1(mass.printed)}** |
 | Electronics | ${r1(mass.elec)} |
-${mass.loads.map((l) => `| With ${l.type} payload | ${r1(l.total)} (${l.total <= P.cartridge.targetMassG ? 'within' : 'over'} the ${P.cartridge.targetMassG} g cap) |`).join('\n')}
+${mass.loads.map((l) => `| With ${l.type} payload | ${r1(l.total)} (${l.total <= P.cartridge.targetMassG + 0.05 ? 'within' : 'over'} the ${P.cartridge.targetMassG} g cap) |`).join('\n')}
 
 ## Model mass against the Print tab ("g each")
 

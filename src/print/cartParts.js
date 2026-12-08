@@ -48,12 +48,12 @@ export function catchLever(P) {
 
 /** Servo latch hook: plate under the servo horn plus a J of 2.8 mm rod. */
 export function hookPart(P) {
-  const top = -31.8, t = 5, holes = [];
-  const plate = boxC([-42, top - t, -3.5], [-32, top, 3.5]);
+  const top = -33.1, t = 5, holes = [];       // plate sits under the horn (horn bottom at -32.9) and has a pocket for the spline stub
+  const plate = boxC([-46.5, top - t, -3.5], [-32, top, 3.5]);
   const pts = [[-37, 0], [-37, -4], [-35.5, -7], [-32, -8], [-29, -5.5]].map(([x, dy]) => fromCart([x, top - t + dy, 0]));
   let m = union([plate, rod(pts, 1.4)]);
-  const px = -39.5, d = PRINT.m2pilot;
-  m = m.subtract(holeZ(d, top - 3.4, top + 1, px, 0));
+  const px = -43, d = PRINT.m2pilot;
+  m = m.subtract(holeZ(d, top - 3.4, top + 1, px, 0)).subtract(cylZ(2.4 + PRINT.clearSlide, -35.4, top + 1, -37, 0));
   holes.push(rec('horn screw pilot', d, 3.4, [px, top, 0], [0, -1, 0], true));
   return { solid: m, holes, frame: 'cart' };
 }
@@ -63,12 +63,15 @@ export function trayPart(P) {
   const floor = -28, t = 2.4, holes = [];
   let m = roundedBlock(80, 62, t, 2, 1).translate([10, -1.5 * 1, floor]);
   m = m.translate([0, 0, 0]);
-  const posts = [[-31, -14], [-31, -4], [-19, -14], [-19, -4]].map(([x, z]) => { const p = fromCart([10 + x, 0, z]); return cylZ(1.8, floor + t - 0.2, floor + t + 3, p[0], p[1]); });
-  const rails = [-30, 6].map((z) => boxC([9, floor + t - 0.2, z - 1], [53, floor + t + 3, z + 1]));
+  const posts = [[-24, -14], [-24, -4], [-12, -14], [-12, -4]].map(([x, z]) => { const p = fromCart([10 + x, 0, z]); return cylZ(1.8, floor + t - 0.2, floor + t + 3, p[0], p[1]); });
+  const sz = P.cartridge.batterySled.z;   // guide rails flank the battery sled floor (15.5 mm half-width)
+  const rails = [sz - 17.5, sz + 17.5].map((z) => boxC([15.5, floor + t - 0.2, z - 1], [50, floor + t + 3, z + 1]));
   m = m.add(union(posts)).add(union(rails));
   const cut = [];
   for (const [x, z] of [[51.5, 20]]) { const p = fromCart([x, 0, z]); cut.push(cylZ(5.2, floor - 1, floor + 10, p[0], p[1])); }
   for (const x of [-12, 8]) cut.push(boxC([x - 7, floor - 1, -24], [x + 7, floor + 4, -18]));  // wire slots
+  cut.push(boxC([-31, floor - 1, -6.4], [-23.2, floor + t + 4, 6.4]));                          // servo ear pillars rise from the floor here
+  cut.push(boxC([13.7, floor - 1, -20.3], [30.3, floor + t + 4, 20.3]));                        // window over the pogo pad boss
   return { solid: subtract(m, cut), holes, frame: 'cart' };
 }
 

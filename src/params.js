@@ -30,7 +30,7 @@ export const P = {
     cradle: [110, 70, 40],
     lipo: [37, 27, 5], // SparkFun PRT-13851 400 mAh cell: 36.9 x 26.5 x 5 mm (DigiKey listing, 2026-11-30); was a 30 x 25 placeholder
     // Slide-out battery sled: inner stop x, cell centre height y and z, and the end-wall slot [width z, height y].
-    batterySled: { innerX: 20, y: -21.5, z: -12, slot: [33, 9] },
+    batterySled: { innerX: 20, y: -21.5, z: -6, slot: [33, 9] },
   },
   // Placement of parts the brief did not dimension (placeholders, kept here so every number lives in one file).
   layout: { liftTowerX: 110, armPivotOffset: 38, releasePin: [-95, 40], nfcMountX: -62, tray: { x: 205, w: 90, l: 220 } },

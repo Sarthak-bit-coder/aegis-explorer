@@ -63,8 +63,8 @@ export function lowerHalf(P) {
   for (const y of [-12, 12]) { cut.push(holeZ(2, zf - 2, g.H + 1, 22, y)); holes.push(rec('pogo lead', 2, g.t + 1.2, [22, y, zf - 1.2], [0, 0, 1])); }
   // Pad board pocket on the outer floor, 0.8 mm deep.
   cut.push(boxMM([22 - 7.3, -19.3, g.H - 0.8], [22 + 7.3, 19.3, g.H + 1]));
-  // Label recess on the front wall, 0.4 mm deep.
-  cut.push(boxMM([-6 - 42.3, g.W / 2 - 0.4, 15 - 10.8], [-6 + 42.3, g.W / 2 + 1, 15 + 10.8]));
+  // Label recess on the front wall, 0.2 mm deep.
+  cut.push(boxMM([-6 - 42.3, g.W / 2 - 0.2, 15 - 10.8], [-6 + 42.3, g.W / 2 + 1, 15 + 10.8]));
   // Wire notches in the -x end wall at the split plane.
   for (const y of [-15, 15]) cut.push(boxMM([-g.L / 2 - 1, y - 2.5, -1], [-g.L / 2 + g.t + 0.5, y + 2.5, 3]));
   // Battery sled slot through the +x end wall.

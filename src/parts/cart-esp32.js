@@ -3,7 +3,7 @@ import { wire, plug } from './real.js';
 
 // ESP32-C3 mini board on the tray, with the 3-wire servo lead.
 export function build() {
-  const g = part([-16, -21.2, -10]);
+  const g = part([-9, -21.2, -10]);
   add(g, rbox(22.5, 1.2, 18, 0.4), M.pcbBlack);
   add(g, rbox(12, 2.2, 12, 0.3), M.alu, [2, 1.7, 0]);              // RF shield can
   add(g, rbox(7.4, 3.2, 9, 1.3), M.steel, [-10.2, 2.2, 0]);        // USB-C
