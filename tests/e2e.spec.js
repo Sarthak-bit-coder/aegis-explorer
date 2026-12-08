@@ -148,6 +148,7 @@ test('keyboard: tab to a nav link, open Cartridge, arrow through the part list',
   await page.goto('./#overview');
   await page.keyboard.press('Tab'); // skip link
   await page.keyboard.press('Tab'); // brand
+  await page.keyboard.press('Tab'); // Hide sidebar
   await page.keyboard.press('Tab'); // Overview
   await page.keyboard.press('Tab'); // Dock
   await page.keyboard.press('Tab'); // Drone
