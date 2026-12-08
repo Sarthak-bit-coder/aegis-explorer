@@ -5,3 +5,6 @@ playwright-report/
 shots/
 .impeccable/live/*
 !.impeccable/live/config.json
+
+.vercel
+.env*
