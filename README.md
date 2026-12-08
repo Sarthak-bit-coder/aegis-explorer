@@ -39,7 +39,7 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 
 ## Notes
 
-- **STL files.** Every part has an STL (millimetres, at its place in the assembly) in `stl/`. The site serves them: each part's detail panel has a Download STL link, and the Parts tab has a zip of all of them. Printed parts hold only the printed plastic with their screw and insert holes cut; bought parts hold the whole model. Each file's header and `stl/OWNERSHIP.txt` carry the notice from `scripts/ownership.json` (placeholder wording; edit before sharing).
+- **STL files.** Every part has an STL (millimetres, in each part's own coordinates) in `stl/`. The site serves them: each part's detail panel has a Download STL link, and the Parts tab has a zip of all of them. Printed parts hold only the printed plastic with their screw and insert holes cut; bought parts hold the whole model. Each file's header and `stl/OWNERSHIP.txt` carry the notice from `scripts/ownership.json` (placeholder wording; edit before sharing).
 - **Renders.** `npm run renders` writes one studio render per part to `public/renders/` (JPEG); the part's detail panel shows it. Rerun it after `npm run models`.
 - **Enclosure.** Optional finish: two 6 mm plywood side panels, a back panel and a clear acrylic front door on printed hinges, with magnet catches. The Dock tab has an Open door control. Its parts are in the Optional tier, so the must-have total stays at $393.
 - **Sidebar.** On wide screens the sidebar collapses (button by the logo, or the `[` key) and the page takes the full width. The choice is remembered.

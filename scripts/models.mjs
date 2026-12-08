@@ -32,7 +32,7 @@ try {
   // Vite pre-bundle the exporter and reload the page once, and a part with a new dependency can do the same, so retry.
   const openPage = async () => {
     const page = await browser.newPage();
-    await page.goto('http://localhost:5198/');
+    await page.goto('http://localhost:5198/', { timeout: 300000, waitUntil: 'domcontentloaded' }); // a busy machine can take over 30 s to load the first time
     for (let tries = 0; ; tries++) {
       try { await page.evaluate(() => import('/scripts/blender/export-probe.js')); return page; } catch (e) {
         if (tries > 5) throw e;

@@ -34,7 +34,7 @@ export function detailHtml(m) {
       <div><dt>Mounts to</dt><dd>${esc(m.mountsTo)}</dd></div>
       <div><dt>Subsystem</dt><dd>${esc(m.group[0].toUpperCase() + m.group.slice(1))}</dd></div>
     </dl>
-    ${stlUrl ? `<p class="d-dl"><a class="btn" href="${stlUrl}" download>Download STL</a> <span class="muted small">millimetres, at its place in the assembly</span></p>` : ''}
+    ${stlUrl ? `<p class="d-dl"><a class="btn" href="${stlUrl}" download>Download STL</a> <span class="muted small">millimetres, in the part's own coordinates</span></p>` : ''}
     ${m.sourceNote ? `<p class="small notice">${esc(m.sourceNote)}</p>` : ''}${rows.length ? `<ul class="src">${rows.join('')}</ul>` : m.sourceNote ? '' : '<p class="muted small">Covered by shared hardware (screws, inserts, filament).</p>'}`;
 }
 

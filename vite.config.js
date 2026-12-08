@@ -41,7 +41,7 @@ function aegisDownloads() {
   return {
     name: 'aegis-downloads',
     resolveId: (i) => (i === id ? rid : null),
-    load: (i) => (i === rid ? `export default ${JSON.stringify({ stl: ids('stl', '.stl'), renders: ids('public/renders', '.png') })};` : null),
+    load: (i) => (i === rid ? `export default ${JSON.stringify({ stl: ids('stl', '.stl'), renders: ids('public/renders', '.jpg') })};` : null),
     configureServer(server) {
       server.middlewares.use('/stl', (req, res, next) => {
         const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''));
