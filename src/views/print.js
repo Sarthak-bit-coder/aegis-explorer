@@ -77,7 +77,7 @@ function wirePlates(root) {
       const fig = (pl) => `<figure class="bed" style="margin:0"><svg viewBox="0 0 ${plan.bed.x} ${plan.bed.y}" role="img" aria-label="${pl.file}: ${pl.items.length} parts">
         <rect x="0" y="0" width="${plan.bed.x}" height="${plan.bed.y}" fill="none" stroke="var(--line)" stroke-width="2"/>
         ${pl.items.map((it) => `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.d}" rx="3" fill="${it.material === 'PETG' ? 'var(--ink)' : 'var(--muted)'}" fill-opacity=".28" stroke="${it.material === 'PETG' ? 'var(--ink)' : 'var(--muted)'}" stroke-width="1.5"><title>${it.name} (${it.material}, ${it.w.toFixed(0)} × ${it.d.toFixed(0)} mm)</title></rect>`).join('')}</svg>
-        <figcaption class="small"><b>${pl.wave === 0 ? 'Wave 0 calibration' : 'Wave ' + pl.wave}, plate ${pl.index}</b> · ${pl.items.length} parts · <button type="button" class="link-btn" data-plate="${pl.file}">Download STL</button></figcaption></figure>`;
+        <figcaption class="small"><b>${pl.wave === 0 ? 'Wave 0 calibration' : 'Wave ' + pl.wave} ${pl.material}, plate ${pl.index}</b> · ${pl.items.length} parts · <button type="button" class="link-btn" data-plate="${pl.file}">Download STL</button></figcaption></figure>`;
       out.innerHTML = `<p class="small">${plan.plates.length} plates. Overlap and margin check: <span class="pill ${bad ? 'bad' : 'ok'}">${bad ? bad + ' problems' : 'passed'}</span>${plan.tooBig.length ? ` <span class="pill bad">${plan.tooBig.length} too big for the bed</span>` : ''}</p>
         <div class="beds">${plan.plates.map(fig).join('')}</div>
         ${plan.missing.length ? `<p class="small muted">No printable model yet, so not on a plate: ${[...new Set(plan.missing.map((m) => m.name))].join('; ')}.</p>` : ''}`;

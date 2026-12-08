@@ -18,11 +18,12 @@ export function buildPlan() {
   const exports = new Map([...have].map((id) => [id, exportPart(id)]));
   const { parts, missing } = waveParts(have);
   const meshes = new Map();                                  // key -> {pos, tri, id, name, material}
-  const byWave = new Map();
+  const byWave = new Map();                                  // 'wave|material' -> items: one plate never mixes filaments
   const put = (wave, key, mesh, size, meta) => {
     meshes.set(key, { ...mesh, ...meta });
-    if (!byWave.has(wave)) byWave.set(wave, []);
-    byWave.get(wave).push({ key, w: size[0], d: size[1], ...meta });
+    const k = `${wave}|${meta.material}`;
+    if (!byWave.has(k)) byWave.set(k, []);
+    byWave.get(k).push({ key, w: size[0], d: size[1], ...meta });
   };
   for (const c of calibrationCoupons()) {
     const solid = seatOnBed(c.solid, [0, 0, 0]), mesh = toMesh(solid), a = analyse(mesh);
@@ -38,16 +39,17 @@ export function buildPlan() {
   }
   const plates = [];
   const tooBig = [];
-  for (const wave of [...byWave.keys()].sort((a, b) => a - b)) {
-    const res = packPlates(byWave.get(wave));
+  for (const k of [...byWave.keys()].sort()) {
+    const [wave, material] = [Number(k.split('|')[0]), k.split('|')[1]];
+    const res = packPlates(byWave.get(k));
     tooBig.push(...res.tooBig.map((t) => ({ ...t, wave })));
-    res.plates.forEach((items, i) => plates.push({ wave, index: i + 1, items, problems: layoutProblems(items), file: `plates/wave${wave}_plate${i + 1}.stl` }));
+    res.plates.forEach((items, i) => plates.push({ wave, material, index: i + 1, items, problems: layoutProblems(items), file: `plates/wave${wave}_${material.toLowerCase()}_plate${i + 1}.stl` }));
   }
   return { exports, plates, meshes, missing, tooBig, bed: LAYOUT };
 }
 
 /** STL bytes of one plate. */
-export const plateStl = (plan, plate) => toStl(plateMesh(plate.items, (k) => plan.meshes.get(k)), `Aegis Explorer wave ${plate.wave} plate ${plate.index} | UNTESTED`);
+export const plateStl = (plan, plate) => toStl(plateMesh(plate.items, (k) => plan.meshes.get(k)), `Aegis Explorer wave ${plate.wave} ${plate.material} plate ${plate.index} | UNTESTED`);
 
 const csv = (rows) => rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
 
