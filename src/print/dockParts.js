@@ -61,8 +61,8 @@ export function rodClampBottom(P) {
 }
 /** Top rod clamp: block hung from the deck underside by a 20 x 20 post, blind rod bore, pinch screw, and one bolt up through the deck. */
 export function rodClampTop(P) {
-  const L = layout(P), tx = L.towerX, z = P.lift.rodSpacing / 2, top = P.lift.rodLength + 20, holes = [];
-  const y0 = L.baseTop + top - 18, deck = L.deckBottom - y0;
+  const L = layout(P), tx = L.towerX, z = P.lift.rodSpacing / 2, holes = [];
+  const y0 = L.baseTop + P.lift.rodLength - 12, deck = L.deckBottom - y0;   // rod ends 12 mm up the 16 mm blind bore
   const blk = boxC([tx - 15, 0, z - 15], [tx + 15, 20, z + 15]), post = boxC([tx - 10, 20, z - 10], [tx + 10, deck, z + 10]);
   const cut = [cylY(4.2, -1, 16, tx, z), boxC([tx, -1, z - 0.6], [tx + 16, 17, z + 0.6])];
   cut.push(holeAxisZ(m3.clear, z - 16, z + 16, tx + 9, 8), holeAxisZ(HEX(), z - 16, z - 16 + m3.nutDepth + 0.2, tx + 9, 8));

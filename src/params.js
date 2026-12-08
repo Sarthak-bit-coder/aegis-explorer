@@ -8,13 +8,13 @@ export const P = {
   funnel: { outer: 380, inner: 150, height: 40 },
   arms: { length: 220, mockPlate: 300, servo: 'DS3218' },
   lift: {
-    screwLength: 300, travel: 240, slotHeight: 110, seatHeight: 350, // heights above base top
+    screwLength: 350, travel: 240, slotHeight: 110, seatHeight: 350, // heights above base top
     // Team decision (2026-11-27): keep rod spacing 170 (rods either side of the screw, outside the 140 mm carriage).
     // Carriage kept at 140 x 80 for now. Known clash: it is larger than the cup opening (132 x 72), so the CAD
     // must either shrink it (about 120 x 60) or open the cup floor. Resolve in CAD.
-    rodDia: 8, rodLength: 300, rodSpacing: 170, carriage: [140, 80],
+    rodDia: 8, rodLength: 350, rodSpacing: 170, carriage: [120, 60],
   },
-  carousel: { dia: 380, slots: 5, slotRadius: 130, cup: [140, 80], centerOffset: 130, bearing: 152.4 },
+  carousel: { dia: 382, slots: 5, slotRadius: 137, cup: [140, 80], centerOffset: 130, bearing: 152.4 },
   drone: { plate: 300, plateT: 8, attachLimitG: 385, dropperRef: [160, 67], dropperRefG: 257 }, // Skydio numbers unverified
   // Skydio X10 published envelope (skydio.com/x10/technical-specs, read 2026-11-27): unfolded with propellers
   // 790 x 650 x 145 mm; 2.11 to 2.14 kg with battery; max takeoff 2.49 kg. The shape inside the envelope is a guess.
