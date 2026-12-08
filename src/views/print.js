@@ -2,7 +2,7 @@ import prints from '../data/prints.json';
 import data from '../data/parts.json';
 import { gramsByMaterial, packBeds } from '../data/totals.js';
 import { P } from '../params.js';
-import { exportPanel, printableIds } from '../print/ui.js';
+import { exportPanel, printableIds, platePlan, download } from '../print/ui.js';
 
 const meshScene = Object.fromEntries(data.meshes.map((m) => [m.id, m.scene]));
 const fmt = (n) => n.toLocaleString('en-US');
@@ -36,6 +36,11 @@ export function mount(root) {
     <p class="muted">Test geometry made from code, in millimetres, flat in print pose. <b>Untested</b>: nothing here has been printed. These are not editable parametric CAD; the real CAD is built later from the numbers in params.js.</p>
     <div data-exports></div>
 
+    <h2 class="section-title">Plates and zip</h2>
+    <p class="muted">Real footprints of the printable parts, packed on the ${P.bed.x} × ${P.bed.y} mm bed (10 mm from the edge, 6 mm between parts), plus a Wave 0 calibration plate to print first. <b>Untested.</b> Parts without a printable model yet are listed, not packed.</p>
+    <p><button type="button" data-plates>Build plates</button> <button type="button" data-zip disabled>Download all (zip)</button></p>
+    <div data-plan aria-live="polite"></div>
+
     <h2 class="section-title">Bed layout by wave</h2>
     <p class="muted">Top-down view. Each part is drawn as a square of its longest side, a conservative guess until CAD gives real footprints. Colors: <span class="swatch" style="background:var(--muted)"></span>PLA gray, <span class="swatch" style="background:var(--ink)"></span>PETG navy.</p>
     ${waves.map((w) => {
@@ -45,6 +50,7 @@ export function mount(root) {
       return `<h3 style="margin-top:20px">Wave ${w} · ${items.length} part${items.length === 1 ? '' : 's'} · ${beds.length} plate${beds.length > 1 ? 's' : ''}</h3>
         <div class="beds">${beds.map((b, i) => bedSvg(b, `Wave ${w}, plate ${i + 1}`)).join('')}</div>`;
     }).join('')}`;
+  wirePlates(root);
   const ex = root.querySelector('[data-exports]');
   for (const id of printableIds) {
     const name = data.meshes.find((m) => m.id === id)?.name || id;
@@ -59,4 +65,29 @@ function bedSvg(bed, label) {
   return `<figure class="bed" style="margin:0"><svg viewBox="0 0 ${P.bed.x} ${P.bed.y}" role="img" aria-label="${label}: ${bed.length} parts">
       <rect x="0" y="0" width="${P.bed.x}" height="${P.bed.y}" fill="none" stroke="var(--line)" stroke-width="2"/>${rects}</svg>
     <figcaption>${label} · ${bed.length} part${bed.length === 1 ? '' : 's'}</figcaption></figure>`;
+}
+
+function wirePlates(root) {
+  const out = root.querySelector('[data-plan]'), build = root.querySelector('[data-plates]'), zipBtn = root.querySelector('[data-zip]');
+  build.addEventListener('click', async () => {
+    build.disabled = true; out.innerHTML = '<p class="muted small">Building every part and packing the plates…</p>';
+    try {
+      const { plan, bundle } = await platePlan();
+      const bad = plan.plates.reduce((n, p) => n + p.problems.length, 0);
+      const fig = (pl) => `<figure class="bed" style="margin:0"><svg viewBox="0 0 ${plan.bed.x} ${plan.bed.y}" role="img" aria-label="${pl.file}: ${pl.items.length} parts">
+        <rect x="0" y="0" width="${plan.bed.x}" height="${plan.bed.y}" fill="none" stroke="var(--line)" stroke-width="2"/>
+        ${pl.items.map((it) => `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.d}" rx="3" fill="${it.material === 'PETG' ? 'var(--ink)' : 'var(--muted)'}" fill-opacity=".28" stroke="${it.material === 'PETG' ? 'var(--ink)' : 'var(--muted)'}" stroke-width="1.5"><title>${it.name} (${it.material}, ${it.w.toFixed(0)} × ${it.d.toFixed(0)} mm)</title></rect>`).join('')}</svg>
+        <figcaption class="small"><b>${pl.wave === 0 ? 'Wave 0 calibration' : 'Wave ' + pl.wave}, plate ${pl.index}</b> · ${pl.items.length} parts · <button type="button" class="link-btn" data-plate="${pl.file}">Download STL</button></figcaption></figure>`;
+      out.innerHTML = `<p class="small">${plan.plates.length} plates. Overlap and margin check: <span class="pill ${bad ? 'bad' : 'ok'}">${bad ? bad + ' problems' : 'passed'}</span>${plan.tooBig.length ? ` <span class="pill bad">${plan.tooBig.length} too big for the bed</span>` : ''}</p>
+        <div class="beds">${plan.plates.map(fig).join('')}</div>
+        ${plan.missing.length ? `<p class="small muted">No printable model yet, so not on a plate: ${[...new Set(plan.missing.map((m) => m.name))].join('; ')}.</p>` : ''}`;
+      out.querySelectorAll('[data-plate]').forEach((b) => b.addEventListener('click', () => {
+        const pl = plan.plates.find((p) => p.file === b.dataset.plate);
+        download(pl.file.replace('plates/', 'aegis_'), bundle.plateStl(plan, pl));
+      }));
+      zipBtn.disabled = false;
+      zipBtn.onclick = () => download('aegis_print_files.zip', bundle.buildZip(plan), 'application/zip');
+    } catch (err) { out.innerHTML = `<p class="small notice">Could not build the plates: ${String(err.message || err)}</p>`; }
+    build.disabled = false;
+  });
 }

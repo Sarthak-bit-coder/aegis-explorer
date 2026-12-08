@@ -11,6 +11,13 @@ const printable = (id) => id in poses;
 export const isPrintable = printable;
 export async function exportInfo(id) { return (await load()).exportPart(id); }
 
+let planned = null;
+/** Plates for every wave, built on first use (loads the solid kernel). Returns {plan, bundle}. */
+export async function platePlan() {
+  if (!planned) planned = load().then(() => import('./bundle.js')).then((bundle) => ({ plan: bundle.buildPlan(), bundle }));
+  return planned;
+}
+
 export function download(name, bytes, type = 'model/stl') {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([bytes], { type })), download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
