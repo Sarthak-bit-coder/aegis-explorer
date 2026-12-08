@@ -61,5 +61,6 @@ export const NOTES = [
   'Grounds are shared: PSU, buck, ESP32 and drivers all meet at one ground point.',
   'Power budget: the firmware moves one mechanism at a time and pauses cup charging while the arm servos move, so the 5 V rail peaks near 6 A, not 11 A.',
   'GPIO12, 0, 2 and 15 are boot strapping pins on the ESP32; keep them off switches and drivers.',
+  'The optional SPI display uses GPIO2 (DC) and GPIO5 (CS), both strapping pins, because no other output pin is free on this board. Leave the display unplugged while flashing, or move it to a second board.',
   'The carousel turns back and forth within 288° of home (five slots, 72° apart) instead of all the way round, so the charge rail needs a coiled loop, not a slip ring.',
 ];

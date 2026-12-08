@@ -12,6 +12,10 @@ export const SPECS = {
   // Steppers: 17HS4401-class NEMA 17, 0.40 N·m holding, 1.5 Ω coils, run at 1.0 A RMS on TMC2209
   stepper: { holdingNm: 0.40, usableFraction: 0.5, coilOhm: 1.5, runA: 1.0, supplyA12V: 0.6, src: '17HS4401 listings: 40 N·cm holding, 1.5 to 1.7 A; usable torque at speed taken as half of holding' },
   leadScrew: { leadMm: 8, efficiency: 0.3, src: 'T8 x 8 trapezoidal screw with brass nut; 0.25 to 0.4 efficiency is typical, 0.3 used' },
+  // Cartridge power and the dock scale. shortcut: charge is treated as constant current to 100%; a real TP4056 tapers above about 80%.
+  cartBattery: { mAh: 400, vMin: 3.3, vMax: 4.2, src: '400 mAh 1S LiPo (parts list); 1S cell is 3.3 V empty to 4.2 V full' },
+  latchServo: { model: 'MG90S', vMin: 4.8, vMax: 6, src: 'MG90S listings: 4.8 to 6 V; the wiring notes already flag this against the 1S LiPo' },
+  loadCell: { errG: 5, tolG: 15, src: '1 kg cell with HX711: about 5 g noise assumed; the dock refuses a module more than 15 g off its passport' },
   // Mechanics
   drone: { massKg: 2.14, friction: 0.35, src: 'Skydio X10 published 2.11 to 2.14 kg with battery; PLA on PLA sliding friction about 0.3 to 0.4' },
   // Cup charge pins: low-force pogo pins. Standard Mill-Max pins are 60 gf at mid-stroke and 95 gf at full stroke, so two of them

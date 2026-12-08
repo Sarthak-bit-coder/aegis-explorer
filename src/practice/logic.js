@@ -2,6 +2,7 @@
 // and one-time approval tokens signed with HMAC-SHA256. Pure functions so tests can run them in Node.
 
 import { LEXICON, extract } from './layer.js';
+import { moduleMassG } from './mass.js';
 
 export const DEMO_DATE = '2026-11-23'; // fixed so the demo always behaves the same
 export const MASS_LIMIT_G = 385;      // Skydio X10 attachment limit, unverified
@@ -23,14 +24,14 @@ export const TYPES = { BLD: 'Bleed control', NAL: 'Overdose response', COM: 'Com
 
 export const KEYWORDS = LEXICON; // the separate AI layer (layer.js) owns the keywords
 
-// Sample passports. NAL-01 is expired and COM-01 is low on charge, to show blocking.
+// Sample passports. NAL-01 is expired and COM-01 is low on charge, to show blocking. Mass is computed from the parts (mass.js).
 export const MODULES = [
-  { id: 'BLD-01', type: 'BLD', grams: 205, expires: '2028-03', charge: 92, seated: true },
-  { id: 'NAL-01', type: 'NAL', grams: 150, expires: '2026-10', charge: 88, seated: true },
-  { id: 'NAL-02', type: 'NAL', grams: 152, expires: '2027-09', charge: 90, seated: true },
-  { id: 'COM-01', type: 'COM', grams: 228, expires: '2030-01', charge: 41, seated: true },
-  { id: 'FLT-01', type: 'FLT', grams: 350, expires: '2029-06', charge: 95, seated: true },
-];
+  { id: 'BLD-01', type: 'BLD', expires: '2028-03', charge: 92, seated: true },
+  { id: 'NAL-01', type: 'NAL', expires: '2026-10', charge: 88, seated: true },
+  { id: 'NAL-02', type: 'NAL', expires: '2027-09', charge: 90, seated: true },
+  { id: 'COM-01', type: 'COM', expires: '2030-01', charge: 41, seated: true },
+  { id: 'FLT-01', type: 'FLT', expires: '2029-06', charge: 95, seated: true },
+].map((m) => ({ ...m, grams: moduleMassG(m.type) }));
 
 /**
  * Keyword scoring. Abstains with fewer than two matching facts or when the top two tie.

@@ -32,6 +32,9 @@ test('officer site: overdose call picks NAL-02, wrong tag blocks approval, right
   await page.click('#approve');
   await expect(page.locator('#tok')).toContainText('armed its latch');
   await expect(page.locator('#approve')).toBeDisabled(); // one approval per call
+  await expect(page.locator('#dock')).toContainText('release'); // dock sequence ran to the latch
+  await expect(page.locator('#dock')).toContainText('wire w8'); // load cell step names its wire
+  await expect(page.locator('#dock')).toContainText('MG90S needs 4.8 V'); // known power note is shown
 });
 
 test('officer site: swimmer call picks the flotation module', async ({ page }) => {

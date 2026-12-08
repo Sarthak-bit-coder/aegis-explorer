@@ -3,6 +3,7 @@
 // All decisions come from ../../src/practice (same code as the dispatch practice run); this file only draws and wires.
 import { CALLS, TYPES, DRONE, recommend, pickModule, signToken, verifyToken, nonce } from '../../src/practice/logic.js';
 import { checkTag, tagText } from './flow.js';
+import { runDock } from '../../src/practice/dock.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,7 +22,7 @@ function reset() {
   S = { t0: Date.now(), mod: null, tagOk: false, used: new Set() };
   $('ai').innerHTML = '<p class="muted">Pick a call, then press Get suggestion.</p>';
   $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
-  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('log').innerHTML = '';
+  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('log').innerHTML = ''; $('dock').innerHTML = '<p class="muted">Runs after approval: carousel, lift, tag, scale, token, arms, release.</p>';
   enable(false); $('approve').disabled = true; $('reject').disabled = true;
   log('Ready.');
 }
@@ -103,6 +104,12 @@ async function approve() {
     <div class="mono">${esc(tok.msg)}<br>HMAC-SHA256 ${tok.sig.slice(0, 32)}...</div>
     <p class="armed">${S.mod.id} verified the token and armed its latch. Ready for the drone pilot.</p>`;
   log(`${S.mod.id} verified the token and armed its latch.`);
+  const d = await runDock({ type: S.mod.type, tag: 'right' }); // the dock reads the module's tag itself; the officer scanned the same one
+  $('dock').innerHTML = (d.ok ? '' : `<p><span class="pill bad">Stopped</span>${esc(d.blockedAt)}: ${esc(d.reason)}</p>`)
+    + `<ol class="checks">${d.steps.map((x) => `<li><span class="pill ok">${x.t.toFixed(0)} s</span><b>${esc(x.name)}</b> ${esc(x.detail ?? '')} ${x.wire ? `<span class="muted">wire ${esc(x.wire)}</span>` : ''}</li>`).join('')}</ol>`
+    + `<p class="small muted">5 V peak ${d.rail.a5.toFixed(2)} A of ${d.rail.cap5} A, 12 V peak ${d.rail.a12.toFixed(2)} A of ${d.rail.cap12} A.</p>`
+    + d.warnings.map((w) => `<p class="small"><span class="pill bad">Note</span>${esc(w)}</p>`).join('');
+  log(d.ok ? `Dock sequence finished in ${d.steps.at(-1).t.toFixed(0)} s (simulated).` : `Dock stopped at ${esc(d.blockedAt)}.`, d.ok ? '' : 'bad');
 }
 
 function reject() {
