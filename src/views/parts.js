@@ -2,6 +2,11 @@ import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, lineCost } from '../data/totals.js';
 import { schedule, scheduleCsv, hardwareNote, joints } from '../data/hardware.js';
+import purchased from '../data/purchased.json';
+
+// A product page if the row has `url`; otherwise a search on the store it names (a search, not a checked product page).
+const SEARCH = { Amazon: 'https://www.amazon.com/s?k=', 'Home Depot': 'https://www.homedepot.com/s/', Adafruit: 'https://www.adafruit.com/search?q=', DigiKey: 'https://www.digikey.com/en/products/result?keywords=' };
+const linkFor = (r) => r.url || (SEARCH[r.store] ? SEARCH[r.store] + encodeURIComponent(r.name.replace(/\s*\(.*\)\s*$/, '')) : '');
 
 const KEY = 'aegis-ordered';
 const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
@@ -62,7 +67,14 @@ export function mount(root) {
         <td>${r.joints.map((id) => `<span class="pill" title="${joints.find((j) => j.id === id).name}">${id}</span>`).join(' ')}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="5">Estimated hardware cost, cartridge</td><td class="num">${money(schedule().reduce((t, r) => t + r.cost, 0))}</td><td></td></tr></tfoot>
     </table></div>
-    <p><button type="button" id="p-hw-csv">Export fastener schedule (CSV)</button></p>`;
+    <p><button type="button" id="p-hw-csv">Export fastener schedule (CSV)</button></p>
+    <h2 class="section-title" id="sources">Bought-part dimensions: where the numbers come from</h2>
+    <p class="muted">The 3D models of bought parts use these sizes. <b>Standard</b> = a published standard. <b>Typical</b> = usual figure for this kind of part, not yet checked against the vendor page or calipers. <b>Guess</b> = placeholder until measured.</p>
+    <div class="table-wrap"><table>
+      <caption class="sr-only">Bought-part dimension sources</caption>
+      <thead><tr><th scope="col">Part</th><th scope="col">Source</th><th scope="col">Note</th></tr></thead>
+      <tbody>${Object.entries(purchased).filter(([k]) => k[0] !== '_').map(([, p]) => `<tr><td>${p.name}</td><td><span class="pill ${p.source === 'guess' ? '' : 'must'}">${p.source}</span></td><td class="small">${p.note}${p.guess?.length ? ` <b>Guess:</b> ${p.guess.join(', ')}.` : ''}</td></tr>`).join('')}</tbody>
+    </table></div>`;
 
   root.querySelector('#p-hw-csv').addEventListener('click', () => {
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([scheduleCsv()], { type: 'text/csv' })), download: 'aegis_fastener_schedule.csv' });
@@ -112,7 +124,7 @@ function render() {
     return `<tr ${mesh ? `class="linked" data-mesh="${mesh}"` : ''}>
       <td><input type="checkbox" value="${r.id}" ${ordered.has(r.id) ? 'checked' : ''} aria-label="Ordered: ${r.name}"></td>
       <td>${r.name}${r.notes ? `<div class="small muted">${r.notes}</div>` : ''}</td>
-      <td>${r.kind}</td><td>${r.group}</td><td>${r.store}</td>
+      <td>${r.kind}</td><td>${r.group}</td><td>${linkFor(r) ? `<a href="${linkFor(r)}" target="_blank" rel="noopener noreferrer" title="${r.url ? 'Product page' : 'Search on ' + r.store + ' (not a checked product page)'}">${r.store}${r.url ? '' : ' search'}</a>` : r.store}</td>
       <td class="num">${r.qty}</td>
       <td class="num">${r.unitCost == null ? '–' : money(r.unitCost)}</td>
       <td class="num">${r.kind === 'Print' ? 'filament' : money(r.cost)}</td>
@@ -129,9 +141,9 @@ function renderOrdered() {
 }
 
 function exportCsv(list) {
-  const head = ['Item', 'Type', 'Subsystem', 'Store', 'Qty', 'Unit $', 'Line $', 'Tier', 'Buy when', 'Notes', 'Ordered'];
+  const head = ['Item', 'Type', 'Subsystem', 'Store', 'Link', 'Qty', 'Unit $', 'Line $', 'Tier', 'Buy when', 'Notes', 'Ordered'];
   const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = list.map((r) => [r.name, r.kind, r.group, r.store, r.qty, r.unitCost ?? '', r.cost, r.tier, r.buyWhen, r.notes, ordered.has(r.id) ? 'yes' : 'no'].map(cell).join(','));
+  const lines = list.map((r) => [r.name, r.kind, r.group, r.store, linkFor(r), r.qty, r.unitCost ?? '', r.cost, r.tier, r.buyWhen, r.notes, ordered.has(r.id) ? 'yes' : 'no'].map(cell).join(','));
   const url = URL.createObjectURL(new Blob([[head.map(cell).join(','), ...lines].join('\r\n')], { type: 'text/csv' }));
   Object.assign(document.createElement('a'), { href: url, download: 'aegis-parts.csv' }).click();
   URL.revokeObjectURL(url);

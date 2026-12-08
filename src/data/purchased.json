@@ -1,0 +1,12 @@
+{
+  "_about": "Dimensions used by the 3D models of bought parts (not printed, not exported). source: standard = a published standard (NEMA, 2.54 mm pitch); typical = usual published figure for this part type, NOT yet checked against the exact vendor page or calipers; guess = no figure found, placeholder. Measure with calipers and change the number here to fix a model.",
+  "nema17": { "name": "NEMA 17 stepper", "face": 42.3, "len": 40, "pitch": 31, "pilotD": 22, "pilotH": 2, "shaftD": 5, "tapped": "M3", "source": "standard", "note": "NEMA ICS 16 frame size 17. Body length 40 mm is the typical 1.5 A motor; confirm the exact motor.", "guess": [] },
+  "mg90s": { "name": "MG90S micro servo", "body": [22.8, 12.2, 22.5], "ears": 32.5, "earHoleD": 2.0, "earHoleSpacing": 27.5, "source": "typical", "note": "Body and ear span typical of the MG90S. Ear hole spacing is a guess.", "guess": ["earHoleSpacing"] },
+  "ds3218": { "name": "DS3218 servo", "body": [40, 20, 37], "ears": 54.5, "earHoleD": 4.0, "earHoleSpacing": 49.5, "source": "typical", "note": "Standard servo body. Ear hole spacing is typical, not measured.", "guess": [] },
+  "bearing": { "name": "6 in lazy-susan bearing", "plate": 152, "boltCircle": 130, "bolts": 8, "boltD": 5, "source": "guess", "note": "Plate size from the Parts line. Bolt circle and bolt count are a guess until the real part is measured.", "guess": ["boltCircle", "bolts", "boltD"] },
+  "loadCell": { "name": "1 kg bar load cell", "len": 80, "w": 12.7, "h": 12.7, "endHoleD": 5, "endHoleSpacing": 10, "holeInset": 6, "source": "typical", "note": "Typical 1 kg bar cell. Two M5 holes at one end, one at the other. Hole spacing and inset are a guess.", "guess": ["endHoleSpacing", "holeInset"] },
+  "tmc2209": { "name": "TMC2209 module", "size": [15.24, 20.32], "pin": 2.54, "source": "standard", "note": "Pololu-style 0.6 x 0.8 in module on 0.1 in headers.", "guess": [] },
+  "esp32c3": { "name": "ESP32-C3 mini", "size": [22.5, 18], "pin": 2.54, "source": "typical", "note": "Size as used in the model. Check against the board you buy.", "guess": [] },
+  "lipo": { "name": "1S LiPo pouch", "size": [36.9, 26.5, 5], "jstPitch": 2.0, "source": "typical", "note": "Size from the Parts line (SparkFun PRT-13851). JST-PH is a 2.0 mm pitch plug.", "guess": [] },
+  "hx711": { "name": "HX711 board", "size": [21, 34], "source": "guess", "note": "Board size as modelled; confirm.", "guess": ["size"] }
+}

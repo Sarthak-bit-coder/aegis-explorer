@@ -1,6 +1,6 @@
 import { part, finish } from './_kit.js';
 import { layout } from './_dock.js';
-import { nema17 } from './_nema.js';
+import { nema17Real as nema17 } from './real.js';
 
 // Carousel NEMA 17 inside its bracket, shaft up into the disc hub.
 export function build(P) {
