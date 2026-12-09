@@ -28,8 +28,8 @@ Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, th
 ## Drone limits (data, not code)
 | Drone | Cartridge limit | Source |
 |---|---|---|
-| `X10-1` Skydio X10 | 385 g | Skydio figure, unverified |
-| `M4TD-1` DJI Matrice 4TD | 240 g | About 240 g spare, unverified |
+| `X10-1` Skydio X10 | 280 g | 350 g published takeoff margin minus a 70 g bracket, not tested |
+| `M4TD-1` DJI Matrice 4TD | 174 g | 240 g published takeoff margin minus a 66 g bracket, not tested |
 
 The ANAFI USA was dropped (about 144 g spare). The department's real drone list is not confirmed yet, so this table is provisional. The design target for a cartridge is about 200 g. The gate refuses anything over the limit of the drone it is loaded on, and today's heaviest cartridge (flotation) is over the 4TD limit.
 
@@ -74,7 +74,7 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "drone": "X10-1",
   "grams": 140, "expires": "2027-08", "charge": 88, "seated": true,
   "checks": [
-    { "code": "mass", "ok": true, "detail": "140 g under 385 g" },
+    { "code": "mass", "ok": true, "detail": "140 g under 280 g" },
     { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
     { "code": "charge", "ok": true, "detail": "88 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
@@ -93,7 +93,7 @@ A refusal on mass for the 4TD:
   "drone": "M4TD-1",
   "grams": 356, "expires": "2029-06", "charge": 95, "seated": true,
   "checks": [
-    { "code": "mass", "ok": false, "detail": "356 g over 240 g (4TD, unverified)" },
+    { "code": "mass", "ok": false, "detail": "356 g over 174 g (DJI Matrice 4TD, published takeoff margin, not tested by us)" },
     { "code": "expiry", "ok": true, "detail": "expires 2029-06" },
     { "code": "charge", "ok": true, "detail": "95 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }

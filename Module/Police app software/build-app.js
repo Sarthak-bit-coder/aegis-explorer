@@ -17,3 +17,5 @@ function check() {
 $('def').value = JSON.stringify(shared[0] ?? {}, null, 2);
 $('shared').innerHTML = shared.map((d) => `<li><b>${esc(d.name)}</b> (${esc(d.type)}), payload ${esc(d.payloadG)} g</li>`).join('') || '<li>None yet.</li>';
 $('check').addEventListener('click', check);
+$('def').addEventListener('input', check);
+check();

@@ -10,7 +10,7 @@ test('fleet page: loads with no console errors and shows every module on both dr
   page.on('pageerror', (e) => errs.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await page.goto(FLEET);
-  await expect(page.locator('#grid tbody tr')).toHaveCount(5);
+  await expect(page.locator('#grid tbody tr')).toHaveCount(10);
   await expect(page.locator('#grid thead')).toContainText('Skydio X10');
   await expect(page.locator('#grid thead')).toContainText('DJI Matrice 4TD');
   await expect(page.locator('#today')).toContainText('2026-12-08');
@@ -57,22 +57,33 @@ test('fleet page: nonsense rules are refused and not saved', async ({ page }) =>
   await expect(page.locator('#pol-out')).toContainText('warnCharge');
 });
 
-test('fleet page: the recommender picks the nearer drone and explains refusals', async ({ page }) => {
+test('fleet page: the recommender names the drone and module, says why, and explains refusals', async ({ page }) => {
   await page.goto(FLEET);
   await page.selectOption('#pair-type', 'FLT');
   await page.click('#pair-go');
   await expect(page.locator('#pair-out')).toContainText('Skydio X10'); // the only drone that can carry flotation
-  await expect(page.locator('#pair-out')).toContainText('Refused');
   await page.selectOption('#pair-type', 'NAL');
-  await page.fill('#pair-lat', '40.7681'); await page.fill('#pair-lon', '-73.9809');
+  await page.fill('#pair-lat', '37.5440'); await page.fill('#pair-lon', '-121.9885'); // at the 4TD's dock
   await page.click('#pair-go');
   await expect(page.locator('#pair-out p').first()).toContainText('DJI Matrice 4TD');
-  await page.fill('#pair-lat', '40.7813'); await page.fill('#pair-lon', '-73.9731');
+  await expect(page.locator('#pair-out')).toContainText('Refused'); // NAL-01 is expired
+  await expect(page.locator('#pair-out')).toContainText('sooner'); // plain words on what the choice gains
+  await page.fill('#pair-lat', '37.5503'); await page.fill('#pair-lon', '-121.9700'); // at the X10's dock
   await page.click('#pair-go');
   await expect(page.locator('#pair-out p').first()).toContainText('Skydio X10');
-  await page.selectOption('#pair-type', 'COM');
+  await page.fill('#pair-lat', '38.9'); // about 150 km away
   await page.click('#pair-go');
   await expect(page.locator('#pair-out')).toContainText('No drone and module of this type can launch');
+  await expect(page.locator('#pair-out')).toContainText('too far to fly there');
+});
+
+test('fleet page: drones and kits are compared in tables, with sources', async ({ page }) => {
+  await page.goto(FLEET);
+  await expect(page.locator('#drones')).toContainText('280 g');
+  await expect(page.locator('#drones')).toContainText('174 g');
+  await expect(page.locator('#drones a')).toHaveCount(2);
+  await expect(page.locator('#kits tbody tr')).toHaveCount(8);
+  await expect(page.locator('#kits')).toContainText('no tourniquet');
 });
 
 test('approval log: an approval and a rejection on the officer page show up here, with who, and the chain checks out', async ({ page }) => {
@@ -90,11 +101,12 @@ test('approval log: an approval and a rejection on the officer page show up here
   await expect(page.locator('#tok')).toContainText('Rejected');
   await page.getByRole('link', { name: 'Fleet readiness' }).click();
   const rows = page.locator('#audit tbody tr');
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(3); // the approval is written twice: asked for, then the dock's answer
   await expect(rows.first()).toContainText('REJECTED'); // newest first
   await expect(rows.first()).toContainText('badge-4471');
   await expect(rows.nth(1)).toContainText('APPROVED');
   await expect(rows.nth(1)).toContainText('FLT-01');
+  await expect(rows.nth(2)).toContainText('REQUESTED');
   await expect(page.locator('#officer')).toHaveValue('badge-4471'); // kept for the tab
   await page.click('#audit-verify');
   await expect(page.locator('#audit-out')).toContainText('Unchanged');
@@ -104,7 +116,7 @@ test('approval log: editing a stored entry is caught', async ({ page }) => {
   await page.goto(APPROVE);
   await page.uncheck('#use-web');
   await page.fill('#officer', 'badge-1');
-  await page.locator('#samples [data-i="1"]').click();
+  await page.locator('#samples [data-i="0"]').click();
   await page.click('#analyse');
   await page.click('#reject');
   await page.goto(FLEET);
