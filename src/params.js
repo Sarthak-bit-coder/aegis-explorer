@@ -17,8 +17,8 @@ export const P = {
   carousel: { dia: 382, slots: 5, slotRadius: 137, cup: [140, 80], centerOffset: 130, bearing: 152.4 },
   drone: { plate: 300, plateT: 8, attachLimitG: 385, dropperRef: [160, 67], dropperRefG: 257 }, // Skydio numbers unverified
   // Skydio X10 published envelope (skydio.com/x10/technical-specs, read 2026-11-27): unfolded with propellers
-  // 790 x 650 x 145 mm; 2.11 to 2.14 kg with battery; max takeoff 2.49 kg. The shape inside the envelope is a guess.
-  x10: { length: 790, width: 650, height: 145, massKg: [2.11, 2.14], mtowKg: 2.49, body: [140, 90, 300], rotorR: 140, legH: 50 },
+  // 790 x 650 x 145 mm; 2.11 to 2.16 kg with battery; max takeoff 2.75 kg (skydio.com/x10/technical-specs, read 2026-12-09). The shape inside the envelope is a guess.
+  x10: { length: 790, width: 650, height: 145, massKg: [2.11, 2.16], mtowKg: 2.75, body: [140, 90, 300], rotorR: 140, legH: 50 },
   // DJI Matrice 4TD (Dock 3 aircraft), enterprise.dji.com/dock-3/specs read 2026-11-30: 377.7 x 416.2 x 212.5 mm without
   // propellers; 1,850 g; max takeoff 2,090 g; wheelbase 498.5 mm diagonal, 341.6 mm front to rear. Shape, propeller
   // radius and where a bracket could attach are guesses. DJI drones are restricted for many US agencies.

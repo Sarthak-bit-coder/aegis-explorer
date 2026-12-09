@@ -9,12 +9,19 @@ const VIEWS = [
   ['dock', 'Dock', () => import('./views/dock.js')],
   ['drone', 'Drone', () => import('./views/drone.js')],
   ['cartridge', 'Cartridge', () => import('./views/cartridge.js')],
+  ['modules', 'Modules', () => import('./views/modules.js')],
   ['swap', 'Swap', () => import('./views/swap.js')],
   ['parts', 'Parts', () => import('./views/parts.js')],
   ['print', 'Print', () => import('./views/print.js')],
   ['wiring', 'Wiring', () => import('./views/wiring.js')],
+  ['engineering', 'Engineering', () => import('./views/engineering.js')],
+  ['app', 'Officer app', () => import('./views/app.js')],
   ['practice', 'Practice run', () => import('./views/practice.js')],
+  ['safety', 'Safety', () => import('./views/safety.js')],
   ['why', 'Why Aegis', () => import('./views/why.js')],
+  ['prior', 'What exists', () => import('./views/prior.js')],
+  ['open', 'Open source', () => import('./views/open.js')],
+  ['canvas', 'Lean canvas', () => import('./views/canvas.js')],
 ];
 
 const main = document.getElementById('main');
@@ -23,12 +30,15 @@ const state = new Map(); // id -> { el, mod }
 let current = null;
 
 // Sidebar groups (wide screens show the headings; phones show one scrolling row of tabs).
-const GROUPS = [['Explore', ['overview', 'dock', 'drone', 'cartridge', 'swap']], ['Build', ['parts', 'print', 'wiring']], ['Try and judge', ['practice', 'why']]];
+const GROUPS = [['Explore', ['overview', 'dock', 'drone', 'cartridge', 'modules', 'swap']], ['Build', ['parts', 'print', 'wiring', 'engineering']],
+  ['Use', ['app', 'practice', 'safety']], ['The case', ['why', 'prior', 'open', 'canvas']]];
 // One line under each tab on wide screens says what you will find there (hidden in the phone tab row).
 const BLURBS = {
-  overview: 'Three claims and a 2-minute tour', dock: 'Pull the bench dock apart', drone: 'X10-class drone and the bracket',
-  cartridge: 'Inside one smart cartridge', swap: 'Eight steps from landing to ready', parts: 'Every buy line and printed part',
-  print: 'Filament, beds and print waves', wiring: 'Every connection, pin by pin', practice: 'Approve a drop, try a forged token',
+  overview: 'Three claims and a 2-minute tour', dock: 'Pull the bench dock apart', drone: 'Two drones and their brackets',
+  cartridge: 'Inside one smart cartridge', modules: 'Light and standard, and what fits', swap: 'Eight steps from landing to ready', parts: 'Every buy line and printed part',
+  print: 'Filament, beds and print waves', wiring: 'Every connection, pin by pin',
+  engineering: 'Weight, balance and drop tests', app: 'Suggest, check, approve', safety: 'What fails, and what stops it',
+  prior: 'Closest work, and our part', open: 'Module Spec, version 1', canvas: 'The business on one page', practice: 'Approve a drop, try a forged token',
   why: 'How it differs, and its limits',
 };
 tabs.innerHTML = GROUPS.map(([g, ids]) => `<p class="tab-group" aria-hidden="true">${g}</p>${ids.map((id) => `<a href="#${id}" data-v="${id}"><span>${VIEWS.find((v) => v[0] === id)[1]}</span><small class="tab-blurb">${BLURBS[id]}</small></a>`).join('')}`).join('')
@@ -66,7 +76,7 @@ function countUp(b) {
 }
 function reveal(el) {
   if (still()) return;
-  el.querySelectorAll('.door li, .card, .why-item, .beds, .wiring-svg, .table-wrap').forEach((n, i) => {
+  el.querySelectorAll('.door li, .card, .why-item, .beds, .wiring-svg, .table-wrap, .chart-wrap, .flow li, .budget, .app-link, .split > .render').forEach((n, i) => {
     n.setAttribute('data-reveal', ''); n.style.setProperty('--i', i % 4); seen.observe(n);
   });
 }

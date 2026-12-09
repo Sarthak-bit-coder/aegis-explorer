@@ -1,0 +1,88 @@
+/* Written pages: Modules, Officer app, Engineering, Safety, What exists, Open source, Lean canvas. Tokens come from main.css. */
+.prose { max-width: 68ch; }
+.prose.big p { font-family: var(--display); font-size: clamp(20px, 2vw, 26px); line-height: 1.35; text-wrap: balance; }
+.plain { margin: 0 0 14px; padding-left: 18px; display: grid; gap: 8px; }
+.psec > p { max-width: 68ch; }
+.psec .table-wrap { margin-bottom: 12px; }
+.psec tbody th { text-align: left; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: inherit; color: var(--ink); background: none; position: static; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 44px); align-items: center; margin-bottom: 20px; }
+.split.tall { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); margin-top: 40px; }
+.render { display: block; width: 100%; height: auto; }
+.yes { color: var(--good); font-weight: 600; }
+.no { color: var(--danger-ink); font-weight: 600; }
+
+.ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.way { padding: 20px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); animation: view-in var(--dur-slow) var(--ease-out); }
+.way p { margin: 0 0 8px; }
+.way .way-pick { font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: -0.01em; }
+.way.none { background: none; border-style: dashed; }
+.way.none .way-pick { color: var(--danger-ink); }
+
+/* Charts: one blue for data, ink for text, hairline grid */
+.chart-wrap { overflow-x: auto; margin: 8px 0 18px; }
+.chart { display: block; width: 100%; min-width: 560px; max-width: 900px; height: auto; }
+.chart text { fill: var(--ink); font: 500 13px var(--font); }
+.chart text.tick, .chart text.axis, .chart text.note { fill: var(--muted); font-weight: 400; font-size: 12px; }
+.chart text.note.strong { fill: var(--ink); font-weight: 600; font-size: 13px; }
+.chart text.in { fill: #fff; font-weight: 600; }
+.chart .mark { fill: var(--accent-btn); transform-box: fill-box; transform-origin: left; }
+.chart .bar:hover .mark { fill: var(--accent-btn-hover); }
+.chart .lim { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .lim-t { font-weight: 600; }
+.chart .grid { stroke: var(--line); }
+.chart .curve { fill: none; stroke: var(--accent); stroke-width: 2; }
+.chart .plan { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.chart .hit { fill: transparent; }
+.chart .meas { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .chart-wrap.in .mark { animation: grow 520ms var(--ease-out) backwards; animation-delay: calc(var(--i) * 45ms); }
+  .chart-wrap.in .curve { stroke-dasharray: 1; animation: draw 900ms var(--ease-out) backwards; }
+}
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+
+.budget .stack { display: flex; gap: 2px; height: 26px; margin: 6px 0 10px; }
+.budget .stack span { border-radius: 4px; }
+.budget .s1, .budget .k1 { background: var(--muted); }
+.budget .s2, .budget .k2 { background: var(--accent-btn); }
+.budget dl { margin: 0 0 8px; }
+.budget dl div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.budget dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.budget i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; }
+
+/* A real sequence, so numbered */
+.flow { list-style: none; counter-reset: f; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px 24px; }
+.flow li { counter-increment: f; padding-top: 14px; border-top: 2px solid var(--ink); }
+.flow li::before { content: counter(f); display: block; font: 600 22px var(--display); color: var(--muted); margin-bottom: 6px; }
+.flow p { margin: 0; color: var(--muted); }
+
+.app-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.app-link { display: grid; gap: 4px; align-content: start; color: var(--muted); text-decoration: none; }
+.app-link strong { color: var(--accent-ink); font-size: 17px; margin-top: 8px; }
+.app-link:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.app-shot { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; aspect-ratio: 16 / 10; background: var(--surface-2); transition: box-shadow var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+.app-link:hover .app-shot { transform: translateY(-2px); box-shadow: 0 10px 26px rgb(20 33 61 / .12); }
+
+.canvas { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden; background: var(--ink); gap: 1px; }
+.cv { background: var(--bg); padding: 16px 18px; }
+.cv h2 { font-family: var(--display); font-weight: 600; font-size: 19px; }
+.cv ul { margin: 0; padding-left: 16px; display: grid; gap: 8px; font-size: 14px; }
+.cv p { margin: 10px 0 0; }
+.cv-problem { grid-area: 1 / 1 / span 2 / span 2; }
+.cv-solution { grid-area: 1 / 3 / auto / span 2; }
+.cv-metrics { grid-area: 2 / 3 / auto / span 2; }
+.cv-value { grid-area: 1 / 5 / span 2 / span 2; background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+.cv-edge { grid-area: 1 / 7 / auto / span 2; }
+.cv-channels { grid-area: 2 / 7 / auto / span 2; }
+.cv-segments { grid-area: 1 / 9 / span 2 / span 2; }
+.cv-cost { grid-area: 3 / 1 / auto / span 5; }
+.cv-revenue { grid-area: 3 / 6 / auto / span 5; }
+.cv-actions { margin: 16px 0 10px; }
+@media (max-width: 1280px) { .canvas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .canvas .cv { grid-area: auto; } .canvas .cv-revenue { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .canvas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) {
+  .split, .split.tall, .two, .ways, .app-links { grid-template-columns: minmax(0, 1fr); }
+  .split.tall .render { max-width: 420px; margin: 0 auto; }
+}
+@media print { .top, .foot, .next-link, .cv-actions, .nav-open { display: none !important; } body { padding: 0 !important; } }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { P } from '../params.js';
+import { DRONES } from '../data/fleet.js';
 import { createViewer, hasWebGL, reducedMotion } from '../engine/stage.js';
 import { buildDockScene } from './dockScene.js';
 import { icon } from '../ui/icons.js';
@@ -17,7 +18,7 @@ const CAPTIONS = [
 
 // Sample passport for the next module (fictional values, same as the Practice run).
 const CHECKS = [
-  ['Mass 152 g', `under the ${P.drone.attachLimitG} g X10 limit (unverified)`],
+  ['Mass 152 g', `under the X10's ${DRONES[0].cartridgeMaxG} g limit after the bracket`],
   ['Passport expires 2027-09', 'not expired'],
   ['Charge 90%', 'at least 50%'],
   ['Pouch seated', 'seat switch closed'],

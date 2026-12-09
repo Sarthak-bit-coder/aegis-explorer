@@ -1073,7 +1073,7 @@
       "scene": "dock",
       "group": "x10",
       "name": "Skydio X10-class drone (approximate)",
-      "does": "Sized to Skydio's published envelope: 790 x 650 x 145 mm unfolded with propellers, 2.11 to 2.14 kg with battery, 2.49 kg maximum takeoff weight. The body shape is a generic stand-in, not Skydio's design, and the real attachment points are not modelled.",
+      "does": "Sized to Skydio's published envelope: 790 x 650 x 145 mm unfolded with propellers, 2.11 to 2.16 kg with battery, 2.75 kg maximum takeoff weight. The body shape is a generic stand-in, not Skydio's design, and the real attachment points are not modelled.",
       "goesIn": "Dock (lands on the funnel)",
       "mountsTo": "Landing funnel",
       "explode": [

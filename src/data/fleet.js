@@ -7,14 +7,15 @@ import { SPECS } from './specs.js';
 const grams = (id) => { const p = prints.find((x) => x.id === id); if (!p) throw new Error(`no print line ${id}`); return p.grams; };
 const { strapsG, padsG, drones: FITTINGS } = P.bracket;
 
-/** Takeoff margin = published max takeoff weight minus the heavier published weight. The bracket comes out of it too. */
+/** Takeoff margin = published max takeoff weight minus the heavier published weight. A maker's attachment limit, where there is one,
+ *  caps it. Our bracket is an attachment too, so it comes out of whichever is lower. */
 const drone = (id, name, X, print, extra) => {
   const marginG = Math.round((X.mtowKg - X.massKg.at(-1)) * 1000), bracketG = grams(print) + strapsG + padsG + FITTINGS[id].legsG;
-  return { id, name, marginG, bracketG, cartridgeMaxG: Math.min(marginG - bracketG, extra.attachLimitG ?? Infinity), ...extra };
+  return { id, name, massG: Math.round(X.massKg.at(-1) * 1000), mtowG: Math.round(X.mtowKg * 1000), marginG, bracketG, cartridgeMaxG: Math.min(marginG, extra.attachLimitG ?? Infinity) - bracketG, ...extra };
 };
 export const DRONES = [
-  drone('x10', 'Skydio X10', P.x10, 'p-x10-plate', { attachLimitG: P.drone.attachLimitG, status: 'Published weights; attachment limit unverified' }),
-  drone('m4td', 'DJI Matrice 4TD', P.m4td, 'p-m4td-plate', { status: 'Published weights (1,850 g, 2,090 g max takeoff); DJI is restricted for many US agencies' }),
+  drone('x10', 'Skydio X10', P.x10, 'p-x10-plate', { attachLimitG: P.drone.attachLimitG, speedMs: 16, hoverMin: 35, binds: "Skydio's 385 g attachment limit", src: 'https://www.skydio.com/x10/technical-specs', status: 'Published by Skydio: 2,160 g heaviest version, 2,750 g max takeoff, 385 g attachments' }),
+  drone('m4td', 'DJI Matrice 4TD', P.m4td, 'p-m4td-plate', { speedMs: 15, hoverMin: 47, binds: "DJI's max takeoff weight", src: 'https://enterprise.dji.com/dock-3/specs', status: 'Published by DJI: 1,850 g, 2,090 g max takeoff. DJI is restricted for many US agencies' }),
 ];
 
 /** Same housing, rail, catch, latch and electronics in both versions. Only the pouch frame depth and the contents change. */
@@ -24,15 +25,15 @@ export const commonG = COMMON.reduce((s, id) => s + grams(id), 0);
 export const VERSIONS = { L: { name: 'Light', cradle: 'p-cradle-light', depthMm: P.cartridge.cradleLightH }, S: { name: 'Standard', cradle: 'p-cradle', depthMm: P.cartridge.cradle[2] } };
 
 // Standard payload grams come from specs.js (the dock and the passports use those). Light ones are estimates of lighter bench items.
-const family = (type, name, purpose, standard, light) => ({ type, name, purpose, versions: { L: light, S: { ...standard, payloadG: SPECS.payloadG[type] } } });
+const family = (type, name, purpose, standard, light) => ({ type, name, purpose, versions: { L: light, S: { payloadG: SPECS.payloadG[type], ...standard } } });
 export const FAMILIES = [
   family('BLD', 'Bleed control', 'Stop severe bleeding', { contents: 'Windlass tourniquet' }, { contents: 'Compressed gauze (34 g, published by North American Rescue)', payloadG: 34 }),
-  family('NAL', 'Overdose response', 'Reverse an opioid overdose', { contents: 'One nasal spray (printed dummy on the bench)' }, { contents: 'One nasal spray (printed dummy on the bench)', payloadG: SPECS.payloadG.NAL }),
+  family('NAL', 'Overdose response', 'Reverse an opioid overdose', { contents: 'Two nasal sprays, gloves and a face shield (printed dummies on the bench)', payloadG: 42 }, { contents: 'One nasal spray (printed dummy on the bench)', payloadG: SPECS.payloadG.NAL }),
   family('COM', 'Communications', 'Let a stranded person talk to responders', { contents: 'Old phone or radio' }, { contents: 'Small two-way radio board, speaker and microphone', payloadG: 36 }),
   family('FLT', 'Flotation', 'Keep a person in the water afloat', { contents: 'Weighted flotation dummy' }, { contents: 'Small manual-inflate float', payloadG: 110 }),
 ];
 
-export const MODULE_VERSIONS = FAMILIES.flatMap((f) => Object.entries(f.versions).filter(([v]) => !(f.type === 'NAL' && v === 'S')).map(([v, c]) => ({
+export const MODULE_VERSIONS = FAMILIES.flatMap((f) => Object.entries(f.versions).map(([v, c]) => ({
   id: `${f.type}-${v}`, type: f.type, version: v, name: `${f.name}, ${VERSIONS[v].name.toLowerCase()}`, family: f.name, purpose: f.purpose, ...c,
   massG: Math.round(commonG + grams(VERSIONS[v].cradle) + electronicsG + c.payloadG),
 })));
@@ -41,3 +42,12 @@ export const MODULE_VERSIONS = FAMILIES.flatMap((f) => Object.entries(f.versions
 export const marginG = (d, m) => d.cartridgeMaxG - m.massG;
 export const fits = (d, m) => marginG(d, m) >= 0;
 export const fitTable = () => MODULE_VERSIONS.map((m) => ({ ...m, fits: Object.fromEntries(DRONES.map((d) => [d.id, { ok: fits(d, m), marginG: marginG(d, m) }])) }));
+
+/**
+ * How far the centre of gravity moves with a cartridge on, in mm. `down` assumes the drone's own centre is at half its height and the
+ * cartridge hangs under the bracket; `along` is the shift if the cartridge sits `offMm` off centre. Arithmetic, not a measurement.
+ */
+export function cgShift(d, m, offMm = 5) {
+  const X = P[d.id], total = d.massG + d.bracketG + m.massG, arm = X.height / 2 + P.bracket.t + P.adapter.t + P.cartridge.h / 2;
+  return { down: m.massG * arm / total, along: m.massG * offMm / total };
+}
