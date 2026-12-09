@@ -50,6 +50,8 @@ test('cartridge: closed by default, times its own window, one release, closes on
   assert.equal(await c.arm(a.msg, a.sig, 100), null);
   assert.equal(c.mayRelease(159), true); assert.equal(c.mayRelease(160), false); assert.equal(c.mayRelease(101), false);
   assert.equal(await c.arm(a.msg, a.sig, 200), 'token_replayed');
+  const back = new Cartridge('NAL-02', KEY, c.lastIat), next = await signApproval({ ...base, now: T + 1 }, KEY); // power lost and back
+  assert.equal(await back.arm(a.msg, a.sig, 0), 'token_replayed'); assert.equal(await back.arm(next.msg, next.sig, 0), null);
 });
 
 test('dock: a good approval runs all eight steps and opens the latch once', async () => {

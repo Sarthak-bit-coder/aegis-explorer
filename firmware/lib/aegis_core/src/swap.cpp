@@ -93,9 +93,8 @@ Code Cartridge::arm(const char* msg, const char* sig, uint32_t uptimeMs, int bat
   Code c = openApproval(msg, sig, key_, keyLen_, &a);
   if (c != Code::none) return c;
   if (strcmp(a.module, module_)) return Code::token_wrong;
-  for (int i = 0; i < nUsed_; i++) if (!strcmp(used_[i], a.nonce)) return Code::token_replayed;
-  if (nUsed_ >= kCartNonces) return Code::token_replayed;
-  memcpy(used_[nUsed_++], a.nonce, 17);
+  if (a.iat <= lastIat_) return Code::token_replayed;  // used already, or older than one that was
+  lastIat_ = a.iat;
   armed_ = true; t0_ = uptimeMs; winMs_ = (uint32_t)a.win * 1000;
   return Code::none;
 }

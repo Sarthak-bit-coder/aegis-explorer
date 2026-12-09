@@ -20,21 +20,21 @@ async function relay(opt = {}) {
   return { ...r, store, post, opens: () => r.docks.reduce((n, d) => n + d.latchOpens, 0), close: () => new Promise((ok) => { r.server.closeAllConnections?.(); r.server.close(ok); }) };
 }
 
-{ // 50 incidents approved at the same moment: each dock does one swap at a time and refuses the rest
-  const r = await relay(), res = await Promise.all(Array.from({ length: 50 }, (_, i) => r.post('/approve', i % 2 ? { incident: `INC-${5000 + i}`, module: 'NAL-02', drone: 'X10-1' } : { incident: `INC-${5000 + i}`, module: 'NAL-12', drone: 'M4TD-1' })));
-  const ok = res.filter((x) => x.j.result?.ok).length, busy = res.filter((x) => x.j.result?.code === 'overlap').length, log = await verifyAudit(r.store.get());
-  check('50 incidents at once', res.every((x) => x.status === 200) && ok === r.opens() && ok >= 2 && ok + busy === 50 && log.ok && r.store.get().length === 100, `${ok} released, ${busy} told the dock is busy, ${r.opens()} latch openings, log of ${r.store.get().length} entries ${log.ok ? 'intact' : 'BROKEN'}, slowest ${pct(res.map((x) => x.ms), 1)} ms`);
+{ // 50 incidents approved at the same moment: each dock does one swap at a time, and a cartridge takes one approval a second
+  const t0 = Math.floor(Date.now() / 1000), r = await relay({ now: () => t0 }), res = await Promise.all(Array.from({ length: 50 }, (_, i) => r.post('/approve', i % 2 ? { incident: `INC-${5000 + i}`, module: 'NAL-02', drone: 'X10-1' } : { incident: `INC-${5000 + i}`, module: 'NAL-12', drone: 'M4TD-1' })));
+  const ok = res.filter((x) => x.j.result?.ok).length, busy = res.filter((x) => x.j.result?.code === 'overlap' || x.j.result?.reasons?.[0] === 'token_replayed').length, log = await verifyAudit(r.store.get());
+  check('50 incidents at once', res.every((x) => x.status === 200) && ok === r.opens() && ok === 2 && ok + busy === 50 && log.ok && r.store.get().length === 100, `${ok} released, ${busy} refused because the dock was busy or the cartridge already gone, ${r.opens()} latch openings, log of ${r.store.get().length} entries ${log.ok ? 'intact' : 'BROKEN'}, slowest ${pct(res.map((x) => x.ms), 1)} ms`);
   await r.close();
 }
-{ // 500 approve and reject cycles
-  const r = await relay(), ms = []; let ok = 0, rej = 0, full = 0;
-  for (let i = 0; i < 500; i++) {
+{ // 500 approve and reject cycles, 30 seconds apart on the docks' clock (a real swap takes about 23 s)
+  let t = 1796800000; const r = await relay({ now: () => t }), ms = []; let ok = 0, rej = 0;
+  for (let i = 0; i < 500; i++, t += 30) {
     const b = { incident: `INC-${6000 + i}`, module: 'NAL-02', drone: 'X10-1' };
     if (i % 2) { const x = await r.post('/reject', b); rej += x.j.ok === true; ms.push(x.ms); }
-    else { const x = await r.post('/approve', b); ms.push(x.ms); if (x.j.result.ok) ok++; else if (x.j.result.reasons?.[0] === 'token_replayed') full++; }
+    else { const x = await r.post('/approve', b); ms.push(x.ms); if (x.j.result.ok) ok++; }
   }
   const log = await verifyAudit(r.store.get());
-  check('500 approve and reject cycles', ok === r.opens() && ok + full === 250 && rej === 250 && log.ok, `${ok} released, ${full} refused by a cartridge whose memory of used approvals is full, ${rej} rejected, ${r.opens()} latch openings, log intact, median ${pct(ms, 0.5)} ms, 99th percentile ${pct(ms, 0.99)} ms`);
+  check('500 approve and reject cycles', ok === r.opens() && ok === 250 && rej === 250 && log.ok, `${ok} released, ${rej} rejected, ${r.opens()} latch openings, log intact, median ${pct(ms, 0.5)} ms, 99th percentile ${pct(ms, 0.99)} ms`);
   await r.close();
 }
 { // one captured approval sent 1,000 times, some at the same moment

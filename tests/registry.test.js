@@ -19,7 +19,7 @@ test('registry: bad definitions are refused with a reason and change nothing', (
   bad({ keywords: ['water', 'freezing'] }, /"water" already belongs to FLT/);
   bad({ keywords: ['x'] }, /at least two keywords/);
   bad({ keywords: ['Cold!', 'freezing'] }, /lowercase/);
-  bad({ payloadG: 300 }, /over the 280 g the strongest drone can carry/);
+  bad({ payloadG: 300 }, /over the 315 g the strongest drone can carry/);
   bad({ payloadG: -5 }, /payloadG must be/);
   bad({ research: 'short' }, /research note/);
   bad({ modules: [] }, /at least one module passport/);

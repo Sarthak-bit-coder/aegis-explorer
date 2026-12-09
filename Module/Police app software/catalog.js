@@ -2,21 +2,21 @@
 // Chat B's CAD and budget read the kit masses from here. Every figure says where it came from; none has been measured by the team.
 import { MODULES } from '../../src/practice/logic.js';
 import { SPECS as S } from '../../src/data/specs.js';
+import prints from '../../src/data/prints.json' with { type: 'json' };
 import { shellG, elecG } from '../../src/practice/mass.js';
 
 /**
- * marginG: published max takeoff weight minus the heavier published weight. The bracket (plate, straps, pads, leg extenders) comes
- * out of it too, and what is left is limitG, the room for a cartridge. Same figures as src/data/fleet.js on the CAD branch.
- * Skydio's 385 g attachment figure is higher than the takeoff margin, so the margin decides.
+ * marginG: published max takeoff weight minus the heaviest published weight. attachG: the maker's own limit for an attachment.
+ * The smaller one binds, and the bracket (plate, straps, pads, leg extenders) comes out of it. What is left is limitG, the room for a
+ * cartridge. Same figures as src/data/fleet.js on the CAD branch. Skydio's page, read December 2026: 2.75 kg max, 2.16 kg heaviest.
  * speedMs: with obstacle sensing on, because a dock launch flies itself. hoverMin: maker's lab figure with nothing attached.
  */
-const ATTACH_G = 385;
 export const DRONES = [
-  { id: 'X10-1', name: 'Skydio X10', dock: 'dock-01', marginG: 350, attachG: ATTACH_G, bracketG: 70, massG: 2140, speedMs: 16, hoverMin: 35, maxWindMs: 12.8,
-    src: 'published takeoff margin, not tested by us', url: 'https://www.skydio.com/x10/technical-specs', at: { lat: 37.5503, lon: -121.9700 } },
+  { id: 'X10-1', name: 'Skydio X10', dock: 'dock-01', marginG: 590, attachG: 385, bracketG: 70, massG: 2160, speedMs: 16, hoverMin: 35, maxWindMs: 12.8,
+    src: 'published attachment limit, not tested by us', url: 'https://www.skydio.com/x10/technical-specs', at: { lat: 37.5503, lon: -121.9700 } },
   { id: 'M4TD-1', name: 'DJI Matrice 4TD', dock: 'dock-02', marginG: 240, bracketG: 66, massG: 1850, speedMs: 15, hoverMin: 47, maxWindMs: 12,
     src: 'published takeoff margin, not tested by us', url: 'https://enterprise.dji.com/dock-3/specs', at: { lat: 37.5440, lon: -121.9885 } },
-].map((d) => ({ ...d, limitG: Math.min(d.marginG - d.bracketG, d.attachG ?? Infinity) }));
+].map((d) => ({ ...d, limitG: Math.min(d.marginG, d.attachG ?? Infinity) - d.bracketG }));
 /** The most any drone here can carry. A module heavier than this is for the bench only. */
 export const maxLimitG = Math.max(...DRONES.map((d) => d.limitG));
 
@@ -32,7 +32,10 @@ export const KITS = {
     standard: { payloadG: S.payloadG.FLT, has: 'a full flotation aid', lacks: '', src: 'ballast estimate' } },
 };
 
-export const kitMassG = (type, kit) => Math.round(shellG + elecG + KITS[type][kit].payloadG);
+// The light kit uses a shallower pouch frame once the CAD branch's print list has it.
+const gramsOf = (id) => prints.find((p) => p.id === id)?.grams;
+const frameSavingG = Math.max(0, gramsOf('p-cradle') - (gramsOf('p-cradle-light') ?? gramsOf('p-cradle')));
+export const kitMassG = (type, kit) => Math.round(shellG + elecG + KITS[type][kit].payloadG - (kit === 'light' ? frameSavingG : 0));
 /** A label worked out from the grams, never a check: a typed label must not be able to overrule the scale. */
 export const weightClass = (grams, drones = DRONES) => (grams < Math.min(...drones.map((d) => d.limitG)) ? 'light' : 'standard');
 

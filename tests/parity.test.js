@@ -18,7 +18,8 @@ test('parity: approval times, weigh tolerance, slots and low battery match the f
   assert.equal(num(swap, 'kWeighTolG'), SPECS.loadCell.tolG);
   assert.equal(360 / num(swap, 'kSlots'), SLOT_DEG);
   const js = read('Module/Police app software/approval.js');
-  assert.equal(num(swap, 'kLowBattMv'), num(js, 'LOW_BATT_MV')); assert.equal(num(swap, 'kCartNonces'), num(js, 'CART_NONCES'));
+  assert.equal(num(swap, 'kLowBattMv'), num(js, 'LOW_BATT_MV'));
+  assert.ok(read('firmware/lib/aegis_core/src/swap.cpp').includes('a.iat <= lastIat_') && js.includes('o.body.iat <= this.lastIat'));
 });
 
 test('parity: drone limits are the same in the app, the firmware example config and the protocol', () => {

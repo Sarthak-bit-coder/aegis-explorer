@@ -5,35 +5,35 @@
 <p>Use dummy payloads only. Write what really happened, also when it fails. A row passes only if the dock gave the expected answer and the latch did what it should.</p>
 <table><thead><tr><th>#</th><th>Do this</th><th>Expected</th><th>What the dock said</th><th>Latch opened?</th><th>Pass?</th><th>Scale reading (g)</th></tr></thead><tbody>
 <tr><td>1</td><td>Load a cartridge whose passport is past its date</td><td>refuses: expiry</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>2</td><td>Load a cartridge over 280 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td>Load a cartridge over 315 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>3</td><td>Load a cartridge under 50 % charge</td><td>refuses: charge</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>4</td><td>Add 20 g to a good cartridge after its passport is written</td><td>refuses: weigh</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>5</td><td>Send an approval signed with another key</td><td>refuses: token_forged</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>6</td><td>Send an approval that was already used</td><td>refuses: token_replayed</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>7</td><td>Good cartridge, fresh approval</td><td>releases once</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>8</td><td>Load a cartridge whose passport is past its date</td><td>refuses: expiry</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>9</td><td>Load a cartridge over 280 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>9</td><td>Load a cartridge over 315 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>10</td><td>Load a cartridge under 50 % charge</td><td>refuses: charge</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>11</td><td>Add 20 g to a good cartridge after its passport is written</td><td>refuses: weigh</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>12</td><td>Send an approval signed with another key</td><td>refuses: token_forged</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>13</td><td>Send an approval that was already used</td><td>refuses: token_replayed</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>14</td><td>Good cartridge, fresh approval</td><td>releases once</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>15</td><td>Load a cartridge whose passport is past its date</td><td>refuses: expiry</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>16</td><td>Load a cartridge over 280 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>16</td><td>Load a cartridge over 315 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>17</td><td>Load a cartridge under 50 % charge</td><td>refuses: charge</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>18</td><td>Add 20 g to a good cartridge after its passport is written</td><td>refuses: weigh</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>19</td><td>Send an approval signed with another key</td><td>refuses: token_forged</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>20</td><td>Send an approval that was already used</td><td>refuses: token_replayed</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>21</td><td>Good cartridge, fresh approval</td><td>releases once</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>22</td><td>Load a cartridge whose passport is past its date</td><td>refuses: expiry</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>23</td><td>Load a cartridge over 280 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>23</td><td>Load a cartridge over 315 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>24</td><td>Load a cartridge under 50 % charge</td><td>refuses: charge</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>25</td><td>Add 20 g to a good cartridge after its passport is written</td><td>refuses: weigh</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>26</td><td>Send an approval signed with another key</td><td>refuses: token_forged</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>27</td><td>Send an approval that was already used</td><td>refuses: token_replayed</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>28</td><td>Good cartridge, fresh approval</td><td>releases once</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>29</td><td>Load a cartridge whose passport is past its date</td><td>refuses: expiry</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>30</td><td>Load a cartridge over 280 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>30</td><td>Load a cartridge over 315 g</td><td>refuses: mass</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>31</td><td>Load a cartridge under 50 % charge</td><td>refuses: charge</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>32</td><td>Add 20 g to a good cartridge after its passport is written</td><td>refuses: weigh</td><td></td><td></td><td></td><td></td></tr>
 <tr><td>33</td><td>Send an approval signed with another key</td><td>refuses: token_forged</td><td></td><td></td><td></td><td></td></tr>
