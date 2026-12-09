@@ -1,6 +1,6 @@
 # Site and CAD audit (Chat B, step 1)
 
-Written 2026-12-08 on branch `part-audit-holes-stl` at 21659d3. Nothing was changed to produce this; it only reads, runs the checks and lists what I found. **Bench design: nothing printed, nothing flown.**
+Written 2026-12-08 on branch `part-audit-holes-stl` at 674d64f (worktree branch chat-b-cad-site). Nothing was changed to produce this; it only reads, runs the checks and lists what I found. **Bench design: nothing printed, nothing flown.**
 
 ## What I ran
 
@@ -8,7 +8,7 @@ Written 2026-12-08 on branch `part-audit-holes-stl` at 21659d3. Nothing was chan
 |---|---|
 | `npm test` | 176 pass, 0 fail |
 | `npm run build` | Builds in 17 s. One warning: `real-*.js` is 809 kB (209 kB gzip) |
-| `npx playwright test --workers=2` | 54 pass, **1 fail**, 13.8 min. The failure is `e2e.spec.js:39` (cartridge: list, select, explode): the click on the "Labels" button timed out at 30 s. Button was found but never became clickable. Could be a real overlay bug or slowness (I also had a dev server open); needs a rerun on its own |
+| `npx playwright test --workers=2` | 54 pass, **1 fail**, 13.8 min. The failure is `e2e.spec.js:39` (cartridge: list, select, explode): the click on the "Labels" button timed out at 30 s. Button was found but never became clickable. Rerun alone in the worktree: passes (16.6 s). It was load from two workers plus a dev server, not a bug |
 | `npm run fit` (viewer boxes) | Lists 17 box overlaps (below). Needs triage, see C5 |
 | `docs/FIT-REPORT.md` (dated today) | 12 pass, 2 fail, 4 could not be checked |
 | `docs/SLICER-REPORT.md` (dated today) | 24 of 24 files slice cleanly in Anycubic Slicer Next 2.0.0.7 |
