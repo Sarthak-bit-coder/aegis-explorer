@@ -65,7 +65,10 @@ function ctxHtml(ctx, a) {
 /** The first n stay in view; the rest sit behind a line the officer can open. */
 const fold = (items, n) => items.slice(0, n).join('') + (items.length > n ? `<details><summary>${items.length - n} other option${items.length - n > 1 ? 's' : ''} checked</summary>${items.slice(n).join('')}</details>` : '');
 
-async function analyse() {
+/** A person can always choose the module, whether the AI spoke or not. */
+const chooser = (now) => `<div class="row" role="group" aria-label="Choose the module yourself"><span class="muted small">${now ? 'Not right? Choose yourself:' : 'Choose a module yourself:'}</span>${Object.entries(TYPES).filter(([t]) => t !== now).map(([t, n]) => `<button type="button" data-type="${esc(t)}">${esc(n)}</button>`).join('')}</div>`;
+
+async function analyse(picked) {
   const text = $('call-text').value, my = ++ver;
   S.mod = null; S.tagOk = false; S.a = null; enable(false); $('approve').disabled = true; $('reject').disabled = true;
   $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('reference').innerHTML = ''; $('second-out').innerHTML = ''; $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
@@ -78,21 +81,22 @@ async function analyse() {
     if (my !== ver) return; // a newer press took over while this one waited
   } else $('ctx').innerHTML = '<p class="muted">Live data is off, so weather is not checked. Check wind and rain by hand.</p>';
   const loc = { lat: parseFloat($('lat').value), lon: parseFloat($('lon').value) }, at = validLoc(loc) ? loc : null;
-  const a = S.a = assess({ text, ctx, ready: (type) => (S.pick = matchFleet({ type, at }, stock(), DRONES, loadPolicy(), today)).best && { id: S.pick.best.module } });
+  const a = S.a = assess({ text, ctx, chosen: picked, ready: (type) => (S.pick = matchFleet({ type, at }, stock(), DRONES, loadPolicy(), today)).best && { id: S.pick.best.module } });
   $('ctx').innerHTML = ctxHtml(ctx, a);
   for (const e of ctx?.errors ?? []) log(`Live data: ${esc(e)}`, 'bad');
   if (a.abstain) {
-    $('ai').innerHTML = `<p><b>No recommendation.</b> ${esc(a.reason)} The AI stays silent instead of guessing. The drone can still go with its camera only.</p>`;
+    $('ai').innerHTML = `<p><b>No recommendation.</b> ${esc(a.reason)} The AI stays silent instead of guessing. The drone can still go with its camera only.</p>${chooser()}`;
     return log(`AI abstained: ${esc(a.reason.toLowerCase())}`, 'bad');
   }
   let html = esc(text);
   for (const w of new Set(a.evidence)) html = html.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i'), (m) => `<mark>${m}</mark>`);
-  $('ai').innerHTML = `<p><b>${esc(a.name)}</b> ${pill(a.confidence !== 'low', `${a.confidence} confidence`)}</p><p class="small" style="margin:0">Call: ${html}</p>
-    <p class="small">Evidence: ${a.evidence.map((h) => `<mark>${esc(h)}</mark>`).join(', ')}. Runner-up: ${a.runnerUp ? TYPES[a.runnerUp] : 'none'}.</p>
+  $('ai').innerHTML = `<p><b>${esc(a.name)}</b> ${a.byPerson ? '<span class="pill ok">your choice</span>' : pill(a.confidence !== 'low', `${a.confidence} confidence`)}</p><p class="small" style="margin:0">Call: ${html}</p>
+    ${a.byPerson ? `<p class="small">You chose this. The AI ${a.suggested === a.type ? 'agrees' : a.suggested ? `suggested ${esc(TYPES[a.suggested])}` : 'had no suggestion'}.</p>`
+      : `<p class="small">Evidence: ${a.evidence.map((h) => `<mark>${esc(h)}</mark>`).join(', ')}. Runner-up: ${a.runnerUp ? esc(TYPES[a.runnerUp]) : 'none'}.</p>`}
     ${a.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
     <p class="small muted">Research: ${esc(a.research)}</p>
-    <button type="button" id="second">Ask for an AI second opinion</button>`;
-  log(`AI suggested ${a.name} (${a.evidence.length} details point to it, ${a.confidence} confidence).`);
+    <button type="button" id="second">Ask for an AI second opinion</button>${chooser(a.type)}`;
+  log(a.byPerson ? `A person chose ${esc(a.name)}. The AI ${a.suggested ? `suggested ${esc(TYPES[a.suggested])}` : 'had no suggestion'}.` : `AI suggested ${a.name} (${a.evidence.length} details point to it, ${a.confidence} confidence).`);
   if (web) fetchReference(REFERENCE[a.type]).then((ref) => {
     if (ref && my === ver) $('reference').innerHTML = `<p class="small muted">Reference (public Wikipedia text, not medical advice): ${esc(ref.text)} <a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.title)}</a></p>`;
   });
@@ -248,8 +252,8 @@ if (!globalThis.crypto?.subtle) {
 } else {
   $('samples').innerHTML = CALLS.map((c, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(c.id)} ${esc(c.title)}</button>`).join('');
   $('samples').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) pickCall(+b.dataset.i); });
-  $('analyse').addEventListener('click', analyse);
-  $('ai').addEventListener('click', (e) => { if (e.target.id === 'second') second(); });
+  $('analyse').addEventListener('click', () => analyse());
+  $('ai').addEventListener('click', (e) => { if (e.target.id === 'second') second(); else if (e.target.dataset.type) analyse(e.target.dataset.type); });
   $('add-module').addEventListener('click', addModule);
   $('shared').innerHTML = shared.map((d, i) => `<option value="${i}">${esc(d.name)} (${esc(d.type)})</option>`).join('');
   const show = () => { $('reg-json').value = JSON.stringify(shared[+$('shared').value], null, 2); };
