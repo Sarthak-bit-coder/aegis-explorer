@@ -11,7 +11,7 @@ async function openGroups(page, view) {
   if (!(await d.getAttribute('open') !== null)) await d.locator('summary').click();
 }
 
-const TABS = ['overview', 'dock', 'cartridge', 'swap', 'parts', 'print', 'wiring', 'practice', 'why'];
+const TABS = ['overview', 'dock', 'drone', 'cartridge', 'modules', 'swap', 'parts', 'print', 'wiring', 'engineering', 'app', 'practice', 'safety', 'why', 'prior', 'open', 'canvas'];
 
 for (const tab of TABS) {
   test(`${tab}: renders with no console errors`, async ({ page }) => {
@@ -28,7 +28,7 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$481');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$486');
   await page.getByLabel('Search parts').fill('servo');
   await expect(page.locator('#p-body tr')).toHaveCount(4);
   await page.getByLabel('Ordered: Micro servo MG90S').check();
@@ -80,8 +80,8 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 
 test('print: grams and bed flags', async ({ page }) => {
   await page.goto('./#print');
-  await expect(page.locator('#view-print .ledger')).toContainText('1,327 g');
-  await expect(page.locator('#view-print .ledger')).toContainText('2,083 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('1,300 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('2,040 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
 });
 test('print: page header like every page; PETG drawn in ink to match the legend, not the click colour', async ({ page }) => {
@@ -341,7 +341,7 @@ test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#drone');
   const view = page.locator('#view-drone');
-  await expect(view.locator('[data-weight]')).toContainText('max takeoff');
+  await expect(view.locator('[data-weight]')).toContainText('315 g');
   await page.waitForTimeout(1500);
   await view.locator('canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/drone.png' });
@@ -363,8 +363,8 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./#overview');
   const build = page.locator('[data-build]');
-  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$481');
-  await expect(build.getByRole('link', { name: /Print/ })).toContainText('2,001 g');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$486');
+  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,902 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
   await expect(page.locator('#view-parts')).toBeVisible();
@@ -505,4 +505,28 @@ test('sidebar: phones keep the tab row and no collapse button', async ({ browser
   await expect(page.locator('.nav-open')).toBeHidden();
   await expect(page.locator('#tabs a').first()).toBeVisible();
   await ctx.close();
+});
+
+test('print: blank bracket and insert templates download as STL', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('./#print');
+  for (const kind of ['bracket', 'insert']) {
+    const form = page.locator(`[data-tpl="${kind}"]`);
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), form.getByRole('button').click()]);
+    expect(dl.suggestedFilename()).toMatch(/^aegis_template_.*\.stl$/);
+    await expect(form.locator('[role=status]')).toContainText('about');
+  }
+});
+test('modules: the 4TD refuses bleed control and takes light overdose; no missing pictures', async ({ page }) => {
+  await page.goto('./#modules');
+  const view = page.locator('#view-modules');
+  await expect(view).toContainText('Cannot take this call');
+  await view.getByRole('button', { name: 'Overdose response' }).click();
+  await expect(view).not.toContainText('Cannot take this call');
+  for (const t of ['modules', 'overview', 'engineering', 'app']) {
+    await page.goto(`./#${t}`);
+    const imgs = page.locator(`#view-${t} img`);
+    await expect(imgs.first()).toBeAttached();
+    for (const im of await imgs.all()) { await im.scrollIntoViewIfNeeded(); await expect.poll(() => im.evaluate((e) => e.naturalWidth)).toBeGreaterThan(0); }
+  }
 });

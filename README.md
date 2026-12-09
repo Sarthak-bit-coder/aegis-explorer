@@ -50,5 +50,5 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 - `tests/sim.test.js` runs the bench checks on the parts list: cartridge weight, 5 V and 12 V power budget, lift and arm torque, and filament. Its spec numbers and sources are in `src/data/specs.js` (checked 2026-11-30).
 - Must-have parts come to $486 with the computed hardware lines (estimated pack prices), over the team's $400 cap; the old M3 kit lines were $24, so check whether a mixed kit covers several sizes. The dock runs on an ESP32 DevKitC; the team laptop runs the dispatcher app.
 
-- Print grams are slicer weights, copied into `src/data/prints.json` by `node scripts/sync-grams.mjs` after `node scripts/slicer-test.mjs`. The Print tab adds a team waste estimate from `src/params.js`, which is not measured. One PETG spool covers the PETG parts.
+- Print grams are slicer weights, copied into `src/data/prints.json` by `node scripts/sync-grams.mjs` after `node scripts/slicer-test.mjs`. The Print tab adds a team waste estimate from `src/params.js`, which is not measured. One PETG spool covers the dock and cartridges with waste (965 g); printing both drone brackets takes it to 1,072 g, which needs a second spool.
 - Vite is pinned to version 6, because Vite 8's native binary was blocked by Windows Application Control on the team laptop.
