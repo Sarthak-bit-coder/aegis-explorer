@@ -10,10 +10,12 @@ Target: everything done by **Dec 20**, submit by **Jan 7 2027**.
 
 ## Highest impact: proof (do these first)
 - [ ] Police station visit plus two interviews (a drone pilot and a dispatcher). Ask how they pick payloads, whether expired or missing kit has caused a problem, and whether they want a warning or a hard block on expiry. Get one quotable line
-- [ ] Confirm at the visit which drones the department flies (plan: X10 + ANAFI USA)
+- [ ] Confirm at the visit which drones the department flies (plan: X10 + DJI Matrice 4TD; cartridge near 200 g)
 - [ ] Bench rig refusal log: 30+ cycles blocking expired, overweight, low-charge, forged-token and replayed-token modules
 - [ ] Time a hand swap with a paper passport check against the Aegis flow (Key Metrics)
-- [ ] Use real parts costs plus a price per agency backed by the interviews (Finances, 10%)
+- [ ] Order an NTAG 424 DNA tag (signed passport) to replace the NTAG215
+- [ ] Pitch the cartridge battery as self-enforcement of the rules on any drone
+- [ ] Use real parts costs ($393 must-have total) plus a price per agency backed by the interviews (Finances, 10%)
 - [ ] Rotate the four weekly jobs (build/test, software/AI, research/interviews, story/Brief) and keep one shared log per job
 
 ## Open source = more points
