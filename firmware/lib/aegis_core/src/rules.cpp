@@ -39,11 +39,6 @@ void NonceStore::add(const char* nonce, int64_t now) {
   strncpy(n_[next_], nonce, 16); n_[next_][16] = 0; t_[next_] = now;
   next_ = (next_ + 1) % kNonceSlots;
 }
-int NonceStore::size(int64_t now) const {
-  int k = 0;
-  for (int i = 0; i < kNonceSlots; i++) if (n_[i][0] && now - t_[i] <= kMaxValiditySec + kSkewSec) k++;
-  return k;
-}
 
 // Finds "key": in a flat object and returns a pointer just past the colon and spaces.
 static const char* findValue(const char* json, const char* key) {
@@ -83,32 +78,43 @@ bool jsonInt(const char* json, const char* key, int64_t* out) {
   return true;
 }
 
+static bool isHex16(const char* s) {
+  if (strlen(s) != 16) return false;
+  for (; *s; s++) if (!((*s >= '0' && *s <= '9') || (*s >= 'a' && *s <= 'f'))) return false;
+  return true;
+}
+
+Code openApproval(const char* msg, const char* sigHex, const uint8_t* key, size_t keyLen, Approval* a) {
+  if (!msg || !sigHex || !key || keyLen < 16 || strlen(sigHex) != 64) return Code::token_forged;  // no usable key: accept nothing
+  uint8_t mac[32]; char hex[65];
+  hmacSha256(key, keyLen, (const uint8_t*)msg, strlen(msg), mac);
+  toHex(mac, hex);
+  if (!equalConstTime(hex, sigHex, 64)) return Code::token_forged;
+  int64_t v = 0;
+  if (!jsonInt(msg, "v", &v) || v != 1 || !jsonStr(msg, "sub", a->sub, sizeof a->sub) ||
+      !jsonStr(msg, "module", a->module, sizeof a->module) || !jsonStr(msg, "drone", a->drone, sizeof a->drone) ||
+      !jsonStr(msg, "incident", a->incident, sizeof a->incident) || !jsonStr(msg, "nonce", a->nonce, sizeof a->nonce) ||
+      !jsonInt(msg, "iat", &a->iat) || !jsonInt(msg, "exp", &a->exp) || !jsonInt(msg, "win", &a->win)) return Code::token_wrong;
+  if (!isHex16(a->nonce) || a->win < 1 || a->win > kMaxWindowSec) return Code::token_wrong;
+  if (a->exp <= a->iat || a->exp - a->iat > kMaxValiditySec) return Code::token_wrong;
+  return Code::none;
+}
+
 ApprovalResult verifyApproval(const char* msg, const char* sigHex, const uint8_t* key, size_t keyLen,
                               const Expect& e, const Clock& clk, NonceStore& used) {
   ApprovalResult r;
   if (!clk.synced) { r.code = Code::clock_unknown; return r; }
-
-  uint8_t mac[32]; char hex[65];
-  hmacSha256(key, keyLen, (const uint8_t*)msg, strlen(msg), mac);
-  toHex(mac, hex);
-  if (!sigHex || strlen(sigHex) != 64 || !equalConstTime(hex, sigHex, 64)) { r.code = Code::token_forged; return r; }
-
-  char module[24], drone[24], incident[24], nonce[24];
-  int64_t v = 0, iat = 0, exp = 0;
-  if (!jsonInt(msg, "v", &v) || v != 1 || !jsonStr(msg, "module", module, sizeof module) ||
-      !jsonStr(msg, "drone", drone, sizeof drone) || !jsonStr(msg, "incident", incident, sizeof incident) ||
-      !jsonStr(msg, "nonce", nonce, sizeof nonce) || !jsonInt(msg, "iat", &iat) || !jsonInt(msg, "exp", &exp) ||
-      strlen(nonce) != 16) { r.code = Code::token_wrong; return r; }
-  jsonStr(msg, "sub", r.sub, sizeof r.sub);
-
-  if (strcmp(module, e.module) || strcmp(drone, e.drone) || strcmp(incident, e.incident)) { r.code = Code::token_wrong; return r; }
-  if (exp - iat > kMaxValiditySec || exp < iat) { r.code = Code::token_wrong; return r; }
-  if (clk.now > exp + kSkewSec) { r.code = Code::token_expired; return r; }
-  if (iat + kSkewSec < clk.bootEpoch) { r.code = Code::token_replayed; return r; }  // issued before boot: nonce list may be lost
-  if (used.seen(nonce, clk.now)) { r.code = Code::token_replayed; return r; }
-
-  used.add(nonce, clk.now);
-  r.exp = exp;
+  Approval a = {};
+  r.code = openApproval(msg, sigHex, key, keyLen, &a);
+  if (!r.ok()) return r;
+  memcpy(r.sub, a.sub, sizeof r.sub);
+  if (strcmp(a.module, e.module) || strcmp(a.drone, e.drone) || strcmp(a.incident, e.incident) ||
+      a.iat > clk.now + kSkewSec) r.code = Code::token_wrong;             // dated in the future counts as wrong
+  else if (clk.now > a.exp + kSkewSec) r.code = Code::token_expired;
+  else if (a.iat < clk.bootEpoch || used.seen(a.nonce, clk.now)) r.code = Code::token_replayed;  // before boot: the used list is gone
+  if (!r.ok()) return r;
+  used.add(a.nonce, clk.now);
+  r.win = (int)a.win;
   return r;
 }
 

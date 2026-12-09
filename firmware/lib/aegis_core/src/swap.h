@@ -25,7 +25,8 @@ class Hw {
   virtual bool carouselTo(int deg) = 0;
   virtual bool liftUp() = 0;
   virtual bool topStop() = 0;
-  virtual bool readTag(char* out, int len) = 0;  // NTAG 424 DNA module id after SUN/CMAC check; false if none or bad
+  virtual int elapsedS() { return 0; }           // seconds since run() began, so expiry is judged at the token step, not at the start
+  virtual bool readTag(char* out, int len) = 0;  // module id of the tag, only after its SUN check passed; false if none or bad
   virtual int weighG() = 0;
   virtual bool sendApproval(const char* msg, const char* sig) = 0;  // to the cartridge over BLE; true when it armed
   virtual bool armsCentre() = 0;
@@ -58,7 +59,7 @@ struct SwapResult {
   GateResult gate;
 };
 
-constexpr int kWeighTolG = 5;  // load cell tolerance, specs.js loadCell.tolG
+constexpr int kWeighTolG = 15;  // load cell tolerance, specs.js loadCell.tolG
 
 class Dock {
  public:
@@ -73,21 +74,29 @@ class Dock {
   size_t keyLen_;
 };
 
-// The cartridge's own guard. It checks the same approval with its own copy of the key and then stays armed
-// only until exp. If the dock or the link dies after arming, the cartridge still closes the window itself.
+// The cartridge's own guard (PROTOCOL.md `win`). It checks the same signed message with its own copy of the key and times the
+// window from its own uptime, because it has no clock. Nothing the dock or the link does afterwards can extend the window.
+// Safe defaults: closed at power-up, closed when the window ends, closed on low battery, one release per approval.
+constexpr int kLowBattMv = 3500;
+constexpr int kCartNonces = 32;
+
 class Cartridge {
  public:
   Cartridge(const char* module, const uint8_t* key, size_t keyLen) : module_(module), key_(key), keyLen_(keyLen) {}
-  Code arm(const char* msg, const char* sig, const char* drone, const char* incident, const Clock& clk);
-  bool mayRelease(int64_t now);  // also disarms once the window has passed
+  Code arm(const char* msg, const char* sig, uint32_t uptimeMs, int battMv);
+  bool mayRelease(uint32_t uptimeMs, int battMv);  // also disarms when the window has passed or the battery is low
+  void released() { armed_ = false; }              // one approval, one release
   bool armed() const { return armed_; }
  private:
   const char* module_;
   const uint8_t* key_;
   size_t keyLen_;
-  NonceStore used_;
+  // With no clock the cartridge cannot see that an old approval has expired, so it never forgets a one-time number on a timer.
+  // Once full it refuses to arm until it is serviced, instead of forgetting the oldest. Cleared by power loss: see REQUIREMENTS-APP.md.
+  char used_[kCartNonces][17] = {};
+  int nUsed_ = 0;
   bool armed_ = false;
-  int64_t until_ = 0;
+  uint32_t t0_ = 0, winMs_ = 0;
 };
 
 }  // namespace aegis

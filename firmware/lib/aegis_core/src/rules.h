@@ -49,15 +49,15 @@ GateResult checkPassport(const Passport& p, const Drone& d, const char* today, c
 // ---- Signed one-time approvals ----
 constexpr int kMaxValiditySec = 600;
 constexpr int kSkewSec = 30;
+constexpr int kMaxWindowSec = 300;
 constexpr int kNonceSlots = 64;
 
-// Remembers used nonces for kMaxValiditySec. On the ESP32 the dock mirrors this to NVS (Preferences)
-// so it survives a reboot; approvals issued before boot are refused anyway (see verifyApproval).
+// Remembers used one-time numbers for kMaxValiditySec. Lives in RAM: after a reboot the list is empty, which is safe because
+// verifyApproval refuses every approval issued before the dock booted.
 class NonceStore {
  public:
   bool seen(const char* nonce, int64_t now) const;
   void add(const char* nonce, int64_t now);
-  int size(int64_t now) const;
  private:
   char n_[kNonceSlots][17] = {};
   int64_t t_[kNonceSlots] = {};
@@ -69,7 +69,7 @@ struct Clock { bool synced; int64_t now; int64_t bootEpoch; };
 
 struct ApprovalResult {
   Code code = Code::none;   // none means accepted
-  int64_t exp = 0;          // the release window ends here
+  int win = 0;              // release window in seconds, enforced by the cartridge
   char sub[32] = {};        // officer identity, for the log
   bool ok() const { return code == Code::none; }
 };
@@ -78,6 +78,10 @@ struct ApprovalResult {
 // time and the one-time number. On success the nonce is recorded.
 ApprovalResult verifyApproval(const char* msg, const char* sigHex, const uint8_t* key, size_t keyLen,
                               const Expect& e, const Clock& clk, NonceStore& used);
+
+// The signature check and field parsing shared by the dock and the cartridge. Nothing is read before the signature passes.
+struct Approval { char sub[32], module[24], drone[24], incident[24], nonce[24]; int64_t iat, exp, win; };
+Code openApproval(const char* msg, const char* sigHex, const uint8_t* key, size_t keyLen, Approval* out);
 
 // Reads a string or integer field from a flat JSON object (the approval msg). Returns false if absent.
 bool jsonStr(const char* json, const char* key, char* out, size_t outLen);

@@ -1,10 +1,12 @@
 // Native tests for the dock rules: pio test -e native
 #include <unity.h>
+#include <initializer_list>
 #include <stdio.h>
 #include <string.h>
 #include "sha256.h"
 #include "rules.h"
 #include "swap.h"
+#include "ntag424.h"
 
 using namespace aegis;
 
@@ -19,9 +21,9 @@ static void sign(const char* msg, char sig[65], const uint8_t* key = KEY, size_t
   uint8_t mac[32]; hmacSha256(key, keyLen, (const uint8_t*)msg, strlen(msg), mac); toHex(mac, sig);
 }
 static void approval(char* buf, size_t n, const char* nonce, int64_t iat, int64_t exp,
-                     const char* module = "NAL-01", const char* drone = "X10-1", const char* inc = "INC-4100") {
-  snprintf(buf, n, "{\"v\":1,\"sub\":\"badge-4471\",\"iat\":%lld,\"exp\":%lld,\"nonce\":\"%s\",\"incident\":\"%s\",\"module\":\"%s\",\"drone\":\"%s\"}",
-           (long long)iat, (long long)exp, nonce, inc, module, drone);
+                     const char* module = "NAL-01", const char* drone = "X10-1", const char* inc = "INC-4100", int win = 120) {
+  snprintf(buf, n, "{\"v\":1,\"sub\":\"badge-4471\",\"iat\":%lld,\"exp\":%lld,\"win\":%d,\"nonce\":\"%s\",\"incident\":\"%s\",\"module\":\"%s\",\"drone\":\"%s\"}",
+           (long long)iat, (long long)exp, win, nonce, inc, module, drone);
 }
 
 // ---- crypto ----
@@ -85,7 +87,7 @@ void test_token_good_then_replayed() {
   char m[256], s[65]; approval(m, sizeof m, "0123456789abcdef", T0, T0 + 600); sign(m, s);
   NonceStore used;
   ApprovalResult a = verifyApproval(m, s, KEY, KEYLEN, E, clk(T0 + 5), used);
-  TEST_ASSERT_TRUE(a.ok()); TEST_ASSERT_EQUAL_STRING("badge-4471", a.sub); TEST_ASSERT_TRUE(a.exp == T0 + 600);
+  TEST_ASSERT_TRUE(a.ok()); TEST_ASSERT_EQUAL_STRING("badge-4471", a.sub); TEST_ASSERT_EQUAL(120, a.win);
   CODE_EQ(Code::token_replayed, verifyApproval(m, s, KEY, KEYLEN, E, clk(T0 + 6), used).code);
 }
 void test_token_forged() {
@@ -111,8 +113,14 @@ void test_token_wrong_module_drone_incident_or_window() {
   CODE_EQ(Code::token_wrong, verifyApproval(m, s, KEY, KEYLEN, E, clk(T0), used).code);
   approval(m, sizeof m, "2222222222222222", T0, T0 + 600, "NAL-01", "X10-1", "INC-9999"); sign(m, s);
   CODE_EQ(Code::token_wrong, verifyApproval(m, s, KEY, KEYLEN, E, clk(T0), used).code);
-  approval(m, sizeof m, "2222222222222222", T0, T0 + 601); sign(m, s);  // window longer than 600 s
+  approval(m, sizeof m, "2222222222222222", T0, T0 + 601); sign(m, s);  // valid for longer than 600 s
   CODE_EQ(Code::token_wrong, verifyApproval(m, s, KEY, KEYLEN, E, clk(T0), used).code);
+  approval(m, sizeof m, "2222222222222222", T0 + 90, T0 + 600); sign(m, s);  // dated in the future
+  CODE_EQ(Code::token_wrong, verifyApproval(m, s, KEY, KEYLEN, E, clk(T0), used).code);
+  for (int w : {0, -5, 301}) {
+    approval(m, sizeof m, "2222222222222222", T0, T0 + 600, "NAL-01", "X10-1", "INC-4100", w); sign(m, s);
+    CODE_EQ(Code::token_wrong, verifyApproval(m, s, KEY, KEYLEN, E, clk(T0), used).code);
+  }
 }
 void test_token_refused_without_clock_or_from_before_boot() {
   char m[256], s[65]; approval(m, sizeof m, "3333333333333333", T0, T0 + 600); sign(m, s);
@@ -125,7 +133,8 @@ void test_token_refused_without_clock_or_from_before_boot() {
 struct FakeHw : Hw {
   bool jamLift = false, tagOk = true, link = true, cartAccepts = true, moving = false;
   int extraG = 0; float v5 = 5.0f; int latchOpens = 0; const char* tagId = nullptr;
-  int passportG = 140;
+  int passportG = 140, took = 0;
+  int elapsedS() override { return took; }
   bool carouselTo(int) override { return true; }
   bool liftUp() override { return !jamLift; }
   bool topStop() override { return !jamLift; }
@@ -187,32 +196,118 @@ void test_swap_replay_across_two_swaps() {
   CODE_EQ(Code::token_replayed, r.reason); TEST_ASSERT_EQUAL(1, hw.latchOpens);
 }
 
-// ---- cartridge window ----
-void test_cartridge_enforces_window_without_dock() {
-  char m[256], s[65]; approval(m, sizeof m, "cdcdcdcdcdcdcdcd", T0, T0 + 120); sign(m, s);
-  Cartridge c("NAL-01", KEY, KEYLEN);
-  CODE_EQ(Code::none, c.arm(m, s, "X10-1", "INC-4100", clk(T0 + 1)));
-  TEST_ASSERT_TRUE(c.mayRelease(T0 + 100));
-  TEST_ASSERT_FALSE(c.mayRelease(T0 + 121));  // dock gone, link gone: the cartridge still closes
-  TEST_ASSERT_FALSE(c.armed());
-  CODE_EQ(Code::token_replayed, c.arm(m, s, "X10-1", "INC-4100", clk(T0 + 2)));
+void test_swap_expiry_is_judged_at_the_token_step() {
+  FakeHw hw; hw.tagId = "NAL-02"; hw.took = 700;  // a swap that stalled until the approval ran out
+  CODE_EQ(Code::token_expired, swap(hw, "abcdabcdabcdabcd").reason); TEST_ASSERT_EQUAL(0, hw.latchOpens);
 }
-void test_cartridge_refuses_token_for_other_module() {
-  char m[256], s[65]; approval(m, sizeof m, "edededededededed", T0, T0 + 120); sign(m, s);
-  Cartridge c("BLD-01", KEY, KEYLEN);
-  CODE_EQ(Code::token_wrong, c.arm(m, s, "X10-1", "INC-4100", clk(T0)));
-  TEST_ASSERT_FALSE(c.mayRelease(T0 + 1));
+void test_swap_cartridge_that_does_not_arm_stops_the_release() {
+  FakeHw hw; hw.tagId = "NAL-02"; hw.cartAccepts = false;
+  CODE_EQ(Code::link_lost, swap(hw, "abcdabcdabcdabce").reason); TEST_ASSERT_EQUAL(0, hw.latchOpens);
+}
+void test_swap_weigh_tolerance_matches_specs() {
+  FakeHw a; a.tagId = "NAL-02"; a.extraG = 15; TEST_ASSERT_TRUE(swap(a, "abcdabcdabcdabcf").ok);
+  FakeHw b; b.tagId = "NAL-02"; b.extraG = 16; CODE_EQ(Code::weigh, swap(b, "abcdabcdabcdabc0").reason);
+}
+
+// ---- cartridge window ----
+static void cartMsg(char* m, char* s, const char* nonce, int win, const char* module = "NAL-01") {
+  approval(m, 256, nonce, T0, T0 + 600, module, "X10-1", "INC-4100", win); sign(m, s);
+}
+void test_cartridge_enforces_window_without_dock_or_clock() {
+  char m[256], s[65]; cartMsg(m, s, "cdcdcdcdcdcdcdcd", 120);
+  Cartridge c("NAL-01", KEY, KEYLEN);
+  TEST_ASSERT_FALSE(c.mayRelease(0, 4000));  // closed at power-up
+  CODE_EQ(Code::none, c.arm(m, s, 5000, 4000));
+  TEST_ASSERT_TRUE(c.mayRelease(5000 + 119999, 4000));
+  TEST_ASSERT_FALSE(c.mayRelease(5000 + 120000, 4000));  // dock gone, link gone: the cartridge still closes
+  TEST_ASSERT_FALSE(c.mayRelease(6000, 4000));           // and stays closed
+  CODE_EQ(Code::token_replayed, c.arm(m, s, 6000, 4000));
+}
+void test_cartridge_window_survives_uptime_rollover() {
+  char m[256], s[65]; cartMsg(m, s, "cdcdcdcdcdcdcdce", 10);
+  Cartridge c("NAL-01", KEY, KEYLEN); uint32_t t = 0xFFFFFFFFu - 2000;
+  CODE_EQ(Code::none, c.arm(m, s, t, 4000));
+  TEST_ASSERT_TRUE(c.mayRelease(t + 9000, 4000)); TEST_ASSERT_FALSE(c.mayRelease(t + 10000, 4000));
+}
+void test_cartridge_low_battery_and_single_use_fail_closed() {
+  char m[256], s[65]; cartMsg(m, s, "cdcdcdcdcdcdcdcf", 60);
+  Cartridge c("NAL-01", KEY, KEYLEN);
+  CODE_EQ(Code::charge, c.arm(m, s, 0, 3400));
+  CODE_EQ(Code::none, c.arm(m, s, 0, 3900));  // a refusal for low battery does not burn the approval
+  TEST_ASSERT_FALSE(c.mayRelease(1000, 3400)); TEST_ASSERT_FALSE(c.mayRelease(1001, 3900));
+  cartMsg(m, s, "cdcdcdcdcdcdcdd0", 60);
+  CODE_EQ(Code::none, c.arm(m, s, 2000, 3900)); TEST_ASSERT_TRUE(c.mayRelease(2001, 3900));
+  c.released(); TEST_ASSERT_FALSE(c.mayRelease(2002, 3900));
+}
+void test_cartridge_refuses_bad_window_forgery_and_other_module() {
+  char m[256], s[65]; Cartridge c("NAL-01", KEY, KEYLEN);
+  for (int w : {0, 301}) { cartMsg(m, s, "cdcdcdcdcdcdcdd1", w); CODE_EQ(Code::token_wrong, c.arm(m, s, 0, 4000)); }
+  cartMsg(m, s, "cdcdcdcdcdcdcdd1", 60, "BLD-01"); CODE_EQ(Code::token_wrong, c.arm(m, s, 0, 4000));
+  cartMsg(m, s, "cdcdcdcdcdcdcdd1", 60); s[0] = s[0] == 'a' ? 'b' : 'a'; CODE_EQ(Code::token_forged, c.arm(m, s, 0, 4000));
+  TEST_ASSERT_FALSE(c.mayRelease(1, 4000));
+}
+void test_cartridge_never_forgets_a_used_number() {
+  char m[256], s[65], first[256], fs[65], n[17]; Cartridge c("NAL-01", KEY, KEYLEN);
+  for (int i = 0; i < kCartNonces; i++) {
+    snprintf(n, sizeof n, "%016x", i + 1); cartMsg(m, s, n, 5);
+    if (!i) { strcpy(first, m); strcpy(fs, s); }
+    CODE_EQ(Code::none, c.arm(m, s, i, 4000));
+  }
+  CODE_EQ(Code::token_replayed, c.arm(first, fs, 99, 4000));
+  cartMsg(m, s, "ffffffffffffffff", 5); CODE_EQ(Code::token_replayed, c.arm(m, s, 100, 4000));  // full: refuses until serviced
+}
+
+// ---- signed tag (NTAG 424 DNA) ----
+void test_aes_fips197_and_cmac_rfc4493() {
+  uint8_t k[16], p[16], o[16]; for (int i = 0; i < 16; i++) { k[i] = i; p[i] = i * 0x11; }
+  aes128(k, p, o);
+  const uint8_t want[16] = {0x69,0xc4,0xe0,0xd8,0x6a,0x7b,0x04,0x30,0xd8,0xcd,0xb7,0x80,0x70,0xb4,0xc5,0x5a};
+  TEST_ASSERT_EQUAL_HEX8_ARRAY(want, o, 16);
+  const uint8_t rk[16] = {0x2b,0x7e,0x15,0x16,0x28,0xae,0xd2,0xa6,0xab,0xf7,0x15,0x88,0x09,0xcf,0x4f,0x3c};
+  const uint8_t empty[16] = {0xbb,0x1d,0x69,0x29,0xe9,0x59,0x37,0x28,0x7f,0xa3,0x7d,0x12,0x9b,0x75,0x67,0x46};
+  aesCmac(rk, nullptr, 0, o); TEST_ASSERT_EQUAL_HEX8_ARRAY(empty, o, 16);
+}
+void test_sun_accepts_a_real_tap_and_refuses_clones() {
+  const uint8_t key[16] = {0}; SunTag t;  // the worked example in NXP AN12196
+  TEST_ASSERT_TRUE(parseSun("https://x/?u=04DE5F1EACC040&c=00003D&s=94EED9EE65337086", &t));
+  TEST_ASSERT_EQUAL(61, t.counter);
+  TEST_ASSERT_TRUE(verifySun(t, key, 60));
+  TEST_ASSERT_FALSE(verifySun(t, key, 61));  // the same tap again: a copied tag
+  SunTag bad = t; bad.counter = 62; TEST_ASSERT_FALSE(verifySun(bad, key, 60));
+  bad = t; bad.uid[6] ^= 1; TEST_ASSERT_FALSE(verifySun(bad, key, 60));
+  TEST_ASSERT_FALSE(parseSun("aegis:NAL-02", &t));
+  TEST_ASSERT_FALSE(parseSun("u=04DE5F1EACC040&c=00003D&s=94EED9EE6533708", &t));
 }
 
 int main() {
   UNITY_BEGIN();
-  RUN_TEST(test_sha256_abc); RUN_TEST(test_hmac_rfc4231_case2); RUN_TEST(test_hmac_matches_node_signer);
-  RUN_TEST(test_gate_go); RUN_TEST(test_gate_mass_always_blocks); RUN_TEST(test_gate_expiry_valid_through_month_end);
-  RUN_TEST(test_gate_expiry_agency_warn); RUN_TEST(test_gate_charge_floor_ignores_agency); RUN_TEST(test_gate_seat_blocks);
-  RUN_TEST(test_token_good_then_replayed); RUN_TEST(test_token_forged); RUN_TEST(test_token_expired_with_skew);
-  RUN_TEST(test_token_wrong_module_drone_incident_or_window); RUN_TEST(test_token_refused_without_clock_or_from_before_boot);
-  RUN_TEST(test_swap_happy_path_skips_expired); RUN_TEST(test_swap_refusals_never_open_latch);
-  RUN_TEST(test_swap_missing_and_overweight); RUN_TEST(test_swap_replay_across_two_swaps);
-  RUN_TEST(test_cartridge_enforces_window_without_dock); RUN_TEST(test_cartridge_refuses_token_for_other_module);
+  RUN_TEST(test_sha256_abc);
+  RUN_TEST(test_hmac_rfc4231_case2);
+  RUN_TEST(test_hmac_matches_node_signer);
+  RUN_TEST(test_gate_go);
+  RUN_TEST(test_gate_mass_always_blocks);
+  RUN_TEST(test_gate_expiry_valid_through_month_end);
+  RUN_TEST(test_gate_expiry_agency_warn);
+  RUN_TEST(test_gate_charge_floor_ignores_agency);
+  RUN_TEST(test_gate_seat_blocks);
+  RUN_TEST(test_token_good_then_replayed);
+  RUN_TEST(test_token_forged);
+  RUN_TEST(test_token_expired_with_skew);
+  RUN_TEST(test_token_wrong_module_drone_incident_or_window);
+  RUN_TEST(test_token_refused_without_clock_or_from_before_boot);
+  RUN_TEST(test_swap_happy_path_skips_expired);
+  RUN_TEST(test_swap_refusals_never_open_latch);
+  RUN_TEST(test_swap_missing_and_overweight);
+  RUN_TEST(test_swap_replay_across_two_swaps);
+  RUN_TEST(test_swap_expiry_is_judged_at_the_token_step);
+  RUN_TEST(test_swap_cartridge_that_does_not_arm_stops_the_release);
+  RUN_TEST(test_swap_weigh_tolerance_matches_specs);
+  RUN_TEST(test_cartridge_enforces_window_without_dock_or_clock);
+  RUN_TEST(test_cartridge_window_survives_uptime_rollover);
+  RUN_TEST(test_cartridge_low_battery_and_single_use_fail_closed);
+  RUN_TEST(test_cartridge_refuses_bad_window_forgery_and_other_module);
+  RUN_TEST(test_cartridge_never_forgets_a_used_number);
+  RUN_TEST(test_aes_fips197_and_cmac_rfc4493);
+  RUN_TEST(test_sun_accepts_a_real_tap_and_refuses_clones);
   return UNITY_END();
 }
