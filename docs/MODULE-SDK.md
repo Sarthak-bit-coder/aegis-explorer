@@ -27,3 +27,6 @@ Print the cartridge shell from the Print tab (Wave 0 calibration first). The pas
 
 ## What the dock will refuse
 Over-mass, expired, low-charge or unseated cartridges, and any release without a fresh signed approval.
+
+## Talking to the dock
+Messages between the officer app, the relay and the dock are in [firmware/PROTOCOL.md](../firmware/PROTOCOL.md). Refusal codes are in `firmware/reason-codes.json`.

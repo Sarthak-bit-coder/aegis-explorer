@@ -1,0 +1,179 @@
+# Aegis dock protocol, version 1
+
+How the officer app, the relay and the dock talk. Written so an outside module maker can build against it. Nothing here has run on hardware yet.
+
+## Who talks to whom
+```
+officer page (browser)  <--HTTPS-->  relay (server function)  <--WebSocket, dock dials out-->  dock (ESP32)
+```
+- The dock opens an outbound secure WebSocket to the relay, so the browser never calls the dock directly (an HTTPS page cannot call a local address) and no inbound port is opened.
+- The officer signs in to the agency's sign-in (OpenID Connect). The relay checks the sign-in, then signs the approval. **The page never holds the signing key.** The dock holds the same key in its own config, never in git.
+- The wire format is one JSON object per message. Transport can change later (Wi-Fi first, Bluetooth LE after) without changing the messages.
+
+## Envelope
+Every message has:
+
+| Field | Meaning |
+|---|---|
+| `v` | Protocol version, an integer. This document is `1`. A dock refuses a message with a `v` it does not know and answers with a `fault` of the same version it speaks. |
+| `type` | `status`, `policy`, `passport`, `approval`, `release_result` or `fault` |
+| `dock` | Dock id, such as `dock-01` |
+| `seq` | Message counter from the sender, so gaps show up in the log |
+
+Unknown extra fields are ignored. Unknown `type` values are answered with a `fault`.
+
+## Reason codes
+Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, the relay and the firmware all read that one file, so the lists cannot drift. A code is either always a block, or `agency`, meaning the agency may set it to `warn` or `block`.
+
+## Drone limits (data, not code)
+| Drone | Cartridge limit | Source |
+|---|---|---|
+| `X10-1` Skydio X10 | 385 g | Skydio figure, unverified |
+| `ANAFI-1` Parrot ANAFI USA | 144 g | Our estimate, unverified; the drone has no payload port |
+| `M4T-1` Matrice 4T | 200 g | CAD only |
+
+The shell (93 g) and electronics (41.4 g) already weigh about 134 g, so on the ANAFI the gate refuses every cartridge with more than about 10 g of payload. That is the gate working as designed.
+
+## Messages
+
+### `status` (dock to relay, every 5 s and on any change)
+```json
+{
+  "v": 1, "type": "status", "dock": "dock-01", "seq": 118,
+  "state": "idle",
+  "clock": { "synced": true, "epoch": 1796000000 },
+  "drone": "X10-1",
+  "slots": [
+    { "slot": 0, "module": "NAL-01", "present": true },
+    { "slot": 1, "module": "FLT-01", "present": true },
+    { "slot": 2, "module": null, "present": false }
+  ],
+  "rails": { "v5": 5.02, "v12": 12.1 },
+  "fw": "0.1.0"
+}
+```
+`state` is one of `idle`, `checking`, `armed`, `swapping`, `releasing`, `fault`.
+
+### `policy` (relay to dock, on connect and on change)
+Which agency rule applies to each `agency` code. Codes not listed here always block.
+```json
+{
+  "v": 1, "type": "policy", "dock": "dock-01", "seq": 2,
+  "agency": "example-pd",
+  "rules": { "expiry": "warn", "charge": "block" },
+  "minCharge": 50,
+  "warnCharge": 20
+}
+```
+`warn` lets the check pass but is recorded and shown to the officer. `warnCharge` is the lowest charge that may be set to warn instead of block.
+
+### `passport` (dock to relay, one per cartridge, after every check)
+```json
+{
+  "v": 1, "type": "passport", "dock": "dock-01", "seq": 119,
+  "slot": 0, "module": "NAL-01", "moduleType": "NAL",
+  "drone": "X10-1",
+  "grams": 140, "expires": "2027-08", "charge": 88, "seated": true,
+  "checks": [
+    { "code": "mass", "ok": true, "detail": "140 g under 385 g" },
+    { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
+    { "code": "charge", "ok": true, "detail": "88 %, minimum 50 %" },
+    { "code": "seat", "ok": true, "detail": "seat switch closed" }
+  ],
+  "verdict": "go",
+  "reasons": []
+}
+```
+`verdict` is `go`, `warn` or `blocked`. `reasons` lists the codes behind a `warn` or `blocked`.
+
+A refusal on mass for the ANAFI:
+```json
+{
+  "v": 1, "type": "passport", "dock": "dock-01", "seq": 131,
+  "slot": 1, "module": "BLD-01", "moduleType": "BLD",
+  "drone": "ANAFI-1",
+  "grams": 211, "expires": "2027-02", "charge": 91, "seated": true,
+  "checks": [
+    { "code": "mass", "ok": false, "detail": "211 g over 144 g (ANAFI estimate, unverified)" },
+    { "code": "expiry", "ok": true, "detail": "expires 2027-02" },
+    { "code": "charge", "ok": true, "detail": "91 %, minimum 50 %" },
+    { "code": "seat", "ok": true, "detail": "seat switch closed" }
+  ],
+  "verdict": "blocked",
+  "reasons": ["mass"]
+}
+```
+
+### `approval` (relay to dock)
+The signed one-time approval. The officer's sign-in decides who may request one; the relay signs it.
+```json
+{
+  "v": 1, "type": "approval", "dock": "dock-01", "seq": 7,
+  "msg": "{\"v\":1,\"sub\":\"badge-4471\",\"iat\":1796000100,\"exp\":1796000700,\"nonce\":\"9f3a61c2d4b87e10\",\"incident\":\"INC-4100\",\"module\":\"NAL-01\",\"drone\":\"X10-1\"}",
+  "sig": "0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0"
+}
+```
+- `msg` is a string. `sig` is the HMAC-SHA256 of the exact bytes of `msg`, as 64 lowercase hex characters. The dock checks the signature **before** it parses `msg`, so it never trusts an unsigned field.
+- `sub` is the officer's identity from the agency sign-in. `iat` and `exp` are seconds since 1970. Validity is `exp - iat`, at most 600.
+- The dock refuses the release unless all of these hold:
+  1. signature matches the key in the dock's config (`token_forged`)
+  2. `module`, `drone` and `incident` match the swap in progress (`token_wrong`)
+  3. the time is before `exp`, allowing 30 s of clock skew (`token_expired`)
+  4. the `nonce` has not been seen (`token_replayed`)
+- The dock needs a trusted clock. It gets time over NTP and raises `clock_unknown` until it has it. With no trusted time it refuses every approval.
+- Nonces survive a reboot: the dock keeps them in non-volatile storage for 600 s, and refuses any approval with an `iat` before the dock booted.
+
+### `release_result` (dock to relay)
+```json
+{
+  "v": 1, "type": "release_result", "dock": "dock-01", "seq": 120,
+  "incident": "INC-4100", "module": "NAL-01", "drone": "X10-1", "sub": "badge-4471",
+  "ok": true, "blockedAt": null, "reasons": [],
+  "steps": [
+    { "name": "carousel", "tMs": 2100, "wire": "w6" },
+    { "name": "lift", "tMs": 3900, "wire": "w5" },
+    { "name": "nfc", "tMs": 4300, "wire": "r1" },
+    { "name": "weigh", "tMs": 5200, "wire": "w8" },
+    { "name": "token", "tMs": 5300, "wire": "r2" },
+    { "name": "arms", "tMs": 6900, "wire": "w10" },
+    { "name": "release", "tMs": 8000, "wire": "w11" }
+  ]
+}
+```
+A refusal has `ok: false`, the step in `blockedAt`, and a code in `reasons`:
+```json
+{
+  "v": 1, "type": "release_result", "dock": "dock-01", "seq": 121,
+  "incident": "INC-4101", "module": "FLT-01", "drone": "X10-1", "sub": "badge-4471",
+  "ok": false, "blockedAt": "token", "reasons": ["token_replayed"],
+  "steps": [
+    { "name": "carousel", "tMs": 2100, "wire": "w6" },
+    { "name": "lift", "tMs": 3900, "wire": "w5" },
+    { "name": "nfc", "tMs": 4300, "wire": "r1" },
+    { "name": "weigh", "tMs": 5200, "wire": "w8" }
+  ]
+}
+```
+
+### `fault` (either side)
+```json
+{
+  "v": 1, "type": "fault", "dock": "dock-01", "seq": 122,
+  "code": "clock_unknown",
+  "detail": "No NTP reply since boot. Approvals are refused until the clock is set.",
+  "recoverable": true
+}
+```
+The dock goes to `state: "fault"`, keeps the latch closed, and reports until the cause clears. A lost link (`link_lost`) never opens the latch: with the relay gone, the dock does nothing.
+
+## Order of a normal release
+1. Page asks the relay for a suggestion and a passport check; relay forwards `status` and `passport` from the dock.
+2. Officer reviews and presses approve. The relay checks the sign-in and sends `approval`.
+3. Dock runs the swap, checks tag, weight and the approval, and answers `release_result`.
+4. The relay writes the audit log: officer `sub`, time, incident, module, result.
+
+## Versioning
+Adding a field or a message type is not a version change. Changing the meaning of a field, or the signing rule, is `v: 2`. A dock that sees a higher `v` replies with a `fault` and does nothing else.
+
+## What is not in version 1
+Bluetooth LE framing, encryption of the cartridge chip link, and key rotation. The key is set by hand in the dock config for now.
