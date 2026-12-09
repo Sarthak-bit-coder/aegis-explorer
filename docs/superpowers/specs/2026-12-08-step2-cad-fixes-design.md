@@ -3,7 +3,7 @@
 Short design for step 2 of Chat B. Bench design: nothing printed, nothing flown.
 
 ## Intent
-Make `docs/FIT-REPORT.md` honest and clean, using the slicer grams as the mass source (user choice, 2026-12-08). Step 3 does the 144 g redesign.
+Make `docs/FIT-REPORT.md` honest and clean, using the slicer grams as the mass source (user choice, 2026-12-08). Step 3 does the redesign for the Matrice 4TD (about 200 g loaded cartridge, lighter bracket).
 
 ## Goals
 1. Printed-part mass in the Print tab (`src/data/prints.json`, "g each") matches `docs/SLICER-REPORT.md`. Totals in README, PRODUCT.md and the tests that pin them move in the same commit.
@@ -12,7 +12,7 @@ Make `docs/FIT-REPORT.md` honest and clean, using the slicer grams as the mass s
 4. The failing Playwright test: it passes alone (16.6 s), so the earlier failure was load from two workers plus a dev server. No code change. Keep the Labels button check in the step 10 full run.
 
 ## Non-goals
-- Loaded cartridge at 144 g or less. That stays a FAIL until step 3.
+- Loaded cartridge at about 200 g. That stays a FAIL until step 3.
 - No new modules, no payload mass changes.
 
 ## Ownership

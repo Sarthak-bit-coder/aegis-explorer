@@ -54,3 +54,13 @@ I did not regenerate the fit and slicer reports, because both are dated today an
 - `src/data/specs.js` and `src/data/wiring.js` are in `src/`, so mine, but Chat A's tests (`dock.test.js`, `sim.test.js`) pin to them. Changing payload or mass numbers can break those tests.
 - Two worktrees exist: this one and `C:/Users/brijb/Documents/aegis-merge` (`merge-prep`). Chat B has no worktree of its own yet.
 - Vite stays at v6 (Windows policy blocks v8).
+
+## Correction, 2026-12-08 (after plan commit ea31b9f)
+
+The plan changed after this audit was written. The ANAFI USA is dropped. The second drone is the DJI Matrice 4TD, with about 240 g of headroom (2,090 g max takeoff minus 1,850 g; both numbers unverified). The cartridge target is now about 200 g loaded, not 144 g. Read C1, C2, C7, C8 and W3 with that in mind:
+
+- C1/C2: the target is about 200 g. The flotation payload alone is 222 g, so flotation stays X10-only; it is not trimmed to fit.
+- C7: the 4TD is the second drone. The bracket (236 g today) has to get much lighter, since it eats almost all of the 240 g.
+- C8/W3: no ANAFI adapter is needed. The parametric adapter-plate template and the blank payload insert still are.
+- The passport tag changes from NTAG215 to NTAG 424 DNA.
+- Must-have total: the plan quotes $393 (read off the live site). The repo today gives $481. Step 3 makes the list add up honestly and reports the real figure.
