@@ -1,7 +1,7 @@
 // Practice-run logic: fictional calls, a rules-based "AI" that can abstain, module passport checks,
 // and one-time approval tokens signed with HMAC-SHA256. Pure functions so tests can run them in Node.
 
-import { LEXICON, extract } from './layer.js';
+import { LEXICON, extract, points } from './layer.js';
 import { moduleMassG } from './mass.js';
 
 export const DEMO_DATE = '2026-11-23'; // fixed so the demo always behaves the same
@@ -34,7 +34,7 @@ export const MODULES = [
 ].map((m) => ({ ...m, grams: moduleMassG(m.type) }));
 
 /**
- * Keyword scoring. Abstains with fewer than two matching facts or when the top two tie.
+ * Keyword scoring. A clear phrase ("drowning") counts as two facts, others as one. Abstains below two, or when the top two tie.
  * Slot for the team's generative AI: replace this function with a model call that returns the same shape,
  * { abstain, reason } or { abstain: false, type: 'BLD'|'NAL'|'COM'|'FLT', evidence: [phrases from the call] }.
  * Keep the abstain rule, and keep the module checks and the signed approval in plain code. The model only advises.
@@ -43,12 +43,12 @@ export const MODULES = [
 export function recommend(text) {
   const layer = extract(text);
   const scores = Object.entries(layer.hits)
-    .map(([type, hits]) => ({ type, hits }))
-    .sort((a, b) => b.hits.length - a.hits.length);
+    .map(([type, hits]) => ({ type, hits, points: points(hits) }))
+    .sort((a, b) => b.points - a.points);
   const [best, next] = scores;
   if (best.hits.length === 0) return { abstain: true, reason: 'Nothing in the call points to one module.', scores };
-  if (best.hits.length < 2) return { abstain: true, reason: 'Only one detail in the call points to a module.', scores };
-  if (best.hits.length === next.hits.length) return { abstain: true, reason: 'No clear winner between two module types.', scores };
+  if (best.points < 2) return { abstain: true, reason: 'Only one detail in the call points to a module.', scores };
+  if (best.points === next.points) return { abstain: true, reason: 'No clear winner between two module types.', scores };
   return { abstain: false, type: best.type, evidence: best.hits, runnerUp: next.hits.length ? next.type : null, scores, research: layer.research[best.type] };
 }
 

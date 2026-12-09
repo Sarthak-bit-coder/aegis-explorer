@@ -19,7 +19,8 @@ export function flightCheck(weather, f = S.flight) {
 const LEVELS = ['low', 'medium', 'high'];
 
 /** ctx: result of web.fetchContext, or null when offline or switched off. */
-export function assess({ text, ctx = null, today } = {}) {
+/** ready: the cartridge the fleet rules picked (or null), for a page that knows the whole fleet. Left out: the practice dock decides. */
+export function assess({ text, ctx = null, today, ready } = {}) {
   const r = recommend(String(text ?? '')), flight = flightCheck(ctx?.weather);
   if (r.abstain) return { abstain: true, reason: r.reason, flight, notes: [], ranking: [], canApprove: false };
   let level = r.evidence.length >= 3 ? 2 : 1;
@@ -31,7 +32,7 @@ export function assess({ text, ctx = null, today } = {}) {
   }
   if (r.type === 'FLT' && ctx?.waves != null) notes.push(`Wave height ${ctx.waves.toFixed(1)} m.`);
   if (t && t.open === 0) notes.push(`No open ground found within ${t.radiusM} m: pick a drop spot on camera.`);
-  const { chosen } = pickModule(r.type, MODULES, today);
+  const chosen = ready === undefined ? pickModule(r.type, MODULES, today).chosen : ready(r.type);
   if (!chosen) notes.push(`No ready ${TYPES[r.type]} module: nothing to launch.`);
   const ranking = r.scores.filter((s) => s.hits.length).map((s) => ({ type: s.type, evidence: s.hits.length }));
   return { abstain: false, type: r.type, name: TYPES[r.type], evidence: r.evidence, runnerUp: r.runnerUp, research: r.research,

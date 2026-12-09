@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header class="bar"><b>Aegis Field Approval</b><span>For the first responder or officer on scene</span></header>
+  <header class="bar"><b>Aegis Field Approval</b><span>For the first responder or officer on scene</span><nav aria-label="Pages"><a href="./index.html" aria-current="page">Approve a launch</a> <a href="./fleet.html">Fleet readiness</a> <a href="./build.html">Build a module</a></nav></header>
   <main id="app">
     <p class="notice"><b>Everything here is fictional.</b> The calls, modules and passports are made up, nothing flies, and no real dispatch system is connected.</p>
 
@@ -39,7 +39,7 @@
     </section>
 
     <section class="card" aria-labelledby="h-mod">
-      <h2 id="h-mod">3. Module readiness</h2>
+      <h2 id="h-mod">3. Drone and module</h2>
       <div id="mod" aria-live="polite"><p class="muted">Passports are checked after a suggestion.</p></div>
     </section>
 
@@ -58,6 +58,11 @@
     <section class="card" aria-labelledby="h-ok">
       <h2 id="h-ok">5. Approve launch <small>a person decides</small></h2>
       <div class="row">
+        <label for="officer" class="muted small">Officer id</label>
+        <input id="officer" autocomplete="off" size="14" placeholder="badge number">
+        <span class="muted small">Required. Filled in by the relay when it is connected.</span>
+      </div>
+      <div class="row">
         <label for="role" class="muted small">Approver</label>
         <select id="role"><option>Police officer</option><option>First responder</option><option>Dispatcher</option></select>
         <button type="button" class="primary" id="approve" disabled>Approve launch</button>
@@ -71,22 +76,28 @@
       <div id="dock" aria-live="polite"><p class="muted">Runs after approval: carousel, lift, tag, scale, token, arms, release.</p></div>
     </section>
 
+    <section class="card" aria-labelledby="h-relay">
+      <h2 id="h-relay">Signing relay <small>optional, for the bench</small></h2>
+      <details>
+        <summary>Connect a relay</summary>
+        <p class="muted small">The relay holds the signing key and the approval log, so this page cannot forge either. Start it with <span class="mono inline">node firmware/relay/relay.mjs</span> and paste the access code it prints.</p>
+        <div class="row">
+          <label for="relay-url" class="muted small">Address</label><input id="relay-url" size="22" value="http://localhost:8787" inputmode="url" autocomplete="off">
+          <label for="relay-code" class="muted small">Access code</label><input id="relay-code" type="password" size="18" autocomplete="off">
+          <button type="button" id="relay-go">Connect</button>
+        </div>
+        <div id="relay-out" aria-live="polite"></div>
+      </details>
+    </section>
+
     <section class="card" aria-labelledby="h-reg">
       <h2 id="h-reg">Plug in a module</h2>
       <details>
         <summary>Add a new module type</summary>
         <p class="muted small">Needs keywords, a research note, a payload mass, a passport, and the passport it replaces (the carousel has five slots and they are full). The loaded module must stay under the drone's mass limit.</p>
+        <div class="row"><label for="shared" class="muted small">Shared modules</label><select id="shared"></select> <a href="./build.html">How to build one</a></div>
         <label for="reg-json" class="muted small">Module definition (JSON)</label>
-        <textarea id="reg-json" rows="9" spellcheck="false">{
-  "type": "HYP",
-  "name": "Cold exposure blanket",
-  "keywords": ["hypothermia", "freezing", "exposure"],
-  "research": "Cold exposure: a foil blanket slows heat loss until crews arrive. Unverified.",
-  "payloadG": 60,
-  "reference": "Space_blanket",
-  "replaces": "NAL-01",
-  "modules": [{ "id": "HYP-01", "expires": "2029-05", "charge": 90 }]
-}</textarea>
+        <textarea id="reg-json" rows="9" spellcheck="false"></textarea>
         <button type="button" id="add-module">Add module</button>
         <div id="reg-out" aria-live="polite"></div>
       </details>

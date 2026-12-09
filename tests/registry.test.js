@@ -2,6 +2,7 @@
 // through the suggestion model, the dock simulator and the field model. Registrations last for this process only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { shellG, elecG } from '../src/practice/mass.js';
 import { registerModule, REFERENCE } from '../Module/Police app software/registry.js';
 import { assess } from '../Module/Police app software/model.js';
 import { MODULES, TYPES, recommend } from '../src/practice/logic.js';
@@ -18,7 +19,7 @@ test('registry: bad definitions are refused with a reason and change nothing', (
   bad({ keywords: ['water', 'freezing'] }, /"water" already belongs to FLT/);
   bad({ keywords: ['x'] }, /at least two keywords/);
   bad({ keywords: ['Cold!', 'freezing'] }, /lowercase/);
-  bad({ payloadG: 300 }, /over the 385 g drone limit/);
+  bad({ payloadG: 300 }, /over the 280 g the strongest drone can carry/);
   bad({ payloadG: -5 }, /payloadG must be/);
   bad({ research: 'short' }, /research note/);
   bad({ modules: [] }, /at least one module passport/);
@@ -38,7 +39,7 @@ test('registry: a valid module takes the slot of the one it replaces and works t
   assert.equal(MODULES.length, 5);
   assert.equal(MODULES[slot].id, 'HYP-01'); // same slot, so the carousel angle is unchanged
   assert.equal(REFERENCE.HYP, 'Space_blanket');
-  assert.equal(MODULES[slot].grams, 194); // 93 shell + 41 electronics + 60 payload, computed from the parts
+  assert.equal(MODULES[slot].grams, Math.round(shellG + elecG + 60)); // computed from the parts, so a new print mass does not break it
   const r = recommend('Man found freezing, signs of hypothermia and exposure.');
   assert.equal(r.type, 'HYP');
   const a = assess({ text: 'Man found freezing, signs of hypothermia and exposure.' });

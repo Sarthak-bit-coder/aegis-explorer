@@ -1,0 +1,18 @@
+# Runs the dock and cartridge rules on every change to them, and checks the ESP32 build.
+name: firmware
+on:
+  push: { paths: ['firmware/**', '.github/workflows/firmware.yml'] }
+  pull_request: { paths: ['firmware/**'] }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install platformio==6.2.0
+      - run: pio test -e native
+        working-directory: firmware
+      - run: cp include/config.example.h include/config.h && pio run -e esp32dev
+        working-directory: firmware

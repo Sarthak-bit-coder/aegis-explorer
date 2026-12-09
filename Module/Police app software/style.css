@@ -25,3 +25,28 @@ mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inhe
 .log li { padding: 3px 0; border-bottom: 1px solid var(--line); } .log time { color: var(--mute); margin-right: 8px; font-variant-numeric: tabular-nums; }
 .log li.bad span { color: var(--bad); }
 .armed { color: var(--ok); font-weight: 700; }
+
+/* fleet page */
+main.wide { max-width: 1040px; }
+nav a { color: var(--acc); margin-right: 14px; display: inline-block; padding: 10px 2px; } nav a[aria-current=page] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+thead th { color: var(--mute); font-weight: 600; } caption { text-align: left; padding: 0 0 6px; }
+.pill.warn { color: var(--warn); }
+input { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 44px; }
+input[type=checkbox] { min-height: 0; width: 20px; height: 20px; }
+
+/* decisions and kits */
+h3 { font-size: 15px; margin: 14px 0 4px; }
+.lead { font-size: 19px; line-height: 1.35; margin: 4px 0 8px; } .pair { margin: 12px 0 2px; }
+.mono.inline { display: inline; padding: 2px 6px; }
+.meters { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; max-width: 460px; }
+.meters li { display: grid; grid-template-columns: 8.5em 1fr 2.5em; gap: 10px; align-items: center; font-size: 14px; }
+meter { width: 100%; height: 12px; } li a, td a, p a { color: var(--acc); }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--acc); }
+button { transition: transform .12s ease-out, opacity .15s; } button:not(:disabled):active { transform: scale(.97); }
+@media (prefers-reduced-motion: no-preference) {
+  .steps li, #tok > p, .lead { animation: rise .24s cubic-bezier(.2,.7,.3,1) both; } .steps li { animation-delay: calc(var(--i) * 45ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+}

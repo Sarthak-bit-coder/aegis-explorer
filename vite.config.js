@@ -28,10 +28,14 @@ function aegisModels() {
   };
 }
 
+// `npm run preview` sends the same security headers as the live site, so the browser tests catch a rule that breaks a page.
+const headers = Object.fromEntries(JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0].headers.map((h) => [h.key, h.value]));
+
 // Relative base so the build works on GitHub Pages project URLs and on Vercel.
 // The officer approval site (Module/Police app software) is a second page built beside the explorer.
 export default defineConfig({
   base: './',
   plugins: [aegisModels()],
-  build: { rollupOptions: { input: { main: 'index.html', police: 'Module/Police app software/index.html' } } },
+  preview: { headers },
+  build: { rollupOptions: { input: { main: 'index.html', police: 'Module/Police app software/index.html', fleet: 'Module/Police app software/fleet.html', build: 'Module/Police app software/build.html' } } },
 });

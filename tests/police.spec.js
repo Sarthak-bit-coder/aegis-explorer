@@ -16,8 +16,9 @@ async function mock(page, { weather = calm, map = 'ok', second = 503 } = {}) {
   await page.route('**/api/second-opinion', (r) => (typeof second === 'number' ? r.fulfill({ status: second, json: { error: 'x' } }) : r.fulfill({ json: { text: second } })));
   return seen;
 }
-const go = async (page, i) => {
+const go = async (page, i, officer = 'badge-4471') => {
   await page.goto(URL);
+  await page.fill('#officer', officer);
   await page.locator(`#samples [data-i="${i}"]`).click();
   await page.click('#analyse');
 };
@@ -62,7 +63,7 @@ test('officer site: swimmer call picks flotation and the map backs it', async ({
   await expect(page.locator('#mod')).toContainText('FLT-01');
   await page.click('#sim-ok');
   await page.click('#approve');
-  await expect(page.locator('#tok')).toContainText('FLT-01 verified the token');
+  await expect(page.locator('#tok')).toContainText('FLT-01 verified the approval');
 });
 
 test('officer site: unclear call abstains and nothing can be approved', async ({ page }) => {
@@ -71,6 +72,78 @@ test('officer site: unclear call abstains and nothing can be approved', async ({
   await expect(page.locator('#ai')).toContainText('No recommendation');
   await expect(page.locator('#sim-ok')).toBeDisabled();
   await expect(page.locator('#approve')).toBeDisabled();
+});
+
+test('officer site: nobody approves or rejects without giving an officer id', async ({ page }) => {
+  await mock(page);
+  await go(page, 0, '');
+  await page.click('#sim-ok');
+  await page.click('#approve');
+  await expect(page.locator('#tok')).toContainText('Enter your officer id first');
+  await page.click('#reject');
+  await expect(page.locator('#tok')).toContainText('Enter your officer id first');
+  expect(await page.evaluate(() => localStorage.getItem('aegis.audit.v1'))).toBeNull();
+  await page.fill('#officer', 'badge-7');
+  await page.click('#approve');
+  await expect(page.locator('#tok')).toContainText('armed its latch');
+});
+
+test('officer site: names the drone to send and why, and that drone is the one approved', async ({ page }) => {
+  await mock(page);
+  await go(page, 0);
+  const lead = page.locator('#mod .lead');
+  await expect(lead).toContainText('Send the');
+  await expect(page.locator('#mod')).toContainText('What matters here');
+  const id = (await lead.textContent()).includes('Matrice') ? 'M4TD-1' : 'X10-1';
+  await page.click('#sim-ok');
+  await page.click('#approve');
+  await expect(page.locator('#tok .mono')).toContainText(`"drone":"${id}"`);
+});
+
+test('officer site: the agency rules saved on the fleet page apply here', async ({ page }) => {
+  await mock(page);
+  await page.addInitScript(() => localStorage.setItem('aegis.policy.v1', JSON.stringify({ expiry: 'warn', charge: 'block', minCharge: 50, warnCharge: 20 })));
+  await page.goto(`${URL}?today=2026-12-08`);
+  await page.click('#analyse');
+  await expect(page.locator('#mod .pair', { hasText: 'NAL-01' })).toContainText('Warning');
+});
+
+test('officer site: with the relay connected, the relay signs and logs, and its refusal is final', async ({ page }) => {
+  await mock(page);
+  const sent = [];
+  let answer = { type: 'release_result', ok: true, steps: [{ name: 'carousel', tMs: 1000 }], warns: [] };
+  await page.route('http://localhost:8787/**', async (r) => {
+    const q = r.request(), path = new globalThis.URL(q.url()).pathname, headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers });
+    if (path === '/state') return r.fulfill({ headers, json: { sub: 'badge-relay', docks: [{}, {}] } });
+    sent.push({ path, auth: q.headers().authorization, body: q.postDataJSON() });
+    return r.fulfill({ headers, json: { result: answer } });
+  });
+  await page.goto(URL);
+  await page.locator('details', { has: page.locator('#relay-code') }).evaluateAll((ds) => ds.forEach((d) => { d.open = true; }));
+  await page.fill('#relay-url', 'http://localhost:8787');
+  await page.fill('#relay-code', 'a-long-access-code');
+  await page.click('#relay-go');
+  await expect(page.locator('#relay-out')).toContainText('Signed in as badge-relay');
+  await expect(page.locator('#officer')).toBeDisabled(); // the relay says who you are
+  await page.click('#analyse'); await page.click('#sim-ok'); await page.click('#approve');
+  await expect(page.locator('#tok')).toContainText('Signed and logged by the relay');
+  expect(sent[0].path).toBe('/approve');
+  expect(sent[0].body).not.toHaveProperty('sub'); // the page never claims an identity
+  answer = { type: 'release_result', ok: false, reasons: ['weigh'], blockedAt: 'weigh', steps: [] };
+  await page.click('#analyse'); await page.click('#sim-ok'); await page.click('#approve');
+  await expect(page.locator('#tok')).toContainText('Refused');
+  await expect(page.locator('#tok')).not.toContainText('armed');
+});
+
+test('build page: checks a definition as you type and says what is wrong', async ({ page }) => {
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(`${URL}build.html`);
+  const box = page.locator('textarea').first(), start = await box.inputValue();
+  await expect(page.locator('#out')).toContainText('Passes');
+  await box.fill(start.replace(/"payloadG":\s*\d+/, '"payloadG": 250'));
+  await expect(page.locator('main')).toContainText('the strongest drone can carry');
+  expect(errs).toEqual([]);
 });
 
 test('officer site: reject issues no token', async ({ page }) => {
@@ -150,7 +223,7 @@ test('officer site: second opinion text is shown as text, never as markup', asyn
 test('officer site: a plugged-in module is used by the next suggestion', async ({ page }) => {
   await mock(page);
   await page.goto(URL);
-  await page.locator('#h-reg ~ details summary, details summary').first().click();
+  await page.locator('details', { has: page.locator('#reg-json') }).locator('summary').click();
   await page.click('#add-module');
   await expect(page.locator('#reg-out')).toContainText('HYP is plugged in');
   await page.fill('#call-text', 'He is freezing, hypothermia after hours of exposure.');
@@ -162,7 +235,7 @@ test('officer site: a plugged-in module is used by the next suggestion', async (
 test('officer site: a bad module definition is refused with reasons', async ({ page }) => {
   await mock(page);
   await page.goto(URL);
-  await page.locator('details summary').first().click();
+  await page.locator('details', { has: page.locator('#reg-json') }).locator('summary').click();
   await page.fill('#reg-json', '{"type":"hyp","name":"x","keywords":["a"]}');
   await page.click('#add-module');
   await expect(page.locator('#reg-out li').first()).toBeVisible();

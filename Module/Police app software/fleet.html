@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Aegis Fleet Readiness</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="bar"><b>Aegis Fleet Readiness</b><span>Every module on every drone, before the call comes in</span><nav aria-label="Pages"><a href="./index.html">Approve a launch</a> <a href="./fleet.html" aria-current="page">Fleet readiness</a> <a href="./build.html">Build a module</a></nav></header>
+  <main id="app" class="wide">
+    <p class="notice"><b>Everything here is fictional.</b> The modules, charge levels and drone positions are made up, and drone limits are unverified estimates until the station visit.</p>
+
+    <section class="card" aria-labelledby="h-alerts">
+      <h2 id="h-alerts">Alerts</h2>
+      <ul class="checks" id="alerts" aria-live="polite"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="h-grid">
+      <h2 id="h-grid">Readiness <small id="today"></small></h2>
+      <div class="scroll"><table id="grid"></table></div>
+      <p class="muted small">Go means the module can launch on that drone. Warn means it can, with the reason shown to the officer and written to the log. Blocked means the dock will refuse it.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-pair">
+      <h2 id="h-pair">Which drone and module to send</h2>
+      <div class="row">
+        <label for="pair-type" class="muted small">Module type</label>
+        <select id="pair-type"></select>
+        <label for="pair-lat" class="muted small">Incident latitude</label><input id="pair-lat" inputmode="decimal" size="9" value="37.5560">
+        <label for="pair-lon" class="muted small">Longitude</label><input id="pair-lon" inputmode="decimal" size="9" value="-121.9640">
+        <button type="button" class="primary" id="pair-go">Recommend</button>
+      </div>
+      <div id="pair-out" aria-live="polite"><p class="muted">Scores time to scene, kit contents, weight margin and time on scene.</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-drones">
+      <h2 id="h-drones">What each drone is better at</h2>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-drones"><table id="drones"></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-kits">
+      <h2 id="h-kits">Light and standard kits</h2>
+      <p class="muted small">Each purpose comes in two weights, so a drone with little room still has something useful to carry.</p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-kits"><table id="kits"></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-rules">
+      <h2 id="h-rules">Agency rules</h2>
+      <div class="row">
+        <label for="pol-expiry" class="muted small">Expired module</label>
+        <select id="pol-expiry"><option value="block">Block</option><option value="warn">Warn</option></select>
+        <label for="pol-charge" class="muted small">Low charge</label>
+        <select id="pol-charge"><option value="block">Block</option><option value="warn">Warn</option></select>
+        <label for="pol-min" class="muted small">Minimum charge %</label><input id="pol-min" inputmode="numeric" size="4">
+        <label for="pol-warn" class="muted small">Warn floor %</label><input id="pol-warn" inputmode="numeric" size="4">
+        <button type="button" id="pol-save">Save rules</button>
+      </div>
+      <p class="muted small">Mass, seating and every approval fault always block. An agency can only relax expiry and low charge, for example to use naloxone just past its date when nothing else is available. Below the warn floor, charge always blocks.</p>
+      <div id="pol-out" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-audit">
+      <h2 id="h-audit">Approval log</h2>
+      <div class="row">
+        <label for="officer" class="muted small">Officer id</label>
+        <input id="officer" autocomplete="off" size="14" placeholder="badge number">
+        <span class="muted small">Typed in for now. The agency sign-in will replace it, and the relay will keep the real log.</span>
+      </div>
+      <div class="scroll"><table id="audit"></table></div>
+      <div class="row"><button type="button" id="audit-verify">Check the log is unchanged</button><button type="button" id="audit-csv">Download CSV</button></div>
+      <div id="audit-out" aria-live="polite"></div>
+    </section>
+  </main>
+  <script type="module" src="./fleet-app.js"></script>
+</body>
+</html>
