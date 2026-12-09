@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MODULES } from '../src/practice/logic.js';
 import { DRONES, PLAN, PRIORITIES, DEFAULT_POLICY, stock, checkPolicy, checkPair, daysToExpiry, rechargeMin, scorecard, matchFleet, alerts, enduranceMin, weightClass } from '../Module/Police app software/fleet.js';
+import { checkTag, tagText } from '../Module/Police app software/flow.js';
 import { KITS, kitMassG, maxLimitG } from '../Module/Police app software/catalog.js';
 import { existsSync } from 'node:fs';
 import { appendAudit, verifyAudit, memoryStore, toCsv } from '../Module/Police app software/audit.js';
@@ -155,9 +156,9 @@ test('kits: every purpose has a light and a standard kit, and the light one is l
 });
 
 test('drones: the bracket comes out of the takeoff margin, and the limits match the CAD data once it is merged', async () => {
-  for (const d of DRONES) assert.ok(d.limitG <= d.marginG - d.bracketG && d.limitG > 100 && /^https:/.test(d.url));
+  for (const d of DRONES) assert.ok(d.limitG + d.bracketG <= Math.min(d.marginG, d.attachG ?? Infinity) && d.limitG > 100 && /^https:/.test(d.url));
   const cad = new URL('../src/data/fleet.js', import.meta.url);
-  if (!existsSync(cad)) return assert.deepEqual(DRONES.map((d) => d.limitG), [280, 174]); // what Chat B measured from the sliced parts
+  if (!existsSync(cad)) return assert.deepEqual(DRONES.map((d) => d.limitG), [315, 174]); // what Chat B measured from the sliced parts
   const { DRONES: theirs } = await import(cad), byId = { x10: 'X10-1', m4td: 'M4TD-1' };
   for (const d of theirs) assert.equal(drone(byId[d.id]).limitG, d.cartridgeMaxG, d.name);
 });
@@ -204,4 +205,9 @@ test('recommender: a scene it cannot reach, work and return from is refused', ()
 test('endurance: more load means less time, and no drone beats its maker\'s figure', () => {
   for (const d of DRONES) { assert.ok(enduranceMin(d, 200) < enduranceMin(d, 100)); assert.ok(enduranceMin(d, 0) < d.hoverMin); }
   assert.ok(PLAN.reserve >= 0.2);
+});
+
+test('tags: every cartridge in every dock can be scanned and matched, and an unknown one cannot', () => {
+  for (const m of stock()) assert.equal(checkTag(tagText(m.id), m.id).ok, true, m.id);
+  assert.match(checkTag('aegis:BLD-99', 'BLD-01').reason, /not a known module/);
 });

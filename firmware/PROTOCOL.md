@@ -28,10 +28,10 @@ Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, th
 ## Drone limits (data, not code)
 | Drone | Cartridge limit | Source |
 |---|---|---|
-| `X10-1` Skydio X10 | 280 g | 350 g published takeoff margin minus a 70 g bracket, not tested |
+| `X10-1` Skydio X10 | 315 g | 385 g attachment limit minus a 70 g bracket, not tested |
 | `M4TD-1` DJI Matrice 4TD | 174 g | 240 g published takeoff margin minus a 66 g bracket, not tested |
 
-The bracket counts: plate, straps, pads and leg extenders come out of the margin first, and the limit above is what is left for the cartridge. A drone's own attachment figure (385 g for the X10) does not raise it. The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
+The bracket counts: plate, straps, pads and leg extenders come out first, and the limit above is what is left for the cartridge. The smaller of two figures binds: the published takeoff margin (590 g for the X10) and the maker's attachment limit (385 g). The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
 
 A light or standard **kit** is a label for people. It is never a check: the passport's grams and the load cell decide.
 
@@ -77,7 +77,7 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "grams": 140, "expires": "2027-08", "charge": 88, "seated": true,
   "kit": "light", "lot": "DEMO-NAL-01", "agency": "Example PD",
   "checks": [
-    { "code": "mass", "ok": true, "detail": "140 g under 280 g" },
+    { "code": "mass", "ok": true, "detail": "140 g under 315 g" },
     { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
     { "code": "charge", "ok": true, "detail": "88 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
@@ -119,7 +119,7 @@ The signed one-time approval. The officer's sign-in decides who may request one;
 ```
 - `msg` is a string. `sig` is the HMAC-SHA256 of the exact bytes of `msg`, as 64 lowercase hex characters. The dock checks the signature **before** it parses `msg`, so it never trusts an unsigned field.
 - `sub` is the officer's identity from the agency sign-in. `iat` and `exp` are seconds since 1970. Validity is `exp - iat`, at most 600.
-- `win` is the **release window** in seconds, from 1 to 300. The dock forwards the same signed message to the cartridge over the Bluetooth LE link (wire r2). The cartridge checks the signature itself, starts its own timer when it accepts the message, opens its latch only inside `win`, and closes again when the window ends. It enforces this even if the dock or the link fails afterwards. The cartridge has no clock, so `win` is a duration, not a time.
+- `win` is the **release window** in seconds, from 1 to 300. The dock forwards the same signed message to the cartridge over the Bluetooth LE link (wire r2). The cartridge checks the signature itself, starts its own timer when it accepts the message, opens its latch only inside `win`, and closes again when the window ends. It enforces this even if the dock or the link fails afterwards. The cartridge has no clock, so `win` is a duration, not a time. It remembers the `iat` of the newest approval it took and refuses anything signed at that second or earlier, so an old approval cannot be used again, even after the cartridge loses power.
 - The dock refuses the release unless all of these hold:
   1. signature matches the key in the dock's config (`token_forged`)
   2. `module`, `drone` and `incident` match the swap in progress (`token_wrong`)

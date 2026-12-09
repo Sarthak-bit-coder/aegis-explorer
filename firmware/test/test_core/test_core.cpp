@@ -210,8 +210,8 @@ void test_swap_weigh_tolerance_matches_specs() {
 }
 
 // ---- cartridge window ----
-static void cartMsg(char* m, char* s, const char* nonce, int win, const char* module = "NAL-01") {
-  approval(m, 256, nonce, T0, T0 + 600, module, "X10-1", "INC-4100", win); sign(m, s);
+static void cartMsg(char* m, char* s, const char* nonce, int win, const char* module = "NAL-01", int later = 0) {
+  approval(m, 256, nonce, T0 + later, T0 + later + 600, module, "X10-1", "INC-4100", win); sign(m, s);
 }
 void test_cartridge_enforces_window_without_dock_or_clock() {
   char m[256], s[65]; cartMsg(m, s, "cdcdcdcdcdcdcdcd", 120);
@@ -235,7 +235,7 @@ void test_cartridge_low_battery_and_single_use_fail_closed() {
   CODE_EQ(Code::charge, c.arm(m, s, 0, 3400));
   CODE_EQ(Code::none, c.arm(m, s, 0, 3900));  // a refusal for low battery does not burn the approval
   TEST_ASSERT_FALSE(c.mayRelease(1000, 3400)); TEST_ASSERT_FALSE(c.mayRelease(1001, 3900));
-  cartMsg(m, s, "cdcdcdcdcdcdcdd0", 60);
+  cartMsg(m, s, "cdcdcdcdcdcdcdd0", 60, "NAL-01", 1);
   CODE_EQ(Code::none, c.arm(m, s, 2000, 3900)); TEST_ASSERT_TRUE(c.mayRelease(2001, 3900));
   c.released(); TEST_ASSERT_FALSE(c.mayRelease(2002, 3900));
 }
@@ -246,15 +246,17 @@ void test_cartridge_refuses_bad_window_forgery_and_other_module() {
   cartMsg(m, s, "cdcdcdcdcdcdcdd1", 60); s[0] = s[0] == 'a' ? 'b' : 'a'; CODE_EQ(Code::token_forged, c.arm(m, s, 0, 4000));
   TEST_ASSERT_FALSE(c.mayRelease(1, 4000));
 }
-void test_cartridge_never_forgets_a_used_number() {
-  char m[256], s[65], first[256], fs[65], n[17]; Cartridge c("NAL-01", KEY, KEYLEN);
-  for (int i = 0; i < kCartNonces; i++) {
-    snprintf(n, sizeof n, "%016x", i + 1); cartMsg(m, s, n, 5);
+void test_cartridge_never_takes_an_old_approval_again() {
+  char m[256], s[65], first[256], fs[65]; Cartridge c("NAL-01", KEY, KEYLEN);
+  for (int i = 0; i < 1000; i++) {  // no limit on how many it can take in its life
+    cartMsg(m, s, "cdcdcdcdcdcdcdd2", 5, "NAL-01", i);
     if (!i) { strcpy(first, m); strcpy(fs, s); }
     CODE_EQ(Code::none, c.arm(m, s, i, 4000));
   }
-  CODE_EQ(Code::token_replayed, c.arm(first, fs, 99, 4000));
-  cartMsg(m, s, "ffffffffffffffff", 5); CODE_EQ(Code::token_replayed, c.arm(m, s, 100, 4000));  // full: refuses until serviced
+  CODE_EQ(Code::token_replayed, c.arm(first, fs, 1001, 4000));
+  CODE_EQ(Code::token_replayed, c.arm(m, s, 1002, 4000));
+  Cartridge after("NAL-01", KEY, KEYLEN, c.lastIat());  // power lost and back
+  CODE_EQ(Code::token_replayed, after.arm(m, s, 0, 4000));
 }
 
 // ---- signed tag (NTAG 424 DNA) ----
@@ -306,7 +308,7 @@ int main() {
   RUN_TEST(test_cartridge_window_survives_uptime_rollover);
   RUN_TEST(test_cartridge_low_battery_and_single_use_fail_closed);
   RUN_TEST(test_cartridge_refuses_bad_window_forgery_and_other_module);
-  RUN_TEST(test_cartridge_never_forgets_a_used_number);
+  RUN_TEST(test_cartridge_never_takes_an_old_approval_again);
   RUN_TEST(test_aes_fips197_and_cmac_rfc4493);
   RUN_TEST(test_sun_accepts_a_real_tap_and_refuses_clones);
   return UNITY_END();

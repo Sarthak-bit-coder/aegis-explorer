@@ -146,6 +146,22 @@ test('build page: checks a definition as you type and says what is wrong', async
   expect(errs).toEqual([]);
 });
 
+test('officer site: when the AI is silent or wrong, a person chooses the module and every check still runs', async ({ page }) => {
+  await mock(page);
+  await go(page, 2);
+  await expect(page.locator('#ai')).toContainText('No recommendation');
+  await page.click('#ai [data-type="COM"]');
+  await expect(page.locator('#ai')).toContainText('your choice');
+  await expect(page.locator('#ai')).toContainText('had no suggestion');
+  await expect(page.locator('#approve')).toBeDisabled(); // the tag still has to be scanned
+  await page.click('#sim-ok'); await page.click('#approve');
+  await expect(page.locator('#tok')).toContainText('armed its latch');
+  await page.locator('#samples [data-i="0"]').click(); await page.click('#analyse');
+  await page.click('#ai [data-type="BLD"]');
+  await expect(page.locator('#ai')).toContainText('suggested Overdose response');
+  await expect(page.locator('#mod .lead')).toContainText('BLD-');
+});
+
 test('officer site: reject issues no token', async ({ page }) => {
   await mock(page);
   await go(page, 1);

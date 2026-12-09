@@ -47,19 +47,20 @@ export async function verifyApproval(msg, sig, key, expect, clock, used) {
   return { code: null, body: b };
 }
 
-const LOW_BATT_MV = 3500, CART_NONCES = 32;
+const LOW_BATT_MV = 3500;
 /** The cartridge's own guard: its own key check, its own timer, closed by default (swap.cpp Cartridge). */
 export class Cartridge {
-  #used = new Set(); #until = 0; armed = false;
-  constructor(module, key) { this.module = module; this.key = key; }
+  #until = 0; armed = false;
+  /** lastIat: when the newest approval it took was signed. Anything signed then or earlier is refused, so it needs no clock and no list. */
+  constructor(module, key, lastIat = 0) { this.module = module; this.key = key; this.lastIat = lastIat; }
   async arm(msg, sig, uptimeS, battMv = 4000) {
     this.armed = false;
     if (battMv < LOW_BATT_MV) return 'charge';
     const o = await openApproval(msg, sig, this.key);
     if (o.code) return o.code;
     if (o.body.module !== this.module) return 'token_wrong';
-    if (this.#used.has(o.body.nonce) || this.#used.size >= CART_NONCES) return 'token_replayed';
-    this.#used.add(o.body.nonce); this.armed = true; this.#until = uptimeS + o.body.win;
+    if (o.body.iat <= this.lastIat) return 'token_replayed';
+    this.lastIat = o.body.iat; this.armed = true; this.#until = uptimeS + o.body.win;
     return null;
   }
   mayRelease(uptimeS, battMv = 4000) {

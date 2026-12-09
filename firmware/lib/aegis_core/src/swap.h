@@ -79,23 +79,23 @@ class Dock {
 // window from its own uptime, because it has no clock. Nothing the dock or the link does afterwards can extend the window.
 // Safe defaults: closed at power-up, closed when the window ends, closed on low battery, one release per approval.
 constexpr int kLowBattMv = 3500;
-constexpr int kCartNonces = 32;
 
 class Cartridge {
  public:
-  Cartridge(const char* module, const uint8_t* key, size_t keyLen) : module_(module), key_(key), keyLen_(keyLen) {}
+  // lastIat: the value of lastIat() saved before the last power loss, or 0 for a new cartridge.
+  Cartridge(const char* module, const uint8_t* key, size_t keyLen, int64_t lastIat = 0) : module_(module), key_(key), keyLen_(keyLen), lastIat_(lastIat) {}
   Code arm(const char* msg, const char* sig, uint32_t uptimeMs, int battMv);
   bool mayRelease(uint32_t uptimeMs, int battMv);  // also disarms when the window has passed or the battery is low
   void released() { armed_ = false; }              // one approval, one release
   bool armed() const { return armed_; }
+  int64_t lastIat() const { return lastIat_; }     // save this to flash before telling the dock "armed"
  private:
   const char* module_;
   const uint8_t* key_;
   size_t keyLen_;
-  // With no clock the cartridge cannot see that an old approval has expired, so it never forgets a one-time number on a timer.
-  // Once full it refuses to arm until it is serviced, instead of forgetting the oldest. Cleared by power loss: see REQUIREMENTS-APP.md.
-  char used_[kCartNonces][17] = {};
-  int nUsed_ = 0;
+  // With no clock the cartridge cannot see that an old approval has expired. So it remembers when the newest one it took was signed
+  // and refuses anything signed at that second or earlier. One number, never full, and small enough to keep through a power loss.
+  int64_t lastIat_ = 0;
   bool armed_ = false;
   uint32_t t0_ = 0, winMs_ = 0;
 };

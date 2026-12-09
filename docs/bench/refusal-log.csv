@@ -1,0 +1,36 @@
+source,cycle,time,test,expect,got,stoppedAt,latchOpened,pass
+simulated,1,2026-12-09T07:07:40.000Z,expired,expiry,expiry,pick,0,true
+simulated,2,2026-12-09T07:08:40.000Z,overweight,mass,mass,pick,0,true
+simulated,3,2026-12-09T07:09:40.000Z,low charge,charge,charge,pick,0,true
+simulated,4,2026-12-09T07:10:40.000Z,weight mismatch,weigh,weigh,weigh,0,true
+simulated,5,2026-12-09T07:11:40.000Z,forged,token_forged,token_forged,before any movement,0,true
+simulated,6,2026-12-09T07:13:10.000Z,replayed,token_replayed,token_replayed,token,0,true
+simulated,7,2026-12-09T07:14:10.000Z,good,release,release,,1,true
+simulated,8,2026-12-09T07:15:10.000Z,expired,expiry,expiry,pick,0,true
+simulated,9,2026-12-09T07:16:10.000Z,overweight,mass,mass,pick,0,true
+simulated,10,2026-12-09T07:17:10.000Z,low charge,charge,charge,pick,0,true
+simulated,11,2026-12-09T07:18:10.000Z,weight mismatch,weigh,weigh,weigh,0,true
+simulated,12,2026-12-09T07:19:10.000Z,forged,token_forged,token_forged,before any movement,0,true
+simulated,13,2026-12-09T07:20:40.000Z,replayed,token_replayed,token_replayed,token,0,true
+simulated,14,2026-12-09T07:21:40.000Z,good,release,release,,1,true
+simulated,15,2026-12-09T07:22:40.000Z,expired,expiry,expiry,pick,0,true
+simulated,16,2026-12-09T07:23:40.000Z,overweight,mass,mass,pick,0,true
+simulated,17,2026-12-09T07:24:40.000Z,low charge,charge,charge,pick,0,true
+simulated,18,2026-12-09T07:25:40.000Z,weight mismatch,weigh,weigh,weigh,0,true
+simulated,19,2026-12-09T07:26:40.000Z,forged,token_forged,token_forged,before any movement,0,true
+simulated,20,2026-12-09T07:28:10.000Z,replayed,token_replayed,token_replayed,token,0,true
+simulated,21,2026-12-09T07:29:10.000Z,good,release,release,,1,true
+simulated,22,2026-12-09T07:30:10.000Z,expired,expiry,expiry,pick,0,true
+simulated,23,2026-12-09T07:31:10.000Z,overweight,mass,mass,pick,0,true
+simulated,24,2026-12-09T07:32:10.000Z,low charge,charge,charge,pick,0,true
+simulated,25,2026-12-09T07:33:10.000Z,weight mismatch,weigh,weigh,weigh,0,true
+simulated,26,2026-12-09T07:34:10.000Z,forged,token_forged,token_forged,before any movement,0,true
+simulated,27,2026-12-09T07:35:40.000Z,replayed,token_replayed,token_replayed,token,0,true
+simulated,28,2026-12-09T07:36:40.000Z,good,release,release,,1,true
+simulated,29,2026-12-09T07:37:40.000Z,expired,expiry,expiry,pick,0,true
+simulated,30,2026-12-09T07:38:40.000Z,overweight,mass,mass,pick,0,true
+simulated,31,2026-12-09T07:39:40.000Z,low charge,charge,charge,pick,0,true
+simulated,32,2026-12-09T07:40:40.000Z,weight mismatch,weigh,weigh,weigh,0,true
+simulated,33,2026-12-09T07:41:40.000Z,forged,token_forged,token_forged,before any movement,0,true
+simulated,34,2026-12-09T07:43:10.000Z,replayed,token_replayed,token_replayed,token,0,true
+simulated,35,2026-12-09T07:44:10.000Z,good,release,release,,1,true
