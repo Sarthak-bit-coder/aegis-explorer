@@ -19,9 +19,11 @@ by mission type), Motorola Assist (reads 911 keywords), and Hextronics and Tundr
 work across drones). Also cite the Sept 2026 patent-pending cryptographic payload-latch paper.
 What is NOT original: auto-loading and AI payload picking. What we lead with: passport gate +
 approval-locked latch together (no product found doing both). Multi-drone: Skydio X10 (385 g,
-powered bays up to 50 W) + Parrot ANAFI USA (no payload port, ~144 g is OUR estimate, so it's
-unverified), so the cartridge battery has a real job; Matrice 4T (200 g) in CAD only. Design
-cartridge mass under ~144 g. One cartridge, two modes: bay power on X10, own battery on ANAFI.
+powered bays up to 50 W) + DJI Matrice 4TD (~240 g spare, unverified). The ANAFI USA is
+dropped (only ~144 g spare). Aim for a cartridge near 200 g. Pitch the cartridge battery as
+self-enforcement: the cartridge applies the rules on any drone, not as a fix for missing drone
+power. Passport on a signed NTAG 424 DNA tag; release uses a pre-signed, time-limited window
+that the cartridge itself enforces. Must-have parts total: $393.
 Expiry is an agency rule (warn or block), since ACMT supports using expired naloxone when nothing
 else is available. Judges reward proof over features: bench refusal logs, interviews, aviation
 engineering. Skip new module types, vehicle versions and live 911 audio. Aegis is open source (MIT code, CERN-OHL-P
@@ -46,10 +48,11 @@ You own the officer app, live monitoring and the ESP32 program that runs the doc
 10 steps in order, committing after each:
 
 1. Audit: run every test, open the officer app, and list what works, what is mock, and what
-   is missing. Write it to docs/OFFICER-AUDIT.md. Ask me your questions. Already decided: the cartridge chip is an NTAG215 NFC tag
-   read by a PN532 reader (from src/data/parts.json); the app-dock link is Wi-Fi with Bluetooth
+   is missing. Write it to docs/OFFICER-AUDIT.md. Ask me your questions. Already decided: the cartridge chip is an NTAG 424 DNA
+   signed tag (SUN/CMAC authentication) read by the PN532 (replacing the NTAG215 in
+   src/data/parts.json); the app-dock link is Wi-Fi with Bluetooth
    LE fallback; code is MIT; the station visit hasn't happened yet, so keep the drone list
-   (X10 + ANAFI USA) provisional.
+   (X10 + Matrice 4TD) provisional.
 2. Protocol: write firmware/PROTOCOL.md, the messages between the app and the dock (status,
    passport report, approval token, release result, faults). Use a versioned JSON format, so
    that outside module makers can build against it.
@@ -60,14 +63,15 @@ You own the officer app, live monitoring and the ESP32 program that runs the doc
    charge and pogo seating. Block launch with a reason code. Native unit tests
    (pio test -e native).
 5. Approval-bound release: signed one-time tokens (HMAC, key from a config the user sets,
-   never in git). Refuse forged, expired and replayed tokens. Add tests for each case.
+   never in git), carrying a pre-signed, time-limited release window that the cartridge
+   enforces even if the dock or link fails. Refuse forged, expired and replayed tokens. Add tests for each case.
 6. Simulator: a host-side dock simulator that speaks PROTOCOL.md, so the app runs without
    hardware. Run 1,000 random swaps plus jam, brown-out, a missing cartridge and a lost link.
 7. Monitoring dashboard in the officer app: a fleet readiness scorecard showing every module on
    every drone as green/amber/red with the days until expiry or recharge. Add per-agency
    rules (each check set to warn or block, for example warn on expired naloxone and block on
-   overweight), mixed-fleet matching (pick the drone + module pair that is under that drone's
-   mass limit, charged and closest), an audit log of every approval with who and when, and
+   overweight), a drone recommender (rank the drone + module pairs by weight margin under
+   each drone's limit, then charge and distance), an audit log of every approval with who and when, and
    alerts. Make it calm, readable at night (dark mode), with big touch targets. Use
    impeccable or frontend-design.
 8. Officer flow end to end: incident → AI suggestion (advisory, silent when unsure) →
@@ -97,9 +101,11 @@ Do these 10 steps in order, committing after each:
    problems (fit or slicer flags) and website gaps in docs/SITE-AUDIT.md. Ask me your questions.
 2. CAD fixes: fix everything flagged in docs/FIT-REPORT.md and SLICER-REPORT.md. Dimensions
    live only in src/params.js. Rerun npm run fit until it is clean.
-3. Second drone + open hardware: design the Parrot ANAFI USA adapter (mark mass limits
-   unverified), keep the Matrice 4T in CAD only, and get the cartridge under ~144 g so it fits
-   all three drones. Show one cartridge in two modes (X10 bay power vs its own battery). Add a
+3. Second drone + open hardware: make the DJI Matrice 4TD the second drone (~240 g spare,
+   unverified) and bring the cartridge to about 200 g. Note that the current test says no
+   module fits the 4TD with today's bracket, so lighten the bracket and cartridge until that
+   test passes. Swap the NTAG215 for an NTAG 424 DNA in the parts list and make the must-have
+   total $393. Add a
    parametric adapter-plate template (a new drone = new numbers in
    params.js) and a blank cartridge payload insert that module makers can edit. Export both
    as STL and list them on the Print tab.
