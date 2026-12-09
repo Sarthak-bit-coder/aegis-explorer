@@ -155,8 +155,8 @@ static SwapResult swap(FakeHw& hw, const char* nonce, const Drone& dr = X10, con
 void test_swap_happy_path_skips_expired() {
   FakeHw hw; hw.tagId = "NAL-02";
   SwapResult r = swap(hw, "aaaaaaaaaaaaaaaa");
-  TEST_ASSERT_TRUE(r.ok); TEST_ASSERT_EQUAL(1, r.slot); TEST_ASSERT_EQUAL(7, r.nSteps); TEST_ASSERT_EQUAL(1, hw.latchOpens);
-  TEST_ASSERT_EQUAL_STRING("w11", stepWire(r.steps[6]));
+  TEST_ASSERT_TRUE(r.ok); TEST_ASSERT_EQUAL(1, r.slot); TEST_ASSERT_EQUAL(8, r.nSteps); TEST_ASSERT_EQUAL(1, hw.latchOpens);
+  TEST_ASSERT_EQUAL_STRING("w11", stepWire(r.steps[7]));
 }
 void test_swap_refusals_never_open_latch() {
   FakeHw a; a.tagId = "NAL-02"; a.jamLift = true;
