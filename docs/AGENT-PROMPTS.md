@@ -1,104 +1,100 @@
-# Prompts for parallel Claude Code chats (Aegis)
+# Two Claude Code chats for Aegis
 
-Open each one as a new Claude Code chat in `C:\Users\brijb\Documents\aegis-explorer`, **each in its own git worktree** so they don't overwrite each other. Paste the shared header, then one block. Run chats 1 and 2 first. Chats 3 to 5 can start any time. Chat 6 runs last.
+Open each as a new Claude Code chat in `C:\Users\brijb\Documents\aegis-explorer`, **each in its own git worktree** so they never overwrite each other. Paste the shared header and then that chat's block. Chat A owns the officer app, monitoring and the dock's robot program. Chat B owns the CAD and the website. Neither chat touches the other's folders.
 
 ---
 
-## Shared header (paste at the top of every chat)
+## Shared header (paste at the top of both chats)
 
 ```
 Project: Aegis, our Conrad Challenge (Aerospace & Aviation) entry: a drone-as-first-responder
 dock that swaps self-powered smart payload cartridges (bleed control, overdose, comms,
-flotation) under a police drone. Repo: C:\Users\brijb\Documents\aegis-explorer (Vite + three.js
-site, live on Vercel). Read README.md and PRODUCT.md first.
-Our two claims, which lead everything: (1) module passport gate: the dock checks each cartridge's
-mass, expiry, charge and seating before launch; (2) approval-bound release: the latch opens
-only after a person signs a one-time approval token; AI only suggests. Main competitor to cite:
-BRINC Guardian Station. Bench design: nothing has flown; Skydio X10 numbers are unverified.
-Due Jan 7 2027, team target Dec 20.
-Skills: start with superpowers:brainstorming and superpowers:writing-plans, use ECC skills
-where they fit, and run /find-skills for anything missing. Use TDD
-(superpowers:test-driven-development). Before saying you're done, run `npm test`, `npm run build`
-and `npx playwright test --workers=2` and paste the summary. Work only in the folders named
-below. Commit on your own branch. Do not push, merge or deploy without asking me.
-Ask me as many questions as you need before building.
+flotation) under a police drone. Repo: C:\Users\brijb\Documents\aegis-explorer (Vite +
+three.js site on Vercel). Read README.md, PRODUCT.md, CONTRIBUTING.md and docs/MODULE-SDK.md first.
+The two claims that lead everything: (1) module passport gate: the dock checks each
+cartridge's mass, expiry, charge and seating before launch; (2) approval-bound release: the
+latch opens only after a person signs a one-time approval token, and AI only suggests.
+Competitor to cite: BRINC Guardian Station. Aegis is open source (MIT code, CERN-OHL-P
+hardware) so others can build modules and adapter plates. This is a bench design: nothing has
+flown, and the Skydio X10 numbers are unverified. Submission is due Jan 7 2027; the team
+target is Dec 20.
+Skills: superpowers:brainstorming, then superpowers:writing-plans, then
+superpowers:test-driven-development; ECC skills where they fit; run /find-skills for any gap.
+Run tests after every step. Before you say a step is done, paste the `npm test`, `npm run build`
+and `npx playwright test --workers=2` summaries. Commit on your own branch after each step.
+Ask me before you push, merge or deploy. Ask me as many questions as you need before you build.
 ```
 
 ---
 
-## Chat 1: Robot program (dock firmware for the police dock)
+## Chat A: Officer app, monitoring and the robot program
+
+Folders it owns: `Module/Police app software/`, `api/`, `firmware/` (new), `modules/`, `tests/police.spec.js`, `tests/registry.test.js`, `tests/field.test.js`, `tests/modules.test.js`.
 
 ```
-Build the program that runs on the dock's ESP32 DevKitC, in a new folder firmware/
-(PlatformIO, Arduino framework). Source of truth for pins: src/data/wiring.js. Rules already
-written in JS: src/practice/logic.js and src/practice/dock.js. Port them, don't reinvent them.
-Must do: state machine for the 8-step cartridge swap (see the Swap tab); passport gate (read the
-cartridge chip, check mass from the load cell, expiry, charge, seating via pogo pins) that blocks
-launch with a reason; approval-bound release (verify the signed one-time token from the officer
-app, refuse forged or reused tokens, then pulse the latch); servo and lift control; serial/Wi-Fi
-link to the officer app (define the message format in firmware/PROTOCOL.md and share it with the
-app chat).
-Tests: native unit tests (pio test -e native) for the gate, token checks and state machine,
-plus a host-side simulator that runs 1,000 random swaps and jammed/fault cases. Stress test on
-my machine: run the simulator under load and report timing.
-Ask me: which RFID/NFC chip, whether the app talks over Wi-Fi or USB serial, and what the
-token key setup is.
+You own the officer app, live monitoring and the ESP32 program that runs the dock. Do these
+10 steps in order, committing after each:
+
+1. Audit: run every test, open the officer app, and list what works, what is mock, and what
+   is missing. Write it to docs/OFFICER-AUDIT.md. Ask me your questions.
+2. Protocol: write firmware/PROTOCOL.md, the messages between the app and the dock (status,
+   passport report, approval token, release result, faults). Use a versioned JSON format, so
+   that outside module makers can build against it.
+3. Robot program: create firmware/ (PlatformIO, ESP32 DevKitC, Arduino). Take pins from
+   src/data/wiring.js. Port the rules in src/practice/logic.js and dock.js; don't reinvent them.
+   Build the 8-step swap state machine, servo, lift and latch control.
+4. Passport gate in firmware: read the cartridge chip, mass from the load cell, expiry,
+   charge and pogo seating. Block launch with a reason code. Native unit tests
+   (pio test -e native).
+5. Approval-bound release: signed one-time tokens (HMAC, key from a config the user sets,
+   never in git). Refuse forged, expired and replayed tokens. Add tests for each case.
+6. Simulator: a host-side dock simulator that speaks PROTOCOL.md, so the app runs without
+   hardware. Run 1,000 random swaps plus jam, brown-out, a missing cartridge and a lost link.
+7. Monitoring dashboard in the officer app: live dock state, each cartridge's passport
+   (green/amber/red with the reason), an audit log of every approval with who and when, and
+   alerts. Make it calm, readable at night (dark mode), with big touch targets. Use
+   impeccable or frontend-design.
+8. Officer flow end to end: incident → AI suggestion (advisory, silent when unsure) →
+   passport check → officer signs → release → log. Keep api/second-opinion.js key-free (env
+   only).
+9. Open module kit: make the registry load modules/*.json at runtime, add a "Build a module"
+   page that links docs/MODULE-SDK.md, and validate that PROTOCOL.md examples parse in the
+   tests.
+10. Stress tests on this machine: 50 concurrent incidents, 500 approve/refuse cycles, a
+    replay attack, 10 minutes of simulator soak, and the dock offline. Write
+    docs/OFFICER-TEST-REPORT.md with the numbers and anything that failed.
 ```
 
-## Chat 2: Officer app
+## Chat B: CAD and website
+
+Folders it owns: `src/` (except `src/practice/`), `scripts/`, `stl/`, `index.html`, `public/`, `docs/FIT-REPORT.md`, `docs/SLICER-REPORT.md`, `tests/e2e.spec.js`, and the other `tests/*.test.js` files that chat A doesn't own.
 
 ```
-Improve the officer app in "Module/Police app software/" (app.js, registry.js, model.js,
-second-opinion.js, web.js, flow.js) and api/second-opinion.js. Tests: tests/police.spec.js,
-tests/registry.test.js, tests/field.test.js.
-Goal: a dispatcher-ready app: incident intake → AI module suggestion (advisory, silent when
-unsure) → officer reviews passport status from the dock → officer signs the one-time approval
-→ release status live. Speak the protocol in firmware/PROTOCOL.md (from the firmware chat; if
-it's not there yet, draft it and tell me). Make it look professional and calm, with accessible,
-big touch targets and a dark mode for night shifts. Use the impeccable or frontend-design skill.
-Never put API keys in code (the server reads them from env).
-Stress tests: 50 concurrent incidents, 500 approve/refuse cycles, a replayed-token attack, and
-offline dock. Test every major component.
-```
+You own the CAD (Blender and code parts, printable STLs) and the website judges will see.
+Do these 10 steps in order, committing after each:
 
-## Chat 3: CAD and Blender update
-
-```
-Update the CAD. Dimensions live only in src/params.js; procedural parts in src/parts/;
-printable solids in src/print/; Blender pipeline: npm run models (scripts/models.mjs,
-scripts/blender/refine.py), models:check, fit (scripts/fit-check.mjs, docs/FIT-REPORT.md).
-Fix anything flagged in docs/FIT-REPORT.md and docs/SLICER-REPORT.md, make the Blender renders
-look better (materials, lighting, a hero render of dock + cartridge for the poster), then
-rebuild models and STLs and rerun fit and slicer reports. Don't touch the officer app or
-firmware folders.
-```
-
-## Chat 4: Keywords and messaging
-
-```
-Make a second version of our copy with a keyword pass. Research (web search) the words judges
-and public-safety buyers use: drone as first responder (DFR), payload, chain of custody,
-human-in-the-loop, BVLOS, etc. Compare with BRINC Guardian Station, Skydio Dock, Flock/Aerodome.
-Write docs/KEYWORDS.md (keyword, where we use it, source link), then update the copy in
-src/views/overview.js and src/views/why.js only. Keep every claim honest (bench design,
-unverified figures).
-```
-
-## Chat 5: Website look and polish
-
-```
-Make the site look better and tell our story end to end: Blender/CAD → printed parts → dock →
-cartridge → officer app → robot program. Folders: src/views/ (not overview.js/why.js copy,
-which chat 4 owns), src/engine/, index.html, CSS. Use impeccable (critique, then polish) and
-design-taste-frontend. Add a "How we built it" section showing the pipeline. Keep the
-existing e2e tests passing, check reduced motion and phones.
-```
-
-## Chat 6: Integration and stress test (run last)
-
-```
-Merge the branches from chats 1–5 into one integration branch (ask me first), fix conflicts,
-then test every major component on this machine: npm test, build, full Playwright, firmware
-native tests and simulator, app stress tests, npm run sim (100 runs) and npm run endurance.
-Write docs/TEST-REPORT.md with the results and anything that failed. Ask before pushing.
+1. Audit: run the tests, npm run fit and the slicer report, then open the site. List CAD
+   problems (fit or slicer flags) and website gaps in docs/SITE-AUDIT.md. Ask me your questions.
+2. CAD fixes: fix everything flagged in docs/FIT-REPORT.md and SLICER-REPORT.md. Dimensions
+   live only in src/params.js. Rerun npm run fit until it is clean.
+3. Open hardware: add a parametric adapter-plate template (a new drone = new numbers in
+   params.js) and a blank cartridge payload insert that module makers can edit. Export both
+   as STL and list them on the Print tab.
+4. Blender: npm run models (scripts/models.mjs, scripts/blender/refine.py). Improve the
+   materials and lighting, and make a hero render of the dock and cartridge for the poster and
+   the home page. Then run npm run models:check.
+5. Keywords: research the terms judges and public-safety buyers use (drone as first responder
+   (DFR), payload, human-in-the-loop, chain of custody, BVLOS, open hardware) with a web
+   search. Compare with BRINC Guardian Station, Skydio Dock and Flock/Aerodome. Write
+   docs/KEYWORDS.md with a source link for each term.
+6. Story: rework the Overview and Why copy with those keywords. Lead with the passport gate,
+   the approval-bound release and open modules. Keep every claim honest.
+7. "How we built it" section: Blender/CAD → code parts → fit checks → printed parts → dock →
+   cartridge → officer app → robot program. Use real screenshots and renders.
+8. "Open source" page: the license, how to build a module (link MODULE-SDK.md), the adapter
+   plate template, and the GitHub link. This is where judges see the community angle.
+9. Look and polish: run impeccable critique and then polish, plus design-taste-frontend.
+   Check phones, reduced motion and dark mode. Keep page load fast (split the 500 kB+ chunk).
+10. Full test and report: npm test, build, full Playwright, fit, slicer, npm run sim and
+    npm run endurance. Write docs/SITE-TEST-REPORT.md. Ask me before deploying to Vercel.
 ```
