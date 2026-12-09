@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { parseWeather, parseTerrain, fetchContext, fetchReference } from '../Module/Police app software/web.js';
 import { flightCheck, assess } from '../Module/Police app software/model.js';
 import { askSecondOpinion } from '../Module/Police app software/second-opinion.js';
-import { clean, handle, MODEL } from '../api/second-opinion.js';
+import handler, { limited, LIMITS, clean, handle, MODEL } from '../api/second-opinion.js';
 import { CALLS } from '../src/practice/logic.js';
 
 const cur = (o = {}) => ({ current: { time: '2026-12-08T05:30', interval: 900, temperature_2m: 4, precipitation: 0, wind_speed_10m: 3, wind_gusts_10m: 6, ...o } });
@@ -151,4 +151,19 @@ test('second opinion client: shows text, or says plainly why it is unavailable',
   assert.match((await askSecondOpinion('t', a, async () => resp({}, false, 503))).reason, /no model key/);
   assert.match((await askSecondOpinion('t', a, async () => resp({}, false, 404))).reason, /Not available on this host/);
   assert.match((await askSecondOpinion('t', a, async () => { throw new Error('x'); })).reason, /Could not reach/);
+});
+
+test('second opinion server: other sites, missing origins, wrong types and floods are refused before any model call', async () => {
+  const ask = async (headers, method = 'POST') => { let out; await handler({ method, headers, body: {} }, { status: (status) => ({ json: (json) => { out = { status, json }; } }) }); return out.status; };
+  const ok = { host: 'aegis.example', origin: 'https://aegis.example', 'content-type': 'application/json', 'x-real-ip': '1.1.1.1' };
+  assert.equal(await ask(ok, 'GET'), 405);
+  for (const origin of [undefined, 'null', 'https://evil.example', 'nonsense']) assert.equal(await ask({ ...ok, origin }), 403);
+  assert.equal(await ask({ ...ok, 'content-type': 'text/plain' }), 415);
+  assert.equal(await ask(ok), 400); // reached the checks on the body
+  const t = 9e12; // far from the real clock, so this window is ours
+  for (let i = 0; i < LIMITS.perVisitor; i++) assert.equal(limited('a', t), false);
+  assert.equal(limited('a', t), true); assert.equal(limited('b', t), false); // one visitor does not lock out another
+  assert.equal(limited('a', t + LIMITS.windowMs), false);
+  for (let i = 0; i < LIMITS.all; i++) limited(`v${i}`, t + LIMITS.windowMs);
+  assert.equal(limited('fresh', t + LIMITS.windowMs), true); // the shared cap
 });

@@ -129,3 +129,24 @@ test('approval log: editing a stored entry is caught', async ({ page }) => {
   await page.click('#audit-verify');
   await expect(page.locator('#audit-out')).toContainText('Changed');
 });
+
+test('approval log: a damaged log is reported, and nothing can be approved on top of it', async ({ page }) => {
+  await page.goto(APPROVE);
+  await page.evaluate(() => localStorage.setItem('aegis.audit.v1', '{broken'));
+  await page.uncheck('#use-web');
+  await page.fill('#officer', 'badge-1');
+  await page.click('#analyse'); await page.click('#sim-ok'); await page.click('#approve');
+  await expect(page.locator('#tok')).toContainText('Not confirmed');
+  await expect(page.locator('#tok')).not.toContainText('armed its latch');
+  await page.goto(FLEET);
+  await expect(page.locator('#audit-out')).toContainText('cannot be read');
+});
+
+test('security headers: the pages run under the live site\'s content policy with nothing blocked', async ({ page }) => {
+  const blocked = []; page.on('console', (m) => /Content Security Policy/i.test(m.text()) && blocked.push(m.text()));
+  const res = await page.goto('./');
+  expect(res.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
+  for (const tab of ['cartridge', 'drone', 'dock', 'parts', 'practice', 'print']) { await page.goto(`./#${tab}`); await page.waitForTimeout(1500); }
+  for (const p of [APPROVE, `${APPROVE}build.html`, FLEET]) await page.goto(p);
+  expect(blocked).toEqual([]);
+});

@@ -74,8 +74,12 @@ function savePolicy() {
   drawGrid(); drawAlerts(); recommend();
 }
 
+// A damaged log is reported and left alone. Nothing can be approved on top of it either: adding to it fails.
+const readLog = () => { try { const r = browserStore().get(); return Array.isArray(r) ? r : null; } catch { return null; } };
+
 function drawAudit() {
-  const rows = browserStore().get();
+  const rows = readLog();
+  if (!rows) { $('audit-out').innerHTML = '<p><span class="pill bad">Damaged</span>The saved log cannot be read. Approvals are stopped in this browser until it is dealt with.</p>'; return; }
   $('audit').innerHTML = `<caption class="muted small">Newest first. Kept in this browser only.</caption>
     <thead><tr><th scope="col">Time</th><th scope="col">Officer</th><th scope="col">Incident</th><th scope="col">Module</th><th scope="col">Drone</th><th scope="col">Result</th><th scope="col">Reasons</th></tr></thead>
     <tbody>${rows.length ? rows.slice().reverse().map((e) => `<tr><td>${esc(e.at.replace('T', ' ').slice(0, 19))}</td><td>${esc(e.sub)}</td><td>${esc(e.incident)}</td><td>${esc(e.module)}</td><td>${esc(e.drone)}</td>
@@ -84,13 +88,17 @@ function drawAudit() {
 }
 
 async function verify() {
-  const r = await verifyAudit(browserStore().get());
+  const rows = readLog();
+  if (!rows) return drawAudit();
+  const r = await verifyAudit(rows);
   $('audit-out').innerHTML = r.ok ? '<p><span class="pill ok">Unchanged</span>Every entry links to the one before it.</p>'
     : `<p><span class="pill bad">Changed</span>Entry ${r.brokenAt + 1} does not match its link. The log was edited or an entry was removed.</p>`;
 }
 
 function download() {
-  const url = URL.createObjectURL(new Blob([toCsv(browserStore().get())], { type: 'text/csv' }));
+  const rows = readLog();
+  if (!rows) return drawAudit();
+  const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: 'text/csv' }));
   Object.assign(document.createElement('a'), { href: url, download: 'aegis-approval-log.csv' }).click();
   URL.revokeObjectURL(url);
 }

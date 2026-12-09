@@ -9,6 +9,7 @@ const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEncod
 export const browserStore = () => ({
   get: () => JSON.parse(globalThis.localStorage?.getItem(KEY) ?? '[]'),
   set: (rows) => globalThis.localStorage?.setItem(KEY, JSON.stringify(rows)),
+  lock: (f) => (globalThis.navigator?.locks ? navigator.locks.request(KEY, f) : f()), // two tabs must not write over each other
 });
 
 export const memoryStore = () => { let rows = []; return { get: () => rows, set: (r) => { rows = r; } }; };
@@ -17,7 +18,8 @@ export const memoryStore = () => { let rows = []; return { get: () => rows, set:
 const body = (e) => JSON.stringify([e.at, e.sub, e.incident, e.module, e.drone, e.result, e.reasons, e.warns, e.prev, ...(e.lot || e.agency ? [e.lot ?? '', e.agency ?? ''] : [])]);
 
 /** result: 'approved' | 'rejected' | 'refused'. reasons: codes that blocked it. warns: codes that were allowed with a warning. */
-export async function appendAudit(store, { at = new Date().toISOString(), sub, incident, module, drone, result, reasons = [], warns = [], lot, agency }) {
+export const appendAudit = (store, e) => (store.lock ? store.lock(() => append(store, e)) : append(store, e));
+async function append(store, { at = new Date().toISOString(), sub, incident, module, drone, result, reasons = [], warns = [], lot, agency }) {
   if (!sub || !String(sub).trim()) throw new Error('an officer id is required');
   if (!['requested', 'approved', 'rejected', 'refused'].includes(result)) throw new Error('result must be requested, approved, rejected or refused');
   const rows = store.get(), prev = rows.length ? rows.at(-1).hash : '';
