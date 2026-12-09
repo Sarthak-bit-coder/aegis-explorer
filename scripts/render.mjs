@@ -8,22 +8,23 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const SHOTS = {
-  dock: { dir: [-.9, -1.25, .62], lens: 60, w: 2000, h: 1500, samples: 160, fill: .93 },
-  cartridge: { dir: [-.8, -1.15, .5], lens: 70, w: 1600, h: 1200, samples: 160, fill: .86 },
-  exploded: { dir: [-.85, -1.2, .35], lens: 80, w: 1200, h: 1600, samples: 160, fill: .92 },
-  versions: { dir: [-.35, -1.3, .28], lens: 75, w: 1800, h: 1100, samples: 160, fill: .88 },
+  dock: { dir: [-.9, -1.25, .62], lens: 60, w: 1600, h: 1200, samples: 64, fill: .93 },
+  cartridge: { dir: [-.8, -1.15, .5], lens: 70, w: 1400, h: 1050, samples: 64, fill: .86 },
+  exploded: { dir: [-.85, -1.2, .35], lens: 80, w: 1050, h: 1400, samples: 64, fill: .92 },
+  versions: { dir: [-.35, -1.3, .28], lens: 75, w: 1500, h: 917, samples: 64, fill: .88 },
 };
 const BLENDER = process.env.BLENDER || join(process.env.LOCALAPPDATA || '', 'Microsoft/WindowsApps/BlenderFoundation.Blender_ppwjx1n5r4v9t/blender-launcher.exe');
 const RAW = join(tmpdir(), 'aegis-render'), OUT = resolve('public/img');
+const KEEP = process.env.KEEP === '1'; // reuse the scenes exported last time (only the camera or light changed)
 const DRAFT = process.env.DRAFT === '1'; // quick look: quarter size, few samples
 mkdirSync(RAW, { recursive: true }); mkdirSync(OUT, { recursive: true });
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SHOTS);
 
-const server = await createServer({ server: { port: 5197, strictPort: true }, logLevel: 'error' });
+const server = await createServer({ server: { port: 5197, strictPort: true, hmr: false, watch: null }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch();
 try {
-  for (const id of ids) {
+  for (const id of KEEP ? [] : ids) {
     const page = await browser.newPage();
     await page.goto('http://localhost:5197/');
     let b64;

@@ -26,7 +26,7 @@
   --warn: #8a5a00;
   --stage: #eceff3;
   --navy: #14213d; --navy-2: #1b2a4a; --navy-3: #24365c; --navy-ink: #f2f4f7; --navy-muted: #aab4c6;
-  --field-color: #566072; --field-alpha: .38;   /* airflow background: gray, never the accent */
+  --field-color: #566072; --field-alpha: .22;   /* airflow background: gray, never the accent */
   --navy-accent: #60a5fa;   /* accent on the navy sidebar: 4.6:1 on --navy-3 */
   --shadow: 0 1px 2px rgb(20 33 61 / .06), 0 4px 16px rgb(20 33 61 / .06);
   --radius: 6px;
@@ -38,7 +38,7 @@
 :root[data-theme=dark] {
   --accent: #60a5fa; --accent-ink: #93c5fd; --accent-btn: #2563eb; --accent-btn-hover: #1d4ed8; --danger: #f97066; --danger-ink: #fda29b;
   --bg: #0c1424; --surface: #121c30; --surface-2: #1a2640; --ink: #f2f4f7; --muted: #9aa5b8; --line: #243149; --control: #5d6b85;
-  --field-color: #9aa5b8; --field-alpha: .2;
+  --field-color: #9aa5b8; --field-alpha: .14;
   --good: #4fd07e; --warn: #f0b43c; --stage: #0f182b; --navy: #0f1a30; --navy-2: #17233b; --navy-3: #22314f;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 4px 16px rgb(0 0 0 / .3); color-scheme: dark;
 }

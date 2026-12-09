@@ -20,7 +20,7 @@ function card(d, type) {
 
 /** Horizontal bars on one gram scale, with each drone's limit as a line. The table below carries the same numbers. */
 function chart() {
-  const W = 760, x0 = 190, x1 = 720, top = 34, rh = 34, x = (g) => x0 + (g / 400) * (x1 - x0), H = top + rh * MODULE_VERSIONS.length + 30;
+  const W = 760, x0 = 204, x1 = 730, top = 34, rh = 34, x = (g) => x0 + (g / 400) * (x1 - x0), H = top + rh * MODULE_VERSIONS.length + 30;
   const bars = MODULE_VERSIONS.map((m, i) => {
     const y = top + i * rh + 7;
     return `<g class="bar"><title>${m.name}: ${m.massG} g</title><rect x="${x0}" y="${y - 7}" width="${x1 - x0}" height="${rh}" fill="transparent"/>
@@ -35,7 +35,7 @@ function chart() {
 export function mount(root) {
   const m4 = DRONES[1];
   root.innerHTML = `${head('Eight modules, two weights, one shell', 'Each of the four jobs comes in a light and a standard version. Both use the same housing, rail, catch, latch and electronics. Only the pouch depth and the contents change, so a lighter drone can still help.')}
-    <div class="split">${picture('versions', 'Two Aegis cartridges side by side: the light one has a shallow pouch frame, the standard one a deeper frame with a pouch', 1800, 1100)}
+    <div class="split">${picture('versions', 'Two Aegis cartridges side by side: the light one has a shallow pouch frame, the standard one a deeper frame with a pouch', 1500, 917)}
       <div><h2>One call, two ways</h2><p>Pick the job. The page works out which version each drone can carry.</p>
         <div class="row" role="group" aria-label="Job">${FAMILIES.map((f) => `<button type="button" class="pick" data-type="${f.type}" aria-pressed="false"><span class="swatch" style="background:${color(f.type)}"></span>${f.name}</button>`).join('')}</div></div></div>
     <div class="ways" data-ways aria-live="polite"></div>

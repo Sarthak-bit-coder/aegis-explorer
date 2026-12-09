@@ -1642,7 +1642,7 @@
       "unitCost": 20,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). Need 780 g with the waste estimate, so one spool is enough. The optional Matrice 4TD bracket adds about 420 g with waste, so fitting a 4TD needs a second spool.",
+      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). One spool covers the PETG parts with the waste estimate. That includes both drone brackets, about 30 g each.",
       "meshIds": [
         "bench-filament"
       ]

@@ -2,7 +2,7 @@ import prints from '../data/prints.json';
 import data from '../data/parts.json';
 import { gramsByMaterial, packBeds } from '../data/totals.js';
 import { P } from '../params.js';
-import { exportPanel, printableIds, platePlan, download } from '../print/ui.js';
+import { exportPanel, printableIds, platePlan, templates, download } from '../print/ui.js';
 
 const meshScene = Object.fromEntries(data.meshes.map((m) => [m.id, m.scene]));
 const fmt = (n) => n.toLocaleString('en-US');
@@ -36,6 +36,18 @@ export function mount(root) {
     <p class="muted">Test geometry made from code, in millimetres, flat in print pose. <b>Untested</b>: nothing here has been printed. These are not editable parametric CAD; the real CAD is built later from the numbers in params.js.</p>
     <div data-exports></div>
 
+    <h2 class="section-title" id="templates">Blank templates</h2>
+    <p class="muted">Starting points for a new drone or a new module. Both keep the shared rail or pouch frame, so the result still fits an Aegis dock. <b>Untested</b>, like every part here.</p>
+    <div class="two tpl"><form class="card" data-tpl="bracket"><h3>Bracket for your drone</h3><p class="small muted">Measure the flat part of the drone's belly. The straps go around the body at the distance you set.</p>
+        <label>Plate width, mm <input name="width" type="number" min="84" max="160" value="${P.bracket.width}" required></label>
+        <label>Plate length, mm <input name="length" type="number" min="110" max="220" value="${P.bracket.length}" required></label>
+        <label>Straps from the middle, mm <input name="strapZ" type="number" min="30" max="95" value="45" required></label>
+        <button class="primary">Download bracket STL</button><p class="small" role="status"></p></form>
+      <form class="card" data-tpl="insert"><h3>Insert for your module</h3><p class="small muted">An open box that drops into the pouch frame. Add your own pockets or clips to it.</p>
+        <label>Pouch frame <select name="version"><option value="L">Light, ${P.cartridge.cradleLightH} mm</option><option value="S">Standard, ${P.cartridge.cradle[2]} mm</option></select></label>
+        <label>Wall, mm <input name="wall" type="number" min="0.8" max="3" step="0.1" value="1.2" required></label>
+        <button class="primary">Download insert STL</button><p class="small" role="status"></p></form></div>
+
     <h2 class="section-title">Plates and zip</h2>
     <p class="muted">Real footprints of the printable parts, packed on the ${P.bed.x} × ${P.bed.y} mm bed (10 mm from the edge, 6 mm between parts), plus a Wave 0 calibration plate to print first. <b>Untested.</b> Parts without a printable model yet are listed, not packed.</p>
     <p><button type="button" data-plates>Build plates</button> <button type="button" data-zip disabled>Download all (zip)</button></p>
@@ -51,12 +63,26 @@ export function mount(root) {
         <div class="beds">${beds.map((b, i) => bedSvg(b, `Wave ${w}, plate ${i + 1}`)).join('')}</div>`;
     }).join('')}`;
   wirePlates(root);
+  wireTemplates(root);
   const ex = root.querySelector('[data-exports]');
   for (const id of printableIds) {
     const name = data.meshes.find((m) => m.id === id)?.name || id;
     const box = document.createElement('div'); box.className = 'card'; box.innerHTML = `<h3 class="d-name">${name}</h3>`;
     box.append(exportPanel(id)); ex.append(box);
   }
+}
+
+function wireTemplates(root) {
+  root.querySelectorAll('[data-tpl]').forEach((form) => form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const say = form.querySelector('[role=status]'), btn = form.querySelector('button'); btn.disabled = true; say.textContent = 'Building the part…';
+    try {
+      const t = await templates(), o = Object.fromEntries(new FormData(form)), r = form.dataset.tpl === 'bracket' ? t.bracketTemplate(o) : t.insertTemplate(o);
+      download(r.file, r.stl());
+      say.textContent = `${r.file}: ${r.stats.size.map((x) => x.toFixed(0)).join(' × ')} mm, about ${r.grams} g before slicing${r.inside ? `, ${r.inside.join(' × ')} mm inside` : `, straps ${r.strapZ} mm from the middle`}.`;
+    } catch (err) { say.textContent = `Could not build the part: ${err.message || err}`; }
+    btn.disabled = false;
+  }));
 }
 
 function bedSvg(bed, label) {
