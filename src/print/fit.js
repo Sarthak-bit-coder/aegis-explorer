@@ -108,7 +108,7 @@ export function runFit() {
   }
   const off = cmp.filter((c) => c.tab > 1 && (c.tab > c.solid * 1.05 || c.tab < c.solid * 0.25)); // the Print tab holds slicer grams; 1 g parts round too coarsely
   out.push(res('mass-print-tab', 'Mass', 'Slicer grams are possible for the model: no more than a solid part, no less than a quarter of it', off.length ? 'fail' : 'pass',
-    off.length ? `${off.length} of ${cmp.length} items are out of range: ${off.map((c) => `${c.item} ${c.tab} g against ${c.solid} g solid`).join('; ')}.` : 'All items agree.', { cmp }));
+    off.length ? `${off.length} of ${cmp.length} items are out of range: ${off.map((c) => `${c.item} ${c.tab} g against ${c.solid} g solid`).join('; ')}.` : `All ${cmp.length} items are in range.`, { cmp }));
 
   // 6. Dock: lift travel against the rods and screw.
   const L = layout(P), liftMax = L.seatY - L.discTop, bearingBottom = -18, bearingTop = 6, nutTop = -26.5 + 3;
