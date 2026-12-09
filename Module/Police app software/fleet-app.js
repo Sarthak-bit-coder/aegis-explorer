@@ -50,7 +50,7 @@ function drawDrones() {
   const row = (label, f) => `<tr><th scope="row">${label}</th>${DRONES.map((d) => `<td>${f(d)}</td>`).join('')}</tr>`;
   $('drones').innerHTML = `<thead><tr><th scope="col">Compared</th>${DRONES.map((d) => `<th scope="col">${esc(d.name)}</th>`).join('')}</tr></thead><tbody>
     ${row('Speed, obstacle sensing on', (d) => `${d.speedMs} m/s`)}${row('Hover time, nothing attached', (d) => `${d.hoverMin} min (lab)`)}
-    ${row('Hover time with a 200 g cartridge', (d) => `about ${enduranceMin(d, 200).toFixed(0)} min (estimate)`)}${row('Room for a cartridge', (d) => `${d.limitG} g`)}
+    ${row('Hover time with a 140 g cartridge', (d) => `about ${enduranceMin(d, 140).toFixed(0)} min (estimate)`)}${row('Room for a cartridge', (d) => `${d.limitG} g`)}
     ${row('Wind limit', (d) => `${d.maxWindMs} m/s`)}${row('Kits it can carry', (d) => Object.keys(KITS).flatMap((t) => ['light', 'standard'].filter((k) => kitMassG(t, k) < d.limitG).map((k) => `${esc(TYPES[t])}, ${k}`)).join('<br>'))}
     ${row('Source', (d) => `<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">maker's specifications</a>`)}</tbody>`;
 }

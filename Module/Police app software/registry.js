@@ -42,6 +42,7 @@ export function checkModuleDef(def) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m?.expires ?? '')) e.push(`${m?.id}: expires must be YYYY-MM`);
     if (!(Number.isFinite(m?.charge) && m.charge >= 0 && m.charge <= 100)) e.push(`${m?.id}: charge must be 0 to 100`);
   }
+  if (d.spec !== undefined && d.spec !== 1) e.push('spec must be 1, the only version of the module spec so far');
   if (d.kit !== undefined && !['light', 'standard'].includes(d.kit)) e.push('kit must be light or standard');
   for (const m of mods) for (const k of ['lot', 'agency']) if (m?.[k] !== undefined && !/^[\w .,()/-]{1,40}$/.test(m[k])) e.push(`${k} must be 1 to 40 plain characters`);
   if (d.reference !== undefined && !/^[\w(),.%-]{1,80}$/.test(d.reference)) e.push('reference must be a Wikipedia page title');

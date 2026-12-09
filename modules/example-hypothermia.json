@@ -1,10 +1,12 @@
 {
+  "spec": 1,
   "type": "HYP",
   "name": "Cold exposure blanket",
+  "kit": "light",
   "keywords": ["hypothermia", "freezing", "exposure"],
   "research": "Cold exposure: a foil blanket slows heat loss until crews arrive. Unverified, bench example only.",
   "payloadG": 60,
   "reference": "Space_blanket",
   "replaces": "NAL-01",
-  "modules": [{ "id": "HYP-01", "expires": "2029-05", "charge": 90 }]
+  "modules": [{ "id": "HYP-01", "expires": "2029-05", "charge": 90, "lot": "DEMO-HYP-01", "agency": "Example PD (made up)" }]
 }

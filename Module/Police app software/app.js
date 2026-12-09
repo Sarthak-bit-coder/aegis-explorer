@@ -62,6 +62,9 @@ function ctxHtml(ctx, a) {
     + (ctx?.errors ?? []).map((e) => `<p class="small">${pill(false, 'Offline')}${esc(e)}</p>`).join('');
 }
 
+/** The first n stay in view; the rest sit behind a line the officer can open. */
+const fold = (items, n) => items.slice(0, n).join('') + (items.length > n ? `<details><summary>${items.length - n} other option${items.length - n > 1 ? 's' : ''} checked</summary>${items.slice(n).join('')}</details>` : '');
+
 async function analyse() {
   const text = $('call-text').value, my = ++ver;
   S.mod = null; S.tagOk = false; S.a = null; enable(false); $('approve').disabled = true; $('reject').disabled = true;
@@ -96,8 +99,8 @@ async function analyse() {
   const { best, alternatives, refused, why } = S.pick, shown = [...(best ? [best] : []), ...alternatives, ...refused];
   const WORD = { go: ['ok', 'Ready'], warn: ['warn', 'Warning'], blocked: ['bad', 'Blocked'] };
   $('mod').innerHTML = (best ? `<p class="lead">Send the <b>${esc(droneName(best.drone))}</b> with <b>${esc(best.module)}</b></p><p>${esc(why)}</p>` : '')
-    + shown.map((x) => `<p class="pair"><b>${esc(x.module)}</b> on ${esc(droneName(x.drone))} <span class="pill ${WORD[x.verdict][0]}">${WORD[x.verdict][1]}</span></p>
-    <ul class="checks">${x.checks.map((c) => `<li><span class="pill ${c.ok ? 'ok' : c.severity === 'warn' ? 'warn' : 'bad'}">${c.ok ? 'Pass' : c.severity === 'warn' ? 'Warn' : 'Fail'}</span>${esc(c.detail)}</li>`).join('')}${x.reasons.includes('range') ? '<li><span class="pill bad">Fail</span>too far to fly there, stay 10 minutes and return</li>' : ''}</ul>`).join('') + `<p class="small muted">Sample passports, checked as of ${esc(today)} under the rules saved on the fleet page.</p>`;
+    + fold(shown.map((x) => `<p class="pair"><b>${esc(x.module)}</b> on ${esc(droneName(x.drone))} <span class="pill ${WORD[x.verdict][0]}">${WORD[x.verdict][1]}</span></p>
+    <ul class="checks">${x.checks.map((c) => `<li><span class="pill ${c.ok ? 'ok' : c.severity === 'warn' ? 'warn' : 'bad'}">${c.ok ? 'Pass' : c.severity === 'warn' ? 'Warn' : 'Fail'}</span>${esc(c.detail)}</li>`).join('')}${x.reasons.includes('range') ? '<li><span class="pill bad">Fail</span>too far to fly there, stay 10 minutes and return</li>' : ''}</ul>`), best ? 1 : shown.length) + `<p class="small muted">Sample passports, checked as of ${esc(today)} under the rules saved on the fleet page.</p>`;
   for (const x of shown) log(`Dock checked ${esc(x.module)} for ${esc(droneName(x.drone))}: ${x.verdict === 'go' ? 'ready' : x.verdict}.`, x.verdict === 'go' ? '' : 'bad');
   if (!best) return log('No ready module of that type. Nothing to launch.', 'bad');
   const chosen = stock().find((m) => m.id === best.module);

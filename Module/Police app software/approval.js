@@ -1,5 +1,5 @@
 // Signed one-time approvals, exactly as firmware/PROTOCOL.md describes them. The same rules run in C++ on the dock
-// (firmware/lib/aegis_core/src/rules.cpp); firmware/gen-parity.mjs turns cases from this file into a test for that code.
+// (firmware/lib/aegis_core/src/rules.cpp); tests/parity.test.js keeps the numbers the same on both sides.
 const enc = new TextEncoder();
 const toHex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const LIMITS = { sub: 32, module: 24, drone: 24, incident: 24 }; // the dock's fixed buffers, one byte each kept for the end mark

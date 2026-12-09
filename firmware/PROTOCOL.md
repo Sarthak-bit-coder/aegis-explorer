@@ -31,7 +31,9 @@ Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, th
 | `X10-1` Skydio X10 | 280 g | 350 g published takeoff margin minus a 70 g bracket, not tested |
 | `M4TD-1` DJI Matrice 4TD | 174 g | 240 g published takeoff margin minus a 66 g bracket, not tested |
 
-The ANAFI USA was dropped (about 144 g spare). The department's real drone list is not confirmed yet, so this table is provisional. The design target for a cartridge is about 200 g. The gate refuses anything over the limit of the drone it is loaded on, and today's heaviest cartridge (flotation) is over the 4TD limit.
+The bracket counts: plate, straps, pads and leg extenders come out of the margin first, and the limit above is what is left for the cartridge. A drone's own attachment figure (385 g for the X10) does not raise it. The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
+
+A light or standard **kit** is a label for people. It is never a check: the passport's grams and the load cell decide.
 
 ## Messages
 
@@ -73,6 +75,7 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "slot": 0, "module": "NAL-01", "moduleType": "NAL",
   "drone": "X10-1",
   "grams": 140, "expires": "2027-08", "charge": 88, "seated": true,
+  "kit": "light", "lot": "DEMO-NAL-01", "agency": "Example PD",
   "checks": [
     { "code": "mass", "ok": true, "detail": "140 g under 280 g" },
     { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
@@ -83,6 +86,8 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "reasons": []
 }
 ```
+`kit` is `light` or `standard`. `lot` is the maker's or agency's lot number and `agency` is who dispensed the module, so a recall or a medical review can trace it. All three are optional and shown to people; none of them can make a check pass.
+
 `verdict` is `go`, `warn` or `blocked`. `reasons` lists the codes behind a `warn` or `blocked`.
 
 A refusal on mass for the 4TD:
@@ -140,6 +145,8 @@ The signed one-time approval. The officer's sign-in decides who may request one;
   ]
 }
 ```
+Optional fields: `warns` lists the agency codes that were let through with a warning, and `rail` has the highest 5 V and 12 V current seen against the supply's limit.
+
 A refusal has `ok: false`, the step in `blockedAt`, and a code in `reasons`:
 ```json
 {
@@ -171,6 +178,18 @@ The dock goes to `state: "fault"`, keeps the latch closed, and reports until the
 2. Officer reviews and presses approve. The relay checks the sign-in and sends `approval`.
 3. Dock runs the swap, checks tag, weight and the approval, and answers `release_result`.
 4. The relay writes the audit log: officer `sub`, time, incident, module, result.
+
+## Page to relay (HTTP)
+The bench relay in `firmware/relay/relay.mjs` runs this today against simulated docks. The WebSocket side for a real dock is not built yet.
+
+| Call | Body | Answer |
+|---|---|---|
+| `GET /state` | | `{ sub, docks: [{ status, passports }] }` |
+| `GET /audit` | | `{ rows }`, each linked to the one before by its hash |
+| `POST /approve` | `{ incident, module, drone, win? }` | `{ result }`, a `release_result` or `fault` |
+| `POST /reject` | `{ incident, module, drone }` | `{ ok: true }` |
+
+Every call needs `Authorization: Bearer <access code>`. The relay works out `sub` from the code and ignores any name in the body. It writes `requested` to the log before it signs, so if the log cannot be written nothing moves. The signed token never goes back to the page. Errors: 400 bad input, 401 code not accepted, 403 other website, 413 too large, 429 too many requests, 500 look at the dock first.
 
 ## Versioning
 Adding a field or a message type is not a version change. Changing the meaning of a field, or the signing rule, is `v: 2`. A dock that sees a higher `v` replies with a `fault` and does nothing else.
