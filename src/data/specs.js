@@ -16,6 +16,8 @@ export const SPECS = {
   cartBattery: { mAh: 400, vMin: 3.3, vMax: 4.2, src: '400 mAh 1S LiPo (parts list); 1S cell is 3.3 V empty to 4.2 V full' },
   latchServo: { model: 'MG90S', vMin: 4.8, vMax: 6, src: 'MG90S listings: 4.8 to 6 V; the wiring notes already flag this against the 1S LiPo' },
   loadCell: { errG: 5, tolG: 15, src: '1 kg cell with HX711: about 5 g noise assumed; the dock refuses a module more than 15 g off its passport' },
+  // Go or no-go limits for the field app. UNVERIFIED team placeholders: confirm each number against the Skydio X10 spec sheet and local flight rules.
+  flight: { maxWindMs: 10, maxGustMs: 12, minTempC: -10, maxTempC: 40, maxPrecipMmH: 2, src: 'placeholders, not manufacturer figures' },
   // Mechanics
   drone: { massKg: 2.14, friction: 0.35, src: 'Skydio X10 published 2.11 to 2.14 kg with battery; PLA on PLA sliding friction about 0.3 to 0.4' },
   // Cup charge pins: low-force pogo pins. Standard Mill-Max pins are 60 gf at mid-stroke and 95 gf at full stroke, so two of them

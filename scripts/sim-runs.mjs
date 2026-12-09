@@ -1,11 +1,14 @@
 // 100 simulated runs of the whole chain: random call, AI layer, suggestion model, then the dock simulator (passport pick,
 // carousel, lift, NFC tag, load cell, signed token, arms, release) on a jittered circuit with an optional injected fault.
 // Needs >= 50 passes and a streak of 5. A run passes when the dock does exactly what the rules say it should.
+// The field layers join the chain: fake weather through the real fetch and parse code, the scored model, and the no-go block.
 // Usage: node scripts/sim-runs.mjs [runs=100] [seed=1]
 import { SPECS as S } from '../src/data/specs.js';
 import { LEXICON } from '../src/practice/layer.js';
 import { recommend, signToken, verifyToken, nonce, DRONE, MODULES } from '../src/practice/logic.js';
 import { runDock, nominal, CHARGE_PCT_PER_MIN } from '../src/practice/dock.js';
+import { fetchContext } from '../Module/Police app software/web.js';
+import { assess } from '../Module/Police app software/model.js';
 
 const RUNS = +process.argv[2] || 100, SEED = +process.argv[3] || 1;
 let s = SEED >>> 0; // mulberry32: same seed, same runs
@@ -38,13 +41,34 @@ function call() {
 const STOP = { none: null, tag: 'nfc', heavy: 'weigh', forged: 'token', overlap: 'sequence' };
 const COM_START = MODULES.find((m) => m.type === 'COM').charge;
 
+// Live context from a fake web: random weather (sometimes down), sometimes a map answer. Goes through the real fetch and parse code.
+// Expected go or no-go is worked out here from the limits, not by calling the model's own check.
+const F = S.flight;
+async function webCase() {
+  const down = rnd() < 0.15, v = { t: jit(12, 2), w: rnd() * 16, g: rnd() * 20, p: rnd() * 4 };
+  const body = { current: { interval: 900, time: 'sim', temperature_2m: v.t, wind_speed_10m: v.w, wind_gusts_10m: v.g, precipitation: v.p / 4 } };
+  const fake = async (url) => {
+    if (url.includes('api.open-meteo')) return down ? { ok: false, status: 500 } : { ok: true, json: async () => body };
+    if (url.includes('marine')) return { ok: true, json: async () => ({ current: {} }) };
+    return { ok: false, status: 502 };
+  };
+  const ctx = await fetchContext({ lat: 40 + rnd(), lon: -70 - rnd() }, fake);
+  const over = v.w > F.maxWindMs || v.g > F.maxGustMs || v.p > F.maxPrecipMmH || v.t < F.minTempC || v.t > F.maxTempC;
+  return { ctx, want: down ? null : !over };
+}
+
 let meta; // what the last run did, for --json
 async function chain() {
   const fails = [], { text, expect } = call(), r = recommend(text);
   meta = { scenario: expect === null ? 'vague call' : 'clean', type: expect ?? 'none', fault: 'none', idleMin: 0, a5: 0, a12: 0, secs: 0, stop: null };
-  if (expect === null) { if (!r.abstain) fails.push(`should abstain: "${text}"`); return fails; }
-  if (r.abstain || r.type !== expect) return [`wanted ${expect}, got ${r.abstain ? 'abstain' : r.type}: "${text}"`];
+  const { ctx: web, want: goWant } = await webCase(), a = assess({ text, ctx: web });
+  if (a.flight.go !== goWant) fails.push(`flight go ${a.flight.go}, wanted ${goWant}`);
+  if (a.flight.go === false && a.canApprove) fails.push('approval allowed in a no-go');
+  if (expect === null) { if (!r.abstain || !a.abstain || a.canApprove) fails.push(`should abstain: "${text}"`); return fails; }
+  if (r.abstain || r.type !== expect) return [...fails, `wanted ${expect}, got ${r.abstain ? 'abstain' : r.type}: "${text}"`];
+  if (a.abstain || a.type !== r.type) fails.push(`model changed the type: ${a.type} vs ${r.type}`);
   if (!r.research) fails.push('no research point');
+  if (goWant === false) { meta = { ...meta, scenario: 'no-go', type: r.type, stop: 'flight' }; return fails; } // blocked before the dock runs
 
   const fault = pick(['none', 'none', 'none', 'none', 'tag', 'heavy', 'forged', 'overlap']), idleMin = Math.floor(rnd() * 91);
   const opts = { type: r.type, idleMin, ...circuit(), scaleErrG: (rnd() * 2 - 1) * S.loadCell.errG };

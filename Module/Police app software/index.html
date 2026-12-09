@@ -17,12 +17,25 @@
       <div class="row" role="group" aria-label="Sample calls" id="samples"></div>
       <label for="call-text" class="muted small">Call text (edit it to try your own)</label>
       <textarea id="call-text" rows="3"></textarea>
+      <div class="row">
+        <label for="lat" class="muted small">Latitude</label><input id="lat" inputmode="decimal" size="9">
+        <label for="lon" class="muted small">Longitude</label><input id="lon" inputmode="decimal" size="9">
+        <label class="small"><input type="checkbox" id="use-web" checked> Use live web data</label>
+      </div>
+      <p class="muted small">Live data sends this location, rounded to about 110 m, to Open-Meteo (weather), OpenStreetMap (map) and Wikipedia (reference text). Nothing else leaves the page. Turn it off to stay offline.</p>
       <button type="button" class="primary" id="analyse">Get suggestion</button>
     </section>
 
     <section class="card" aria-labelledby="h-ai">
       <h2 id="h-ai">2. Module suggestion <small>advisory only</small></h2>
       <div id="ai" aria-live="polite"><p class="muted">Pick a call, then press Get suggestion.</p></div>
+      <div id="second-out" aria-live="polite"></div>
+      <div id="reference"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-ctx">
+      <h2 id="h-ctx">Flight conditions <small>live data</small></h2>
+      <div id="ctx" aria-live="polite"><p class="muted">Weather and map data load with the suggestion.</p></div>
     </section>
 
     <section class="card" aria-labelledby="h-mod">
@@ -56,6 +69,27 @@
     <section class="card" aria-labelledby="h-dock">
       <h2 id="h-dock">6. Dock sequence <small>simulated</small></h2>
       <div id="dock" aria-live="polite"><p class="muted">Runs after approval: carousel, lift, tag, scale, token, arms, release.</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-reg">
+      <h2 id="h-reg">Plug in a module</h2>
+      <details>
+        <summary>Add a new module type</summary>
+        <p class="muted small">Needs keywords, a research note, a payload mass, a passport, and the passport it replaces (the carousel has five slots and they are full). The loaded module must stay under the drone's mass limit.</p>
+        <label for="reg-json" class="muted small">Module definition (JSON)</label>
+        <textarea id="reg-json" rows="9" spellcheck="false">{
+  "type": "HYP",
+  "name": "Cold exposure blanket",
+  "keywords": ["hypothermia", "freezing", "exposure"],
+  "research": "Cold exposure: a foil blanket slows heat loss until crews arrive. Unverified.",
+  "payloadG": 60,
+  "reference": "Space_blanket",
+  "replaces": "NAL-01",
+  "modules": [{ "id": "HYP-01", "expires": "2029-05", "charge": 90 }]
+}</textarea>
+        <button type="button" id="add-module">Add module</button>
+        <div id="reg-out" aria-live="polite"></div>
+      </details>
     </section>
 
     <section class="card" aria-labelledby="h-log">

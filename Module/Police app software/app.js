@@ -1,14 +1,20 @@
 // Officer approval site. Reads a call, shows the AI layer's suggestion, checks the module passport, checks the NFC tag,
 // then lets a person approve. Approval signs a one-time token that the cartridge verifies before it arms.
 // All decisions come from ../../src/practice (same code as the dispatch practice run); this file only draws and wires.
-import { CALLS, TYPES, DRONE, recommend, pickModule, signToken, verifyToken, nonce } from '../../src/practice/logic.js';
+import { CALLS, TYPES, DRONE, pickModule, signToken, verifyToken, nonce } from '../../src/practice/logic.js';
 import { checkTag, tagText } from './flow.js';
 import { runDock } from '../../src/practice/dock.js';
+import { fetchContext, fetchReference } from './web.js';
+import { assess } from './model.js';
+import { askSecondOpinion } from './second-opinion.js';
+import { registerModule, REFERENCE } from './registry.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nfcOk = 'NDEFReader' in globalThis && globalThis.isSecureContext;
-let S, abort; // S: state for the current call
+let S, abort, ver = 0; // S: state for the current call; ver: newest suggestion request, so a slow answer cannot overwrite a newer one
+// The fictional scenes sit at real map points so live weather and map data have somewhere to look.
+const SAMPLE_LOC = { 'INC-4100': [40.783, -73.965], 'INC-4101': [37.556, -121.964], 'INC-4102': [37.549, -121.989] };
 
 function log(msg, cls = '') {
   const sec = Math.floor((Date.now() - S.t0) / 1000);
@@ -18,9 +24,10 @@ function log(msg, cls = '') {
 const enable = (on) => { for (const id of ['scan', 'sim-ok', 'sim-bad', 'write']) $(id).disabled = !on; $('scan').disabled = !on || !nfcOk; $('write').disabled = !on || !nfcOk; };
 
 function reset() {
-  abort?.abort();
-  S = { t0: Date.now(), mod: null, tagOk: false, used: new Set() };
+  abort?.abort(); ver++;
+  S = { t0: Date.now(), mod: null, tagOk: false, used: new Set(), a: null };
   $('ai').innerHTML = '<p class="muted">Pick a call, then press Get suggestion.</p>';
+  $('ctx').innerHTML = '<p class="muted">Weather and map data load with the suggestion.</p>'; $('reference').innerHTML = ''; $('second-out').innerHTML = '';
   $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
   $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('log').innerHTML = ''; $('dock').innerHTML = '<p class="muted">Runs after approval: carousel, lift, tag, scale, token, arms, release.</p>';
   enable(false); $('approve').disabled = true; $('reject').disabled = true;
@@ -30,31 +37,61 @@ function reset() {
 function pickCall(i) {
   document.querySelectorAll('#samples button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
   $('call-text').value = CALLS[i].text;
+  [$('lat').value, $('lon').value] = SAMPLE_LOC[CALLS[i].id] ?? ['', ''];
   reset();
   S.incident = CALLS[i].id;
   log(`Call ${CALLS[i].id} loaded.`);
 }
 
-function analyse() {
-  const text = $('call-text').value, r = recommend(text);
-  S.mod = null; S.tagOk = false; enable(false); $('approve').disabled = true; $('reject').disabled = true;
-  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
+const pill = (ok, t) => `<span class="pill ${ok ? 'ok' : 'bad'}">${t}</span>`;
+function ctxHtml(ctx, a) {
+  const w = ctx?.weather, t = ctx?.terrain, f = a.flight;
+  return `<p>${f.go === null ? pill(false, 'Unknown') : f.go ? pill(true, 'Go') : pill(false, 'No-go')}${f.reasons.map(esc).join('; ')}</p>`
+    + (w ? `<p class="small muted">Now: ${w.tempC.toFixed(0)} C, wind ${w.windMs.toFixed(1)} m/s, gusts ${w.gustMs.toFixed(1)} m/s, rain ${w.precipMmH.toFixed(1)} mm/h (Open-Meteo, ${esc(w.time)} UTC).</p>` : '')
+    + (t ? `<p class="small muted">Map: nearest water ${t.waterM === null ? `none within ${t.radiusM} m` : `${t.waterM} m`}, ${t.open} open spaces nearby (OpenStreetMap).</p>` : '')
+    + (ctx?.waves != null ? `<p class="small muted">Wave height ${ctx.waves.toFixed(1)} m (Open-Meteo marine).</p>` : '')
+    + (ctx?.errors ?? []).map((e) => `<p class="small">${pill(false, 'Offline')}${esc(e)}</p>`).join('');
+}
+
+async function analyse() {
+  const text = $('call-text').value, my = ++ver;
+  S.mod = null; S.tagOk = false; S.a = null; enable(false); $('approve').disabled = true; $('reject').disabled = true;
+  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('reference').innerHTML = ''; $('second-out').innerHTML = ''; $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
   S.incident ??= 'INC-FIELD';
-  if (r.abstain) {
-    $('ai').innerHTML = `<p><b>No recommendation.</b> ${esc(r.reason)} The AI stays silent instead of guessing. The drone can still go with its camera only.</p>`;
-    return log(`AI abstained: ${esc(r.reason.toLowerCase())}`, 'bad');
+  const web = $('use-web').checked;
+  let ctx = null;
+  if (web) {
+    $('ctx').innerHTML = '<p class="muted">Fetching live conditions...</p>';
+    ctx = await fetchContext({ lat: parseFloat($('lat').value), lon: parseFloat($('lon').value) });
+    if (my !== ver) return; // a newer press took over while this one waited
+  } else $('ctx').innerHTML = '<p class="muted">Live data is off, so weather is not checked. Check wind and rain by hand.</p>';
+  const a = S.a = assess({ text, ctx });
+  $('ctx').innerHTML = ctxHtml(ctx, a);
+  for (const e of ctx?.errors ?? []) log(`Live data: ${esc(e)}`, 'bad');
+  if (a.abstain) {
+    $('ai').innerHTML = `<p><b>No recommendation.</b> ${esc(a.reason)} The AI stays silent instead of guessing. The drone can still go with its camera only.</p>`;
+    return log(`AI abstained: ${esc(a.reason.toLowerCase())}`, 'bad');
   }
   let html = esc(text);
-  for (const w of new Set(r.scores.flatMap((s) => s.hits))) html = html.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i'), (m) => `<mark>${m}</mark>`);
-  $('ai').innerHTML = `<p><b>${TYPES[r.type]}</b></p><p class="small" style="margin:0">Call: ${html}</p>
-    <p class="small">Evidence: ${r.evidence.map((h) => `<mark>${esc(h)}</mark>`).join(', ')}. Runner-up: ${r.runnerUp ? TYPES[r.runnerUp] : 'none'}.</p>
-    <p class="small muted">Research: ${esc(r.research)}</p>`;
-  log(`AI suggested ${TYPES[r.type]} (${r.evidence.length} details point to it).`);
-  const { results, chosen } = pickModule(r.type);
+  for (const w of new Set(a.evidence)) html = html.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i'), (m) => `<mark>${m}</mark>`);
+  $('ai').innerHTML = `<p><b>${esc(a.name)}</b> ${pill(a.confidence !== 'low', `${a.confidence} confidence`)}</p><p class="small" style="margin:0">Call: ${html}</p>
+    <p class="small">Evidence: ${a.evidence.map((h) => `<mark>${esc(h)}</mark>`).join(', ')}. Runner-up: ${a.runnerUp ? TYPES[a.runnerUp] : 'none'}.</p>
+    ${a.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
+    <p class="small muted">Research: ${esc(a.research)}</p>
+    <button type="button" id="second">Ask for an AI second opinion</button>`;
+  log(`AI suggested ${a.name} (${a.evidence.length} details point to it, ${a.confidence} confidence).`);
+  if (web) fetchReference(REFERENCE[a.type]).then((ref) => {
+    if (ref && my === ver) $('reference').innerHTML = `<p class="small muted">Reference (public Wikipedia text, not medical advice): ${esc(ref.text)} <a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.title)}</a></p>`;
+  });
+  const { results, chosen } = pickModule(a.type);
   $('mod').innerHTML = results.map((x) => `<p style="margin:8px 0 2px"><b>${x.module.id}</b> <span class="pill ${x.ok ? 'ok' : 'bad'}">${x.ok ? 'Ready' : 'Blocked'}</span></p>
     <ul class="checks">${x.checks.map((c) => `<li><span class="pill ${c.ok ? 'ok' : 'bad'}">${c.ok ? 'Pass' : 'Fail'}</span>${esc(c.label)} <span class="muted">${esc(c.rule)}</span></li>`).join('')}</ul>`).join('') + '<p class="small muted">Sample passport values.</p>';
   for (const x of results) log(`Dock checked ${x.module.id}: ${x.ok ? 'ready' : 'blocked'}.`, x.ok ? '' : 'bad');
   if (!chosen) return log('No ready module of that type. Nothing to launch.', 'bad');
+  if (!a.canApprove) { // the scored model found a no-go (weather): block the launch, a person can still reject or try again later
+    $('reject').disabled = false;
+    return log(`Launch blocked: ${esc(a.flight.reasons.join('; '))}.`, 'bad');
+  }
   S.mod = chosen;
   log(`${chosen.id} is the module to load. Scan its tag next.`);
   $('nfc-note').textContent = nfcOk ? `Hold the phone to the tag on ${chosen.id}.` : 'This browser has no Web NFC (it needs Android Chrome over HTTPS), so use the simulate buttons.';
@@ -67,7 +104,7 @@ function onTag(text) {
   S.tagOk = v.ok;
   $('nfc').innerHTML = `<p><span class="pill ${v.ok ? 'ok' : 'bad'}">${v.ok ? 'Match' : 'Refused'}</span>Tag text <span class="mono">${esc(text)}</span> ${esc(v.reason)}.</p>`;
   log(`Tag scanned: ${esc(v.reason)}.`, v.ok ? '' : 'bad');
-  $('approve').disabled = !v.ok;
+  $('approve').disabled = !(v.ok && S.a?.canApprove);
 }
 
 async function scan() {
@@ -119,12 +156,33 @@ function reject() {
   log(`${esc(role)} rejected the launch. No token issued.`, 'bad');
 }
 
+async function second() {
+  const a = S.a, btn = $('second');
+  if (!a || a.abstain) return;
+  btn.disabled = true; $('second-out').innerHTML = '<p class="muted small">Asking...</p>';
+  const r = await askSecondOpinion($('call-text').value, a);
+  $('second-out').innerHTML = r.ok ? `<p class="small"><b>AI second opinion (advisory only):</b> ${esc(r.text)}</p>` : `<p class="small muted">Second opinion unavailable: ${esc(r.reason)}</p>`;
+  btn.disabled = false;
+}
+
+function addModule() {
+  let def;
+  try { def = JSON.parse($('reg-json').value); } catch { $('reg-out').innerHTML = `<p>${pill(false, 'No')}That is not valid JSON.</p>`; return; }
+  const r = registerModule(def);
+  $('reg-out').innerHTML = r.ok
+    ? `<p>${pill(true, 'Added')}${esc(def.type)} is plugged in${def.replaces ? `, in the slot of ${esc(def.replaces)}` : ''}. Type a call that uses its keywords and press Get suggestion.</p>`
+    : `<ul class="checks">${r.errors.map((e) => `<li>${pill(false, 'No')}${esc(e)}</li>`).join('')}</ul>`;
+  if (r.ok) log(`Module type ${esc(def.type)} registered.`);
+}
+
 if (!globalThis.crypto?.subtle) {
   $('app').innerHTML = '<p class="card">This site signs approvals with the browser\'s Web Crypto API, which needs HTTPS or localhost.</p>';
 } else {
   $('samples').innerHTML = CALLS.map((c, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(c.id)} ${esc(c.title)}</button>`).join('');
   $('samples').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) pickCall(+b.dataset.i); });
   $('analyse').addEventListener('click', analyse);
+  $('ai').addEventListener('click', (e) => { if (e.target.id === 'second') second(); });
+  $('add-module').addEventListener('click', addModule);
   $('scan').addEventListener('click', scan);
   $('write').addEventListener('click', write);
   $('sim-ok').addEventListener('click', () => onTag(tagText(S.mod.id)));

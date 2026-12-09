@@ -64,3 +64,9 @@ export function extrudeAlongY(polyXZ, t, y0 = 0) {
   return Manifold.extrude(new CrossSection([polyXZ]), t).rotate([90, 0, 0]).translate([0, y0 + t / 2, 0]);
 }
 export const cone = (rLow, rHigh, z0, z1, x, y, seg = 32) => lib().Manifold.cylinder(z1 - z0, rLow, rHigh, seg, false).translate([x, y, z0]);
+
+/** Extrude a polygon given in the kernel X-Y plane along Z from z0 to z1. */
+export function extrudeZ(poly, z0, z1) {
+  const { CrossSection, Manifold } = lib();
+  return Manifold.extrude(new CrossSection([ccw(poly)]), z1 - z0).translate([0, 0, z0]);
+}

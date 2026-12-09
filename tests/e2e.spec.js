@@ -87,7 +87,7 @@ test('print: grams and bed flags', async ({ page }) => {
 test('print: page header like every page; PETG drawn in ink to match the legend, not the click colour', async ({ page }) => {
   await page.goto('./#print');
   await expect(page.locator('#view-print .view-head h1')).toHaveText('Print');
-  await expect(page.locator('#view-print h2.section-title')).toBeVisible();
+  await expect(page.locator('#view-print h2.section-title').first()).toBeVisible();
   const c = await page.evaluate(() => {
     const r = [...document.querySelectorAll('#view-print .bed rect')].find((x) => x.querySelector('title')?.textContent.includes('PETG'));
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
@@ -234,7 +234,8 @@ test('parts: CSV export has a header and every row', async ({ page }) => {
   const text = readFileSync(await dl.path(), 'utf8');
   const lines = text.trim().split(/\r?\n/);
   expect(lines[0]).toContain('"Item"');
-  expect(lines.length).toBe(1 + 41 + 25); // header + buy lines + print lines
+  const rows = await page.locator('#view-parts table.parts-table tbody tr').count();
+  expect(lines.length).toBe(1 + rows); // header + one line per table row
 });
 test('white page by default, even when the system prefers dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -437,7 +438,7 @@ test('icons: controls use drawn icons, not glyph text; no focus ring around main
 });
 test('parts: only the sorted column shows a sort mark', async ({ page }) => {
   await page.goto('./#parts');
-  await expect(page.locator('#view-parts table')).toBeVisible();
+  await expect(page.locator('#view-parts table.parts-table')).toBeVisible();
   const marks = await page.evaluate(() => [...document.querySelectorAll('#view-parts th[aria-sort] button')]
     .map((b) => [b.closest('th').getAttribute('aria-sort'), getComputedStyle(b, '::after').content]));
   const unsortedWithMark = marks.filter(([s, c]) => s === 'none' && c !== 'none' && c !== 'normal');
