@@ -8,6 +8,14 @@ Target: everything done by **Dec 20**, submit by **Jan 7 2027**.
 - [ ] Start chat A and chat B (`docs/AGENT-PROMPTS.md`), each in its own worktree
 - [ ] Answer their first questions: cartridge chip (NFC/RFID part), Wi-Fi or USB link to the dock
 
+## Highest impact: proof (do these first)
+- [ ] Police station visit plus two interviews (a drone pilot and a dispatcher). Ask how they pick payloads, whether expired or missing kit has caused a problem, and whether they want a warning or a hard block on expiry. Get one quotable line
+- [ ] Confirm at the visit which drones the department flies (plan: X10 + ANAFI USA)
+- [ ] Bench rig refusal log: 30+ cycles blocking expired, overweight, low-charge, forged-token and replayed-token modules
+- [ ] Time a hand swap with a paper passport check against the Aegis flow (Key Metrics)
+- [ ] Use real parts costs plus a price per agency backed by the interviews (Finances, 10%)
+- [ ] Rotate the four weekly jobs (build/test, software/AI, research/interviews, story/Brief) and keep one shared log per job
+
 ## Open source = more points
 - [ ] Get one outside person (a classmate or teacher) to build a module from `docs/MODULE-SDK.md` and open a pull request. Screenshot it for the submission, because it proves others can build on Aegis
 - [ ] Publish the adapter-plate template so other drones can join
@@ -23,6 +31,7 @@ Target: everything done by **Dec 20**, submit by **Jan 7 2027**.
 
 ## Pitch
 - [ ] Lead with the passport gate and the approval-bound release, then open modules
-- [ ] Use one slide comparing Aegis with BRINC Guardian Station: any drone, any module, a person always approves
+- [ ] Open with "BRINC already auto-loads payloads. Here's what we do that they don't." Name Motorola Assist, Hextronics and Tundra, and cite the Sept 2026 latch paper
+- [ ] Film a 20-second fault clip: forged token, expired module and overweight module refused back to back
 - [ ] Use docs/KEYWORDS.md terms in the abstract
 - [ ] State limits honestly: bench design, unflown, unverified X10 numbers

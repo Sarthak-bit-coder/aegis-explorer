@@ -14,7 +14,17 @@ three.js site on Vercel). Read README.md, PRODUCT.md, CONTRIBUTING.md and docs/M
 The two claims that lead everything: (1) module passport gate: the dock checks each
 cartridge's mass, expiry, charge and seating before launch; (2) approval-bound release: the
 latch opens only after a person signs a one-time approval token, and AI only suggests.
-Competitor to cite: BRINC Guardian Station. Aegis is open source (MIT code, CERN-OHL-P
+Competitors to name before judges do: BRINC Guardian Station (stores ~20 payloads and auto-loads
+by mission type), Motorola Assist (reads 911 keywords), and Hextronics and Tundra (they already
+work across drones). Also cite the Sept 2026 patent-pending cryptographic payload-latch paper.
+What is NOT original: auto-loading and AI payload picking. What we lead with: passport gate +
+approval-locked latch together (no product found doing both). Multi-drone: Skydio X10 (385 g,
+powered bays up to 50 W) + Parrot ANAFI USA (no payload port, ~144 g is OUR estimate, so it's
+unverified), so the cartridge battery has a real job; Matrice 4T (200 g) in CAD only. Design
+cartridge mass under ~144 g. One cartridge, two modes: bay power on X10, own battery on ANAFI.
+Expiry is an agency rule (warn or block), since ACMT supports using expired naloxone when nothing
+else is available. Judges reward proof over features: bench refusal logs, interviews, aviation
+engineering. Skip new module types, vehicle versions and live 911 audio. Aegis is open source (MIT code, CERN-OHL-P
 hardware) so others can build modules and adapter plates. This is a bench design: nothing has
 flown, and the Skydio X10 numbers are unverified. Submission is due Jan 7 2027; the team
 target is Dec 20.
@@ -50,8 +60,11 @@ You own the officer app, live monitoring and the ESP32 program that runs the doc
    never in git). Refuse forged, expired and replayed tokens. Add tests for each case.
 6. Simulator: a host-side dock simulator that speaks PROTOCOL.md, so the app runs without
    hardware. Run 1,000 random swaps plus jam, brown-out, a missing cartridge and a lost link.
-7. Monitoring dashboard in the officer app: live dock state, each cartridge's passport
-   (green/amber/red with the reason), an audit log of every approval with who and when, and
+7. Monitoring dashboard in the officer app: a fleet readiness scorecard showing every module on
+   every drone as green/amber/red with the days until expiry or recharge. Add per-agency
+   rules (each check set to warn or block, for example warn on expired naloxone and block on
+   overweight), mixed-fleet matching (pick the drone + module pair that is under that drone's
+   mass limit, charged and closest), an audit log of every approval with who and when, and
    alerts. Make it calm, readable at night (dark mode), with big touch targets. Use
    impeccable or frontend-design.
 8. Officer flow end to end: incident → AI suggestion (advisory, silent when unsure) →
@@ -60,7 +73,11 @@ You own the officer app, live monitoring and the ESP32 program that runs the doc
 9. Open module kit: make the registry load modules/*.json at runtime, add a "Build a module"
    page that links docs/MODULE-SDK.md, and validate that PROTOCOL.md examples parse in the
    tests.
-10. Stress tests on this machine: 50 concurrent incidents, 500 approve/refuse cycles, a
+10. Proof, then stress. AI benchmark: run 100 practice calls through the AI and through a
+    plain rules list, and report accuracy and how often the AI says it isn't sure. Bench refusal
+    log: a printable sheet plus a script that records 30+ cycles (expired, overweight, low
+    charge, forged token, replayed token) into a table. Then stress tests on this machine:
+    50 concurrent incidents, 500 approve/refuse cycles, a
     replay attack, 10 minutes of simulator soak, and the dock offline. Write
     docs/OFFICER-TEST-REPORT.md with the numbers and anything that failed.
 ```
@@ -77,7 +94,10 @@ Do these 10 steps in order, committing after each:
    problems (fit or slicer flags) and website gaps in docs/SITE-AUDIT.md. Ask me your questions.
 2. CAD fixes: fix everything flagged in docs/FIT-REPORT.md and SLICER-REPORT.md. Dimensions
    live only in src/params.js. Rerun npm run fit until it is clean.
-3. Open hardware: add a parametric adapter-plate template (a new drone = new numbers in
+3. Second drone + open hardware: design the Parrot ANAFI USA adapter (mark mass limits
+   unverified), keep the Matrice 4T in CAD only, and get the cartridge under ~144 g so it fits
+   all three drones. Show one cartridge in two modes (X10 bay power vs its own battery). Add a
+   parametric adapter-plate template (a new drone = new numbers in
    params.js) and a blank cartridge payload insert that module makers can edit. Export both
    as STL and list them on the Print tab.
 4. Blender: npm run models (scripts/models.mjs, scripts/blender/refine.py). Improve the
@@ -89,7 +109,10 @@ Do these 10 steps in order, committing after each:
    docs/KEYWORDS.md with a source link for each term.
 6. Story: rework the Overview and Why copy with those keywords. Lead with the passport gate,
    the approval-bound release and open modules. Keep every claim honest.
-7. "How we built it" section: Blender/CAD → code parts → fit checks → printed parts → dock →
+7. Aviation engineering section (big for this category): the mass budget of each module
+   against each drone's limit, the centre-of-gravity shift per module and drone, and a
+   drop-test plan with an inert pouch at several heights, with a chart for real data.
+   Then a "How we built it" section: Blender/CAD → code parts → fit checks → printed parts → dock →
    cartridge → officer app → robot program. Use real screenshots and renders.
 8. "Open source" page: the license, how to build a module (link MODULE-SDK.md), the adapter
    plate template, and the GitHub link. This is where judges see the community angle.
