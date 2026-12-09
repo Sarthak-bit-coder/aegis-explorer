@@ -196,5 +196,38 @@
       ]
     },
     "note": "Base plate on the bed, gussets up. Print eight; four are used flipped under the deck."
+  },
+  "cart-cradle-light": {
+    "material": "PLA",
+    "printPose": {
+      "rotate": [
+        0,
+        0,
+        0
+      ]
+    },
+    "note": "Bottom ring on the bed, posts up. Bridges are under 5 mm."
+  },
+  "drone-plate": {
+    "material": "PETG",
+    "printPose": {
+      "rotate": [
+        180,
+        0,
+        0
+      ]
+    },
+    "note": "Plate face on the bed, lips up. The lips lean 31 degrees, so no supports. Windows are vertical."
+  },
+  "m4td-plate": {
+    "material": "PETG",
+    "printPose": {
+      "rotate": [
+        180,
+        0,
+        0
+      ]
+    },
+    "note": "Plate face on the bed, lips up. The lips lean 31 degrees, so no supports. Windows are vertical."
   }
 }

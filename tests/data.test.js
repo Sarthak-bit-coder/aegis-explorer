@@ -9,28 +9,28 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('buy totals without the two lines replaced by computed hardware: must-have $381, optional $169, all $550', () => {
-  assert.deepEqual(buyTotals(buy), { must: 381, optional: 169, all: 550 });
+test('buy totals without the two lines replaced by computed hardware: must-have $386, optional $169, all $555', () => {
+  assert.deepEqual(buyTotals(buy), { must: 386, optional: 169, all: 555 });
   assert.deepEqual(buy.filter((b) => b.supersededBy).map((b) => b.id), ['m3-kit', 'inserts']);
 });
 
-test('computed hardware adds $100 (estimated pack prices): must-have $481 is OVER the $400 cap, flagged on the Parts tab', () => {
+test('computed hardware adds $100 (estimated pack prices): must-have $486 is OVER the $400 cap, flagged on the Parts tab', () => {
   const hw = schedule().reduce((n, r) => n + r.cost, 0), t = buyTotals(buy);
   assert.equal(hw, 100);
-  assert.deepEqual({ must: t.must + hw, all: t.all + hw }, { must: 481, all: 650 });
+  assert.deepEqual({ must: t.must + hw, all: t.all + hw }, { must: 486, all: 655 });
 });
 
-test('print grams as listed: PLA 1,327 g, PETG 674 g', () => {
-  assert.deepEqual(gramsByMaterial(prints), { PLA: 1327, PETG: 674 });
+test('print grams as listed: PLA 1,300 g, PETG 602 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 1300, PETG: 602 });
 });
 
-test('print grams with waste factor: PLA 2,083 g, PETG 1,200 g', () => {
-  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2083, PETG: 1200 });
+test('print grams with waste factor: PLA 2,040 g, PETG 1,072 g', () => {
+  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2040, PETG: 1072 });
 });
 
 test('line counts match the brief', () => {
   assert.equal(buy.length, 41);
-  assert.equal(prints.length, 25);
+  assert.equal(prints.length, 27);
 });
 
 test('every meshId points to a known mesh; ids are unique', () => {
@@ -66,4 +66,11 @@ test('wiring: every link names real parts, and every wired dock link has a 3D ro
   const src = readFileSync(new URL('../src/parts/_routes.js', import.meta.url), 'utf8');
   for (const l of DOCK.filter((l) => !l.wireless && !l.optional)) assert.match(src, new RegExp('\\b' + l.id + ':'), l.id);
   for (const l of CARTRIDGE.filter((l) => !['c2', 'c4'].includes(l.id))) assert.match(src, new RegExp('\\b' + l.id + ':'), l.id);
+});
+
+test('text files are clean UTF-8: no garbled characters in anything the site shows', () => {
+  for (const f of ['fasteners.json', 'parts.json', 'prints.json', 'printpose.json', 'purchased.json']) {
+    const s = readFileSync(new URL(`../src/data/${f}`, import.meta.url), 'utf8');
+    assert.ok(!/�|Ã.|â€/.test(s), f);
+  }
 });

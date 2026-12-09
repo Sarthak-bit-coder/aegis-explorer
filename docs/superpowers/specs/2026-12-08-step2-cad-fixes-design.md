@@ -25,3 +25,10 @@ Make `docs/FIT-REPORT.md` honest and clean, using the slicer grams as the mass s
 
 ## Known note for step 9
 The 809 kB `real-*.js` chunk cannot be split by dynamic import alone: nine part files import `src/parts/real.js` statically, so Vite keeps it in the main graph.
+
+## Outcome, 2026-12-09
+- Print-list grams are now copied from the slicer report by `scripts/sync-grams.mjs`, and a test fails if they drift. (The plan above was to copy them by hand.)
+- Housing walls went from 1.8 to 1.2 mm with floor, lid and side windows: 94 g to 65 g in the slicer. Wall strength is **untested**; print the Wave 0 wall coupon first.
+- The old 25 % check compared the slicer with a rough infill formula that counts every thin part as solid. It is replaced by a bound: slicer grams may not exceed a solid part or fall under a quarter of it.
+- The one FAIL left in FIT-REPORT is real: the standard flotation version (376 g) fits neither drone.
+- The 17 overlaps from `npm run fit` are between bounding boxes of open shapes (ring disc, open cups, tower). They are **not resolved as real or false**: the disc and cups have no printable solids to test against yet.

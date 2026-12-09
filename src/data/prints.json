@@ -5,7 +5,7 @@
     "goesIn": "Cartridge",
     "qty": 4,
     "material": "PETG",
-    "grams": 40,
+    "grams": 65,
     "longest": 130,
     "wave": 1,
     "meshIds": [
@@ -19,7 +19,7 @@
     "goesIn": "Cartridge",
     "qty": 4,
     "material": "PETG",
-    "grams": 14,
+    "grams": 20,
     "longest": 110,
     "wave": 1,
     "meshIds": [
@@ -32,7 +32,7 @@
     "goesIn": "Cartridge",
     "qty": 4,
     "material": "PETG",
-    "grams": 4,
+    "grams": 1,
     "longest": 40,
     "wave": 1,
     "meshIds": [
@@ -45,7 +45,7 @@
     "goesIn": "Cartridge",
     "qty": 4,
     "material": "PETG",
-    "grams": 3,
+    "grams": 1,
     "longest": 50,
     "wave": 1,
     "meshIds": [
@@ -71,7 +71,7 @@
     "goesIn": "Cartridge",
     "qty": 4,
     "material": "PLA",
-    "grams": 6,
+    "grams": 5,
     "longest": 50,
     "wave": 1,
     "meshIds": [
@@ -80,15 +80,28 @@
   },
   {
     "id": "p-cradle",
-    "name": "Payload pouch cradle",
+    "name": "Pouch cradle, standard (40 mm)",
     "goesIn": "Cartridge",
     "qty": 4,
     "material": "PLA",
-    "grams": 18,
+    "grams": 12,
     "longest": 110,
     "wave": 2,
     "meshIds": [
       "cart-cradle"
+    ]
+  },
+  {
+    "id": "p-cradle-light",
+    "name": "Pouch cradle, light (22 mm)",
+    "goesIn": "Cartridge",
+    "qty": 4,
+    "material": "PLA",
+    "grams": 10,
+    "longest": 110,
+    "wave": 2,
+    "meshIds": [
+      "cart-cradle-light"
     ]
   },
   {
@@ -97,7 +110,7 @@
     "goesIn": "Adapter",
     "qty": 1,
     "material": "PETG",
-    "grams": 70,
+    "grams": 55,
     "longest": 180,
     "wave": 1,
     "meshIds": [
@@ -105,13 +118,27 @@
     ]
   },
   {
-    "id": "p-m4td-plate",
-    "name": "Matrice 4TD bracket: plate, bands and leg extenders (optional, only if fitting a 4TD)",
+    "id": "p-x10-plate",
+    "name": "Skydio X10 strap-on bracket (optional, only if fitting an X10)",
     "goesIn": "Drone",
     "qty": 1,
     "material": "PETG",
-    "grams": 236,
-    "longest": 200,
+    "grams": 30,
+    "longest": 124,
+    "wave": 3,
+    "meshIds": [
+      "drone-plate"
+    ],
+    "optional": true
+  },
+  {
+    "id": "p-m4td-plate",
+    "name": "Matrice 4TD strap-on bracket (optional, only if fitting a 4TD)",
+    "goesIn": "Drone",
+    "qty": 1,
+    "material": "PETG",
+    "grams": 30,
+    "longest": 124,
     "wave": 3,
     "meshIds": [
       "m4td-plate"
@@ -124,7 +151,7 @@
     "goesIn": "Dock",
     "qty": 1,
     "material": "PETG",
-    "grams": 8,
+    "grams": 20,
     "longest": 50,
     "wave": 1,
     "meshIds": [
@@ -163,7 +190,7 @@
     "goesIn": "Dock",
     "qty": 1,
     "material": "PETG",
-    "grams": 55,
+    "grams": 74,
     "longest": 140,
     "wave": 2,
     "meshIds": [
@@ -176,7 +203,7 @@
     "goesIn": "Dock",
     "qty": 2,
     "material": "PETG",
-    "grams": 18,
+    "grams": 8,
     "longest": 60,
     "wave": 2,
     "meshIds": [
@@ -189,7 +216,7 @@
     "goesIn": "Dock",
     "qty": 1,
     "material": "PETG",
-    "grams": 25,
+    "grams": 29,
     "longest": 70,
     "wave": 2,
     "meshIds": [
@@ -228,7 +255,7 @@
     "goesIn": "Dock",
     "qty": 1,
     "material": "PLA",
-    "grams": 25,
+    "grams": 37,
     "longest": 70,
     "wave": 2,
     "meshIds": [
@@ -241,7 +268,7 @@
     "goesIn": "Dock",
     "qty": 1,
     "material": "PLA",
-    "grams": 6,
+    "grams": 22,
     "longest": 60,
     "wave": 2,
     "meshIds": [
@@ -254,7 +281,7 @@
     "goesIn": "Dock",
     "qty": 1,
     "material": "PLA",
-    "grams": 22,
+    "grams": 11,
     "longest": 100,
     "wave": 2,
     "meshIds": [
@@ -267,7 +294,7 @@
     "goesIn": "Dock",
     "qty": 8,
     "material": "PLA",
-    "grams": 15,
+    "grams": 8,
     "longest": 80,
     "wave": 2,
     "meshIds": [

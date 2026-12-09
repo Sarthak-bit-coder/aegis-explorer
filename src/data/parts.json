@@ -159,7 +159,7 @@
       "scene": "cartridge",
       "group": "electronics",
       "name": "NFC tag sticker",
-      "does": "The module ID the dock reads at the swap point.",
+      "does": "The module passport the dock reads at the swap point. An NTAG 424 DNA chip signs each read, so a copied tag can be refused.",
       "goesIn": "Cartridge",
       "mountsTo": "Housing, lower half (inside face)",
       "explode": [
@@ -242,8 +242,22 @@
       "id": "cart-cradle",
       "scene": "cartridge",
       "group": "payload",
-      "name": "Payload pouch cradle",
+      "name": "Pouch cradle, standard (40 mm)",
       "does": "Open frame under the housing that keeps the pouch square until release.",
+      "goesIn": "Cartridge",
+      "mountsTo": "Housing, lower half",
+      "explode": [
+        0,
+        -90,
+        0
+      ]
+    },
+    {
+      "id": "cart-cradle-light",
+      "scene": "cartridge",
+      "group": "light",
+      "name": "Pouch cradle, light (22 mm)",
+      "does": "The same frame at 22 mm deep, for the light module versions. Swap this one part and the contents; the housing, rail, catch and latch stay identical.",
       "goesIn": "Cartridge",
       "mountsTo": "Housing, lower half",
       "explode": [
@@ -1117,23 +1131,23 @@
       "scene": "drone",
       "id": "drone-plate",
       "group": "bracket",
-      "name": "Bracket belly plate with Aegis rail (proposed)",
-      "does": "Printed PETG plate pressed to the belly on a rubber pad. Carries the same 100 mm female dovetail rail as the dock adapter plate, so every Aegis cartridge slides in and its catch clicks into the window.",
+      "name": "Strap-on bracket with Aegis rail (proposed)",
+      "does": "Thin printed PETG plate with the standard 100 mm female rail. Two hook-and-loop straps pull it against the belly, so nothing is bolted to the aircraft. The same parametric part fits another drone by changing its strap positions.",
       "goesIn": "Drone",
-      "mountsTo": "Drone belly (by clamp bands or by the guessed accessory mount)",
+      "mountsTo": "Drone belly (by straps or by the guessed accessory mount)",
       "explode": [
         0,
         -120,
         0
       ],
-      "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
+      "sourceNote": "Strap-on part, printed and sliced in software only. Weigh it once printed."
     },
     {
       "scene": "drone",
       "id": "drone-clamps",
       "group": "clamp",
-      "name": "Clamp bands with cam buckles (option A, proposed)",
-      "does": "Two padded bands wrap the fuselage and pull the plate up with cam buckles. Works without knowing Skydio's mount points.",
+      "name": "Straps and foam pads (option A, proposed)",
+      "does": "Two 25 mm hook-and-loop straps wrap the fuselage and pull the bracket up onto foam pads. Works without knowing the mount points. Check they clear sensors and vents on the real aircraft.",
       "goesIn": "Drone",
       "mountsTo": "Drone fuselage",
       "explode": [
@@ -1141,7 +1155,7 @@
         200,
         0
       ],
-      "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
+      "sourceNote": "Bought part, about 14 g for two straps (estimate)."
     },
     {
       "scene": "drone",
@@ -1163,7 +1177,7 @@
       "id": "drone-legs",
       "group": "bracket",
       "name": "Leg extenders (proposed)",
-      "does": "Sockets on each drone foot with tubes and rubber feet, tall enough that the hanging cartridge and pouch clear the ground by about 25 mm.",
+      "does": "Thin carbon tubes in small sockets on each drone foot, long enough that the hanging cartridge and pouch clear the ground by about 25 mm.",
       "goesIn": "Drone",
       "mountsTo": "Drone landing legs",
       "explode": [
@@ -1171,7 +1185,7 @@
         -80,
         0
       ],
-      "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
+      "sourceNote": "About 22 g for four (estimate)."
     },
     {
       "id": "m4td-approx",
@@ -1191,8 +1205,8 @@
       "id": "m4td-plate",
       "scene": "drone",
       "group": "m4td-bracket",
-      "name": "Matrice 4TD bracket plate",
-      "does": "A narrower belly plate with the same Aegis rail, held by two clamp bands. Only this plate changes per drone; the cartridge stays the same. Mounting points are guessed until fitted to a real aircraft.",
+      "name": "Matrice 4TD strap-on bracket",
+      "does": "The same strap-on bracket and Aegis rail, with straps and leg extenders, sized for the 4TD. Strap positions are guessed until fitted to a real aircraft.",
       "goesIn": "Drone tab",
       "mountsTo": "Matrice 4TD belly",
       "explode": [
@@ -1275,15 +1289,15 @@
       ]
     },
     {
-      "id": "ntag215",
-      "name": "NTAG215 NFC stickers, 10 pack",
+      "id": "ntag424",
+      "name": "NTAG 424 DNA NFC tags, 10 tags",
       "subsystem": "Cartridge electronics",
-      "store": "Amazon",
+      "store": "GoToTags",
       "qty": 1,
-      "unitCost": 8,
+      "unitCost": 13,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "About $1.28 a tag at 10 (GoToTags, checked 2026-12-09), shipping not included. Replaces the NTAG215: this chip signs every read, so a copied tag can be told from a real one.",
       "meshIds": [
         "cart-nfc-tag"
       ]

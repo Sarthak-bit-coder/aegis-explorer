@@ -24,10 +24,15 @@ export const P = {
   // radius and where a bracket could attach are guesses. DJI drones are restricted for many US agencies.
   m4td: { length: 377.7, width: 416.2, height: 212.5, massKg: [1.85, 1.85], mtowKg: 2.09, wheelbase: 498.5, frontRear: 341.6,
     body: [150, 95, 280], rotorR: 135, legH: 70 },
+  // Strap-on drone bracket. A new drone = a new `drones` entry: strapZ is the strap position fore and aft of centre.
+  bracket: { width: 88, length: 124, t: 2.4, strap: [26, 3.4], drones: { x10: { strapZ: 45, legsG: 22 }, m4td: { strapZ: 45, legsG: 18 } }, // 4TD legs are shorter: it only carries light pouches
+    strapsG: 14, padsG: 4 }, // two 25 mm hook-and-loop straps, foam pads; legsG = four carbon-tube leg extenders. Estimates
   adapter: { length: 180, width: 80, t: 8, railLength: 100 },
   cartridge: {
     l: 130, w: 70, h: 60, fillet: 6, targetMassG: 250,
-    cradle: [110, 70, 40],
+    cradle: [110, 70, 40],   // standard pouch: length, width, depth
+    cradleLightH: 22,        // light pouch depth; housing, rail, catch and latch are identical
+    cradleBar: [4, 3],       // frame bar width, height
     lipo: [37, 27, 5], // SparkFun PRT-13851 400 mAh cell: 36.9 x 26.5 x 5 mm (DigiKey listing, 2026-11-30); was a 30 x 25 placeholder
     // Slide-out battery sled: inner stop x, cell centre height y and z, and the end-wall slot [width z, height y].
     batterySled: { innerX: 20, y: -21.5, z: -6, slot: [33, 9] },

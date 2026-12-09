@@ -5,6 +5,7 @@ import prints from '../data/prints.json' with { type: 'json' };
 import { SPECS } from '../data/specs.js';
 import { layout } from '../parts/_dock.js';
 import { PRINT } from './printParams.js';
+import { DRONES, fitTable } from '../data/fleet.js';
 import { BUILDERS, build, exportPart } from './registry.js';
 import { boxC, cylY } from './kit.js';
 import { cylZ } from './csg.js';
@@ -85,16 +86,15 @@ export function runFit() {
   out.push(res('swing-hook', 'Cartridge', 'Servo latch hook swings freely at least 60 degrees each way (assumed minimum)', ha >= 60 && hb >= 60 ? 'pass' : 'fail',
     `Free swing ${ha} degrees one way${h1 ? ` (then hits ${h1.hits})` : ''}, ${hb} degrees the other${h2 ? ` (then hits ${h2.hits})` : ''}. The 60 degree minimum is an assumption: the horn travel is not specified.`, { ha, hb }));
 
-  // 4. Cartridge mass against the cap.
+  // 4. Cartridge mass against what each drone can lift.
   const mass = Object.fromEntries(CART_IDS.map((id) => [id, exportPart(id).mass.g30]));
+  const cap = P.cartridge.targetMassG;
   const printed = Object.values(mass).reduce((s, v) => s + v, 0);
   const elec = Object.values(SPECS.cartElectronicsG).reduce((s, v) => s + v, 0);
-  const cap = P.cartridge.targetMassG;
-  const loads = Object.entries(SPECS.payloadG).map(([t, g]) => ({ type: t, total: printed + elec + g }));
-  out.push(res('mass-empty', 'Mass', `Empty cartridge (printed parts + electronics) is ${cap} g or less`, printed + elec <= cap + 0.05 ? 'pass' : 'fail',
-    `${r1(printed + elec)} g empty, so ${r1(cap - printed - elec)} g is left for the payload.`));
-  out.push(res('mass-cartridge', 'Mass', `Loaded cartridge is ${cap} g or less (printed parts at 30 % infill)`, loads.every((l) => l.total <= cap + 0.05) ? 'pass' : 'fail',
-    `Printed parts ${r1(printed)} g + electronics ${r1(elec)} g = ${r1(printed + elec)} g empty. With payload: ${loads.map((l) => `${l.type} ${r1(l.total)} g`).join(', ')}.`, { printed, elec, loads, mass }));
+  const table = fitTable(), loads = table.map((m) => ({ type: m.id, total: m.massG, on: DRONES.filter((d) => m.fits[d.id].ok).map((d) => d.name) }));
+  const none = loads.filter((l) => !l.on.length);
+  out.push(res('mass-cartridge', 'Mass', 'Every module version, with the drone bracket, stays under the takeoff limit of at least one drone', none.length ? 'fail' : 'pass',
+    `Cartridge limits after the bracket: ${DRONES.map((d) => `${d.name} ${d.cartridgeMaxG} g`).join(', ')}. ` + loads.map((l) => `${l.type} ${l.total} g: ${l.on.join(' and ') || 'fits neither, bench only'}`).join('; ') + '.', { printed, elec, loads, mass }));
 
   // 5. Printable mass against the Print tab.
   const have = new Set(Object.keys(BUILDERS)), { parts } = waveParts(have);
@@ -103,11 +103,12 @@ export function runFit() {
     const ids = [...new Set(parts.filter((q) => q.item === p.id).map((q) => q.id))];
     if (!ids.length) continue;
     const modelled = ids.reduce((s, id) => s + (mass[id] ?? exportPart(id).mass.g30), 0);
-    cmp.push({ item: p.id, name: p.name, tab: p.grams, model: r1(modelled), ratio: r1(modelled / p.grams), partial: ids.length < p.meshIds.length });
+    const solid = ids.reduce((t, id) => t + exportPart(id).mass.g100, 0) / (p.id === 'p-rod-holders' ? 2 : 1); // qty 2 = one of each
+    cmp.push({ solid: r1(solid), item: p.id, name: p.name, tab: p.grams, model: r1(modelled), ratio: r1(modelled / p.grams), partial: ids.length < p.meshIds.length });
   }
-  const off = cmp.filter((c) => c.ratio > 1.25 || c.ratio < 0.8);
-  out.push(res('mass-print-tab', 'Mass', 'Printable-model mass agrees with the Print tab within 25 %', off.length ? 'fail' : 'pass',
-    off.length ? `${off.length} of ${cmp.length} items differ by more than 25 %: ${off.map((c) => `${c.item} ${c.model} g vs ${c.tab} g`).join('; ')}.` : 'All items agree.', { cmp }));
+  const off = cmp.filter((c) => c.tab > 1 && (c.tab > c.solid * 1.05 || c.tab < c.solid * 0.25)); // the Print tab holds slicer grams; 1 g parts round too coarsely
+  out.push(res('mass-print-tab', 'Mass', 'Slicer grams are possible for the model: no more than a solid part, no less than a quarter of it', off.length ? 'fail' : 'pass',
+    off.length ? `${off.length} of ${cmp.length} items are out of range: ${off.map((c) => `${c.item} ${c.tab} g against ${c.solid} g solid`).join('; ')}.` : 'All items agree.', { cmp }));
 
   // 6. Dock: lift travel against the rods and screw.
   const L = layout(P), liftMax = L.seatY - L.discTop, bearingBottom = -18, bearingTop = 6, nutTop = -26.5 + 3;
@@ -170,14 +171,14 @@ ${results.map((r) => `| ${mark[r.status]} | ${r.group} | ${r.title} | ${r.detail
 
 ## Loaded cartridge mass
 
-Printed parts are estimated at 30 % infill with a ${PRINT.shellT} mm shell (solid-or-sparse model, estimate). Electronics and payload grams come from \`src/data/specs.js\`.
+Printed parts are estimated at ${Math.round(PRINT.infill * 100)} % infill (the slicer's Standard profile) with a ${PRINT.shellT} mm shell (solid-or-sparse model, estimate). Electronics and payload grams come from \`src/data/specs.js\`.
 
 | Part | g (model) |
 |---|---|
 ${Object.entries(mass.mass).map(([id, g]) => `| ${id} | ${r1(g)} |`).join('\n')}
 | **Printed total** | **${r1(mass.printed)}** |
 | Electronics | ${r1(mass.elec)} |
-${mass.loads.map((l) => `| With ${l.type} payload | ${r1(l.total)} (${l.total <= P.cartridge.targetMassG + 0.05 ? 'within' : 'over'} the ${P.cartridge.targetMassG} g cap) |`).join('\n')}
+${mass.loads.map((l) => `| ${l.type} with payload | ${l.total} (${l.on.length ? `fits ${l.on.join(' and ')}` : 'fits neither drone'}) |`).join('\n')}
 
 ## Model mass against the Print tab ("g each")
 

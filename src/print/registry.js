@@ -13,7 +13,8 @@ import { seatOnBed, toMesh, toStl, analyse, massG, minWall } from './mesh.js';
 
 export const BUILDERS = {
   'cart-shell-upper': upperHalf, 'cart-shell-lower': lowerHalf, 'cart-rail-block': railBlock, 'cart-catch': catchLever,
-  'cart-hook': hookPart, 'cart-tray': trayPart, 'cart-battery-sled': sledPart, 'cart-cradle': cradlePart,
+  'cart-hook': hookPart, 'cart-tray': trayPart, 'cart-battery-sled': sledPart, 'cart-cradle': cradlePart, 'cart-cradle-light': (p) => cradlePart(p, p.cartridge.cradleLightH),
+  'drone-plate': (p) => dock.droneBracket(p, 'x10'), 'm4td-plate': (p) => dock.droneBracket(p, 'm4td'),
   'adapter-plate': dock.adapterPlate, 'lift-carriage': dock.liftCarriage, 'rod-clamp-bottom': dock.rodClampBottom, 'rod-clamp-top': dock.rodClampTop,
   'lift-motor-bracket': dock.liftMotorBracket, 'carousel-motor-bracket': dock.carouselMotorBracket, 'release-pin-holder': dock.releasePinHolder,
   'nfc-mount': dock.nfcMount, 'load-cell-mount': dock.loadCellMount, 'corner-bracket': dock.cornerBracket,
@@ -39,7 +40,7 @@ export function exportPart(id) {
   const material = meta.material || pr?.material || 'PETG';
   const solid = seatOnBed(part.solid.simplify(0.02), meta.printPose.rotate);
   const mesh = toMesh(solid), a = analyse(mesh);
-  const m30 = massG(a.volume, a.area, PRINT.density[material], 0.3, PRINT.shellT);
+  const m30 = massG(a.volume, a.area, PRINT.density[material], PRINT.infill, PRINT.shellT);
   const bed = P.bed;
   return {
     id, material, mesh, stats: a, mass: { g100: m30.g100, g30: m30.g },

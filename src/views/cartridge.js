@@ -38,8 +38,9 @@ export function mount(root, arg) {
     lead: `Every module uses the same ${l} × ${w} × ${h} mm cartridge. It carries its own battery, chip and latch, so the adapter on the drone can be a plain printed plate. Target loaded mass: ${P.cartridge.targetMassG} g or less, under the X10's ${P.drone.attachLimitG} g attachment limit (unverified).`,
     intro: 'Select a part to see what it does, where it goes and what it costs. Pick a module below to change what is in the pouch.',
     viewer: { size: 190, target: [0, -40, 0], floorY: -250 },
-    groups: [['housing', 'Housing'], ['rail', 'Rail and catch'], ['electronics', 'Electronics'], ['latch', 'Latch'], ['payload', 'Pouch'], ['contents', 'Pouch contents']],
-    noChip: ['contents'],
+    groups: [['housing', 'Housing'], ['rail', 'Rail and catch'], ['electronics', 'Electronics'], ['latch', 'Latch'], ['payload', 'Pouch'], ['contents', 'Pouch contents'], ['light', 'Light cradle']],
+    noChip: ['contents', 'light'],
+    hiddenGroups: ['light'],
     build: BUILD,
     extra: [{ label: 'See-through', on: (on, x) => x.setSeeThrough(SHELL, on) }],
     dims: [
