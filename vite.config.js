@@ -33,5 +33,5 @@ function aegisModels() {
 export default defineConfig({
   base: './',
   plugins: [aegisModels()],
-  build: { rollupOptions: { input: { main: 'index.html', police: 'Module/Police app software/index.html' } } },
+  build: { rollupOptions: { input: { main: 'index.html', police: 'Module/Police app software/index.html', fleet: 'Module/Police app software/fleet.html' } } },
 });

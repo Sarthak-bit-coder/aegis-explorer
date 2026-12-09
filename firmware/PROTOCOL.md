@@ -29,10 +29,9 @@ Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, th
 | Drone | Cartridge limit | Source |
 |---|---|---|
 | `X10-1` Skydio X10 | 385 g | Skydio figure, unverified |
-| `ANAFI-1` Parrot ANAFI USA | 144 g | Our estimate, unverified; the drone has no payload port |
-| `M4T-1` Matrice 4T | 200 g | CAD only |
+| `M4TD-1` DJI Matrice 4TD | 240 g | About 240 g spare, unverified |
 
-The shell (93 g) and electronics (41.4 g) already weigh about 134 g, so on the ANAFI the gate refuses every cartridge with more than about 10 g of payload. That is the gate working as designed.
+The ANAFI USA was dropped (about 144 g spare). The department's real drone list is not confirmed yet, so this table is provisional. The design target for a cartridge is about 200 g. The gate refuses anything over the limit of the drone it is loaded on, and today's heaviest cartridge (flotation) is over the 4TD limit.
 
 ## Messages
 
@@ -86,17 +85,17 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
 ```
 `verdict` is `go`, `warn` or `blocked`. `reasons` lists the codes behind a `warn` or `blocked`.
 
-A refusal on mass for the ANAFI:
+A refusal on mass for the 4TD:
 ```json
 {
   "v": 1, "type": "passport", "dock": "dock-01", "seq": 131,
-  "slot": 1, "module": "BLD-01", "moduleType": "BLD",
-  "drone": "ANAFI-1",
-  "grams": 211, "expires": "2027-02", "charge": 91, "seated": true,
+  "slot": 1, "module": "FLT-01", "moduleType": "FLT",
+  "drone": "M4TD-1",
+  "grams": 356, "expires": "2029-06", "charge": 95, "seated": true,
   "checks": [
-    { "code": "mass", "ok": false, "detail": "211 g over 144 g (ANAFI estimate, unverified)" },
-    { "code": "expiry", "ok": true, "detail": "expires 2027-02" },
-    { "code": "charge", "ok": true, "detail": "91 %, minimum 50 %" },
+    { "code": "mass", "ok": false, "detail": "356 g over 240 g (4TD, unverified)" },
+    { "code": "expiry", "ok": true, "detail": "expires 2029-06" },
+    { "code": "charge", "ok": true, "detail": "95 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
   ],
   "verdict": "blocked",
@@ -109,12 +108,13 @@ The signed one-time approval. The officer's sign-in decides who may request one;
 ```json
 {
   "v": 1, "type": "approval", "dock": "dock-01", "seq": 7,
-  "msg": "{\"v\":1,\"sub\":\"badge-4471\",\"iat\":1796000100,\"exp\":1796000700,\"nonce\":\"9f3a61c2d4b87e10\",\"incident\":\"INC-4100\",\"module\":\"NAL-01\",\"drone\":\"X10-1\"}",
+  "msg": "{\"v\":1,\"sub\":\"badge-4471\",\"iat\":1796000100,\"exp\":1796000700,\"win\":120,\"nonce\":\"9f3a61c2d4b87e10\",\"incident\":\"INC-4100\",\"module\":\"NAL-01\",\"drone\":\"X10-1\"}",
   "sig": "0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0"
 }
 ```
 - `msg` is a string. `sig` is the HMAC-SHA256 of the exact bytes of `msg`, as 64 lowercase hex characters. The dock checks the signature **before** it parses `msg`, so it never trusts an unsigned field.
 - `sub` is the officer's identity from the agency sign-in. `iat` and `exp` are seconds since 1970. Validity is `exp - iat`, at most 600.
+- `win` is the **release window** in seconds, from 1 to 300. The dock forwards the same signed message to the cartridge over the Bluetooth LE link (wire r2). The cartridge checks the signature itself, starts its own timer when it accepts the message, opens its latch only inside `win`, and closes again when the window ends. It enforces this even if the dock or the link fails afterwards. The cartridge has no clock, so `win` is a duration, not a time.
 - The dock refuses the release unless all of these hold:
   1. signature matches the key in the dock's config (`token_forged`)
   2. `module`, `drone` and `incident` match the swap in progress (`token_wrong`)

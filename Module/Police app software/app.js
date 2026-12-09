@@ -8,6 +8,7 @@ import { fetchContext, fetchReference } from './web.js';
 import { assess } from './model.js';
 import { askSecondOpinion } from './second-opinion.js';
 import { registerModule, REFERENCE } from './registry.js';
+import { appendAudit, browserStore } from './audit.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -128,14 +129,21 @@ async function write() {
   } catch (err) { log(`Tag write failed: ${esc(err.message)}`, 'bad'); }
 }
 
+// Who approved: typed in for now, kept for this tab. The real sign-in comes from the agency (see firmware/PROTOCOL.md).
+const officer = () => ($('officer').value.trim() || 'unsigned');
+const tokenCode = (why) => (/signature/.test(why) ? 'token_forged' : /expired/.test(why) ? 'token_expired' : /already used/.test(why) ? 'token_replayed' : 'token_wrong');
+const audit = (result, reasons = []) => appendAudit(browserStore(), { sub: officer(), incident: S.incident, module: S.mod.id, drone: DRONE, result, reasons })
+  .catch((e) => log(`Audit log write failed: ${esc(e.message)}`, 'bad'));
+
 async function approve() {
   const role = $('role').value, now = Math.floor((Date.now() - S.t0) / 1000);
   const body = { incident: S.incident, module: S.mod.id, drone: DRONE, expires: now + 600, nonce: nonce() };
   const tok = await signToken(body);
   log(`${esc(role)} approved launch of ${S.mod.id}. Token signed.`);
   const v = await verifyToken(tok, { module: S.mod.id, drone: DRONE, now, used: S.used });
-  if (!v.ok) { log(`<b>Cartridge refused the token:</b> ${esc(v.reason)}.`, 'bad'); return; }
+  if (!v.ok) { log(`<b>Cartridge refused the token:</b> ${esc(v.reason)}.`, 'bad'); await audit('refused', [tokenCode(v.reason)]); return; }
   S.used.add(body.nonce);
+  await audit('approved');
   $('approve').disabled = true; $('reject').disabled = true; enable(false);
   $('tok').innerHTML = `<p>Approved by <b>${esc(role)}</b>. One-time token for ${S.mod.id} on ${DRONE}, valid 10 minutes.</p>
     <div class="mono">${esc(tok.msg)}<br>HMAC-SHA256 ${tok.sig.slice(0, 32)}...</div>
@@ -154,6 +162,7 @@ function reject() {
   $('approve').disabled = true; $('reject').disabled = true; enable(false);
   $('tok').innerHTML = `<p><b>Rejected</b> by ${esc(role)}. Nothing launches.</p>`;
   log(`${esc(role)} rejected the launch. No token issued.`, 'bad');
+  audit('rejected');
 }
 
 async function second() {
@@ -187,6 +196,8 @@ if (!globalThis.crypto?.subtle) {
   $('write').addEventListener('click', write);
   $('sim-ok').addEventListener('click', () => onTag(tagText(S.mod.id)));
   $('sim-bad').addEventListener('click', () => onTag(tagText(S.mod.id === 'BLD-01' ? 'FLT-01' : 'BLD-01')));
+  $('officer').value = sessionStorage.getItem('aegis.officer') ?? '';
+  $('officer').addEventListener('input', () => sessionStorage.setItem('aegis.officer', $('officer').value));
   $('approve').addEventListener('click', approve);
   $('reject').addEventListener('click', reject);
   $('restart').addEventListener('click', () => pickCall(CALLS.findIndex((c) => c.id === S.incident) < 0 ? 0 : CALLS.findIndex((c) => c.id === S.incident)));

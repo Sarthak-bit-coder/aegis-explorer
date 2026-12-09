@@ -25,3 +25,14 @@ mark { background: color-mix(in srgb, var(--warn) 35%, transparent); color: inhe
 .log li { padding: 3px 0; border-bottom: 1px solid var(--line); } .log time { color: var(--mute); margin-right: 8px; font-variant-numeric: tabular-nums; }
 .log li.bad span { color: var(--bad); }
 .armed { color: var(--ok); font-weight: 700; }
+
+/* fleet page */
+main.wide { max-width: 1040px; }
+nav a { color: var(--acc); margin-right: 14px; display: inline-block; padding: 10px 2px; } nav a[aria-current=page] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+thead th { color: var(--mute); font-weight: 600; } caption { text-align: left; padding: 0 0 6px; }
+.pill.warn { color: var(--warn); }
+input { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 44px; }
+input[type=checkbox] { min-height: 0; width: 20px; height: 20px; }

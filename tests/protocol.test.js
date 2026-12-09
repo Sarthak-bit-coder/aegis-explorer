@@ -40,15 +40,16 @@ test('protocol: a passport verdict follows its checks', () => {
   }
 });
 
-test('protocol: the ANAFI example is refused on mass', () => {
-  const p = blocks.find((b) => b.type === 'passport' && b.drone === 'ANAFI-1');
+test('protocol: the M4TD example is refused on mass', () => {
+  const p = blocks.find((b) => b.type === 'passport' && b.drone === 'M4TD-1');
   assert.ok(p && p.verdict === 'blocked' && p.reasons.includes('mass'));
 });
 
 test('protocol: the approval example carries the fields the dock checks, and lasts at most 600 s', () => {
   const a = blocks.find((b) => b.type === 'approval'), m = JSON.parse(a.msg);
-  for (const k of ['v', 'sub', 'iat', 'exp', 'nonce', 'incident', 'module', 'drone']) assert.ok(m[k] !== undefined, k);
+  for (const k of ['v', 'sub', 'iat', 'exp', 'win', 'nonce', 'incident', 'module', 'drone']) assert.ok(m[k] !== undefined, k);
   assert.ok(m.exp - m.iat <= 600 && m.exp > m.iat);
+  assert.ok(Number.isInteger(m.win) && m.win >= 1 && m.win <= 300); // the release window the cartridge enforces itself
   assert.match(a.sig, /^[0-9a-f]{64}$/);
 });
 

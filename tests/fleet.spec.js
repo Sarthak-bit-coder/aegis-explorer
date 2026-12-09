@@ -1,0 +1,119 @@
+// Browser run of the fleet readiness page and its link to the approval page. The date is fixed with ?today= so results do not drift.
+// (tests/police.spec.js covers the approval page; tests/fleet.test.js covers the rules without a browser.)
+import { test, expect } from '@playwright/test';
+
+const FLEET = 'Module/Police%20app%20software/fleet.html?today=2026-12-08';
+const APPROVE = 'Module/Police%20app%20software/';
+
+test('fleet page: loads with no console errors and shows every module on both drones', async ({ page }) => {
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await page.goto(FLEET);
+  await expect(page.locator('#grid tbody tr')).toHaveCount(5);
+  await expect(page.locator('#grid thead')).toContainText('Skydio X10');
+  await expect(page.locator('#grid thead')).toContainText('DJI Matrice 4TD');
+  await expect(page.locator('#today')).toContainText('2026-12-08');
+  expect(errs).toEqual([]);
+});
+
+test('fleet page: verdicts are words as well as colours, with the reason', async ({ page }) => {
+  await page.goto(FLEET);
+  const row = (id) => page.locator('#grid tbody tr', { has: page.locator(`th:has-text("${id}")`) });
+  await expect(row('NAL-02')).toContainText('GO');
+  await expect(row('NAL-01')).toContainText('BLOCKED');
+  await expect(row('NAL-01')).toContainText('expiry');
+  await expect(row('COM-01')).toContainText('charge');
+  await expect(row('FLT-01').locator('td').nth(3)).toContainText('mass'); // columns: expiry, charge, X10, 4TD
+  await expect(row('FLT-01').locator('td').nth(3)).toContainText('BLOCKED'); // over the 4TD limit
+  await expect(row('FLT-01').locator('td').nth(2)).toContainText('GO'); // fine on the X10
+});
+
+test('fleet page: alerts list the expired and the low-charge module', async ({ page }) => {
+  await page.goto(FLEET);
+  await expect(page.locator('#alerts')).toContainText('NAL-01 expired');
+  await expect(page.locator('#alerts')).toContainText('COM-01 is at 41 %');
+});
+
+test('fleet page: an agency can turn expiry into a warning, and it survives a reload', async ({ page }) => {
+  await page.goto(FLEET);
+  await page.selectOption('#pol-expiry', 'warn');
+  await page.click('#pol-save');
+  await expect(page.locator('#pol-out')).toContainText('Saved');
+  const row = page.locator('#grid tbody tr', { has: page.locator('th:has-text("NAL-01")') });
+  await expect(row).toContainText('WARN');
+  await page.reload();
+  await expect(page.locator('#pol-expiry')).toHaveValue('warn');
+  await expect(page.locator('#grid tbody tr', { has: page.locator('th:has-text("NAL-01")') })).toContainText('WARN');
+});
+
+test('fleet page: nonsense rules are refused and not saved', async ({ page }) => {
+  await page.goto(FLEET);
+  await page.fill('#pol-min', '0');
+  await page.click('#pol-save');
+  await expect(page.locator('#pol-out')).toContainText('minCharge');
+  await page.fill('#pol-min', '50'); await page.fill('#pol-warn', '80');
+  await page.click('#pol-save');
+  await expect(page.locator('#pol-out')).toContainText('warnCharge');
+});
+
+test('fleet page: the recommender picks the nearer drone and explains refusals', async ({ page }) => {
+  await page.goto(FLEET);
+  await page.selectOption('#pair-type', 'FLT');
+  await page.click('#pair-go');
+  await expect(page.locator('#pair-out')).toContainText('Skydio X10'); // the only drone that can carry flotation
+  await expect(page.locator('#pair-out')).toContainText('Refused');
+  await page.selectOption('#pair-type', 'NAL');
+  await page.fill('#pair-lat', '40.7681'); await page.fill('#pair-lon', '-73.9809');
+  await page.click('#pair-go');
+  await expect(page.locator('#pair-out p').first()).toContainText('DJI Matrice 4TD');
+  await page.fill('#pair-lat', '40.7813'); await page.fill('#pair-lon', '-73.9731');
+  await page.click('#pair-go');
+  await expect(page.locator('#pair-out p').first()).toContainText('Skydio X10');
+  await page.selectOption('#pair-type', 'COM');
+  await page.click('#pair-go');
+  await expect(page.locator('#pair-out')).toContainText('No drone and module of this type can launch');
+});
+
+test('approval log: an approval and a rejection on the officer page show up here, with who, and the chain checks out', async ({ page }) => {
+  await page.goto(APPROVE);
+  await page.uncheck('#use-web');
+  await page.fill('#officer', 'badge-4471');
+  await page.locator('#samples [data-i="1"]').click();
+  await page.click('#analyse');
+  await page.click('#sim-ok');
+  await page.click('#approve');
+  await expect(page.locator('#tok')).toContainText('armed its latch');
+  await page.locator('#samples [data-i="0"]').click();
+  await page.click('#analyse');
+  await page.click('#reject');
+  await expect(page.locator('#tok')).toContainText('Rejected');
+  await page.getByRole('link', { name: 'Fleet readiness' }).click();
+  const rows = page.locator('#audit tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText('REJECTED'); // newest first
+  await expect(rows.first()).toContainText('badge-4471');
+  await expect(rows.nth(1)).toContainText('APPROVED');
+  await expect(rows.nth(1)).toContainText('FLT-01');
+  await expect(page.locator('#officer')).toHaveValue('badge-4471'); // kept for the tab
+  await page.click('#audit-verify');
+  await expect(page.locator('#audit-out')).toContainText('Unchanged');
+});
+
+test('approval log: editing a stored entry is caught', async ({ page }) => {
+  await page.goto(APPROVE);
+  await page.uncheck('#use-web');
+  await page.fill('#officer', 'badge-1');
+  await page.locator('#samples [data-i="1"]').click();
+  await page.click('#analyse');
+  await page.click('#reject');
+  await page.goto(FLEET);
+  await page.evaluate(() => {
+    const rows = JSON.parse(localStorage.getItem('aegis.audit.v1'));
+    rows[0].result = 'approved';
+    localStorage.setItem('aegis.audit.v1', JSON.stringify(rows));
+  });
+  await page.reload();
+  await page.click('#audit-verify');
+  await expect(page.locator('#audit-out')).toContainText('Changed');
+});

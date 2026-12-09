@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header class="bar"><b>Aegis Field Approval</b><span>For the first responder or officer on scene</span></header>
+  <header class="bar"><b>Aegis Field Approval</b><span>For the first responder or officer on scene</span><nav aria-label="Pages"><a href="./index.html" aria-current="page">Approve a launch</a> <a href="./fleet.html">Fleet readiness</a></nav></header>
   <main id="app">
     <p class="notice"><b>Everything here is fictional.</b> The calls, modules and passports are made up, nothing flies, and no real dispatch system is connected.</p>
 
@@ -57,6 +57,11 @@
 
     <section class="card" aria-labelledby="h-ok">
       <h2 id="h-ok">5. Approve launch <small>a person decides</small></h2>
+      <div class="row">
+        <label for="officer" class="muted small">Officer id</label>
+        <input id="officer" autocomplete="off" size="14" placeholder="badge number">
+        <span class="muted small">Typed in for now. The agency sign-in will replace it.</span>
+      </div>
       <div class="row">
         <label for="role" class="muted small">Approver</label>
         <select id="role"><option>Police officer</option><option>First responder</option><option>Dispatcher</option></select>
