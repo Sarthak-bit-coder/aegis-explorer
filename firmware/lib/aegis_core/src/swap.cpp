@@ -33,6 +33,7 @@ SwapResult Dock::run(const SwapRequest& req, const Clock& clk) {
   int chosen = -1; bool any = false;
   for (int i = 0; i < kSlots; i++) {
     if (!slots[i].present || strcmp(slots[i].type, req.type)) continue;
+    if (req.module && strcmp(slots[i].p.module, req.module)) continue;
     any = true;
     GateResult g = checkPassport(slots[i].p, req.drone, req.today, policy);
     r.gate = g;

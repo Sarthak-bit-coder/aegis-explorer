@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header class="bar"><b>Aegis Fleet Readiness</b><span>Every module on every drone, before the call comes in</span><nav aria-label="Pages"><a href="./index.html">Approve a launch</a> <a href="./fleet.html" aria-current="page">Fleet readiness</a></nav></header>
+  <header class="bar"><b>Aegis Fleet Readiness</b><span>Every module on every drone, before the call comes in</span><nav aria-label="Pages"><a href="./index.html">Approve a launch</a> <a href="./fleet.html" aria-current="page">Fleet readiness</a> <a href="./build.html">Build a module</a></nav></header>
   <main id="app" class="wide">
     <p class="notice"><b>Everything here is fictional.</b> The modules, charge levels and drone positions are made up, and drone limits are unverified estimates until the station visit.</p>
 
@@ -28,11 +28,22 @@
       <div class="row">
         <label for="pair-type" class="muted small">Module type</label>
         <select id="pair-type"></select>
-        <label for="pair-lat" class="muted small">Incident latitude</label><input id="pair-lat" inputmode="decimal" size="9" value="40.7685">
-        <label for="pair-lon" class="muted small">Longitude</label><input id="pair-lon" inputmode="decimal" size="9" value="-73.9805">
+        <label for="pair-lat" class="muted small">Incident latitude</label><input id="pair-lat" inputmode="decimal" size="9" value="37.5560">
+        <label for="pair-lon" class="muted small">Longitude</label><input id="pair-lon" inputmode="decimal" size="9" value="-121.9640">
         <button type="button" class="primary" id="pair-go">Recommend</button>
       </div>
-      <div id="pair-out" aria-live="polite"><p class="muted">Ranks pairs by clean before warned, then the nearer drone, then the module that expires first.</p></div>
+      <div id="pair-out" aria-live="polite"><p class="muted">Scores time to scene, kit contents, weight margin and time on scene.</p></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-drones">
+      <h2 id="h-drones">What each drone is better at</h2>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-drones"><table id="drones"></table></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-kits">
+      <h2 id="h-kits">Light and standard kits</h2>
+      <p class="muted small">Each purpose comes in two weights, so a drone with little room still has something useful to carry.</p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-kits"><table id="kits"></table></div>
     </section>
 
     <section class="card" aria-labelledby="h-rules">

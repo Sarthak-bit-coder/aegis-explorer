@@ -148,7 +148,7 @@ static void onMessage(const char* text) {
     if (!d) { fault(Code::token_wrong, "approval is for a drone this dock does not know"); return; }
     char mtype[4] = {}; strncpy(mtype, a.module, 3);
     Clock c = nowClock(); time_t t = (time_t)c.now; strftime(today, sizeof today, "%Y-%m-%d", gmtime(&t));
-    SwapRequest req{mtype, a.incident, Drone{d->id, d->limitG}, today, msg, sig};
+    SwapRequest req{mtype, a.incident, Drone{d->id, d->limitG}, today, msg, sig, a.module};
     swapT0 = millis();
     SwapResult r = dock->run(req, c);
     JsonDocument out; out["type"] = "release_result"; out["incident"] = req.incident; out["ok"] = r.ok;

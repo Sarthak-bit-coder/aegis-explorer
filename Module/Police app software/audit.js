@@ -13,14 +13,15 @@ export const browserStore = () => ({
 
 export const memoryStore = () => { let rows = []; return { get: () => rows, set: (r) => { rows = r; } }; };
 
-const body = (e) => JSON.stringify([e.at, e.sub, e.incident, e.module, e.drone, e.result, e.reasons, e.warns, e.prev]);
+// Lot and agency are only in the hash when the entry has them, so logs written before they existed still check out.
+const body = (e) => JSON.stringify([e.at, e.sub, e.incident, e.module, e.drone, e.result, e.reasons, e.warns, e.prev, ...(e.lot || e.agency ? [e.lot ?? '', e.agency ?? ''] : [])]);
 
 /** result: 'approved' | 'rejected' | 'refused'. reasons: codes that blocked it. warns: codes that were allowed with a warning. */
-export async function appendAudit(store, { at = new Date().toISOString(), sub, incident, module, drone, result, reasons = [], warns = [] }) {
+export async function appendAudit(store, { at = new Date().toISOString(), sub, incident, module, drone, result, reasons = [], warns = [], lot, agency }) {
   if (!sub || !String(sub).trim()) throw new Error('an officer id is required');
-  if (!['approved', 'rejected', 'refused'].includes(result)) throw new Error('result must be approved, rejected or refused');
+  if (!['requested', 'approved', 'rejected', 'refused'].includes(result)) throw new Error('result must be requested, approved, rejected or refused');
   const rows = store.get(), prev = rows.length ? rows.at(-1).hash : '';
-  const e = { at, sub: String(sub).trim(), incident, module, drone, result, reasons, warns, prev };
+  const e = { at, sub: String(sub).trim(), incident, module, drone, result, reasons, warns, ...(lot && { lot }), ...(agency && { agency }), prev };
   e.hash = await sha(body(e));
   store.set([...rows, e]);
   return e;
@@ -36,5 +37,5 @@ export async function verifyAudit(rows) {
   return { ok: true };
 }
 
-export const toCsv = (rows) => ['at,officer,incident,module,drone,result,reasons,warnings',
-  ...rows.map((e) => [e.at, e.sub, e.incident, e.module, e.drone, e.result, e.reasons.join(' '), e.warns.join(' ')].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+export const toCsv = (rows) => ['at,officer,incident,module,lot,agency,drone,result,reasons,warnings',
+  ...rows.map((e) => [e.at, e.sub, e.incident, e.module, e.lot, e.agency, e.drone, e.result, e.reasons.join(' '), e.warns.join(' ')].map((v) => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`).join(','))].join('\n');

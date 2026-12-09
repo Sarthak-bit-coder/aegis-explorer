@@ -11,8 +11,8 @@ import { moduleMassG, shellG, elecG } from '../../src/practice/mass.js';
 // Public reference article per module type (Wikipedia page title), shown beside the research note.
 export const REFERENCE = { BLD: 'Tourniquet', NAL: 'Naloxone', COM: 'Walkie-talkie', FLT: 'Lifebuoy' };
 
-/** def: { type, name, keywords[], research, payloadG, reference?, replaces? (passport id to swap out), modules: [{ id, expires 'YYYY-MM', charge }] } -> { ok, errors } */
-export function registerModule(def) {
+/** def: { type, name, keywords[], research, payloadG, reference?, replaces? (passport id to swap out), modules: [{ id, expires 'YYYY-MM', charge }] } -> { ok, errors, grams }. Changes nothing. */
+export function checkModuleDef(def) {
   const e = [];
   const d = def && typeof def === 'object' ? def : {};
   if (!/^[A-Z]{3}$/.test(d.type ?? '')) e.push('type must be three capital letters, like HYP');
@@ -41,10 +41,21 @@ export function registerModule(def) {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m?.expires ?? '')) e.push(`${m?.id}: expires must be YYYY-MM`);
     if (!(Number.isFinite(m?.charge) && m.charge >= 0 && m.charge <= 100)) e.push(`${m?.id}: charge must be 0 to 100`);
   }
-  if (e.length) return { ok: false, errors: e };
+  if (d.kit !== undefined && !['light', 'standard'].includes(d.kit)) e.push('kit must be light or standard');
+  for (const m of mods) for (const k of ['lot', 'agency']) if (m?.[k] !== undefined && !/^[\w .,()/-]{1,40}$/.test(m[k])) e.push(`${k} must be 1 to 40 plain characters`);
+  if (d.reference !== undefined && !/^[\w(),.%-]{1,80}$/.test(d.reference)) e.push('reference must be a Wikipedia page title');
+  return { ok: !e.length, errors: e, grams: Number.isFinite(d.payloadG) ? Math.round(shellG + elecG + d.payloadG) : null };
+}
+
+/** Check, then plug in. A definition that breaks any rule changes nothing. */
+export function registerModule(d) {
+  const { ok, errors } = checkModuleDef(d);
+  if (!ok) return { ok, errors };
+  const kws = d.keywords, mods = d.modules;
   LEXICON[d.type] = kws; RESEARCH[d.type] = d.research.trim(); TYPES[d.type] = d.name.trim(); S.payloadG[d.type] = d.payloadG;
   if (d.reference) REFERENCE[d.type] = String(d.reference);
-  const fresh = mods.map((m) => ({ id: m.id, type: d.type, expires: m.expires, charge: m.charge, seated: true, grams: moduleMassG(d.type) }));
+  const fresh = mods.map((m) => ({ id: m.id, type: d.type, expires: m.expires, charge: m.charge, seated: true, grams: moduleMassG(d.type),
+    kit: d.kit ?? 'standard', ...(m.lot && { lot: m.lot }), ...(m.agency && { agency: m.agency }) }));
   const at = d.replaces ? MODULES.findIndex((m) => m.id === d.replaces) : MODULES.length; // a swap takes the old module's slot
   MODULES.splice(at, d.replaces ? 1 : 0, ...fresh);
   return { ok: true, errors: [] };

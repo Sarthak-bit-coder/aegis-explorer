@@ -1,7 +1,9 @@
 // Fleet readiness page: draws the grid, alerts, drone recommender, agency rules and the approval log.
 // All decisions come from fleet.js and audit.js; this file only draws and wires.
-import { MODULES, TYPES } from '../../src/practice/logic.js';
-import { DRONES, DEFAULT_POLICY, checkPolicy, scorecard, matchFleet, alerts } from './fleet.js';
+import { TYPES } from '../../src/practice/logic.js';
+import { DRONES, stock, weightClass, checkPolicy, scorecard, matchFleet, alerts, enduranceMin } from './fleet.js';
+import { KITS, kitMassG } from './catalog.js';
+import { today, loadPolicy } from './settings.js';
 import { verifyAudit, toCsv, browserStore } from './audit.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,29 +11,21 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const PILL = { go: ['ok', 'GO'], warn: ['warn', 'WARN'], blocked: ['bad', 'BLOCKED'] };
 const pill = (v) => `<span class="pill ${PILL[v][0]}">${PILL[v][1]}</span>`;
 
-// "Today" is the real date. ?today=2026-12-08 sets another day for a demo or a test.
-const asked = new URLSearchParams(location.search).get('today');
-const today = /^\d{4}-\d{2}-\d{2}$/.test(asked ?? '') ? asked : new Date().toISOString().slice(0, 10);
-
-const loadPolicy = () => {
-  try { const p = JSON.parse(localStorage.getItem('aegis.policy.v1') ?? 'null'); if (p && checkPolicy(p).ok) return p; } catch { /* fall through */ }
-  return { ...DEFAULT_POLICY };
-};
 let policy = loadPolicy();
 
 function drawGrid() {
-  const rows = scorecard(MODULES, DRONES, policy, today), drones = DRONES.filter((d) => !d.cadOnly);
+  const rows = scorecard(stock(), DRONES, policy, today), drones = DRONES.filter((d) => !d.cadOnly);
   $('today').textContent = `as of ${today}`;
   $('grid').innerHTML = `<caption class="muted small">Module passports against each drone's cartridge limit</caption>
-    <thead><tr><th scope="col">Module</th><th scope="col">Expiry</th><th scope="col">Charge</th>${drones.map((d) => `<th scope="col">${esc(d.name)}<br><span class="muted small">limit ${d.limitG} g, ${esc(d.src)}</span></th>`).join('')}</tr></thead>
-    <tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.module.id)}<br><span class="muted small">${esc(TYPES[r.module.type] ?? r.module.type)}, ${r.module.grams} g</span></th>
+    <thead><tr><th scope="col">Module</th><th scope="col">Expiry</th><th scope="col">Charge</th>${drones.map((d) => `<th scope="col">${esc(d.name)}<br><span class="muted small">room for ${d.limitG} g after a ${d.bracketG} g bracket; ${esc(d.src)}</span></th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.module.id)}<br><span class="muted small">${esc(TYPES[r.module.type] ?? r.module.type)}, ${esc(r.module.kit)} kit, ${r.module.grams} g<br>in ${esc(r.module.dock)}, lot ${esc(r.module.lot)}</span></th>
       <td>${esc(r.module.expires)}<br><span class="muted small">${r.days >= 0 ? `${r.days} days left` : `expired ${-r.days} days ago`}</span></td>
       <td>${r.module.charge} %<br><span class="muted small">${r.rechargeMin ? `full in ${r.rechargeMin} min` : 'full'}</span></td>
       ${r.cells.map((c) => `<td>${pill(c.verdict)}${c.checks.filter((k) => !k.ok).map((k) => `<br><span class="small">${esc(k.code)}: ${esc(k.detail)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
 function drawAlerts() {
-  const a = alerts(MODULES, policy, today);
+  const a = alerts(stock(), policy, today);
   $('alerts').innerHTML = a.length
     ? a.map((x) => `<li><span class="pill ${x.level === 'bad' ? 'bad' : 'warn'}">${x.level === 'bad' ? 'ACT' : 'WATCH'}</span>${esc(x.text)}</li>`).join('')
     : '<li><span class="pill ok">OK</span>Nothing needs attention.</li>';
@@ -40,12 +34,30 @@ function drawAlerts() {
 function recommend() {
   const at = { lat: parseFloat($('pair-lat').value), lon: parseFloat($('pair-lon').value) };
   const place = Number.isFinite(at.lat) && Number.isFinite(at.lon) && Math.abs(at.lat) <= 90 && Math.abs(at.lon) <= 180 ? at : null;
-  const m = matchFleet({ type: $('pair-type').value, at: place }, MODULES, DRONES, policy, today);
+  const m = matchFleet({ type: $('pair-type').value, at: place }, stock(), DRONES, policy, today);
   const name = (id) => DRONES.find((d) => d.id === id)?.name ?? id;
-  const line = (p) => `${pill(p.verdict)}<b>${esc(name(p.drone))}</b> with <b>${esc(p.module)}</b>${place ? `, drone ${p.km.toFixed(1)} km away` : ''}, ${p.days} days to expiry${p.reasons.length ? `. Warning: ${esc(p.reasons.join(', '))}` : ''}`;
-  $('pair-out').innerHTML = (m.best ? `<p>${line(m.best)}</p>` : '<p><span class="pill bad">NONE</span>No drone and module of this type can launch right now.</p>')
-    + (m.alternatives.length ? `<p class="muted small">Other options</p><ul class="checks">${m.alternatives.map((p) => `<li>${line(p)}</li>`).join('')}</ul>` : '')
-    + (m.refused.length ? `<p class="muted small">Refused</p><ul class="checks">${m.refused.map((r) => `<li>${pill('blocked')}${esc(name(r.drone))} with ${esc(r.module)}: ${esc(r.reasons.join(', '))}</li>`).join('')}</ul>` : '');
+  const bar = (label, v) => `<li><span>${label}</span><meter min="0" max="1" value="${v.toFixed(3)}" aria-label="${label}"></meter><span class="muted small">${Math.round(v * 100)}</span></li>`;
+  const facts = (p) => `${place ? `${p.km.toFixed(1)} km, about ${p.toSceneS < 90 ? `${Math.round(p.toSceneS)} s` : `${(p.toSceneS / 60).toFixed(1)} min`} of flight. ` : ''}Can stay about ${p.stayMin.toFixed(0)} min. ${p.spareG} g to spare.`;
+  const line = (p) => `${pill(p.verdict)}<b>${esc(name(p.drone))}</b> with <b>${esc(p.module)}</b> (${esc(p.kit)} kit, ${p.grams} g)${p.reasons.length ? `. Warning: ${esc(p.reasons.join(', '))}` : ''}`;
+  $('pair-out').innerHTML = (m.best ? `<p class="lead">${line(m.best)}</p><p>${esc(m.why)}</p><p class="muted small">${facts(m.best)}</p>
+      <ul class="meters">${bar('Time to scene', m.best.parts.time)}${bar('Kit contents', m.best.parts.kit)}${bar('Weight margin', m.best.parts.margin)}${bar('Time on scene', m.best.parts.stay)}</ul>
+      <p class="muted small">100 is the best option available for that measure. Times ignore wind and launch, and use the makers' lab figures.</p>` : '<p><span class="pill bad">NONE</span>No drone and module of this type can launch right now.</p>')
+    + (m.alternatives.length ? `<h3>Other options</h3><ul class="checks">${m.alternatives.map((p) => `<li>${line(p)}<br><span class="muted small">${facts(p)}</span></li>`).join('')}</ul>` : '')
+    + (m.refused.length ? `<h3>Refused</h3><ul class="checks">${m.refused.map((r) => `<li>${pill('blocked')}${esc(name(r.drone))} with ${esc(r.module)}: ${esc(r.reasons.map((x) => (x === 'range' ? 'too far to fly there, stay 10 minutes and return' : x)).join(', '))}</li>`).join('')}</ul>` : '');
+}
+
+function drawDrones() {
+  const row = (label, f) => `<tr><th scope="row">${label}</th>${DRONES.map((d) => `<td>${f(d)}</td>`).join('')}</tr>`;
+  $('drones').innerHTML = `<thead><tr><th scope="col">Compared</th>${DRONES.map((d) => `<th scope="col">${esc(d.name)}</th>`).join('')}</tr></thead><tbody>
+    ${row('Speed, obstacle sensing on', (d) => `${d.speedMs} m/s`)}${row('Hover time, nothing attached', (d) => `${d.hoverMin} min (lab)`)}
+    ${row('Hover time with a 200 g cartridge', (d) => `about ${enduranceMin(d, 200).toFixed(0)} min (estimate)`)}${row('Room for a cartridge', (d) => `${d.limitG} g`)}
+    ${row('Wind limit', (d) => `${d.maxWindMs} m/s`)}${row('Kits it can carry', (d) => Object.keys(KITS).flatMap((t) => ['light', 'standard'].filter((k) => kitMassG(t, k) < d.limitG).map((k) => `${esc(TYPES[t])}, ${k}`)).join('<br>'))}
+    ${row('Source', (d) => `<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">maker's specifications</a>`)}</tbody>`;
+}
+
+function drawKits() {
+  $('kits').innerHTML = `<thead><tr><th scope="col">Purpose</th><th scope="col">Kit</th><th scope="col">Carries</th><th scope="col">Loaded mass</th><th scope="col">Fits</th></tr></thead><tbody>${Object.entries(KITS).flatMap(([t, ks]) => Object.entries(ks).map(([k, v]) => {
+    const g = kitMassG(t, k); return `<tr><th scope="row">${esc(TYPES[t])}</th><td>${k}</td><td>${esc(v.has)}${v.lacks ? `<br><span class="muted small">${esc(v.lacks)}</span>` : ''}</td><td>${g} g<br><span class="muted small">payload ${v.payloadG} g, ${esc(v.src)}</span></td><td>${weightClass(g) === 'light' ? 'every drone' : esc(DRONES.filter((d) => g < d.limitG).map((d) => d.name).join(', ') || 'none')}</td></tr>`; })).join('')}</tbody>`;
 }
 
 function drawPolicy() {
@@ -67,7 +79,7 @@ function drawAudit() {
   $('audit').innerHTML = `<caption class="muted small">Newest first. Kept in this browser only.</caption>
     <thead><tr><th scope="col">Time</th><th scope="col">Officer</th><th scope="col">Incident</th><th scope="col">Module</th><th scope="col">Drone</th><th scope="col">Result</th><th scope="col">Reasons</th></tr></thead>
     <tbody>${rows.length ? rows.slice().reverse().map((e) => `<tr><td>${esc(e.at.replace('T', ' ').slice(0, 19))}</td><td>${esc(e.sub)}</td><td>${esc(e.incident)}</td><td>${esc(e.module)}</td><td>${esc(e.drone)}</td>
-      <td><span class="pill ${e.result === 'approved' ? 'ok' : 'bad'}">${esc(e.result.toUpperCase())}</span></td><td>${esc([...e.reasons, ...e.warns.map((w) => `${w} (warned)`)].join(', '))}</td></tr>`).join('')
+      <td><span class="pill ${e.result === 'approved' ? 'ok' : e.result === 'requested' ? 'warn' : 'bad'}">${esc(e.result.toUpperCase())}</span></td><td>${esc([...e.reasons, ...e.warns.map((w) => `${w} (warned)`)].join(', '))}</td></tr>`).join('')
       : '<tr><td colspan="7" class="muted">No approvals yet. Approve or reject a launch on the other page and it shows up here.</td></tr>'}</tbody>`;
 }
 
@@ -93,5 +105,5 @@ if (!globalThis.crypto?.subtle) {
   $('pol-save').addEventListener('click', savePolicy);
   $('audit-verify').addEventListener('click', verify);
   $('audit-csv').addEventListener('click', download);
-  drawPolicy(); drawGrid(); drawAlerts(); recommend(); drawAudit();
+  drawPolicy(); drawDrones(); drawKits(); drawGrid(); drawAlerts(); recommend(); drawAudit();
 }

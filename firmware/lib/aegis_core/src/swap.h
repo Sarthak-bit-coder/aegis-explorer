@@ -46,6 +46,7 @@ struct SwapRequest {
   const char* today;     // "YYYY-MM-DD"
   const char* msg;       // approval, as received
   const char* sig;
+  const char* module = nullptr;  // the exact cartridge the person approved; null takes the first ready one of the type
 };
 
 struct SwapResult {
