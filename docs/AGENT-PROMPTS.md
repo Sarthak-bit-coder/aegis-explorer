@@ -46,7 +46,10 @@ You own the officer app, live monitoring and the ESP32 program that runs the doc
 10 steps in order, committing after each:
 
 1. Audit: run every test, open the officer app, and list what works, what is mock, and what
-   is missing. Write it to docs/OFFICER-AUDIT.md. Ask me your questions.
+   is missing. Write it to docs/OFFICER-AUDIT.md. Ask me your questions. Already decided: the cartridge chip is an NTAG215 NFC tag
+   read by a PN532 reader (from src/data/parts.json); the app-dock link is Wi-Fi with Bluetooth
+   LE fallback; code is MIT; the station visit hasn't happened yet, so keep the drone list
+   (X10 + ANAFI USA) provisional.
 2. Protocol: write firmware/PROTOCOL.md, the messages between the app and the dock (status,
    passport report, approval token, release result, faults). Use a versioned JSON format, so
    that outside module makers can build against it.
