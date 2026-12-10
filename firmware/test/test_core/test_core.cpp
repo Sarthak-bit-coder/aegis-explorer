@@ -210,8 +210,11 @@ void test_swap_replay_across_two_swaps() {
   FakeHw hw; hw.tagId = "NAL-02";
   Dock* d = makeDock(hw);
   TEST_ASSERT_TRUE(swap(hw, "abababababababab", X10, "NAL", d).ok);
-  SwapResult r = swap(hw, "abababababababab", X10, "NAL", d);
-  CODE_EQ(Code::token_replayed, r.reason); TEST_ASSERT_EQUAL(1, hw.pushes);
+  SwapResult r = swap(hw, "abababababababac", X10, "NAL", d);
+  CODE_EQ(Code::weigh, r.reason);                         // the module is already on the drone: an empty cup goes no further
+  CODE_EQ(Code::none, d->unload()); int before = hw.pushes;
+  r = swap(hw, "abababababababab", X10, "NAL", d);
+  CODE_EQ(Code::token_replayed, r.reason); TEST_ASSERT_EQUAL(before, hw.pushes);
 }
 
 void test_swap_expiry_is_judged_at_the_token_step() {
