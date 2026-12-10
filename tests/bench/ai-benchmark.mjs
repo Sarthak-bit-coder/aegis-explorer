@@ -1,7 +1,7 @@
 // AI benchmark: the app's scored suggestion against a plain keyword rule, on 100 labelled made-up calls.
-//   node tests/bench/ai-benchmark.mjs [--holdout] [--misses]
-// calls.json is the practice set: the keyword lists in layer.js were improved after seeing it, so its score flatters the app.
-// holdout.json is the fairer score: committed before that change and not used to tune it. Claude wrote both, not dispatchers, so real
+//   node tests/bench/ai-benchmark.mjs [--practice] [--misses]
+// holdout.json is the one to quote: committed before the keyword lists in layer.js were improved, and not used to tune them.
+// calls.json is the practice set those lists were tuned on, so its score flatters the app. Never quote it. Claude wrote both, not dispatchers, so real
 // calls will score lower. "NONE" means no module helps, so the right answer is to stay silent.
 import { readFileSync } from 'node:fs';
 import { assess } from '../../Module/Police app software/model.js';
@@ -29,7 +29,7 @@ export function score(fn, set = calls) {
 if (process.argv[1]?.endsWith('ai-benchmark.mjs')) {
   const pct = (x) => `${(100 * x).toFixed(0)} %`;
   for (const [name, fn] of [['Scored model', scored], ['Plain rule', plainRule]]) {
-    const r = score(fn, process.argv.includes('--holdout') ? holdout : calls);
+    const r = score(fn, process.argv.includes('--practice') ? calls : holdout);
     console.log(`${name}: overall ${pct(r.overall)} | of ${r.needs} calls that need a module: ${r.right} right, ${r.wrong} wrong, ${r.silent} silent | of ${r.quietTotal} that need none: ${r.quietRight} silent | right when it speaks: ${pct(r.precision)}`);
     if (process.argv.includes('--misses')) for (const m of r.misses) console.log(`  want ${m[0]} got ${m[1]}: ${m[2]}`);
   }

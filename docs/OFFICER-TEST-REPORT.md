@@ -11,28 +11,26 @@ Run on 9 December 2026 on the team's Windows PC. Every dock here is **simulated*
 | Bad cartridges and approvals refused | 30 of 30, latch shut every time |
 | Good ones mixed in | 5 of 5 released once |
 | Random swaps with faults | 1,000 run, 0 wrong outcomes |
-| Suggestion engine on 100 calls it had never seen | 30 of 80 right, **50 of 80 silent**, 0 wrong module, 20 of 20 silent when no module helps |
+| AI suggestion on 100 calls it had never seen | 30 of 80 right, **50 left to the officer**, 0 wrong. Quiet on all 20 that need no module |
 | Firmware | Compiles. Its updated tests **have not run** |
 
 ## 1. Suggestion engine
-`node tests/bench/ai-benchmark.mjs` and `--holdout`. Each set has 80 calls that need a module and 20 that need none. The plain rule is a short keyword list where the first match wins.
+`node tests/bench/ai-benchmark.mjs`. 100 made-up calls the engine had never seen: 80 that need a module and 20 that need none. The plain rule is a short keyword list where the first match wins.
 
-| Set | Engine | Right | Wrong module | Silent | Quiet when no module helps |
-|---|---|---|---|---|---|
-| Unseen | Before this work | 3 of 80 | 0 | 77 | 20 of 20 |
-| **Unseen** | **Now** | **30 of 80** | **0** | **50** | **20 of 20** |
-| Unseen | Plain rule | 36 of 80 | 1 | 43 | 15 of 20 |
-| Practice | Before this work | 2 of 80 | 0 | 78 | 20 of 20 |
-| Practice | Now | 70 of 80 | 0 | 10 | 20 of 20 |
-| Practice | Plain rule | 40 of 80 | 3 | 37 | 14 of 20 |
+| Engine | Right | Wrong module | Left to the officer | Quiet when no module helps |
+|---|---|---|---|---|
+| Before this work | 3 of 80 | 0 | 77 | 20 of 20 |
+| **Now** | **30 of 80** | **0** | **50** | **20 of 20** |
+| Plain rule | 36 of 80 | 1 | 43 | 15 of 20 |
 
-What this means:
-- The engine needed two exact keywords, so it stayed silent on nearly every natural call. The sample calls in the demo hid that.
-- **Quote the unseen row, not the practice row.** The word lists were improved after seeing the practice set, so 70 of 80 flatters it.
-- It is cautious rather than clever. On unseen calls it finds slightly fewer answers than the plain rule, but it never sent a module to a stolen purse or a leaking ceiling, and the plain rule made 6 such mistakes.
-- Word lists will not fix the silence. A language model on a server could, and the second-opinion endpoint is ready for one, but no key is set, so **no language model was measured here**.
-- Because it is often silent, officers can now choose the module themselves. Before, a silent engine meant no launch at all.
-- Claude wrote both sets. Real calls are messier, so expect lower numbers until a dispatcher supplies real ones.
+**The officer chooses the module. The AI helps when the call is clear.** It speaks only when two details, or one very clear phrase, point to the same module. Otherwise it says so and shows the choices, and every check still runs on what the officer picks. That is the design, because a wrong suggestion costs more than none.
+
+What the numbers do and do not show:
+- Give all of it when quoting: 30 right, 50 left to the officer, 0 wrong. "Never wrong" alone hides how often it is quiet.
+- It finds slightly fewer answers than the plain rule. But the plain rule offered a module on 5 calls that needed none and picked 1 wrong one. The engine did neither.
+- The word lists were tuned on a separate set of 100 calls. That score is not quoted, because it flatters the engine. `--practice` prints it.
+- Claude wrote every call. Real ones are messier, so expect lower numbers until a dispatcher supplies some.
+- A language model could leave fewer calls to the officer. The second-opinion endpoint is ready for one, but no key is set, so none was measured.
 
 ## 2. Refusal log
 `node tests/bench/refusal-log.mjs`. 35 cycles: five each of expired, overweight, low charge, weight mismatch, forged, replayed and good. Data is in `bench/refusal-log.csv`, marked `simulated`. Print `bench/refusal-sheet.html` to repeat the same cycles by hand once the dock is built.
