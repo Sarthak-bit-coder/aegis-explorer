@@ -23,5 +23,18 @@ static const Enrolled ENROLLED[] = {
   {"NAL-02", {0x04, 0, 0, 0, 0, 0, 0}, {0}, 140, "2027-09"},
 };
 
+// 1: a person turns the carousel and presses Enter in the serial monitor. 0: the stepper turns it, one to one.
+#define AEGIS_CAROUSEL_BY_HAND 1
+
+// Lift height in mm where the tag reader is tried, 72 to 92. Use the middle of the range that reads on your dock.
+#define AEGIS_TAG_MM 82
+// Lift per turn of the screw in mm. Change to 2 if you fit the finer screw.
+#define AEGIS_LEAD_MM 8
+// Release finger: the servo angle where it stands straight up, and which way pushes the slide (1 or -1). The horn fits only every
+// 17 degrees or so, so 90 can be off by up to 9. Find both with no drone mount on the deck: turn on the bench build below, open the
+// serial monitor, and press + to move one degree at a time.
+#define AEGIS_FINGER_REST 90
+#define AEGIS_FINGER_DIR 1
+
 // Bench only: run the mechanism with no cartridge electronics. Skips the cartridge's own check, seat and charge. Never define it in use.
 // #define AEGIS_BENCH_NO_CARTRIDGE

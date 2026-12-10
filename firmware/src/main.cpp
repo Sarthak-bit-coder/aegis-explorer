@@ -17,17 +17,37 @@
 
 using namespace aegis;
 
-// ---- pins (wiring.js w4, w7 to w11) ----
+// ---- pins (wiring.js w4, w7 to w9, w11; w10's arm servos on 16 and 17 are not in this CAD) ----
 constexpr int LIFT_STEP = 25, LIFT_DIR = 26, CAR_STEP = 27, CAR_DIR = 14, DRV_EN = 13;
 constexpr int SDA_PIN = 21, SCL_PIN = 22, HX_DT = 34, HX_SCK = 32;
-constexpr int STOP_BOTTOM = 33, STOP_TOP = 19, ARM_L = 16, ARM_R = 17, RELEASE = 18;
-constexpr int STEPS_PER_DEG = 200 * 16 / 360 * 3;  // 1.8° motor, 1/16 microstep, 3:1 belt: tune on the bench
+constexpr int STOP_BOTTOM = 33, STOP_TOP = 19, RELEASE = 18;
+constexpr int STEP_HALF_US = 200;  // 400 us a step: 209 mm of lift in about 34 s. Tune on the bench.
+#ifndef AEGIS_CAROUSEL_BY_HAND
+#define AEGIS_CAROUSEL_BY_HAND 1   // the first build has no carousel motor
+#endif
+// Per-dock settings, explained in config.example.h.
+#ifndef AEGIS_TAG_MM
+#define AEGIS_TAG_MM 82
+#endif
+#ifndef AEGIS_LEAD_MM
+#define AEGIS_LEAD_MM 8
+#endif
+#ifndef AEGIS_FINGER_REST
+#define AEGIS_FINGER_REST 90
+#endif
+#ifndef AEGIS_FINGER_DIR
+#define AEGIS_FINGER_DIR 1
+#endif
+static_assert(AEGIS_TAG_MM >= 72 && AEGIS_TAG_MM <= 92, "AEGIS_TAG_MM must be 72 to 92");
+static_assert(AEGIS_LEAD_MM == 8 || AEGIS_LEAD_MM == 2, "AEGIS_LEAD_MM must be 8 or 2");
+static_assert(AEGIS_FINGER_REST >= 60 && AEGIS_FINGER_REST <= 120, "AEGIS_FINGER_REST must be 60 to 120");
+static_assert(AEGIS_FINGER_DIR == 1 || AEGIS_FINGER_DIR == -1, "AEGIS_FINGER_DIR must be 1 or -1");
+static long steps(int mm) { return liftSteps(mm, AEGIS_LEAD_MM); }
 // Rail monitors: a 10k/3k3 divider for 5 V and a 33k/6k8 divider for 12 V. PROPOSED pins, not in wiring.js yet. Unwired they read
 // near 0 V, so the dock refuses with `brownout` instead of assuming the rails are fine.
 constexpr int V5_PIN = 36, V12_PIN = 39;
-constexpr uint32_t MOVE_TIMEOUT_MS = 15000;
 
-Servo armL, armR, release;
+Servo release;
 HX711 scale;
 Adafruit_PN532 nfc(-1, -1);  // I2C, no IRQ/reset pins
 WebSocketsClient ws;
@@ -36,31 +56,62 @@ static uint8_t key[64];
 static size_t keyLen = 0;
 static uint32_t seq = 0;
 static int carouselDeg = 0;
+static long liftPos = -1;  // steps above the bottom switch, -1 until it has been found
+static bool busy = false;
+static String inbox;  // one message, handled in loop(): a swap calls ws.loop() itself, which must not happen inside its callback
 static bool linkOk = false;
 static int64_t bootEpoch = 0;
 static bool keyOk = false;
 static uint32_t swapT0 = 0;
 
-static bool stepUntil(int stepPin, int dirPin, bool up, long steps, int stopPin) {
+// Moves take up to half a minute, so keep the link alive and current while they run.
+static void pump() {
+  static uint32_t last = 0;
+  if (linkOk && millis() - last > 100) { last = millis(); ws.loop(); }
+}
+// Steps until `steps` are done or `stopPin` closes. Returns the steps taken. The driver stays on: there is no brake, and an unpowered
+// 8 mm screw may let the lift creep or fall.
+static long stepUntil(int stepPin, int dirPin, bool up, long steps, int stopPin) {
   digitalWrite(dirPin, up); digitalWrite(DRV_EN, LOW);
-  uint32_t t0 = millis();
-  for (long i = 0; steps < 0 || i < steps; i++) {
-    if (stopPin >= 0 && digitalRead(stopPin) == LOW) break;
-    if (millis() - t0 > MOVE_TIMEOUT_MS) { digitalWrite(DRV_EN, HIGH); return false; }
-    digitalWrite(stepPin, HIGH); delayMicroseconds(400); digitalWrite(stepPin, LOW); delayMicroseconds(400);
+  long i = 0;
+  for (; i < steps && (stopPin < 0 || digitalRead(stopPin) == HIGH); i++) {
+    digitalWrite(stepPin, HIGH); delayMicroseconds(STEP_HALF_US); digitalWrite(stepPin, LOW); delayMicroseconds(STEP_HALF_US);
+    pump();
   }
-  digitalWrite(DRV_EN, HIGH);
-  return stopPin < 0 || digitalRead(stopPin) == LOW;
+  return i;
 }
 
 struct EspHw : Hw {
   bool carouselTo(int deg) override {
-    long d = (long)(deg - carouselDeg) * STEPS_PER_DEG;
-    bool ok = stepUntil(CAR_STEP, CAR_DIR, d >= 0, labs(d), -1);
-    if (ok) carouselDeg = deg;
-    return ok;
+    if (AEGIS_CAROUSEL_BY_HAND) {  // no motor and no position sensor: a person turns it and says so. The tag check catches a wrong slot.
+      while (Serial.available()) Serial.read();
+      Serial.printf("Turn the carousel until slot %d is over the lift, take your hands away, then press Enter.\n", deg / kSlotDeg);
+      for (uint32_t t0 = millis(); millis() - t0 < 60000; delay(10)) { pump(); int ch = Serial.read(); if (ch == '\n' || ch == '\r') return true; }
+      return false;
+    }
+    long d = carouselSteps(deg) - carouselSteps(carouselDeg);
+    stepUntil(CAR_STEP, CAR_DIR, d >= 0, labs(d), -1);
+    digitalWrite(DRV_EN, HIGH);
+    carouselDeg = deg;
+    return true;
   }
-  bool liftUp() override { return stepUntil(LIFT_STEP, LIFT_DIR, true, -1, STOP_TOP); }
+  bool liftTo(int mm) override {
+    if (mm <= 0) {
+      stepUntil(LIFT_STEP, LIFT_DIR, false, steps(kLiftFullMm + 5), STOP_BOTTOM);
+      if (digitalRead(STOP_BOTTOM) != LOW) { liftPos = -1; return false; }
+      liftPos = 0; digitalWrite(DRV_EN, HIGH);
+      delay(500); if (scale.wait_ready_timeout(1000)) scale.tare();
+      return true;
+    }
+    if (liftPos < 0) return false;  // height unknown
+    bool full = mm >= kLiftFullMm;
+    long d = steps(mm) - liftPos, n = labs(d) + (full ? steps(2) : 0);  // 2 mm to find the top switch
+    long done = stepUntil(LIFT_STEP, LIFT_DIR, d >= 0, n, d >= 0 ? STOP_TOP : STOP_BOTTOM);
+    if (d >= 0 && topStop()) liftPos = steps(kLiftFullMm);  // a closed switch is better than a step count
+    else if (d < 0 && done < n) liftPos = 0;
+    else liftPos += d >= 0 ? done : -done;
+    return full ? topStop() : done == n;  // a switch that came early, or not at all, is a jam
+  }
   bool topStop() override { return digitalRead(STOP_TOP) == LOW; }
   // Reads the NTAG 424 DNA's NDEF file with ISO 7816 commands, checks its signature and counter, and returns the enrolled module id.
   // Not tried on a real tag yet.
@@ -89,7 +140,7 @@ struct EspHw : Hw {
     }
     return false;  // a tag this dock has not been told about
   }
-  int weighG() override { return scale.is_ready() ? (int)lround(scale.get_units(5)) : -1000; }
+  int weighG() override { delay(500); return scale.wait_ready_timeout(1000) ? (int)lround(scale.get_units(5)) : -1000; }
   // TODO: Bluetooth LE write to the cartridge and wait for its "armed" reply. Until that exists the dock must not say it
   // happened, so every swap stops at the token step. AEGIS_BENCH_NO_CARTRIDGE skips this on a bench with no cartridge.
   bool sendApproval(const char*, const char*) override {
@@ -99,8 +150,7 @@ struct EspHw : Hw {
     return false;
 #endif
   }
-  bool armsCentre() override { armL.write(90); armR.write(90); delay(1500); return true; }
-  bool latchOpen() override { release.write(150); delay(800); release.write(30); return true; }
+  void finger(bool pushed) override { release.write(fingerAngle(AEGIS_FINGER_REST, AEGIS_FINGER_DIR, pushed ? kFingerStroke : 0)); delay(500); }
   float rail5() override { return analogReadMilliVolts(V5_PIN) * (13.3f / 3.3f) / 1000.0f; }
   float rail12() override { return analogReadMilliVolts(V12_PIN) * (39.8f / 6.8f) / 1000.0f; }
   int elapsedS() override { return (millis() - swapT0) / 1000; }
@@ -150,7 +200,9 @@ static void onMessage(const char* text) {
     Clock c = nowClock(); time_t t = (time_t)c.now; strftime(today, sizeof today, "%Y-%m-%d", gmtime(&t));
     SwapRequest req{mtype, a.incident, Drone{d->id, d->limitG}, today, msg, sig, a.module};
     swapT0 = millis();
+    busy = true;
     SwapResult r = dock->run(req, c);
+    busy = false;
     JsonDocument out; out["type"] = "release_result"; out["incident"] = req.incident; out["ok"] = r.ok;
     out["blockedAt"] = r.ok ? nullptr : stepName(r.blockedAt);
     JsonArray reasons = out["reasons"].to<JsonArray>(); if (!r.ok) reasons.add(codeName(r.reason));
@@ -166,7 +218,7 @@ static void onMessage(const char* text) {
 static void onWs(WStype_t type, uint8_t* payload, size_t len) {
   if (type == WStype_CONNECTED) linkOk = true;
   else if (type == WStype_DISCONNECTED) linkOk = false;  // a lost link never opens the latch
-  else if (type == WStype_TEXT) { payload[len] = 0; onMessage((const char*)payload); }
+  else if (type == WStype_TEXT) { if (busy || inbox.length()) fault(Code::overlap, "a swap is running"); else inbox = String((const char*)payload, len); }
 }
 
 static size_t hexToBytes(const char* hex, uint8_t* out, size_t max) {
@@ -180,14 +232,15 @@ void setup() {
   for (int p : {LIFT_STEP, LIFT_DIR, CAR_STEP, CAR_DIR, DRV_EN}) pinMode(p, OUTPUT);
   digitalWrite(DRV_EN, HIGH);
   pinMode(STOP_BOTTOM, INPUT_PULLUP); pinMode(STOP_TOP, INPUT_PULLUP);
-  armL.attach(ARM_L); armR.attach(ARM_R); release.attach(RELEASE); release.write(30);  // latch closed at boot
+  release.attach(RELEASE); release.write(AEGIS_FINGER_REST);  // clear of the slide, so the mount's spring keeps the latch closed
   prefs.begin("aegis");
   Wire.begin(SDA_PIN, SCL_PIN); nfc.begin(); nfc.SAMConfig();
-  scale.begin(HX_DT, HX_SCK); scale.set_scale(prefs.getFloat("hxScale", 420.0f)); scale.tare();  // the dock must boot with an empty carriage
+  scale.begin(HX_DT, HX_SCK); scale.set_scale(prefs.getFloat("hxScale", 420.0f));  // zeroed each time the lift is at rest
   keyLen = hexToBytes(AEGIS_HMAC_KEY, key, sizeof key);
   keyOk = strlen(AEGIS_HMAC_KEY) == 64 && strspn(AEGIS_HMAC_KEY, "0123456789abcdefABCDEF") == 64;
   if (!keyOk) keyLen = 0;  // openApproval refuses everything without a real key
   dock = new Dock(hw, key, keyLen);
+  dock->readMm = AEGIS_TAG_MM;
   int slot = 0;
   for (const Enrolled& e : ENROLLED) if (slot < kSlots) {
     static char types[kSlots][4]; strncpy(types[slot], e.module, 3);
@@ -208,6 +261,25 @@ void setup() {
 
 void loop() {
   ws.loop();
+  if (inbox.length()) { String m = inbox; inbox = ""; onMessage(m.c_str()); }
+#ifdef AEGIS_BENCH_NO_CARTRIDGE
+  // Bench only. u: take the module off the parked drone, with an empty cup under it. + and -: move the finger one degree.
+  // 0: finger to rest. h: lift to the bottom. m: lift halfway and hold, for the power-cut test.
+  static int stroke = 0;
+  int key1 = Serial.read();
+  if (key1 == '+' || key1 == '-' || key1 == '0') {
+    stroke = key1 == '0' ? 0 : constrain(stroke + (key1 == '+' ? 1 : -1), 0, kFingerStroke);
+    release.write(fingerAngle(AEGIS_FINGER_REST, AEGIS_FINGER_DIR, stroke));
+    Serial.printf("finger %d of %d degrees\n", stroke, kFingerStroke);
+  } else if (key1 == 'u' || key1 == 'h' || key1 == 'm') {
+    stroke = 0; busy = true;
+    Code c = Code::none;
+    if (key1 == 'u') c = dock->unload();
+    else if (!hw.liftTo(0) || (key1 == 'm' && !hw.liftTo(kLiftFullMm / 2))) c = Code::jam;
+    busy = false;
+    Serial.println(c == Code::none ? "done" : codeName(c));
+  }
+#endif
   static bool clockSet = false;
   Clock c = nowClock();
   if (c.synced && !clockSet) { clockSet = true; bootEpoch = c.now; }  // approvals issued before this are refused
