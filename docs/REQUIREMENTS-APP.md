@@ -5,7 +5,7 @@ What each part must do, how it is checked, and what is still missing. "Tested" n
 ## 1. Officer approval page (`Module/Police app software/index.html`)
 | # | Requirement | Status |
 |---|---|---|
-| O1 | Suggests a module with its evidence, or says it has no suggestion. Never approves by itself | Tested: `bench.test.js`, `police.spec.js` |
+| O1 | The officer chooses the module. The AI suggests one with its evidence when the call is clear, and otherwise says so and leaves the choice open. It never approves | Tested: `bench.test.js`, `police.spec.js` |
 | O2 | An officer can choose any module type, whether or not the AI spoke, and every later check still runs | Tested: `police.spec.js` |
 | O3 | Names the drone and the module to send, says in plain words what that choice gains and gives up | Tested: `fleet.test.js`, `police.spec.js` |
 | O4 | Approve stays off until the tag matches and the weather is not a no-go. Missing weather is shown as unknown, not as good | Tested: `police.spec.js` |

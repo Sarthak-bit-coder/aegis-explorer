@@ -66,7 +66,7 @@ function ctxHtml(ctx, a) {
 const fold = (items, n) => items.slice(0, n).join('') + (items.length > n ? `<details><summary>${items.length - n} other option${items.length - n > 1 ? 's' : ''} checked</summary>${items.slice(n).join('')}</details>` : '');
 
 /** A person can always choose the module, whether the AI spoke or not. */
-const chooser = (now) => `<div class="row" role="group" aria-label="Choose the module yourself"><span class="muted small">${now ? 'Not right? Choose yourself:' : 'Choose a module yourself:'}</span>${Object.entries(TYPES).filter(([t]) => t !== now).map(([t, n]) => `<button type="button" data-type="${esc(t)}">${esc(n)}</button>`).join('')}</div>`;
+const chooser = (now) => `<div class="row" role="group" aria-label="Choose the module yourself"><span class="muted small">${now ? 'Not right? Choose yourself:' : 'Choose a module:'}</span>${Object.entries(TYPES).filter(([t]) => t !== now).map(([t, n]) => `<button type="button" data-type="${esc(t)}">${esc(n)}</button>`).join('')}</div>`;
 
 async function analyse(picked) {
   const text = $('call-text').value, my = ++ver;
@@ -85,8 +85,8 @@ async function analyse(picked) {
   $('ctx').innerHTML = ctxHtml(ctx, a);
   for (const e of ctx?.errors ?? []) log(`Live data: ${esc(e)}`, 'bad');
   if (a.abstain) {
-    $('ai').innerHTML = `<p><b>No recommendation.</b> ${esc(a.reason)} The AI stays silent instead of guessing. The drone can still go with its camera only.</p>${chooser()}`;
-    return log(`AI abstained: ${esc(a.reason.toLowerCase())}`, 'bad');
+    $('ai').innerHTML = `<p><b>No recommendation.</b> ${esc(a.reason)} This call is yours to decide: choose a module below, or send the drone with its camera only. Every check still runs.</p>${chooser()}`;
+    return log(`No AI suggestion: ${esc(a.reason.toLowerCase())} The officer chooses.`);
   }
   let html = esc(text);
   for (const w of new Set(a.evidence)) html = html.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i'), (m) => `<mark>${m}</mark>`);
