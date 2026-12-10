@@ -13,7 +13,7 @@ export function mount(root) {
     ['edge', 'Hard to copy', ['The passport and the approval are tied together, and the module checks them itself', 'An open spec that other builders can add to']],
     ['channels', 'How we reach them', ['Police drone teams near us, starting with a station visit', 'GitHub and the open spec', 'Conrad Challenge']],
     ['segments', 'Customers', ['First: police drone teams that fly more than one maker\'s drone', 'Later: fire, search and rescue, campus safety', 'The agency pays. The person helped is the user']],
-    ['cost', 'Costs', [`${cost} of must-have parts for one bench dock, at checked or estimated prices`, 'Over our $400 target', 'Later: testing, insurance and certification, not priced yet']],
+    ['cost', 'Costs', [`${cost} of must-have parts for one bench dock, at checked or estimated prices`, 'Over our first $400 target. A second PETG spool for both drone brackets adds about $20', 'Later: testing, insurance and certification, not priced yet']],
     ['revenue', 'Income', ['Dock and module kits sold to agencies', 'Yearly refills, checks and fleet software', 'The spec stays free'], 'No price until the interviews'],
   ];
   root.innerHTML = `${head('Lean canvas', 'The business on one page. Lines marked as assumptions still need a real agency to confirm or correct them.')}
