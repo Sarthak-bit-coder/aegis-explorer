@@ -1,45 +1,36 @@
-// Part audit, run in a browser by scripts/audit.mjs (parts need a canvas for labels). Three checks over every part:
+// Part audit, run in a browser by scripts/audit.mjs (parts need a canvas for labels). Two checks over every part:
 //  1. build: it builds, is not empty, has finite sizes and fits in a metre.
 //  2. wires: every link in src/data/wiring.js that has a drawn route starts on its "from" part and ends on its "to" part
 //     (branches may start on another wire of the same link); every wire end touches one of the two parts or a sibling wire.
-//  3. holes: every screw or heat-set insert drawn on a printed part has its hole recorded, and the hole starts on that part's body.
+// Holes and screws are checked in the CAD itself: cad/aegis/check.py.
 // Building 90 parts at full detail is heavy, so summarize() builds a few at a time (the runner gives each batch a fresh page)
-// and keeps only boxes and holes; check() then works on those summaries.
+// and keeps only boxes; check() then works on those summaries.
 import * as THREE from 'three';
 import { P } from '../src/params.js';
 import { M } from '../src/parts/_kit.js';
 import { DOCK, CARTRIDGE } from '../src/data/wiring.js';
 import { routes, cartRoutes } from '../src/parts/_routes.js';
 import catalog from '../src/data/parts.json';
-import prints from '../src/data/prints.json';
+import { buildPart } from '../src/models/loader.js';
 
 const WIRES = Object.entries(M).filter(([k]) => /^wire/.test(k)).map(([, v]) => v);
-const PRINTED = ['petg', 'petgRed', 'pla', 'plaGray', 'orange'].map((k) => M[k]);
 const arr = (b) => (b.isEmpty() ? null : [b.min.toArray(), b.max.toArray()]);
 const rev = (a) => (a ? new THREE.Box3(new THREE.Vector3(...a[0]), new THREE.Vector3(...a[1])) : new THREE.Box3());
 const boxDist = (a, b) => Math.hypot(Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x), Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y), Math.max(0, a.min.z - b.max.z, b.min.z - a.max.z));
 
 export const partIds = () => catalog.meshes.map((m) => m.id);
-export const printedIds = () => [...new Set(prints.flatMap((p) => p.meshIds))];
 
 export async function summarize(ids) {
   const out = {};
   for (const id of ids) {
     let g;
-    try { g = (await import(`../src/parts/${id}.js`)).build(P); g.updateMatrixWorld(true); } catch (e) { out[id] = { error: e.message }; continue; }
-    const wire = new THREE.Box3(), bodies = new THREE.Box3(), holes = [], home = new THREE.Vector3().setFromMatrixPosition(g.matrixWorld);
+    try { g = await buildPart(id, P); g.updateMatrixWorld(true); } catch (e) { out[id] = { error: e.message }; continue; }
+    const wire = new THREE.Box3();
     g.traverse((o) => {
       if (!o.isMesh) return;
-      const b = new THREE.Box3().setFromObject(o);
-      if (WIRES.includes(o.material)) wire.union(b);
-      if (PRINTED.includes(o.material)) bodies.union(b);
+      if (WIRES.includes(o.material)) wire.union(new THREE.Box3().setFromObject(o));
     });
-    // Root holes are in part coordinates; parts that keep moving children (the arms) record them on each child, in the child's.
-    if (g.children.some((c) => !c.isMesh)) g.children.forEach((c) => (c.userData.holes || []).forEach((h) => holes.push({ p: new THREE.Vector3(...h.p).applyMatrix4(c.matrixWorld).toArray() })));
-    else (g.userData.holes || []).forEach((h) => holes.push({ p: new THREE.Vector3(...h.p).add(home).toArray() }));
-    const src = await (await fetch(`/src/parts/${id}.js`)).text();
-    out[id] = { box: arr(new THREE.Box3().setFromObject(g)), wire: arr(wire), bodies: arr(bodies), holes,
-      fasteners: (src.match(/\b(screw|insert)\(/g) || []).length - (src.match(/function (screw|insert)/g) || []).length };
+    out[id] = { box: arr(new THREE.Box3().setFromObject(g)), wire: arr(wire) };
     g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
   }
   return out;
@@ -57,8 +48,9 @@ export function check(sum, tolDock = 12, tolCart = 4) {
   }
 
   const R = routes(P), C = cartRoutes();
-  for (const [links, rt, tol] of [[DOCK, R, tolDock], [CARTRIDGE, C, tolCart]]) {
+  for (const [links, rt, most] of [[DOCK, R, tolDock], [CARTRIDGE, C, tolCart]]) {
     for (const l of links) {
+      const tol = l.id === 'w12' ? 25 : most; // w12 stops at the carousel centre: its last 22 mm turn with the disc and are not drawn
       const wires = rt[l.id];
       if (l.wireless || (l.optional && !wires)) continue;
       const A = sum[l.from], B = sum[l.to];
@@ -79,15 +71,6 @@ export function check(sum, tolDock = 12, tolCart = 4) {
     }
   }
 
-  let holeCount = 0;
-  for (const id of printedIds()) {
-    const s = sum[id];
-    if (!s || s.error) continue;
-    holeCount += s.holes.length;
-    if (s.fasteners && !s.holes.length) bad.push(`holes: ${id} draws screws or inserts but records no holes`);
-    const body = rev(s.bodies).expandByScalar(0.6);
-    if (!body.isEmpty()) for (const h of s.holes) if (body.distanceToPoint(new THREE.Vector3(...h.p)) > 0.01) bad.push(`holes: ${id} has a hole at ${h.p.map(Math.round)} that is not on its printed body`);
-  }
-  notes.push(`${partIds().length} parts built, ${holeCount} holes recorded on ${printedIds().length} printed parts`);
+  notes.push(`${partIds().length} parts built`);
   return { bad, notes };
 }

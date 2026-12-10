@@ -1,5 +1,5 @@
 // Part audit: node scripts/audit.mjs (npm run audit). Builds every part in headless Chromium and checks that each
-// wired link starts and ends on the right parts, that screws and inserts have holes, and that nothing is empty or mis-sized.
+// wired link starts and ends on the right parts, and that nothing is empty or mis-sized.
 // Parts are built one at a time in a fresh page each, because 90 parts at full detail exhaust one page.
 // Exits 1 if anything is wrong. Mechanical stress checks stay in tests/stress.test.js (npm test).
 import { createServer } from 'vite';

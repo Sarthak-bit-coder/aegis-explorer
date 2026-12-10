@@ -25,10 +25,10 @@ test('an officer signs in, sees the call tied to a module and a drone, scans and
 test('reporters can report but cannot scan, approve or reject', async ({ page }) => {
   await demo(page, 'Reporter');
   await expect(page).toHaveURL(/report\.html/);
-  await page.fill('#text', 'A swimmer is drowning near the dock'); await page.getByRole('button', { name: 'Add to the call list' }).click();
+  await page.fill('#text', 'An overdose near the dock, he is not breathing'); await page.getByRole('button', { name: 'Add to the call list' }).click();
   await expect(page.locator('#report-out')).toContainText('RPT-0001');
   await page.goto(APP);
-  await page.locator('#samples button', { hasText: 'swimmer is drowning' }).click(); await suggest(page);
+  await page.locator('#samples button', { hasText: 'overdose near the dock' }).click(); await suggest(page);
   for (const id of ['#sim-ok', '#scan', '#approve', '#reject']) await expect(page.locator(id)).toBeDisabled();
   await expect(page.locator('#need')).toContainText('role cannot approve');
 });

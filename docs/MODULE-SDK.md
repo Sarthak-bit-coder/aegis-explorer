@@ -12,7 +12,7 @@ Copy `modules/example-hypothermia.json`:
 | `name` | What it is, 3+ characters |
 | `keywords` | 2+ lowercase words the dispatcher might say; none may belong to another module |
 | `research` | One honest line: why this helps and what is unverified |
-| `payloadG` | Payload grams, 1–300. Shell, electronics and payload together must stay under 315 g, the most the Skydio X10 can carry after its bracket. Stay under 174 g and the DJI Matrice 4TD can carry it too. The Build a module page works out your total |
+| `payloadG` | Payload grams, 1–300. Shell, electronics and payload together must stay under 233 g, the most the Skydio X10 can carry after our drone mount. The DJI Matrice 4TD has room for 85 g, which is less than an empty module. The Build a module page works out your total |
 | `kit` | Optional, `light` or `standard`. A label for people, never a check |
 | `reference` | Optional public article title |
 | `replaces` | The carousel has 5 slots; name the passport your module swaps out |
@@ -28,7 +28,7 @@ Paste the definition into the Build a module page to see what to fix and which d
 On the Build a module page, press Share on GitHub when the check passes. Or copy `modules/template.json.txt` to `modules/<name>.json` and open a pull request. Sharing also needs `author`, `license` and `contents`, as listed in section 7 of the spec. `node modules/check.mjs` runs the same check on your computer.
 
 ## 4. Build it
-Print the cartridge shell from the Print tab (Wave 0 calibration first). The passport chip, pogo pins and latch are shared with every module, so only the payload insert changes.
+Print the cartridge shell from the Print page. Print one lid and one corner bracket first as a test. The passport chip, charging pads and studs are the same on every module, so only the pouch changes.
 
 ## What the dock will refuse
 Over-mass, expired, low-charge or unseated cartridges, and any release without a fresh signed approval.

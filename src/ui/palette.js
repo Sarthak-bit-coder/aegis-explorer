@@ -39,7 +39,7 @@ export function startPalette(tabs, button) {
     active = Math.min(active, Math.max(0, shown.length - 1));
     list.innerHTML = shown.length
       ? shown.map((i, k) => `<li role="option" id="pal-${k}" aria-selected="${k === active}" data-k="${k}"><span>${esc(i.name)}${q && i.text && !i.name.toLowerCase().includes(q) ? `<small class="pal-snip">${esc(snip(i.text, q))}</small>` : ''}</span><span class="small muted">${i.where}</span></li>`).join('')
-      : '<li class="muted small pal-empty">No tab or part matches. Try a shorter word, like "servo" or "rail".</li>';
+      : '<li class="muted small pal-empty">No tab or part matches. Try a shorter word, like "servo" or "lift".</li>';
     input.setAttribute('aria-activedescendant', shown.length ? `pal-${active}` : '');
     list.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
   }

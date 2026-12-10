@@ -30,10 +30,10 @@ Aegis adds the part between the shelf and takeoff: a passport that travels with 
 No module has passed level 2 yet. The five sample modules are level 1.
 
 ## 2. Mechanical and power
-- Uses the shared shell, rail and catch. Dimensions come from `src/params.js` and the printable files, not from this page, so they cannot drift.
+- Uses the shared tub, lid, studs and pouch frame. Dimensions come from the CAD in `cad/`, not from this page, so they cannot drift.
 - The dock charges it through the pogo pads at 5 V. The module must be safe with the pads dead.
-- Total mass means shell, electronics and contents. It must be under the limit of the drone it is loaded on: 315 g for the Skydio X10 and 174 g for the DJI Matrice 4TD, after the bracket. The first comes from Skydio's attachment limit, the second from DJI's published takeoff margin. Both are untested.
-- Aim for under 174 g so every listed drone can carry it. Offer a light and a standard kit when one weight cannot do both jobs, and say what the light one leaves out.
+- Total mass means shell, electronics and contents. It must be under the limit of the drone it is loaded on: 233 g for the Skydio X10 and 85 g for the DJI Matrice 4TD, after our drone mount. The first comes from Skydio's attachment limit, the second from DJI's published takeoff margin. Both are untested.
+- An empty module already weighs about 167 g, so no module fits the Matrice 4TD today. On the X10 that leaves about 66 g for contents. Offer a light and a standard kit when one weight cannot do both jobs, and say what the light one leaves out.
 
 ## 3. Definition
 One JSON file. `modules/example-hypothermia.json` is a working example, and the Build a module page checks yours as you type.

@@ -56,15 +56,14 @@ test('officer site: overdose call picks NAL-02, wrong tag blocks approval, right
   await expect(page.locator('#dock')).toContainText('MG90S needs 4.8 V'); // known power note is shown
 });
 
-test('officer site: swimmer call picks flotation and the map backs it', async ({ page }) => {
+test('officer site: swimmer call picks flotation, the map backs it, and the weight check refuses it', async ({ page }) => {
   await mock(page);
   await go(page, 1);
   await expect(page.locator('#ai')).toContainText('Flotation');
   await expect(page.locator('#ai')).toContainText('supports flotation');
   await expect(page.locator('#mod')).toContainText('FLT-01');
-  await page.click('#sim-ok');
-  await page.click('#approve');
-  await expect(page.locator('#tok')).toContainText('FLT-01 verified the approval');
+  await expect(page.locator('#sim-ok')).toBeDisabled(); // 277 g is over every drone's limit
+  await expect(page.locator('#approve')).toBeDisabled();
 });
 
 test('officer site: unclear call abstains and nothing can be approved', async ({ page }) => {
@@ -169,7 +168,7 @@ test('officer site: when the AI is silent or wrong, a person chooses the module 
 
 test('officer site: reject issues no token', async ({ page }) => {
   await mock(page);
-  await go(page, 1);
+  await go(page, 0);
   await page.click('#reject');
   await expect(page.locator('#tok')).toContainText('Rejected');
   await expect(page.locator('#approve')).toBeDisabled();

@@ -91,7 +91,7 @@ You own the officer app, live monitoring and the ESP32 program that runs the doc
 
 ## Chat B: CAD and website
 
-Folders it owns: `src/` (except `src/practice/`), `scripts/`, `stl/`, `index.html`, `public/`, `docs/FIT-REPORT.md`, `docs/SLICER-REPORT.md`, `tests/e2e.spec.js`, and the other `tests/*.test.js` files that chat A doesn't own.
+Folders it owns: `src/` (except `src/practice/`), `scripts/`, `cad/`, `stl/`, `index.html`, `public/`, `tests/e2e.spec.js`, and the other `tests/*.test.js` files that chat A doesn't own.
 
 ```
 You own the CAD (Blender and code parts, printable STLs) and the website judges will see.

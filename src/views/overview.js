@@ -45,7 +45,7 @@ export function mount(root) {
       <div class="hero-text">
         <h1 class="hero-title">${HEADLINE}</h1>
         <p class="hero-note">Bench design: nothing has flown, and costs are estimates. <a href="#why">See the limits</a></p>
-        <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a person signs a one-time approval. The same modules work on drones from different makers, through one mount with a swappable printed saddle for each model.</p>
+        <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a person signs a one-time approval. The same modules are meant to fit drones from different makers, through one mount with a swappable printed saddle for each model.</p>
         <div class="row" style="margin-top:18px"><a class="btn primary" href="#dock">Pull the dock apart</a></div>
       </div>
       <div class="stage hero-stage" data-stage>

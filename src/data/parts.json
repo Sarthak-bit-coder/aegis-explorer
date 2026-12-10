@@ -930,7 +930,7 @@
       "scene": "dock",
       "group": "optional",
       "name": "Fifth module: light and warmth (optional)",
-      "does": "Optional fifth cartridge in carousel slot 4 with a light and a foil warming blanket.",
+      "does": "Optional fifth module in carousel slot 4 with a light and a foil warming blanket.",
       "goesIn": "Carousel slot cups",
       "mountsTo": "Slot 4 cup",
       "explode": [
@@ -987,7 +987,7 @@
       "scene": "cartridge",
       "group": "contents",
       "name": "Flotation dummy (flotation)",
-      "does": "Flotation module contents: a weighted printed dummy. The real one may exceed the 385 g limit (unverified).",
+      "does": "Flotation module contents: a weighted printed dummy. The real one is too heavy for both drones.",
       "goesIn": "Payload pouch",
       "mountsTo": "Inside the pouch",
       "explode": [
@@ -1017,7 +1017,7 @@
       "name": "Skydio X10-class drone (approximate)",
       "does": "Sized to Skydio's published envelope: 790 x 650 x 145 mm unfolded with propellers, 2.11 to 2.16 kg with battery, 2.75 kg maximum takeoff weight. The body shape is a generic stand-in, not Skydio's design, and the real attachment points are not modelled.",
       "goesIn": "Dock (lands on the funnel)",
-      "mountsTo": "Landing funnel",
+      "mountsTo": "Drone mount",
       "explode": [
         0,
         720,
@@ -1031,7 +1031,7 @@
       "name": "X10-class drone body (approximate)",
       "does": "Fuselage, cameras and short landing legs of a generic drone sized to the Skydio X10 published envelope (790 x 650 x 145 mm unfolded, 2.11 to 2.14 kg with battery). The shape is a guess, not Skydio's design.",
       "goesIn": "Drone",
-      "mountsTo": "Ground or dock funnel",
+      "mountsTo": "Drone mount",
       "explode": [
         0,
         0,
@@ -1115,7 +1115,7 @@
       "name": "Matrice 4TD-class drone (approximate)",
       "does": "A second police DFR drone, sized to DJI's published Matrice 4TD numbers (377.7 x 416.2 x 212.5 mm without propellers, 1,850 g). The shape is a guess. DJI drones are restricted for many US agencies.",
       "goesIn": "Drone page",
-      "mountsTo": "Its own bracket",
+      "mountsTo": "Drone mount, with its own saddle",
       "explode": [
         0,
         160,
