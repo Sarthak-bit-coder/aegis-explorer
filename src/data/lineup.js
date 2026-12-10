@@ -10,9 +10,9 @@ const tooSmall = (marginG) => `Our lightest module is ${lightest} g. ${guess(mar
 
 export const LINEUP = [
   { id: 'x10', name: 'Skydio X10', size: '790 × 650 × 145 mm with propellers', massG: X10.massG, roomG: X10.cartridgeMaxG, count: ours(X10), verdict: `Carries ${ours(X10)} of ${MODULE_VERSIONS.length} modules`, ok: 'yes',
-    note: `One of the two drones Aegis is designed around. Our mount uses ${X10.bracketG} g of what it may carry, so the heavier modules stay in the dock.`, src: X10.src },
-  { id: 'm4td', name: 'DJI Matrice 4TD', size: '378 × 416 × 213 mm without propellers', massG: M4TD.massG, roomG: M4TD.cartridgeMaxG, count: ours(M4TD), verdict: `Carries ${ours(M4TD)} of ${MODULE_VERSIONS.length} modules`, ok: 'no',
-    note: `The other drone Aegis is designed around. The mount leaves it ${M4TD.cartridgeMaxG} g, and our lightest module is ${lightest} g, so the dock refuses them all until we make both lighter.`, src: M4TD.src },
+    note: `The drone our demo is built around. Our mount uses ${X10.bracketG} g of what it may carry, so the heavier modules stay in the dock.`, src: X10.src },
+  { id: 'm4td', name: 'DJI Matrice 4TD', size: '378 × 416 × 213 mm without propellers', massG: M4TD.massG, roomG: M4TD.cartridgeMaxG, count: ours(M4TD), verdict: 'Not supported until modules are lighter', ok: 'no',
+    note: `We designed a saddle for it, but the mount leaves it ${M4TD.cartridgeMaxG} g, and our lightest module is ${lightest} g, so the dock refuses them all until we make both lighter.`, src: M4TD.src },
   { id: 'm4t', name: 'DJI Matrice 4T', size: '307 × 388 × 150 mm without propellers', massG: 1219, roomG: Math.max(0, guess(200)), count: 0, verdict: 'No module is light enough yet', ok: 'no',
     note: tooSmall(200), src: 'https://enterprise.dji.com/matrice-4-series/specs' },
   { id: 'anafi', name: 'Parrot ANAFI USA', size: '282 × 373 × 82 mm unfolded', massG: 500, roomG: Math.max(0, guess(144)), count: 0, verdict: 'No module is light enough yet', ok: 'no',
