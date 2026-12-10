@@ -572,5 +572,6 @@ test('downloads: a part offers its STL and the zip holds every print file', asyn
   expect(z.ok()).toBe(true);
   const bytes = await z.body();
   expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK');
-  expect(bytes.length).toBeGreaterThan(1_000_000);
+  const names = [...bytes.toString('latin1').matchAll(/PK\x01\x02[\s\S]{42}([\w.-]+?\.stl)/g)].map((m) => m[1]); // the zip's own list of files
+  expect(new Set(names).size).toBe(37);
 });
