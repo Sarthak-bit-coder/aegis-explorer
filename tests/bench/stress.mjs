@@ -59,7 +59,8 @@ async function swaps(stop) { // random swaps on both docks; a good one must rele
     const dr = pick(DRONES), mods = stock().filter((m) => m.dock === dr.dock), f = { ...pick(FAULTS) }, type = dr.id === 'X10-1' ? 'NAL-02' : 'NAL-12';
     const d = new SimDock({ id: dr.dock, drone: dr, modules: f.missing ? mods.filter((m) => m.id !== type) : mods, key: raw, now: () => t, bootEpoch: t - 3600 }); d.faults = f; t += 60;
     const a = await signApproval({ sub: 'badge-1', incident: `INC-${n}`, module: type, drone: dr.id, now: t }, raw), [r] = await d.handle({ v: 1, type: 'approval', dock: d.id, seq: 1, ...a });
-    const bad = Object.keys(f).length > 0 && f.extraG !== 10; n++; // 10 g is inside the scale's tolerance
+    const bad = dr.id === 'M4TD-1' || (Object.keys(f).length > 0 && f.extraG !== 10); // no module is light enough for the 4TD with the new mount
+    n++; // 10 g is inside the scale's tolerance
     if (r.ok) good++; else { refused++; for (const c of r.reasons ?? [r.code]) by[c] = (by[c] ?? 0) + 1; }
     if (r.ok === bad || d.latchOpens !== (r.ok ? 1 : 0)) wrong++;
   }
