@@ -170,7 +170,7 @@ def carousel(m):
         for sy in (1, -1): mot -= Cz(CX + sx * 15.5, sy * 15.5, 125, 131, 2.5)
     m.add('carousel-motor', 'NEMA 17 stepper (later: turn by hand for the demo)', 'buy', mot, mat='METAL', buy='nema-carousel', step=12)
     # hub: shallow cup that bolts to the turning plate and carries the disc
-    h = cut(Cz(CX, 0, 144, 164, 196), Cz(CX, 0, 150, 165, 184)) + Cz(CX, 0, 140, 164, 26)
+    h = cut(Cz(CX, 0, 144, 164, 196), Cz(CX, 0, 150, 165, 184)) + Cz(CX, 0, 144, 164, 26)
     h = cut(h, Cz(CX, 0, 139, 165, 5.4), Cz(CX, 35, 143, 151, 16), Cz(CX, -35, 143, 151, 16))
     for a in range(0, 360, 60): h += about(CX, 0, a + 30) * B(12, 93, -1.5, 1.5, 149, 160)
     G = 'turn'
@@ -223,10 +223,10 @@ def carousel(m):
     for v in (-18, 18): post -= Cz(212, v, -1, 7, WOOD); p = T * Pos(212, v, 6); m.screw('wood', '#6', 19, tuple(p.position), DN, ['index-post', 'base'], ['base'])
     m.add('index-post', 'Carousel index post', 'print', T * post, mat='PLA', rot=(0, 0, 0), step=6)
     pl = fuse(Cx(189.5, 206, 0, 167, 8), Pos(189.5, 0, 167) * Sphere(2.6), Cx(205, 206, 0, 167, 8)) - Cx(199, 207, 0, 167, 2.5)
-    m.add('index-pin', 'Index plunger', 'print', T * pl, 'index', mat='PETG', rot=(0, 0, 0), support=True, step=6); m.touch('index-pin', 'index-post', 'slide')
+    m.add('index-pin', 'Index plunger', 'print', T * pl, 'index', mat='PETG', rot=Rot(0, 90, 0) * Rot(0, 0, -324), step=6); m.touch('index-pin', 'index-post', 'slide')
     m.add('index-spring', 'Compression spring 7 x 12 (assortment)', 'buy', T * cut(Cx(206.1, 218.9, 0, 167, 7), Cx(206, 219, 0, 167, 5.6)), mat='METAL', buy='springs', step=6); m.touch('index-spring', 'index-post', 'press'); m.touch('index-spring', 'index-pin', 'press')
     knob = cut(Cx(226.3, 238, 0, 167, 14), Cx(226, 239, 0, 167, 3.4), Cx(230, 239, 0, 167, 6.3)); p = T * Pos(230, 0, 167); dv = (T * Pos(229, 0, 167)).position - p.position
-    m.add('index-knob', 'Index pull knob', 'print', T * knob, 'index', mat='PETG', step=6); m.screw('cap', 'M3', 30, tuple(p.position), tuple(dv), ['index-knob', 'index-pin'], ['index-pin'], group='index', note='self-tapping into 2.5 mm hole')
+    m.add('index-knob', 'Index pull knob', 'print', T * knob, 'index', mat='PETG', rot=Rot(0, -90, 0) * Rot(0, 0, -324), step=6); m.screw('cap', 'M3', 30, tuple(p.position), tuple(dv), ['index-knob', 'index-pin'], ['index-pin'], group='index', note='self-tapping into 2.5 mm hole')
 
 def electronics(m):
     """Open tray screwed to the base: perfboard (ESP32 + two drivers on headers), buck converter, screw-terminal barrel jack."""
@@ -255,12 +255,12 @@ def electronics(m):
         c = cut(B(x - 12, x + 12, y - 5, y + 5, 0, 3) + (B(x + 0, x + 11, y - 5, y + 5, 2.9, 12) - B(x + 2, x + 9, y - 6, y + 6, 3, 10) - B(x + 4, x + 7, y - 6, y + 6, 9, 13)), Cz(x - 6, y, -1, 4, WOOD))
         m.screw('wood', '#6', 19, (x - 6, y, 3), DN, [f'clip{i}', 'base'], ['base']); m.add(f'clip{i}', 'Cable clip', 'print', c, mat='PETG', rot=(90, 0, 0), step=8)
     # NFC reader hangs under the deck beside the lift path
-    n = fuse(B(-50, -46, -35, 19, 290, DECK0), B(-76, -46, -35, 19, DECK0 - 6, DECK0), B(-46.1, -43, -32.5, 16.5, 293, 341) - B(-47, -42, -30, 14, 296, 338.5) - B(-47, -42, -20, 4, 290, 345) - B(-47, -42, -40, 20, 306, 328))
-    for y in (-25, 9): n += poly_y([(-49.9, 330), (-49.9, 355), (-74, 355)], y - 2, y + 2)
-    for y in (-24, 5.5): n -= B(-51, -42, y, y + 2.5, 312, 316); n -= B(-51, -42, y, y + 2.5, 320, 324)
+    n = fuse(B(-44, -40, -35, 19, 290, DECK0), B(-76, -40, -35, 19, DECK0 - 6, DECK0), B(-47, -43.9, -32.5, 16.5, 293, 341) - B(-48, -43, -30, 14, 296, 338.5) - B(-48, -44, -20, 4, 290, 345) - B(-48, -44, -40, 20, 306, 328))
+    for y in (-25, 9): n += poly_y([(-43.9, 341), (-43.9, 355), (-58, 355)], y - 2, y + 2)
+    for y in (-24, 5.5): n -= B(-51, -39, y, y + 2.5, 312, 324)
     for y in (-17, 1): n -= hole(-63, y, 350, 361); deck_flat(m, -63, y, 'nfc-bracket', 6)
     m.add('nfc-bracket', 'NFC reader bracket', 'print', n, mat='PLA', rot=(0, 90, 0), step=5)
-    m.add('nfc-reader', 'PN532 NFC reader', 'buy', B(-46, -42, -29.5, 13.2, 296.8, 338), mat='PCB', buy='pn532', step=8); m.touch('nfc-reader', 'nfc-bracket', 'zip tie')
+    m.add('nfc-reader', 'PN532 NFC reader', 'buy', B(-48, -44, -29.5, 13.2, 296.8, 338), mat='PCB', buy='pn532', step=8); m.touch('nfc-reader', 'nfc-bracket', 'zip tie')
 
 def release(m):
     """Servo finger on the deck that pushes the drone mount's slide 5 mm to unlock the module."""

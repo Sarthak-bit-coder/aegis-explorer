@@ -73,7 +73,7 @@ def module(m, payload=True):
     a = (Cz(SX, 0, -5.6, -.6, 14)) + (ring & sec) + about(SX, 46) * B(0, 14, -3, 3, -5.6, -.6)
     a = cut(a, Cz(SX, 0, -2.6, 0, 7.2), about(SX, 46) * B(0, 13, -2.2, 2.2, -2.2, 0), Cz(SX, 0, -6, 0, 2.6), Cz(SX, 0, -6, -4.2, 5))
     m.screw('pan', 'M2', 6, (SX, 0, -4.2), UP, ['mod-latch', 'mod-servo'], ['mod-servo'], group=G, note='screw supplied with servo')
-    m.add('mod-latch', 'Pouch latch arm', 'print', a, 'cart', 'PETG', rot=(180, 0, 0), step=11)
+    m.add('mod-latch', 'Pouch latch arm', 'print', a, 'cart', 'PETG', rot=(0, 0, 0), step=11)
     sv = B(bc - 11.4, bc + 11.4, -6.1, 6.1, 6, 28.5) + B(bc - 16.1, bc + 16.1, -6.1, 6.1, 10.1, 12.6) + Cz(SX, 0, 2, 6.1, 11.8) + Cz(SX, 0, -2.2, 2.1, 4.8)
     for dx in (-13.9, 13.9): sv -= Cz(bc + dx, 0, 10, 13, 2.2)
     m.add('mod-servo', 'MG90S servo (pouch latch)', 'buy', sv, G, 'SERVO', buy='mg90s', step=11)
