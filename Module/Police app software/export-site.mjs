@@ -52,7 +52,7 @@ A small AI trained on made-up calls gives a second reading after the keyword rul
 
 ## How it connects
 - A link opens one call: \`/?call=INC-4101\`. The link holds only the call's ID.
-- The approval log, signatures and dock run through the relay in [aegis-explorer](https://github.com/Sarthak-bit-coder/aegis-explorer/tree/master/firmware/relay).
+- The approval log, signatures and dock run through the relay in [aegis-explorer](https://github.com/Sarthak-bit-coder/aegis-explorer), folder \`firmware/relay\`.
 - Module designs come live from [aegis-modules](https://github.com/Sarthak-bit-coder/aegis-modules).
 - The call AI comes from [aegis-explorer](https://github.com/Sarthak-bit-coder/aegis-explorer), folder \`ai/call-parser\`, where its training data and scores are.
 

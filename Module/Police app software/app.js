@@ -87,7 +87,7 @@ function ctxHtml(ctx, a) {
     + (w ? `<p class="small muted">Now: ${w.tempC.toFixed(0)} C, wind ${w.windMs.toFixed(1)} m/s, gusts ${w.gustMs.toFixed(1)} m/s, rain ${w.precipMmH.toFixed(1)} mm/h (Open-Meteo, ${esc(w.time)} UTC).</p>` : '')
     + (t ? `<p class="small muted">Map: nearest water ${t.waterM === null ? `none within ${t.radiusM} m` : `${t.waterM} m`}, ${t.open} open spaces nearby (OpenStreetMap).</p>` : '')
     + (ctx?.waves != null ? `<p class="small muted">Wave height ${ctx.waves.toFixed(1)} m (Open-Meteo marine).</p>` : '')
-    + (ctx?.errors ?? []).map((e) => `<p class="small">${pill(false, 'Offline')}${esc(e)}</p>`).join('');
+    + (ctx?.errors ?? []).map((e) => `<p class="small">${e.startsWith('map data') ? '<span class="pill warn">Not checked</span>Nearby water and open ground: ' : pill(false, 'Offline')}${esc(e)}</p>`).join('');
 }
 
 /** The first n stay in view; the rest sit behind a line the officer can open. */
