@@ -2,9 +2,9 @@
 // Pure functions, used by the Build a module page, modules/check.mjs and the tests.
 import { checkModuleDef } from './registry.js';
 import { DRONES, weightClass } from './catalog.js';
+import { MODULES_REPO } from './links.js';
 
 export const LICENSE = 'CERN-OHL-P-2.0';
-const REPO = 'https://github.com/Sarthak-bit-coder/aegis-explorer';
 const FIELDS = ['spec', 'type', 'name', 'author', 'license', 'contents', 'kit', 'keywords', 'research', 'payloadG', 'reference', 'replaces', 'modules'];
 const PASSPORT = ['id', 'expires', 'charge', 'lot', 'agency'];
 
@@ -43,5 +43,5 @@ export function checkAll(files) {
   return { errors, index };
 }
 
-/** GitHub's "new file" page with the definition filled in. GitHub makes the visitor's own copy and offers the pull request. */
-export const shareUrl = (def) => `${REPO}/new/master/modules?filename=${encodeURIComponent(`${def.name.toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '')}.json`)}&value=${encodeURIComponent(`${JSON.stringify(def, null, 2)}\n`)}`;
+/** The open registry's "new file" page on GitHub with the definition filled in. GitHub makes the visitor's own copy and offers the pull request. */
+export const shareUrl = (def) => `${MODULES_REPO}/new/main?filename=${encodeURIComponent(`modules/${def.name.toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '')}/module.json`)}&value=${encodeURIComponent(`${JSON.stringify(def, null, 2)}\n`)}`;

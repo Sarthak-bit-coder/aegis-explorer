@@ -10,6 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "build:officer": "vite build -c vite.officer.config.js",
+    "preview:officer": "vite preview -c vite.officer.config.js",
     "e2e": "playwright test",
     "demo": "node tests/bench/demo.mjs",
     "modules": "node modules/check.mjs --write",

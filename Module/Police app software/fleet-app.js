@@ -16,12 +16,14 @@ let policy = loadPolicy();
 function drawGrid() {
   const rows = scorecard(stock(), DRONES, policy, today), drones = DRONES.filter((d) => !d.cadOnly);
   $('today').textContent = `as of ${today}`;
+  const home = (r, d) => r.module.dock === d.dock;
+  $('sum').innerHTML = drones.map((d, i) => { const own = rows.filter((r) => home(r, d)); return `<p><b>${own.filter((r) => r.cells[i].verdict !== 'blocked').length} of ${own.length}</b>modules ready for the ${esc(d.name)}</p>`; }).join('');
   $('grid').innerHTML = `<caption class="muted small">Module passports against each drone's cartridge limit</caption>
     <thead><tr><th scope="col">Module</th><th scope="col">Expiry</th><th scope="col">Charge</th>${drones.map((d) => `<th scope="col">${esc(d.name)}<br><span class="muted small">room for ${d.limitG} g after a ${d.bracketG} g bracket; ${esc(d.src)}</span></th>`).join('')}</tr></thead>
     <tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.module.id)}<br><span class="muted small">${esc(TYPES[r.module.type] ?? r.module.type)}, ${esc(r.module.kit)} kit, ${r.module.grams} g<br>in ${esc(r.module.dock)}, lot ${esc(r.module.lot)}</span></th>
       <td>${esc(r.module.expires)}<br><span class="muted small">${r.days >= 0 ? `${r.days} days left` : `expired ${-r.days} days ago`}</span></td>
       <td>${r.module.charge} %<br><span class="muted small">${r.rechargeMin ? `full in ${r.rechargeMin} min` : 'full'}</span></td>
-      ${r.cells.map((c) => `<td>${pill(c.verdict)}${c.checks.filter((k) => !k.ok).map((k) => `<br><span class="small">${esc(k.code)}: ${esc(k.detail)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      ${r.cells.map((c, i) => `<td>${pill(c.verdict)}${home(r, drones[i]) ? '' : '<span class="muted small">if moved</span>'}${c.checks.filter((k) => !k.ok).map((k) => `<br><span class="small">${esc(k.code)}: ${esc(k.detail)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
 function drawAlerts() {
@@ -50,7 +52,7 @@ function drawDrones() {
   const row = (label, f) => `<tr><th scope="row">${label}</th>${DRONES.map((d) => `<td>${f(d)}</td>`).join('')}</tr>`;
   $('drones').innerHTML = `<thead><tr><th scope="col">Compared</th>${DRONES.map((d) => `<th scope="col">${esc(d.name)}</th>`).join('')}</tr></thead><tbody>
     ${row('Speed, obstacle sensing on', (d) => `${d.speedMs} m/s`)}${row('Hover time, nothing attached', (d) => `${d.hoverMin} min (lab)`)}
-    ${row('Hover time with a 140 g cartridge', (d) => `about ${enduranceMin(d, 140).toFixed(0)} min (estimate)`)}${row('Room for a cartridge', (d) => `${d.limitG} g`)}
+    ${row('Hover time with the heaviest kit it can lift', (d) => { const g = Math.max(...Object.keys(KITS).flatMap((t) => ['light', 'standard'].map((k) => kitMassG(t, k))).filter((x) => x < d.limitG)); return `about ${enduranceMin(d, g).toFixed(0)} min with ${g} g (estimate)`; })}${row('Room for a cartridge', (d) => `${d.limitG} g`)}
     ${row('Wind limit', (d) => `${d.maxWindMs} m/s`)}${row('Kits it can carry', (d) => Object.keys(KITS).flatMap((t) => ['light', 'standard'].filter((k) => kitMassG(t, k) < d.limitG).map((k) => `${esc(TYPES[t])}, ${k}`)).join('<br>'))}
     ${row('Source', (d) => `<a href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">maker's specifications</a>`)}</tbody>`;
 }
@@ -107,8 +109,6 @@ if (!globalThis.crypto?.subtle) {
   $('app').innerHTML = '<p class="card">This page checks the log with the browser\'s Web Crypto API, which needs HTTPS or localhost.</p>';
 } else {
   $('pair-type').innerHTML = Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${esc(v)} (${k})</option>`).join('');
-  $('officer').value = sessionStorage.getItem('aegis.officer') ?? '';
-  $('officer').addEventListener('input', () => sessionStorage.setItem('aegis.officer', $('officer').value));
   $('pair-go').addEventListener('click', recommend);
   $('pol-save').addEventListener('click', savePolicy);
   $('audit-verify').addEventListener('click', verify);

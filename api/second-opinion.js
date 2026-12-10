@@ -39,7 +39,7 @@ export async function handle(body, env = process.env, fetchImpl = globalThis.fet
     const r = await fetchImpl('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: AbortSignal.timeout(LIMITS.timeoutMs),
       headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 300, system: SYSTEM, messages: [{ role: 'user', content: JSON.stringify(data) }] }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 2000, output_config: { effort: 'low' }, system: SYSTEM, messages: [{ role: 'user', content: JSON.stringify(data) }] }),
     });
     if (!r.ok) return { status: 502, json: { error: `model service returned ${r.status}` } };
     const text = (await r.json())?.content?.find((b) => b.type === 'text')?.text;
@@ -47,12 +47,18 @@ export async function handle(body, env = process.env, fetchImpl = globalThis.fet
   } catch { return { status: 502, json: { error: 'model service unreachable' } }; }
 }
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+/** The answer to send when a request is not from our page, not JSON or too frequent. null: carry on. */
+export function guard(req) {
+  const no = (status, error) => ({ status, json: { error } });
+  if (req.method !== 'POST') return no(405, 'POST only');
   const host = hostOf(req.headers.origin); // browsers always send Origin on a POST, so a missing or odd one is not our page
-  if (!host || host !== req.headers.host) return res.status(403).json({ error: 'wrong origin' });
-  if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) return res.status(415).json({ error: 'JSON only' });
-  if (limited(String(req.headers['x-real-ip'] ?? 'unknown'))) return res.status(429).json({ error: 'too many requests, wait a minute' });
-  const { status, json } = await handle(req.body);
+  if (!host || host !== req.headers.host) return no(403, 'wrong origin');
+  if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) return no(415, 'JSON only');
+  if (limited(String(req.headers['x-real-ip'] ?? 'unknown'))) return no(429, 'too many requests, wait a minute');
+  return null;
+}
+
+export default async function handler(req, res) {
+  const { status, json } = guard(req) ?? await handle(req.body);
   res.status(status).json(json);
 }

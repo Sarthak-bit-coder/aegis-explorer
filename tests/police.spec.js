@@ -13,6 +13,7 @@ async function mock(page, { weather = calm, map = 'ok', second = 503 } = {}) {
   await page.route('https://marine-api.open-meteo.com/**', (r) => r.fulfill({ json: { current: { wave_height: 0.4 } } }));
   await page.route('https://overpass-api.de/**', (r) => (map === 'fail' ? r.fulfill({ status: 502, body: '' }) : r.fulfill({ json: elements })));
   await page.route('https://en.wikipedia.org/api/**', (r) => r.fulfill({ json: { type: 'standard', title: 'Tourniquet', extract: 'A tourniquet is a device that applies pressure to a limb.', content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Tourniquet' } } } }));
+  await page.route('https://raw.githubusercontent.com/**', (r) => r.abort());
   await page.route('**/api/second-opinion', (r) => (typeof second === 'number' ? r.fulfill({ status: second, json: { error: 'x' } }) : r.fulfill({ json: { text: second } })));
   return seen;
 }
@@ -69,7 +70,7 @@ test('officer site: swimmer call picks flotation and the map backs it', async ({
 test('officer site: unclear call abstains and nothing can be approved', async ({ page }) => {
   await mock(page);
   await go(page, 2);
-  await expect(page.locator('#ai')).toContainText('No recommendation');
+  await expect(page.locator('#ai')).toContainText('keywords do not settle');
   await expect(page.locator('#sim-ok')).toBeDisabled();
   await expect(page.locator('#approve')).toBeDisabled();
 });
@@ -149,7 +150,7 @@ test('build page: checks a definition as you type and says what is wrong', async
 test('officer site: when the AI is silent or wrong, a person chooses the module and every check still runs', async ({ page }) => {
   await mock(page);
   await go(page, 2);
-  await expect(page.locator('#ai')).toContainText('No recommendation');
+  await expect(page.locator('#ai')).toContainText('keywords do not settle');
   await page.click('#ai [data-type="COM"]');
   await expect(page.locator('#ai')).toContainText('your choice');
   await expect(page.locator('#ai')).toContainText('had no suggestion');
@@ -267,7 +268,7 @@ test('officer site: a bad module definition is refused with reasons', async ({ p
 test('build page: a passing module can be shared on GitHub, a failing one cannot, and community modules open in the editor', async ({ page }) => {
   await page.goto(`${URL}build.html`);
   const share = page.getByRole('link', { name: 'Share on GitHub' });
-  await expect(share).toHaveAttribute('href', /^https:\/\/github\.com\/Sarthak-bit-coder\/aegis-explorer\/new\/master\/modules\?filename=cold-exposure-blanket\.json&value=/);
+  await expect(share).toHaveAttribute('href', /^https:\/\/github\.com\/Sarthak-bit-coder\/aegis-modules\/new\/main\?filename=modules%2Fcold-exposure-blanket%2Fmodule\.json&value=/);
   await page.locator('#def').fill('{}');
   await expect(share).toHaveCount(0);
   await expect(page.locator('#out')).toContainText('GitHub username');
