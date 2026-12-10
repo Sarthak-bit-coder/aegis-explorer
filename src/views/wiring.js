@@ -7,12 +7,12 @@ const W = 180, H = 50;
 
 // Block positions (x, y, optional height, short label) for the two diagrams.
 const DOCK_NODES = {
-  psu: [40, 30, H, '12 V 5 A supply'], buck: [40, 150, H, '5 V buck converter'], 'slot-cups': [40, 270, H, 'Cup pogo pins'],
+  psu: [40, 0, H, '12 V 5 A supply'], 'power-jack': [40, 85, H, 'Power jack'], buck: [40, 170, H, '5 V buck converter'], 'slot-cups': [40, 280, H, 'Cup pogo pins'],
   controller: [330, 120, 220, 'ESP32 DevKitC'],
   'driver-boards': [620, 30, H, 'TMC2209 drivers'], 'lift-motor': [840, 0, H, 'Lift stepper'], 'carousel-motor': [840, 70, H, 'Carousel stepper'],
-  'arm-servos': [620, 150, H, 'Arm servos x2'], 'release-pin': [620, 220, H, 'Release pin servo'], 'opt-display': [620, 290, H, 'Display (optional)'],
+  'release-pin': [620, 185, H, 'Release finger servo'], 'opt-display': [620, 290, H, 'Display (optional)'],
   'load-cell': [40, 400, H, 'Load cell + HX711'], 'nfc-reader': [330, 400, H, 'PN532 NFC reader'], 'limit-switches': [620, 400, H, 'Limit switches x2'],
-  'cart-esp32': [620, 510, H, 'Cartridge ESP32'], 'cart-nfc-tag': [330, 510, H, 'Cartridge NFC tag'],
+  'cart-esp32': [620, 510, H, 'Module ESP32'], 'cart-nfc-tag': [330, 510, H, 'Module NFC tag'],
 };
 const CART_NODES = {
   'cart-pogo-pads': [40, 110, H, 'Pogo pads'], 'cart-charger': [280, 110, H, 'TP4056 charger'], 'cart-lipo': [280, 220, H, '1S LiPo 400 mAh'],

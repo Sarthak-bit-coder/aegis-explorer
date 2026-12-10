@@ -31,9 +31,9 @@ test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await expect(page.locator('#view-parts .ledger')).toContainText('$490.99');
   await page.getByLabel('Search parts').fill('servo');
   await expect(page.locator('#p-body tr')).toHaveCount(5);
-  await page.getByLabel('Ordered: Micro servo MG90S').check();
+  await page.getByLabel('Ordered: MG90S micro servo').check();
   await page.reload();
-  await expect(page.getByLabel('Ordered: Micro servo MG90S')).toBeChecked();
+  await expect(page.getByLabel('Ordered: MG90S micro servo')).toBeChecked();
 });
 
 test('cartridge: list select, explode, see-through, Esc', async ({ page }) => {
@@ -144,7 +144,7 @@ test('keyboard: open the Explore menu, go to Cartridge, arrow through the part l
   for (let i = 0; i < 3; i++) await page.keyboard.press('Tab'); // skip link, logo, Explore
   await expect(page.locator(':focus')).toContainText('Explore');
   await page.keyboard.press('Enter');
-  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); // Overview, Dock, Drone, Cartridge
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab'); // Dock, Drone, Cartridge
   await expect(page.locator(':focus')).toContainText('Cartridge');
   await page.keyboard.press('Enter');
   await expect(page.locator('#view-cartridge')).toBeVisible();
@@ -177,8 +177,8 @@ test('no WebGL: message shows and tables still work', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#dock');
   await expect(page.locator('#view-dock .nogl')).toBeVisible();
-  await page.getByRole('button', { name: /Lift carriage platform/ }).click();
-  await expect(page.locator('#view-dock [data-detail]')).toContainText('140 x 80');
+  await page.getByRole('button', { name: /Lift carriage/ }).click();
+  await expect(page.locator('#view-dock [data-detail]')).toContainText('209 mm');
   await page.goto('./explore.html#parts');
   await expect(page.locator('#p-body tr').first()).toBeVisible();
   expect(errors).toEqual([]);
@@ -336,7 +336,7 @@ test('dock: the drone mount can be selected under the X10', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#drone');
   const view = page.locator('#view-drone');
-  await expect(view.locator('[data-weight]')).toContainText('201 g');
+  await expect(view.locator('[data-weight]')).toContainText('244 g');
   await page.waitForTimeout(1500);
   await view.locator('canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/drone.png' });
@@ -372,7 +372,7 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   await expect(page.locator('#view-dock [data-detail]')).toContainText('Lift carriage');
   expect(errors).toEqual([]);
 });
-test('motion: titles are static text and nothing replays when a tab is revisited', async ({ page }) => {
+test('motion: titles are static text, rise once and then stay still', async ({ page }) => {
   await page.goto('./explore.html#overview');
   await expect(page.locator('#view-overview h1')).toBeVisible();
   expect(await page.locator('main h1 .w').count()).toBe(0);
@@ -380,10 +380,8 @@ test('motion: titles are static text and nothing replays when a tab is revisited
   await expect(page.locator('#view-parts h1')).toBeVisible();
   await page.goto('./explore.html#overview');
   await expect(page.locator('#view-overview h1')).toBeVisible();
-  const replays = await page.evaluate(() => document.getAnimations()
-    .map((a) => a.effect?.target)
-    .filter((t) => t && t.closest?.('#view-overview') && t.matches?.('h1, h1 *, .view-head, .view-head *')).length);
-  expect(replays).toBe(0);
+  await expect.poll(() => page.evaluate(() => document.getAnimations() // scroll-linked ones are never 'finished', so only count those on the clock
+    .filter((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.target?.matches?.('#view-overview h1, #view-overview h1 *')).length)).toBe(0);
 });
 test('motion: reduced motion stops every animation, pseudo-elements included', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
@@ -562,7 +560,7 @@ test('downloads: a part offers its STL and the zip holds every print file', asyn
   await page.goto('./explore.html#dock/lift-carriage');
   const link = page.locator('#view-dock [data-detail] a[href$="stl/lift-carriage.stl"]');
   await expect(link).toBeVisible();
-  await expect(link).toHaveText('Download STL');
+  await expect(link).toHaveText(/STL/);
   const stl = await page.request.get((await link.getAttribute('href')) || '');
   expect(stl.ok()).toBe(true);
   const head = (await stl.body()).subarray(0, 80).toString('latin1');

@@ -480,7 +480,7 @@ button.primary:active:not(:disabled), .btn.primary:active { background-color: va
 /* Wiring: the charging path, one numbered step per part, each a link to that part in 3D */
 .power-path { list-style: none; counter-reset: step; margin: 0 0 28px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .power-path li { counter-increment: step; }
-.power-path a { display: grid; gap: 4px; height: 100%; padding: 14px 16px 14px 52px; position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); text-decoration: none; font-size: 14px; }
+.power-path a { display: grid; gap: 4px; height: 100%; padding: 14px 16px 14px 52px; position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); text-decoration: none; font-size: 14px; align-content: start; }
 .power-path a::before { content: counter(step); position: absolute; left: 14px; top: 13px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font: 600 14px var(--display); color: var(--ink); }
 .power-path strong { color: var(--ink); font-size: 15px; }
 .power-path small { color: var(--accent-ink); font-weight: 500; }
