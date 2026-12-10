@@ -10,7 +10,7 @@ const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 export const validLoc = (l) => !!l && Number.isFinite(l.lat) && Number.isFinite(l.lon) && Math.abs(l.lat) <= 90 && Math.abs(l.lon) <= 180;
 
 async function getJson(fetchImpl, url, init = {}, ms = 6000) {
-  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), ms);
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(new Error('took too long')), ms);
   try {
     const r = await fetchImpl(url, { ...init, signal: ac.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -78,6 +78,6 @@ export async function fetchReference(title, fetchImpl = globalThis.fetch) {
   try {
     const j = await getJson(fetchImpl, `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, { headers: { Accept: 'application/json' } });
     if (j?.type !== 'standard' || typeof j.extract !== 'string' || !j.extract) return null;
-    return { title: String(j.title), text: j.extract.slice(0, 420), url: wikiUrl(j.content_urls?.desktop?.page, title) };
+    return { title: String(j.title), text: j.extract.length > 420 ? j.extract.slice(0, 420).replace(/\s+\S*$/, '...') : j.extract, url: wikiUrl(j.content_urls?.desktop?.page, title) };
   } catch { return null; }
 }

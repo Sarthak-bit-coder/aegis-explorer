@@ -68,6 +68,10 @@ test('the registry falls back to its saved copy and filters by drone', async ({ 
   await page.getByRole('button', { name: 'Fits the DJI Matrice 4TD' }).click(); await expect(page.locator('#open li')).toHaveCount(1);
 });
 
+test('a shared link opens its call, and an unknown one opens the first', async ({ page }) => {
+  for (const [q, id] of [['INC-4101', 'INC-4101'], ['<b>x', 'INC-4100']]) { await page.goto(`${APP}index.html?call=${encodeURIComponent(q)}`); await expect(page.locator('#chain li').first()).toContainText(id); }
+});
+
 for (const width of [1366, 360]) test(`every page fits a ${width} px screen in both themes with no errors`, async ({ page }) => {
   const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await page.setViewportSize({ width, height: 800 });

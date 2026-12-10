@@ -326,5 +326,6 @@ if (!globalThis.crypto?.subtle) {
   $('approve').addEventListener('click', approve);
   $('reject').addEventListener('click', reject);
   $('restart').addEventListener('click', () => pickCall(Math.max(0, calls.findIndex((c) => c.id === S.incident))));
-  pickCall(0);
+  // A shared link opens one call: index.html?call=INC-4101. Only the call's ID is in the link, never what the caller said.
+  pickCall(Math.max(0, calls.findIndex((c) => c.id === new URLSearchParams(location.search).get('call'))));
 }
