@@ -1,9 +1,10 @@
 import sys,time; sys.path.insert(0,'.')
 from aegis.core import *; from aegis import dock, module
-def build():
+def build(lite=False):
     m=Model()
-    for f in (dock.frame,dock.lift,dock.carriage,dock.carousel,dock.electronics,dock.release,dock.guides,dock.panels,module.module,module.mount): f(m)
+    for f in (dock.frame,dock.lift,dock.carriage,dock.carousel,dock.electronics,dock.release,dock.guides,dock.panels,module.lite if lite else module.module,module.mount): f(m)
     module.saddle(m,'x10'); module.saddle(m,'m4td',False); module.saddle(m,'any',False)
+    if not lite: module.basket(m)
     return m
 if __name__=='__main__':
     t=time.time(); m=build()
