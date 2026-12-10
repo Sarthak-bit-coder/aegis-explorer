@@ -5,26 +5,47 @@
 namespace aegis {
 
 const char* stepName(Step s) {
-  static const char* n[] = {"idle", "carousel", "lift", "endstop", "nfc", "weigh", "token", "arms", "release", "done", "refused"};
+  static const char* n[] = {"idle", "carousel", "lift", "endstop", "nfc", "weigh", "token", "release", "done", "refused"};
   return n[(int)s];
 }
 const char* stepWire(Step s) {
   switch (s) {
     case Step::carousel: return "w6"; case Step::lift: return "w5"; case Step::endstop: return "w9";
     case Step::nfc: return "r1"; case Step::weigh: return "w8"; case Step::token: return "r2";
-    case Step::arms: return "w10"; case Step::release: return "w11"; default: return "";
+    case Step::release: return "w11"; default: return "";
   }
+}
+
+// Before every mechanism step: nothing else moving, both rails healthy.
+Code Dock::ready() {
+  if (hw_.anyMoving()) return Code::overlap;
+  if (hw_.rail5() < kMin5V || hw_.rail12() < kMin12V) return Code::brownout;
+  return Code::none;
+}
+
+// Brings a module down out of the mount. The finger lets go only once the studs are clear; if the lift sticks, it stays pushed.
+void Dock::lowerOpen() {
+  if (!hw_.liftTo(kLiftReadMm)) return;
+  hw_.finger(false);
+  hw_.liftTo(0);
+}
+
+Code Dock::unload() {
+  Code c = ready();
+  if (c != Code::none) return c;
+  if (!hw_.liftTo(0)) return Code::jam;
+  hw_.finger(false);
+  if (!hw_.liftTo(kLiftFullMm) || !hw_.topStop()) return Code::jam;
+  hw_.finger(true);
+  if (!hw_.liftTo(kLiftCheckMm)) return Code::jam;
+  bool came = hw_.weighG() > kWeighTolG;
+  lowerOpen();
+  return came ? Code::none : Code::jam;
 }
 
 SwapResult Dock::run(const SwapRequest& req, const Clock& clk) {
   SwapResult r;
   auto refuse = [&](Step at, Code c) { r.ok = false; r.blockedAt = at; r.reason = c; return r; };
-  // Before every mechanism step: nothing else moving, both rails healthy.
-  auto ready = [&]() -> Code {
-    if (hw_.anyMoving()) return Code::overlap;
-    if (hw_.rail5() < kMin5V || hw_.rail12() < kMin12V) return Code::brownout;
-    return Code::none;
-  };
   auto log = [&](Step s) { if (r.nSteps < 10) r.steps[r.nSteps++] = s; };
 
   if (!clk.synced) return refuse(Step::idle, Code::clock_unknown);
@@ -48,38 +69,48 @@ SwapResult Dock::run(const SwapRequest& req, const Clock& clk) {
   int deg = chosen * kSlotDeg;
   if (deg > kMaxDeg) return refuse(Step::carousel, Code::jam);
   if ((c = ready()) != Code::none) return refuse(Step::carousel, c);
+  if (!hw_.liftTo(0)) return refuse(Step::carousel, Code::jam);  // the disc must never turn with the lift up through it
+  hw_.finger(false);
   if (!hw_.carouselTo(deg)) return refuse(Step::carousel, Code::jam);
   log(Step::carousel);
 
   if ((c = ready()) != Code::none) return refuse(Step::lift, c);
-  if (!hw_.liftUp()) return refuse(Step::lift, Code::jam);
+  if (!hw_.liftTo(kLiftReadMm)) return refuse(Step::lift, Code::jam);
   log(Step::lift);
-  if (!hw_.topStop()) return refuse(Step::endstop, Code::jam);
-  log(Step::endstop);
 
+  // A refusal from here to the token puts the module back in its cup. The drone has not been touched.
+  auto putBack = [&](Step at, Code why) { hw_.liftTo(0); return refuse(at, why); };
   char tag[24] = {};
-  if (!hw_.readTag(tag, sizeof tag) || strcmp(tag, p.module)) return refuse(Step::nfc, Code::tag);
+  if (!hw_.readTag(tag, sizeof tag) || strcmp(tag, p.module)) return putBack(Step::nfc, Code::tag);
   log(Step::nfc);
 
   int g = hw_.weighG();
-  if (abs(g - p.grams) > kWeighTolG) return refuse(Step::weigh, Code::weigh);
-  if (g >= req.drone.limitG) return refuse(Step::weigh, Code::mass);  // the scale, not just the passport, must be under the limit
+  if (abs(g - p.grams) > kWeighTolG) return putBack(Step::weigh, Code::weigh);
+  if (g >= req.drone.limitG) return putBack(Step::weigh, Code::mass);  // the scale, not just the passport, must be under the limit
   log(Step::weigh);
 
-  if (!hw_.linkUp()) return refuse(Step::token, Code::link_lost);
+  if (!hw_.linkUp()) return putBack(Step::token, Code::link_lost);
   Expect e{req.incident, p.module, req.drone.id};
   Clock at = clk; at.now += hw_.elapsedS();
   r.approval = verifyApproval(req.msg, req.sig, key_, keyLen_, e, at, nonces);
-  if (!r.approval.ok()) return refuse(Step::token, r.approval.code);
-  if (!hw_.sendApproval(req.msg, req.sig)) return refuse(Step::token, Code::link_lost);
+  if (!r.approval.ok()) return putBack(Step::token, r.approval.code);
+  if (!hw_.sendApproval(req.msg, req.sig)) return putBack(Step::token, Code::link_lost);
   log(Step::token);
 
-  if ((c = ready()) != Code::none) return refuse(Step::arms, c);
-  if (!hw_.armsCentre()) return refuse(Step::arms, Code::jam);
-  log(Step::arms);
+  if ((c = ready()) != Code::none) return putBack(Step::endstop, c);
+  hw_.finger(true);
+  if (!hw_.liftTo(kLiftFullMm) || !hw_.topStop()) { lowerOpen(); return refuse(Step::endstop, Code::jam); }
+  log(Step::endstop);
 
-  if ((c = ready()) != Code::none) return refuse(Step::release, c);
-  if (!hw_.latchOpen()) return refuse(Step::release, Code::jam);
+  hw_.finger(false);
+  if (!hw_.liftTo(kLiftCheckMm)) return refuse(Step::release, Code::jam);
+  g = hw_.weighG();
+  if (abs(g) > kWeighTolG) {
+    // Full weight: the latch missed, so the module comes down with the lift. Anything between: it may be half held, so stay under it.
+    if (abs(g - p.grams) <= kWeighTolG) hw_.liftTo(0);
+    return refuse(Step::release, Code::jam);
+  }
+  if (!hw_.liftTo(0)) return refuse(Step::release, Code::jam);
   log(Step::release);
 
   r.ok = true; r.blockedAt = Step::done;

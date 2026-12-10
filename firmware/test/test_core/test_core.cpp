@@ -130,19 +130,35 @@ void test_token_refused_without_clock_or_from_before_boot() {
 }
 
 // ---- swap machine ----
+// A small model of the lift, finger and latch, so the tests catch a wrong order and not only a wrong answer.
+enum class LatchFault { none, misses, halfHeld };
 struct FakeHw : Hw {
-  bool jamLift = false, tagOk = true, link = true, cartAccepts = true, moving = false;
-  int extraG = 0; float v5 = 5.0f; int latchOpens = 0; const char* tagId = nullptr;
+  bool jamLift = false, jamTop = false, tagOk = true, link = true, cartAccepts = true, moving = false;
+  int extraG = 0; float v5 = 5.0f; const char* tagId = nullptr;
   int passportG = 140, took = 0;
+  LatchFault fault = LatchFault::none;
+  int mm = 0, pushes = 0, atTurn = -1; bool pushed = false, onLift = false, latched = false, jammed = false, dropped = false;
   int elapsedS() override { return took; }
-  bool carouselTo(int) override { return true; }
-  bool liftUp() override { return !jamLift; }
-  bool topStop() override { return !jamLift; }
-  bool readTag(char* out, int n) override { if (!tagOk) return false; snprintf(out, n, "%s", tagId); return true; }
-  int weighG() override { return passportG + extraG; }
+  bool carouselTo(int) override { atTurn = mm; return true; }
+  bool liftTo(int to) override {
+    if (to > 0 && jamLift) return false;
+    if (to == kLiftFullMm && jamTop) return false;
+    if (to > mm && mm == 0 && !latched) onLift = true;                  // picks the module out of its cup
+    if (to == kLiftFullMm && onLift && !pushed) jammed = true;          // studs meet a closed slide
+    mm = to; if (!mm) onLift = false;
+    return true;
+  }
+  bool topStop() override { return mm == kLiftFullMm; }
+  void finger(bool on) override {
+    if (on && !pushed) pushes++;
+    if (on && latched) { latched = false; if (mm == kLiftFullMm) onLift = true; else dropped = true; }
+    if (!on && pushed && mm == kLiftFullMm && onLift && fault != LatchFault::misses) { latched = true; onLift = false; }
+    if (!on && pushed && mm == kLiftCheckMm) jammed = true;             // let go with the studs still in the mount
+    pushed = on;
+  }
+  bool readTag(char* out, int n) override { if (!tagOk || mm != kLiftReadMm) return false; snprintf(out, n, "%s", tagId); return true; }
+  int weighG() override { return latched ? (fault == LatchFault::halfHeld ? 60 : 0) : onLift ? passportG + extraG : 0; }
   bool sendApproval(const char*, const char*) override { return cartAccepts; }
-  bool armsCentre() override { return true; }
-  bool latchOpen() override { latchOpens++; return true; }
   float rail5() override { return v5; }
   float rail12() override { return 12.0f; }
   bool linkUp() override { return link; }
@@ -164,10 +180,11 @@ static SwapResult swap(FakeHw& hw, const char* nonce, const Drone& dr = X10, con
 void test_swap_happy_path_skips_expired() {
   FakeHw hw; hw.tagId = "NAL-02";
   SwapResult r = swap(hw, "aaaaaaaaaaaaaaaa");
-  TEST_ASSERT_TRUE(r.ok); TEST_ASSERT_EQUAL(1, r.slot); TEST_ASSERT_EQUAL(8, r.nSteps); TEST_ASSERT_EQUAL(1, hw.latchOpens);
-  TEST_ASSERT_EQUAL_STRING("w11", stepWire(r.steps[7]));
+  TEST_ASSERT_TRUE(r.ok); TEST_ASSERT_EQUAL(1, r.slot); TEST_ASSERT_EQUAL(7, r.nSteps); TEST_ASSERT_EQUAL(1, hw.pushes);
+  TEST_ASSERT_EQUAL_STRING("w11", stepWire(r.steps[6]));
+  TEST_ASSERT_TRUE(hw.latched); TEST_ASSERT_FALSE(hw.pushed); TEST_ASSERT_FALSE(hw.jammed); TEST_ASSERT_EQUAL(0, hw.mm); TEST_ASSERT_EQUAL(0, hw.atTurn);
 }
-void test_swap_refusals_never_open_latch() {
+void test_swap_refusals_never_move_the_finger() {
   FakeHw a; a.tagId = "NAL-02"; a.jamLift = true;
   SwapResult r = swap(a, "bbbbbbbbbbbbbbbb"); CODE_EQ(Code::jam, r.reason); TEST_ASSERT_EQUAL_STRING("lift", stepName(r.blockedAt));
   FakeHw b; b.tagId = "NAL-02"; b.extraG = 30;
@@ -180,7 +197,8 @@ void test_swap_refusals_never_open_latch() {
   r = swap(e, "ffffffffffffffff"); CODE_EQ(Code::link_lost, r.reason);
   FakeHw f; f.tagId = "NAL-02"; f.moving = true;
   r = swap(f, "1212121212121212"); CODE_EQ(Code::overlap, r.reason);
-  TEST_ASSERT_EQUAL(0, a.latchOpens + b.latchOpens + c.latchOpens + d.latchOpens + e.latchOpens + f.latchOpens);
+  TEST_ASSERT_EQUAL(0, a.pushes + b.pushes + c.pushes + d.pushes + e.pushes + f.pushes);
+  TEST_ASSERT_EQUAL(0, b.mm + c.mm + e.mm);  // back in the cup
 }
 void test_swap_missing_and_overweight() {
   FakeHw a; a.tagId = "NAL-02";
@@ -193,20 +211,45 @@ void test_swap_replay_across_two_swaps() {
   Dock* d = makeDock(hw);
   TEST_ASSERT_TRUE(swap(hw, "abababababababab", X10, "NAL", d).ok);
   SwapResult r = swap(hw, "abababababababab", X10, "NAL", d);
-  CODE_EQ(Code::token_replayed, r.reason); TEST_ASSERT_EQUAL(1, hw.latchOpens);
+  CODE_EQ(Code::token_replayed, r.reason); TEST_ASSERT_EQUAL(1, hw.pushes);
 }
 
 void test_swap_expiry_is_judged_at_the_token_step() {
   FakeHw hw; hw.tagId = "NAL-02"; hw.took = 700;  // a swap that stalled until the approval ran out
-  CODE_EQ(Code::token_expired, swap(hw, "abcdabcdabcdabcd").reason); TEST_ASSERT_EQUAL(0, hw.latchOpens);
+  CODE_EQ(Code::token_expired, swap(hw, "abcdabcdabcdabcd").reason); TEST_ASSERT_EQUAL(0, hw.pushes);
 }
 void test_swap_cartridge_that_does_not_arm_stops_the_release() {
   FakeHw hw; hw.tagId = "NAL-02"; hw.cartAccepts = false;
-  CODE_EQ(Code::link_lost, swap(hw, "abcdabcdabcdabce").reason); TEST_ASSERT_EQUAL(0, hw.latchOpens);
+  CODE_EQ(Code::link_lost, swap(hw, "abcdabcdabcdabce").reason); TEST_ASSERT_EQUAL(0, hw.pushes);
 }
 void test_swap_weigh_tolerance_matches_specs() {
   FakeHw a; a.tagId = "NAL-02"; a.extraG = 15; TEST_ASSERT_TRUE(swap(a, "abcdabcdabcdabcf").ok);
   FakeHw b; b.tagId = "NAL-02"; b.extraG = 16; CODE_EQ(Code::weigh, swap(b, "abcdabcdabcdabc0").reason);
+}
+
+void test_swap_latch_is_proved_by_the_scale() {
+  FakeHw a; a.tagId = "NAL-02"; a.fault = LatchFault::misses;
+  SwapResult r = swap(a, "abcdabcdabcdabd1"); CODE_EQ(Code::jam, r.reason); TEST_ASSERT_EQUAL_STRING("release", stepName(r.blockedAt));
+  TEST_ASSERT_FALSE(r.ok); TEST_ASSERT_EQUAL(0, a.mm);               // the module came down with the lift
+  FakeHw b; b.tagId = "NAL-02"; b.fault = LatchFault::halfHeld;
+  r = swap(b, "abcdabcdabcdabd2"); CODE_EQ(Code::jam, r.reason); TEST_ASSERT_EQUAL(kLiftCheckMm, b.mm);  // stays under it
+}
+void test_swap_jam_at_the_top_comes_down_with_the_finger_pushed() {
+  FakeHw a; a.tagId = "NAL-02"; a.jamTop = true;
+  SwapResult r = swap(a, "abcdabcdabcdabd3"); CODE_EQ(Code::jam, r.reason); TEST_ASSERT_EQUAL_STRING("endstop", stepName(r.blockedAt));
+  TEST_ASSERT_EQUAL(0, a.mm); TEST_ASSERT_FALSE(a.pushed); TEST_ASSERT_FALSE(a.jammed);
+}
+void test_unload_brings_the_module_down() {
+  FakeHw a; a.tagId = "NAL-02"; Dock* d = makeDock(a);
+  TEST_ASSERT_TRUE(swap(a, "abcdabcdabcdabd4", X10, "NAL", d).ok);
+  CODE_EQ(Code::none, d->unload());
+  TEST_ASSERT_FALSE(a.latched); TEST_ASSERT_FALSE(a.dropped); TEST_ASSERT_FALSE(a.jammed); TEST_ASSERT_FALSE(a.pushed); TEST_ASSERT_EQUAL(0, a.mm);
+  FakeHw b; b.v5 = 4.1f; CODE_EQ(Code::brownout, makeDock(b)->unload()); TEST_ASSERT_EQUAL(0, b.pushes);
+}
+void test_motion_numbers_match_the_cad() {
+  TEST_ASSERT_EQUAL(83600, liftSteps(0, kLiftFullMm));
+  TEST_ASSERT_EQUAL(3200, carouselSteps(360)); TEST_ASSERT_EQUAL(640, carouselSteps(72)); TEST_ASSERT_EQUAL(2560, carouselSteps(288));
+  TEST_ASSERT_EQUAL(17, kFingerPush - kFingerHome);
 }
 
 // ---- cartridge window ----
@@ -298,7 +341,11 @@ int main() {
   RUN_TEST(test_token_wrong_module_drone_incident_or_window);
   RUN_TEST(test_token_refused_without_clock_or_from_before_boot);
   RUN_TEST(test_swap_happy_path_skips_expired);
-  RUN_TEST(test_swap_refusals_never_open_latch);
+  RUN_TEST(test_swap_latch_is_proved_by_the_scale);
+  RUN_TEST(test_swap_jam_at_the_top_comes_down_with_the_finger_pushed);
+  RUN_TEST(test_unload_brings_the_module_down);
+  RUN_TEST(test_motion_numbers_match_the_cad);
+  RUN_TEST(test_swap_refusals_never_move_the_finger);
   RUN_TEST(test_swap_missing_and_overweight);
   RUN_TEST(test_swap_replay_across_two_swaps);
   RUN_TEST(test_swap_expiry_is_judged_at_the_token_step);

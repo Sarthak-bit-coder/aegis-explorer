@@ -23,5 +23,8 @@ static const Enrolled ENROLLED[] = {
   {"NAL-02", {0x04, 0, 0, 0, 0, 0, 0}, {0}, 140, "2027-09"},
 };
 
+// 1: a person turns the carousel and presses Enter in the serial monitor. 0: the stepper turns it, one to one.
+#define AEGIS_CAROUSEL_BY_HAND 1
+
 // Bench only: run the mechanism with no cartridge electronics. Skips the cartridge's own check, seat and charge. Never define it in use.
 // #define AEGIS_BENCH_NO_CARTRIDGE
