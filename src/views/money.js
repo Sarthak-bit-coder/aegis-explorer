@@ -10,7 +10,7 @@ export function mount(root) {
     ${section('What it costs us to make', table(['Item', 'Parts', 'With assembly time'], [
     ['One dock', usd(dockParts()), `${usd(model().dockCost)} (${ASSUME.dockHours} hours at $${ASSUME.wage})`],
     ['One module, empty', usd(moduleParts()), `${usd(model().moduleCost)} (${ASSUME.moduleHours} hour at $${ASSUME.wage})`],
-    ['The flight demo set: one dock with a carousel turned by hand, two working modules', usd(benchTotal()), 'Our own time'],
+    ['The flight demo set: one dock with a carousel turned by hand, one working module and one dummy', usd(benchTotal()), 'Our own time'],
   ], 'Build cost') + '<p class="small muted">Parts are hobby prices for a bench design. A product a city could buy needs weatherproofing, safety testing, insurance and certification. Those would cost far more than the parts, and we have not priced them.</p>')}
     ${section('A sample city', `<p>Change any number. Nothing is saved or sent.</p><form class="money-in" data-in>${FIELDS.map(([k, t, lo, hi]) => `<label>${t}<input type="number" inputmode="numeric" name="${k}" min="${lo}" max="${hi}" value="${ASSUME[k]}"></label>`).join('')}</form><div data-out aria-live="polite"></div>`)}
     <div class="two">

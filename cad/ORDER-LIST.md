@@ -1,5 +1,7 @@
 # Order list
 
+**This is the full design. To stay under $400, the Parts page on the website says which lines to borrow or buy later.**
+
 Every bought part in the CAD, counted from the model itself. Estimated total: **$511** before tax and shipping.
 
 - Prices are estimates. I have not put anything in a cart, and prices move. A "product" link goes to one listing. A "search" link opens a search, so check the size in the note before buying.
