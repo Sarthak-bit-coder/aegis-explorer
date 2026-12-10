@@ -23,7 +23,7 @@ export function chain({ incident, a = null, pick = null, slot = -1, droneName = 
     !a ? { state: 'todo', title: 'Read the call', detail: 'Keyword rules first, then our call AI' }
       : a.abstain ? { state: 'warn', title: 'Needs a person', detail: hint ? `The AI suggests ${hint}. You choose` : 'The words are not clear enough. Choose a module' }
         : { state: 'ok', title: a.name, detail: a.byPerson ? 'Chosen by a person' : `Request accepted on ${a.evidence.map((w) => `"${w}"`).join(', ')}` },
-    best ? { state: best.verdict === 'warn' ? 'warn' : 'ok', title: best.module, detail: `Set aside${slot >= 0 ? ` in slot ${slot + 1}` : ''}. Nothing moves yet` }
+    best ? { state: best.verdict === 'warn' ? 'warn' : 'ok', title: best.module, detail: done === 'approved' ? `Released to the dock${slot >= 0 ? ` from slot ${slot + 1}` : ''}` : `Set aside${slot >= 0 ? ` in slot ${slot + 1}` : ''}. ${done ? 'It stays in the dock' : 'Nothing moves yet'}` }
       : a && !a.abstain ? { state: 'bad', title: 'No module', detail: 'Nothing of this type can launch' } : { state: 'todo', title: 'Pick a module', detail: 'Checked for date, charge, seat and weight' },
     best && go === false ? { state: 'bad', title: droneName(best.drone), detail: 'The weather is a no-go' }
       : best ? { state: go === null ? 'warn' : 'ok', title: droneName(best.drone), detail: go === null ? 'Weather not checked. Look yourself' : 'Weather is within limits' }

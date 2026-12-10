@@ -44,6 +44,7 @@ test('chain: the same call carries through to the module, the drone and the pers
   assert.deepEqual(c.map((x) => x.state), ['ok', 'ok', 'ok', 'ok', 'todo']);
   assert.equal(c[0].title, 'INC-1'); assert.match(c[2].detail, /slot 3.*Nothing moves/); assert.equal(c[4].title, 'A person approves');
   assert.equal(chain({ incident: 'INC-1', a: A, pick: P, done: 'approved', officer: 'b1' })[4].detail, 'By b1');
+  assert.match(chain({ a: A, pick: P, done: 'approved' })[2].detail, /Released/); assert.match(chain({ a: A, pick: P, done: 'rejected' })[2].detail, /stays in the dock/);
   assert.equal(chain({ a: { abstain: true }, pick: null })[1].state, 'warn');
   assert.equal(chain({ a: A, pick: { best: null } })[2].state, 'bad');
   assert.equal(chain({ a: { ...A, flight: { go: false } }, pick: P })[3].state, 'bad');
