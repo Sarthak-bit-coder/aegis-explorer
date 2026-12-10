@@ -64,42 +64,42 @@
     },
     {
       "id": "m3x16-shcs",
-      "name": "M3 × 16 socket cap screw",
+      "name": "M3 Ã— 16 socket cap screw",
       "pack": 50,
       "price": 7,
       "status": "estimate"
     },
     {
       "id": "m3x10-shcs",
-      "name": "M3 × 10 socket cap screw",
+      "name": "M3 Ã— 10 socket cap screw",
       "pack": 50,
       "price": 6,
       "status": "estimate"
     },
     {
       "id": "m3x12-shcs",
-      "name": "M3 × 12 socket cap screw",
+      "name": "M3 Ã— 12 socket cap screw",
       "pack": 50,
       "price": 6,
       "status": "estimate; bearing hole thread depth is a guess"
     },
     {
       "id": "m3x8-shcs",
-      "name": "M3 × 8 socket cap screw",
+      "name": "M3 Ã— 8 socket cap screw",
       "pack": 50,
       "price": 6,
       "status": "estimate"
     },
     {
       "id": "m3x10-pan",
-      "name": "M3 × 10 pan head thread-forming screw",
+      "name": "M3 Ã— 10 pan head thread-forming screw",
       "pack": 50,
       "price": 6,
       "status": "estimate"
     },
     {
       "id": "m3x25-btn",
-      "name": "M3 × 25 button head screw",
+      "name": "M3 Ã— 25 button head screw",
       "pack": 25,
       "price": 7,
       "status": "estimate"
@@ -113,14 +113,14 @@
     },
     {
       "id": "wood-screw",
-      "name": "No. 6 × 3/4 in pan head wood screw",
+      "name": "No. 6 Ã— 3/4 in pan head wood screw",
       "pack": 100,
       "price": 7,
       "status": "estimate"
     },
     {
       "id": "wood-screw-1in",
-      "name": "No. 6 × 1 in pan head wood screw",
+      "name": "No. 6 Ã— 1 in pan head wood screw",
       "pack": 100,
       "price": 7,
       "status": "estimate"
@@ -217,6 +217,7 @@
       "scene": "cartridge",
       "parts": [
         "cart-cradle",
+        "cart-cradle-light",
         "cart-shell-lower"
       ],
       "a": [

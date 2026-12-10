@@ -18,15 +18,17 @@ Aegis is a drone-as-first-responder dock. A police drone lands on the dock, and 
 
 ## Positioning
 
-The team weights three claims equally (confirmed); none leads:
+Order used in the pitch since December 2026 (`docs/CONRAD-TODO.md`; it replaces the older "three equal claims"):
 
-- **Buildable:** a costed bench design where every buy line, printed part and wire is accounted for.
-- **Safe by design:** nothing drops without a signed one-time approval from a human, and a forged token is refused.
-- **One cartridge, many drones:** one printed adapter plate per drone model; the cartridge stays the same.
+1. **Checked before it flies:** the dock checks each module's passport and weight against the exact drone.
+2. **Nothing drops without a person:** one signed approval, for one module, once. The module is designed to check it too.
+3. **One module set, different drones:** one printed bracket per drone model, and a light and a standard version of each module.
+
+The costed, buildable bench design is the proof behind all three.
 
 ## Operating Context
 
-- Tabs: Overview, Dock, Drone, Cartridge, Swap (Explore); Parts, Print, Wiring (Build); Practice run, Why Aegis (Try and judge).
+- Tabs: Overview, Dock, Drone, Cartridge, Modules, Swap (Explore); Parts, Print, Wiring, Engineering (Build); Officer app, Practice run, Safety (Use); Why Aegis, What exists, Open source, Lean canvas (The case).
 - Parts can be ticked as ordered; ticks persist in the browser (localStorage). Parts export to CSV.
 - The Practice run is a mock dispatch app with fictional calls.
 - Deployed as a static site on Vercel (aegis-explorer.vercel.app) from `master`; also builds for GitHub Pages.
@@ -40,12 +42,12 @@ The team weights three claims equally (confirmed); none leads:
 
 ## Evidence on Hand
 
-- Parts catalog with estimated prices, print list with grams (PLA 1,303 g, PETG 438 g as listed; waste factors are unmeasured team estimates), and a proposed wiring map.
-- Absences future work must not paper over: nothing has flown; dimensions are placeholders until CAD; Skydio figures are unverified; prices are estimates; the practice-run calls, places and modules are fictional. No field tests, partners, testimonials or certifications exist.
+- Parts catalog with estimated prices, print list with slicer grams (waste factors are unmeasured team estimates), and a proposed wiring map.
+- Absences future work must not paper over: nothing has flown; no part has been printed or weighed; drone limits are the makers' published figures; prices are estimates; the practice-run calls, places and modules are fictional. No field tests, partners, testimonials or certifications exist.
 
 ## Product Principles
 
 1. The build comes first: any page should answer "what do I buy, print, wire or assemble?" quickly for a returning team member.
 2. Say what is estimated or unverified wherever a number or claim appears; never imply field testing.
 3. Show the mechanism rather than describe it: the 3D dock, the swap sequence and the practice run do the explaining.
-4. Buildable, safe and model-agnostic carry equal weight; no surface should present one as the headline at the others' expense.
+4. Never say "any drone" or "first". Say which drones, which modules fit, and that a search is not proof.

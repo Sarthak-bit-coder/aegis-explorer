@@ -9,3 +9,4 @@ shots/
 .vercel
 .env*
 approval-log.jsonl
+dist-officer/

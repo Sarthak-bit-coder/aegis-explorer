@@ -27,6 +27,19 @@ export function adapterPlate(P) {
   return out(subtract(body, cut).translate([0, 0, y0]), holes.map((h) => lift(h, y0)));
 }
 
+/** Strap-on drone bracket: thin plate with the standard female rail and two pairs of strap slots. Nothing is bolted to the
+ *  aircraft. A new drone needs only its own entry in P.bracket.drones (and, if the rail must sit elsewhere, its own plate). */
+export function droneBracket(P, drone) {
+  const { width, length, t, strap: [sl, sw], drones } = P.bracket, { strapZ } = drones[drone], c = PRINT.clearSlide, rail = P.adapter.railLength;
+  const lips = [1, -1].map((s) => extrudeAlongY([[s * (17 + c), 0.2], [s * 30, 0.2], [s * 30, -10], [s * (11 + c), -10]], rail + 6, 0));
+  const cut = [];
+  for (const sx of [1, -1]) for (const sz of [1, -1]) cut.push(boxC([sx * 37.5 - sw / 2, -1, sz * strapZ - sl / 2], [sx * 37.5 + sw / 2, t + 1, sz * strapZ + sl / 2]));
+  for (const z of [-34, 0, 34]) cut.push(boxC([-11, -1, z - 13], [11, t + 1, z + 13]));      // weight relief over the rail slot
+  for (const s of [1, -1]) cut.push(boxC([s * 38 - 4, -1, -24], [s * 38 + 4, t + 1, 24]));    // and between the straps
+  cut.push(boxC([-31, -8, 33], [-20, -2, 47]));                                            // release pin window, same place as the dock adapter
+  return out(subtract(union([roundedBlock(width, length, t, 6, 0.6), ...lips]), cut), []);
+}
+
 /** Lift carriage: 80 x 140 platform, arm to the tower, bearing bar with two LM8UU blocks, lead nut boss. Home = platform top at the disc top. */
 export function liftCarriage(P) {
   const L = layout(P), y0 = L.discTop, tx = L.towerX, z0 = P.lift.rodSpacing / 2, [cz, cx] = P.lift.carriage, holes = [];

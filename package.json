@@ -10,16 +10,20 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "build:officer": "vite build -c vite.officer.config.js",
+    "preview:officer": "vite preview -c vite.officer.config.js",
     "e2e": "playwright test",
     "demo": "node tests/bench/demo.mjs",
     "modules": "node modules/check.mjs --write",
     "fit": "node scripts/fit-check.mjs",
     "models": "node scripts/models.mjs",
+    "render": "node scripts/render.mjs",
     "models:check": "node scripts/models-check.mjs",
     "endurance": "node scripts/endurance.mjs",
     "speed": "node scripts/speed.mjs",
     "audit": "node scripts/audit.mjs",
-    "sim": "node scripts/sim-runs.mjs"
+    "sim": "node scripts/sim-runs.mjs",
+    "renders": "node scripts/renders.mjs"
   },
   "type": "module",
   "dependencies": {

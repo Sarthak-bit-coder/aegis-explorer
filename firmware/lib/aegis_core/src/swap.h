@@ -1,5 +1,7 @@
-// The 8-step swap, ported from runDock() in src/practice/dock.js:
-//   carousel -> lift -> endstop -> nfc -> weigh -> token -> arms -> release
+// The 7-step swap, in the order the CAD needs (cad/aegis/dock.py):
+//   carousel -> lift -> nfc -> weigh -> token -> endstop -> release
+// `lift` stops at the tag reader, below the drone, so every check runs before the module touches the mount. The finger moves only
+// after a valid approval. `release` is the hand-over: finger home, lift down a little, and the scale must lose the module's weight.
 // The machine refuses at the first broken rule with a reason code and never opens the latch after a refusal.
 // Hardware sits behind the Hw interface: the ESP32 build drives real pins, tests and the simulator use fakes.
 #pragma once
@@ -7,7 +9,7 @@
 
 namespace aegis {
 
-enum class Step : uint8_t { idle, carousel, lift, endstop, nfc, weigh, token, arms, release, done, refused };
+enum class Step : uint8_t { idle, carousel, lift, endstop, nfc, weigh, token, release, done, refused };
 const char* stepName(Step s);
 // The src/data/wiring.js link for each step (dock.js STEP_WIRES), for the release_result log.
 const char* stepWire(Step s);
@@ -15,22 +17,37 @@ const char* stepWire(Step s);
 constexpr int kSlots = 5;
 constexpr int kSlotDeg = 360 / kSlots;               // 72
 constexpr int kMaxDeg = (kSlots - 1) * kSlotDeg;     // 288: the charge-rail loop never winds past this
+
+// Lift heights in mm above rest, from cad/aegis/dock.py. Not measured on a built dock.
+constexpr int kLiftReadMm = 82;    // tag centre level with the PN532, about 10 mm away: the default for Dock::readMm
+constexpr int kLiftFullMm = 209;   // studs home in the drone mount, top switch pressed
+constexpr int kLiftCheckMm = 199;  // 10 mm below the top: a latched module hangs free of the platform
+// 200-step motor, 1/16 microstep. leadMm is the lift per turn of the screw: 8 as drawn, 2 if the 8 mm screw creeps with the power off.
+constexpr long liftSteps(int mm, int leadMm = 8) { return mm * 200L * 16 / leadMm; }
+// Same motor, one to one with the disc. Multiply before dividing: 3200 / 360 is not a whole number.
+constexpr long carouselSteps(int deg) { return deg * 200L * 16 / 360; }
+// Release finger: 17 degrees and no more. In the CAD it presses hard on the slide at 18 and hits the latch core at 25.
+constexpr int kFingerStroke = 17;
+constexpr int fingerAngle(int restDeg, int dir, int strokeDeg) {
+  return restDeg + (dir < 0 ? -1 : 1) * (strokeDeg < 0 ? 0 : strokeDeg > kFingerStroke ? kFingerStroke : strokeDeg);
+}
+
 constexpr float kMin5V = 4.6f;
 constexpr float kMin12V = 11.0f;
 
 class Hw {
  public:
   virtual ~Hw() {}
-  // Each move returns false if its end stop or position switch did not arrive before the timeout (jam).
+  // Each move returns false if its end stop or position switch did not arrive within the travel it should take (jam).
   virtual bool carouselTo(int deg) = 0;
-  virtual bool liftUp() = 0;
+  // Goes to a height above rest and holds there. 0 runs down to the bottom switch and zeroes the scale (the platform is empty at rest).
+  virtual bool liftTo(int mm) = 0;
   virtual bool topStop() = 0;
   virtual int elapsedS() { return 0; }           // seconds since run() began, so expiry is judged at the token step, not at the start
   virtual bool readTag(char* out, int len) = 0;  // module id of the tag, only after its SUN check passed; false if none or bad
   virtual int weighG() = 0;
   virtual bool sendApproval(const char* msg, const char* sig) = 0;  // to the cartridge over BLE; true when it armed
-  virtual bool armsCentre() = 0;
-  virtual bool latchOpen() = 0;
+  virtual void finger(bool pushed) = 0;  // pushed holds the drone mount's slide open, home lets its spring lock the module
   virtual float rail5() = 0;
   virtual float rail12() = 0;
   virtual bool linkUp() = 0;
@@ -67,9 +84,14 @@ class Dock {
   Dock(Hw& hw, const uint8_t* key, size_t keyLen) : hw_(hw), key_(key), keyLen_(keyLen) {}
   Slot slots[kSlots] = {};
   Policy policy;
+  int readMm = kLiftReadMm;  // set on the bench, see config.example.h
   NonceStore nonces;
   SwapResult run(const SwapRequest& req, const Clock& clk);
+  // Takes a module off a parked drone. The cup under the lift must be empty.
+  Code unload();
  private:
+  Code ready();
+  void lowerOpen();
   Hw& hw_;
   const uint8_t* key_;
   size_t keyLen_;

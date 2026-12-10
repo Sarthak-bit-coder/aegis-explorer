@@ -41,8 +41,9 @@ for (const id of ids) {
       assert.ok(probe(h.d + 0.6).volume() > 0.2 || h.kind === 'light pipe', `${h.kind} d${h.d} is wider than the data`);
     }
   });
-  test(`${id}: walls at least ${PRINT.minWall} mm (ray sample)`, () => {
+  const min = id.startsWith('cart-shell') ? PRINT.housingMinWall : PRINT.minWall;
+  test(`${id}: walls at least ${min} mm (ray sample)`, () => {
     const w = minWall(e.mesh, 600);
-    assert.ok(w.min >= PRINT.minWall - 0.05, `thinnest ${w.min.toFixed(2)} mm near ${w.at?.map((v) => v.toFixed(1))}`);
+    assert.ok(w.min >= min - 0.05, `thinnest ${w.min.toFixed(2)} mm near ${w.at?.map((v) => v.toFixed(1))}`);
   });
 }

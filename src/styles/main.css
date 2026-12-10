@@ -26,7 +26,7 @@
   --warn: #8a5a00;
   --stage: #eceff3;
   --navy: #14213d; --navy-2: #1b2a4a; --navy-3: #24365c; --navy-ink: #f2f4f7; --navy-muted: #aab4c6;
-  --field-color: #566072; --field-alpha: .38;   /* airflow background: gray, never the accent */
+  --field-color: #566072; --field-alpha: .22;   /* airflow background: gray, never the accent */
   --navy-accent: #60a5fa;   /* accent on the navy sidebar: 4.6:1 on --navy-3 */
   --shadow: 0 1px 2px rgb(20 33 61 / .06), 0 4px 16px rgb(20 33 61 / .06);
   --radius: 6px;
@@ -38,7 +38,7 @@
 :root[data-theme=dark] {
   --accent: #60a5fa; --accent-ink: #93c5fd; --accent-btn: #2563eb; --accent-btn-hover: #1d4ed8; --danger: #f97066; --danger-ink: #fda29b;
   --bg: #0c1424; --surface: #121c30; --surface-2: #1a2640; --ink: #f2f4f7; --muted: #9aa5b8; --line: #243149; --control: #5d6b85;
-  --field-color: #9aa5b8; --field-alpha: .2;
+  --field-color: #9aa5b8; --field-alpha: .14;
   --good: #4fd07e; --warn: #f0b43c; --stage: #0f182b; --navy: #0f1a30; --navy-2: #17233b; --navy-3: #22314f;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 4px 16px rgb(0 0 0 / .3); color-scheme: dark;
 }
@@ -517,10 +517,14 @@ button, .btn, .pick, .chip, .tabs a, .door a, .link-btn, .search-btn, .icon-btn 
 button:active:not(:disabled), .btn:active { transform: translateY(1px); background-color: var(--surface-2); }
 button.primary:active:not(:disabled), .btn.primary:active { background-color: var(--accent-btn-hover); border-color: var(--accent-btn-hover); }
 .door a:active { transform: translateY(1px); }
+/* Part detail: Blender render and the STL download */
+.d-render { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); margin: 0 0 12px; }
+.d-dl { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px 0 12px; }
+
 /* Collapsible sidebar (wide screens): slides away and the page takes the full width */
 html button.nav-open, html .top button.nav-close { display: none; }
 @media (min-width: 1100px) {
-  html .top button.nav-close { display: grid; }
+  html .top button.nav-close { display: grid; position: absolute; top: 20px; right: 14px; width: 34px; height: 34px; z-index: 2; }
   .top { transition: transform var(--dur-slow) var(--ease-out); }
   body { transition: padding-left var(--dur-slow) var(--ease-out); }
   html[data-nav=collapsed] .top { transform: translateX(-100%); }
@@ -571,3 +575,8 @@ main:focus-visible { outline: none; }
 /* In dense tables, links stay blue but drop the underline until you point at them */
 td .link-btn { text-decoration: none; }
 td .link-btn:hover, td .link-btn:focus-visible { text-decoration: underline; }
+
+/* Money page inputs */
+.money-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; margin: 14px 0 20px; align-items: end; }
+.money-in label { display: grid; gap: 6px; font-size: 15px; }
+.money-in input { min-height: 44px; width: 100%; padding: 0 12px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }

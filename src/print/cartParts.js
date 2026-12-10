@@ -72,6 +72,7 @@ export function trayPart(P) {
   for (const x of [-12, 8]) cut.push(boxC([x - 7, floor - 1, -24], [x + 7, floor + 4, -18]));  // wire slots
   cut.push(boxC([-31, floor - 1, -6.4], [-23.2, floor + t + 4, 6.4]));                          // servo ear pillars rise from the floor here
   cut.push(boxC([13.7, floor - 1, -20.3], [30.3, floor + t + 4, 20.3]));                        // window over the pogo pad boss
+  for (const x of [-9, 41]) cut.push(boxC([x - 7, floor - 1, x < 0 ? 9 : -20], [x + 7, floor + 4, x < 0 ? 22 : 8]));  // weight relief
   return { solid: subtract(m, cut), holes, frame: 'cart' };
 }
 
@@ -91,19 +92,19 @@ export function sledPart(P) {
 }
 
 /** Cradle: open frame under the housing, two screw ears at the end bars. */
-export function cradlePart(P) {
-  const [l, w, h] = P.cartridge.cradle, bar = 5, yc = -P.cartridge.h / 2 - h / 2, holes = [];
-  const yT = yc + h / 2 - 2, yB = yc - h / 2 + 2;       // ring centres
+export function cradlePart(P, h = P.cartridge.cradle[2]) {
+  const [l, w] = P.cartridge.cradle, [bar, bh] = P.cartridge.cradleBar, b2 = bh / 2, yc = -P.cartridge.h / 2 - h / 2, holes = [];
+  const yT = yc + h / 2 - b2, yB = yc - h / 2 + b2;       // ring centres
   const parts = [];
   for (const yy of [yT, yB]) {
-    for (const z of [-w / 2 + bar / 2, w / 2 - bar / 2]) parts.push(boxC([-l / 2, yy - 2, z - bar / 2], [l / 2, yy + 2, z + bar / 2]));
-    for (const x of [-l / 2 + bar / 2, l / 2 - bar / 2]) parts.push(boxC([x - bar / 2, yy - 2, -w / 2], [x + bar / 2, yy + 2, w / 2]));
+    for (const z of [-w / 2 + bar / 2, w / 2 - bar / 2]) parts.push(boxC([-l / 2, yy - b2, z - bar / 2], [l / 2, yy + b2, z + bar / 2]));
+    for (const x of [-l / 2 + bar / 2, l / 2 - bar / 2]) parts.push(boxC([x - bar / 2, yy - b2, -w / 2], [x + bar / 2, yy + b2, w / 2]));
   }
-  for (const x of [-l / 2 + bar / 2, l / 2 - bar / 2]) for (const z of [-w / 2 + bar / 2, w / 2 - bar / 2]) parts.push(boxC([x - bar / 2, yB - 2, z - bar / 2], [x + bar / 2, yT + 2, z + bar / 2]));
-  for (const x of [-20, 20]) parts.push(boxC([x - bar / 2, yB - 2, -w / 2], [x + bar / 2, yB + 1, w / 2]));
+  for (const x of [-l / 2 + bar / 2, l / 2 - bar / 2]) for (const z of [-w / 2 + bar / 2, w / 2 - bar / 2]) parts.push(boxC([x - bar / 2, yB - b2, z - bar / 2], [x + bar / 2, yT + b2, z + bar / 2]));
+  for (const x of [-20, 20]) parts.push(boxC([x - bar / 2, yB - b2, -w / 2], [x + bar / 2, yB + b2, w / 2]));
   const ears = [[51.5, 20], [-51.5, -20]];
-  for (const [x, z] of ears) { const p = fromCart([x, 0, z]); parts.push(cylZ(4.5, yT - 2 - 0, yT + 2, p[0], p[1]).translate([0, 0, 0])); }
+  for (const [x, z] of ears) { const p = fromCart([x, 0, z]); parts.push(cylZ(4.5, yT - b2, yT + b2, p[0], p[1])); }
   const cut = ears.map(([x, z]) => { const p = fromCart([x, 0, z]); return holeZ(PRINT.m3.clear, yT - 3, yT + 3, p[0], p[1]); });
-  for (const [x, z] of ears) holes.push(rec('screw clearance (cradle)', PRINT.m3.clear, 4, [x, yT + 2, z], [0, -1, 0], true));
+  for (const [x, z] of ears) holes.push(rec('screw clearance (cradle)', PRINT.m3.clear, bh, [x, yT + b2, z], [0, -1, 0], true));
   return { solid: subtract(union(parts), cut), holes, frame: 'cart' };
 }

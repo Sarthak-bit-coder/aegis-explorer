@@ -140,11 +140,15 @@ The signed one-time approval. The officer's sign-in decides who may request one;
     { "name": "nfc", "tMs": 4300, "wire": "r1" },
     { "name": "weigh", "tMs": 5200, "wire": "w8" },
     { "name": "token", "tMs": 5300, "wire": "r2" },
-    { "name": "arms", "tMs": 6900, "wire": "w10" },
-    { "name": "release", "tMs": 8000, "wire": "w11" }
+    { "name": "endstop", "tMs": 26000, "wire": "w9" },
+    { "name": "release", "tMs": 61000, "wire": "w11" }
   ]
 }
 ```
+The times are an example. The firmware does not send `tMs` yet.
+
+The lift stops below the drone for `nfc`, `weigh` and `token`, because the tag reader is under the deck. Any refusal there puts the module back in its cup. After a good token the release finger pushes the mount's slide open, the lift goes to the top (`endstop`), and the finger lets go. `release` is logged only after the lift drops 10 mm and the scale has lost the module's weight, which shows that the latch holds. If it has not, the answer is `jam`. The lift goes to its bottom switch at the start of every swap, so the first swap after a power loss finds its height again. There is no brake, so a power loss may let a raised lift fall. There are no centering arms: fixed corner guides place the drone. The simulated dock in the officer app still plays the older order, with an `arms` step.
+
 Optional fields: `warns` lists the agency codes that were let through with a warning, and `rail` has the highest 5 V and 12 V current seen against the supply's limit.
 
 A refusal has `ok: false`, the step in `blockedAt`, and a code in `reasons`:

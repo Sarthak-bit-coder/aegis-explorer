@@ -26,7 +26,7 @@ export function dims(P, belly, X = P.x10) {
 export function standalone(P, X = P.x10) {
   const cartY = 68 + 25;
   const plateBottom = cartY + P.cartridge.h / 2 + 14; // same gap as the dock adapter (rail block on top of the cartridge)
-  return { ...dims(P, plateBottom + P.adapter.t + 2, X), cartY, plateBottom };
+  return { ...dims(P, plateBottom + P.bracket.t + 7, X), cartY, plateBottom };
 }
 
 /** Fuselage, cameras, short legs and label, in belly-local coordinates. */

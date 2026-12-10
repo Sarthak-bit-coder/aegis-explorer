@@ -18,6 +18,9 @@ export async function platePlan() {
   return planned;
 }
 
+/** Blank bracket and insert, built on first use. */
+export const templates = () => load().then(() => import('./templates.js'));
+
 export function download(name, bytes, type = 'model/stl') {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([bytes], { type })), download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -36,7 +39,7 @@ export function exportPanel(id) {
     el.innerHTML = `<h3 class="d-sub">Export for printing</h3>
       <dl class="facts">
         <div><dt>Volume</dt><dd>${f1(s.volume / 1000)} cm³</dd></div>
-        <div><dt>Mass, solid / 30 % infill</dt><dd>${f1(e.mass.g100)} g / ${f1(e.mass.g30)} g (estimate)</dd></div>
+        <div><dt>Mass, solid / ${PRINT.infill * 100} % infill</dt><dd>${f1(e.mass.g100)} g / ${f1(e.mass.g30)} g (estimate)</dd></div>
         <div><dt>Size, print pose</dt><dd>${s.size.map(f1).join(' × ')} mm</dd></div>
         <div><dt>Bed (420 × 420 × 500)</dt><dd>${e.bedFit ? 'Fits' : 'Does not fit'}</dd></div>
         <div><dt>Material</dt><dd>${e.material}</dd></div>

@@ -24,7 +24,7 @@ export const SPECS = {
   // can push up 190 g, more than the lightest module weighs. Low-force springs (about 35 gf) keep it seated.
   pogo: { count: 2, midStrokeGf: 35, src: 'mill-max.com: standard 25 gf initial, 60 gf mid-stroke, 95 gf full; lower-force springs available' },
   // Cartridge masses (grams). Electronics from seller listings, payloads are team estimates.
-  cartElectronicsG: { esp32c3: 3, lipo: 9, tp4056: 3, mg90s: 13.4, nfcTag: 1, ledsAndSwitch: 2, pogoPads: 2, wiresAndScrews: 8 },
+  cartElectronicsG: { esp32c3: 3, lipo: 9, tp4056: 3, mg90s: 13.4, nfcTag: 1, ledsAndSwitch: 2, pogoPads: 2, wiresAndScrews: 8, windowFilm: 1 },
   // Payloads are estimates: trainer tourniquet about 2.7 oz; printed spray 6 g. The COM phone (100 g) and FLT ballast (82 g)
   // were set to match the practice-run passports; weigh the real items and update both.
   payloadG: { BLD: 77, NAL: 6, COM: 100, FLT: 222 },

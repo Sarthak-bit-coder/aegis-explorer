@@ -1,9 +1,8 @@
-import { createViewer, hasWebGL, reducedMotion } from '../engine/stage.js';
-import { buildDockScene } from './dockScene.js';
 import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, gramsByMaterial } from '../data/totals.js';
 import { hardwareCost } from '../data/hardware.js';
+import { picture } from '../ui/page.js';
 import { DOCK, CARTRIDGE } from '../data/wiring.js';
 
 const HEADLINE = 'A drone dock that swaps in the right emergency payload, and checks it is ready.';
@@ -13,6 +12,7 @@ const budget = () => `$${n(Math.round(buyTotals(data.buy).must + hardwareCost())
 // Two ways in: a reviewer's short tour, and the build team's reference tabs with live facts from the data.
 const TOUR = [
   ['#dock', 'Pull the dock apart', 'Drag any part out, run the lift and carousel.'],
+  ['#modules', 'See what each drone can carry', 'Pick a job and compare two drones and two weights.'],
   ['#swap', 'Watch the swap', 'Eight steps from landing to a ready cartridge.'],
   ['#practice', 'Try a practice call', 'Approve a drop, then try a forged token and watch it fail.'],
 ];
@@ -26,11 +26,11 @@ function build() {
   ];
 }
 
-// The three claims carry equal weight (PRODUCT.md), so each gets one column.
+// The order follows the pitch: passport check, signed approval, shared modules (docs/CONRAD-TODO.md).
 const CLAIMS = () => [
-  ['Buildable from a parts list', `Every buy line, printed part and wire is listed with a price, a print bed or a pin. The bench build needs about ${budget()} in must-have parts, at prices checked in November 2026 (screw and insert pack prices are estimates).`],
-  ['Nothing drops without a person', 'The cartridge latch opens only after a person signs a one-time approval; a forged or reused approval token is refused. Before launch the dock checks the cartridge’s mass, expiry, charge and seating against the drone. The AI only suggests a module, and stays silent when unsure.'],
-  ['One cartridge, any drone', 'Each drone model gets one printed adapter plate. The cartridge and the rail it slides on stay the same, so the dock does not care which drone landed. Four modules, plus an optional fifth, fill the carousel\'s five slots.'],
+  ['Checked before it flies', 'The dock reads each module\'s passport and weighs it against the exact drone it is about to fly on. Too heavy, expired, low on charge or not seated means it stays in the dock.'],
+  ['Nothing drops without a person', 'The cartridge latch opens only after a person signs a one-time approval; a forged or reused approval is refused. The AI only suggests a module, shows its evidence, and stays silent when unsure.'],
+  ['One module set, different drones', 'Each drone model gets one printed bracket, and the rail stays the same. Every module has a light and a standard version, so a smaller drone can still carry something that helps.'],
 ];
 
 const links = (items, mark) => items.map((it, i) => {
@@ -38,7 +38,7 @@ const links = (items, mark) => items.map((it, i) => {
   return `<li><a href="${href}"><b${mark ? ' data-count' : ''}>${mark ? fact : i + 1}</b><span><strong>${h}</strong>${p}</span></a></li>`;
 }).join('');
 
-let v;
+let v, shown = true;
 
 export function mount(root) {
   root.innerHTML = `
@@ -46,12 +46,12 @@ export function mount(root) {
       <div class="hero-text">
         <h1 class="hero-title">${HEADLINE}</h1>
         <p class="hero-note">Bench design: nothing has flown, and costs are estimates. <a href="#why">See the limits</a></p>
-        <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a person signs a one-time approval. One printed adapter plate per drone model; the cartridge stays the same.</p>
+        <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a person signs a one-time approval. The same modules work on drones from different makers, through one printed bracket per model.</p>
         <div class="row" style="margin-top:18px"><a class="btn primary" href="#dock">Pull the dock apart</a></div>
       </div>
       <div class="stage hero-stage" data-stage>
         <p class="hint" aria-hidden="true">Drag to turn the dock</p>
-        <div class="nogl" hidden><p><b>3D needs WebGL, which this browser has turned off.</b><br>The <a href="#parts">Parts</a> and <a href="#print">Print</a> tables still work.</p></div>
+        <div class="nogl" hidden>${picture('dock', 'The Aegis dock with a drone on top and spare cartridges on the carousel below', 1600, 1200)}<p><b>3D needs WebGL, which this browser has turned off.</b><br>The <a href="#parts">Parts</a> and <a href="#print">Print</a> tables still work.</p></div>
       </div>
     </div>
     <div class="doors">
@@ -64,14 +64,27 @@ export function mount(root) {
         <ul>${links(build().map(([href, fact, h, p]) => [href, h, p, fact]), true)}</ul>
       </nav>
     </div>
-    <h2 class="section-title">The design in three claims</h2>
-    <div class="cards3">${CLAIMS().map(([h, p]) => `<article class="card feature"><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>`;
+    <h2 class="section-title">What makes it different</h2>
+    <div class="cards3">${CLAIMS().map(([h, p]) => `<article class="card feature"><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
+    <div class="split show">${picture('exploded', 'The cartridge pulled apart: rail and catch, housing, electronics, latch and pouch frame', 1050, 1400)}
+      <div><h2>Everything the module needs is inside it</h2><p>A battery, a chip, a passport tag and a latch sit in one printed shell. The drone only holds a rail, so it needs no payload port and no wiring.</p>
+        <p>The light version uses the same shell with a shallower pouch. That one change is what lets a smaller drone help.</p>
+        <div class="row"><a class="btn" href="#cartridge">Open the cartridge</a><a class="btn" href="#modules">Compare the versions</a></div></div></div>
+    <div class="split show flip"><a class="app-link" href="#app"><span class="app-shot">${picture('app-fleet', 'The fleet readiness page of the officer app: modules, drones and what is ready', 1280, 800)}</span></a>
+      <div><h2>The app suggests. A person decides</h2><p>The officer app reads the call, compares the drones and modules that are ready, and explains its pick. Nothing is released until a named person signs for it.</p>
+        <div class="row"><a class="btn" href="#app">See the officer app</a></div></div></div>`;
 
+  // The words show at once; the 3D engine (the biggest file on the site) loads after them.
+  Promise.all([import('../engine/stage.js'), import('./dockScene.js')]).then(([stage, dock]) => startHero(root, stage, dock));
+}
+
+function startHero(root, { createViewer, hasWebGL, reducedMotion }, { buildDockScene }) {
   if (!hasWebGL()) { root.querySelector('.nogl').hidden = false; root.querySelector('.hint').hidden = true; return; }
   v = createViewer(root.querySelector('[data-stage]'), { size: 620, target: [-40, 280, 0], floorY: 0, label: 'Assembled Aegis dock with the drone mock and a loaded cartridge, slowly rotating' });
   v.controls.autoRotate = !reducedMotion();
   v.controls.autoRotateSpeed = 0.6;
   v.controls.addEventListener('start', () => { v.controls.autoRotate = false; });
+  if (shown) v.start(); else v.stop(); // the visitor may have left while this loaded
   buildDockScene(v).then((D) => {
     D.apply({ arms: 1, lift: 0, pin: 0, turn: -D.step, used: 0, next: 'adapter' });
     if (reducedMotion()) return;
@@ -80,5 +93,5 @@ export function mount(root) {
   });
 }
 
-export function show() { v?.start(); }
-export function hide() { v?.stop(); }
+export function show() { shown = true; v?.start(); }
+export function hide() { shown = false; v?.stop(); }

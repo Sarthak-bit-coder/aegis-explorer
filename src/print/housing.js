@@ -61,6 +61,8 @@ export function lowerHalf(P) {
   const spline = 4.8 + 2 * pr.clearSlide;
   cut.push(holeZ(spline, zf - 1, g.H + 1, sx + 5, 0)); holes.push(rec('servo spline', spline, g.t, [sx + 5, 0, zf], [0, 0, 1]));
   for (const y of [-12, 12]) { cut.push(holeZ(2, zf - 2, g.H + 1, 22, y)); holes.push(rec('pogo lead', 2, g.t + 1.2, [22, y, zf - 1.2], [0, 0, 1])); }
+  // Weight relief in the floor, only where the electronics tray covers it from inside.
+  for (const [x0, x1, y0, y1] of [[-18, 11, -27, -16], [-18, 11, 16, 27], [-18, 11, -9, 9], [33, 46, -8, 12]]) cut.push(boxMM([x0, y0, zf - 1], [x1, y1, g.H + 1]));
   // Pad board pocket on the outer floor, 0.8 mm deep.
   cut.push(boxMM([22 - 7.3, -19.3, g.H - 0.8], [22 + 7.3, 19.3, g.H + 1]));
   // Label recess on the front wall, 0.2 mm deep.
@@ -87,6 +89,9 @@ export function upperHalf(P) {
     cut.push(holeZ(pr.m3.clear, -1, g.H + 1, cx, cy), holeZ(pr.m3.cbD, g.H - pr.m3.cbDepth, g.H + 1, cx, cy));
     holes.push(rec('screw clearance', pr.m3.clear, g.H - pr.m3.cbDepth, [cx, cy, g.H - pr.m3.cbDepth], [0, 0, -1], true), rec('counterbore', pr.m3.cbD, pr.m3.cbDepth, [cx, cy, g.H], [0, 0, -1]));
   }
+  // Weight relief: the top panel where the rail pad covers it, and the long walls (covered by clear label film, 1 g).
+  for (const [x0, x1] of [[-22, 22], [37, 49], [-49, -37]]) cut.push(boxMM([x0, -15, zf - 1], [x1, 15, g.H + 1]));
+  for (const x of [-40, -20, 0, 20, 40]) for (const s of [1, -1]) cut.push(boxMM([x - 7, Math.min(s * (g.W / 2 + 1), s * (g.W / 2 - g.t - 0.5)), 7], [x + 7, Math.max(s * (g.W / 2 + 1), s * (g.W / 2 - g.t - 0.5)), 23]));
   // Light pipe holes in the +x end wall: armed, ready, charging.
   for (const cartZ of [16, 8, 0]) { const y = -cartZ; cut.push(holeX(3.2, g.L / 2 - g.t - 1, g.L / 2 + 1, y, 6)); holes.push(rec('light pipe', 3.2, g.t, [g.L / 2 - g.t, y, 6], [1, 0, 0])); }
   return { solid: subtract(m, cut), holes, half: 'upper' };

@@ -11,14 +11,14 @@ async function openGroups(page, view) {
   if (!(await d.getAttribute('open') !== null)) await d.locator('summary').click();
 }
 
-const TABS = ['overview', 'dock', 'cartridge', 'swap', 'parts', 'print', 'wiring', 'practice', 'why'];
+const TABS = ['overview', 'dock', 'drone', 'cartridge', 'modules', 'swap', 'parts', 'print', 'wiring', 'engineering', 'app', 'practice', 'safety', 'why', 'prior', 'open', 'canvas', 'money', 'limits'];
 
 for (const tab of TABS) {
   test(`${tab}: renders with no console errors`, async ({ page }) => {
     const errors = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(`./#${tab}`);
+    await page.goto(`./explore.html#${tab}`);
     await expect(page.locator(`#view-${tab}`)).toBeVisible();
     await page.waitForTimeout(800);
     await page.screenshot({ path: `shots/${tab}.png`, fullPage: false });
@@ -27,8 +27,8 @@ for (const tab of TABS) {
 }
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
-  await page.goto('./#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$481');
+  await page.goto('./explore.html#parts');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$486');
   await page.getByLabel('Search parts').fill('servo');
   await expect(page.locator('#p-body tr')).toHaveCount(4);
   await page.getByLabel('Ordered: Micro servo MG90S').check();
@@ -39,7 +39,7 @@ test('parts: totals, filter, ordered tick persists', async ({ page }) => {
 test('cartridge: list select, explode, see-through, Esc', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#cartridge');
+  await page.goto('./explore.html#cartridge');
   await page.getByRole('button', { name: /ESP32-C3 microcontroller/ }).click();
   await expect(page.locator('[data-detail]')).toContainText('Electronics tray');
   await page.keyboard.press('ArrowDown');
@@ -60,7 +60,7 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
   test.setTimeout(300000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#dock/lift-carriage');
+  await page.goto('./explore.html#dock/lift-carriage');
   await expect(page.locator('[data-detail]')).toContainText('Lift carriage platform');
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'shots/dock-selected.png' });
@@ -79,13 +79,13 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 });
 
 test('print: grams and bed flags', async ({ page }) => {
-  await page.goto('./#print');
-  await expect(page.locator('#view-print .ledger')).toContainText('1,327 g');
-  await expect(page.locator('#view-print .ledger')).toContainText('2,083 g');
+  await page.goto('./explore.html#print');
+  await expect(page.locator('#view-print .ledger')).toContainText('1,300 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('2,040 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
 });
 test('print: page header like every page; PETG drawn in ink to match the legend, not the click colour', async ({ page }) => {
-  await page.goto('./#print');
+  await page.goto('./explore.html#print');
   await expect(page.locator('#view-print .view-head h1')).toHaveText('Print');
   await expect(page.locator('#view-print h2.section-title').first()).toBeVisible();
   const c = await page.evaluate(() => {
@@ -97,8 +97,8 @@ test('print: page header like every page; PETG drawn in ink to match the legend,
   await expect(page.locator('#view-print')).toContainText('PETG navy');
 });
 test('parts: totals read as one ledger line, ticks still add up', async ({ page }) => {
-  await page.goto('./#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$650');
+  await page.goto('./explore.html#parts');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$688');
   await expect(page.locator('#view-parts .stat')).toHaveCount(0);
   await expect(page.locator('#p-ordered')).toHaveText('$0');
 });
@@ -107,7 +107,7 @@ test('swap: steps advance, NFC card shows, reset', async ({ page }) => {
   test.setTimeout(150000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#swap');
+  await page.goto('./explore.html#swap');
   await expect(page.locator('[data-cap]')).toContainText('landed');
   for (let n = 0; n < 5; n++) await page.getByRole('button', { name: 'Next step' }).click();
   await expect(page.locator('[data-count]')).toHaveText('Step 6 of 8');
@@ -122,7 +122,7 @@ test('swap: steps advance, NFC card shows, reset', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 test('practice: full overdose call, forged token rejected, release only after launch', async ({ page }) => {
-  await page.goto('./#practice');
+  await page.goto('./explore.html#practice');
   const log = page.locator('[data-log]');
   await page.getByRole('button', { name: 'Release', exact: true }).click();
   await expect(log).toContainText('Release ignored');
@@ -145,9 +145,10 @@ test('practice: full overdose call, forged token rejected, release only after la
   await expect(page.locator('[data-ai]')).toContainText('No recommendation');
 });
 test('keyboard: tab to a nav link, open Cartridge, arrow through the part list', async ({ page }) => {
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   await page.keyboard.press('Tab'); // skip link
   await page.keyboard.press('Tab'); // brand
+  await page.keyboard.press('Tab'); // Hide sidebar
   await page.keyboard.press('Tab'); // Overview
   await page.keyboard.press('Tab'); // Dock
   await page.keyboard.press('Tab'); // Drone
@@ -167,7 +168,7 @@ test('keyboard: tab to a nav link, open Cartridge, arrow through the part list',
 test('mobile: dock bottom sheet and tabs fit', async ({ page }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./#dock');
+  await page.goto('./explore.html#dock');
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'shots/mobile-dock.png' });
   await expect(page.locator('#view-dock [data-side]')).toHaveClass(/collapsed/);
@@ -182,11 +183,11 @@ test('no WebGL: message shows and tables still work', async ({ page }) => {
   });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#dock');
+  await page.goto('./explore.html#dock');
   await expect(page.locator('#view-dock .nogl')).toBeVisible();
   await page.getByRole('button', { name: /Lift carriage platform/ }).click();
   await expect(page.locator('#view-dock [data-detail]')).toContainText('140 x 80');
-  await page.goto('./#parts');
+  await page.goto('./explore.html#parts');
   await expect(page.locator('#p-body tr').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -194,7 +195,7 @@ test('cartridge canvas: click picks a part, long drag detaches, short drag snaps
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#cartridge');
+  await page.goto('./explore.html#cartridge');
   const canvas = page.locator('#view-cartridge canvas');
   await expect(canvas).toBeVisible();
   await page.waitForTimeout(1500);
@@ -228,7 +229,7 @@ test('cartridge canvas: click picks a part, long drag detaches, short drag snaps
 });
 
 test('parts: CSV export has a header and every row', async ({ page }) => {
-  await page.goto('./#parts');
+  await page.goto('./explore.html#parts');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
   expect(dl.suggestedFilename()).toBe('aegis-parts.csv');
   const text = readFileSync(await dl.path(), 'utf8');
@@ -239,7 +240,7 @@ test('parts: CSV export has a header and every row', async ({ page }) => {
 });
 test('white page by default, even when the system prefers dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
 });
 test('dark theme: dock and parts render', async ({ page }) => {
@@ -247,10 +248,10 @@ test('dark theme: dock and parts render', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('aegis-theme', 'dark'));
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#dock');
+  await page.goto('./explore.html#dock');
   await page.waitForTimeout(2000);
   await page.screenshot({ path: 'shots/dark-dock.png' });
-  await page.goto('./#parts');
+  await page.goto('./explore.html#parts');
   await page.screenshot({ path: 'shots/dark-parts.png' });
   expect(errors).toEqual([]);
 });
@@ -258,7 +259,7 @@ test('dock: mechanisms, optional parts, section cut and build mode', async ({ pa
   test.setTimeout(300000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#dock');
+  await page.goto('./explore.html#dock');
   await expect(page.locator('#view-dock .mech')).toBeVisible();
   await openGroups(page, 'dock');
   await page.locator('#view-dock [data-g="optional"]').click();
@@ -288,7 +289,7 @@ test('cartridge: payload picker swaps the contents', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#cartridge');
+  await page.goto('./explore.html#cartridge');
   await page.locator('#view-cartridge [data-pick="3"]').click(); // the picker appears once the parts have loaded
   await expect(page.locator('#view-cartridge [data-pick="3"]')).toHaveAttribute('aria-pressed', 'true');
   await page.getByLabel('Explode amount').fill('100');
@@ -300,21 +301,21 @@ test('cartridge: payload picker swaps the contents', async ({ page }) => {
 });
 test('wiring: diagram and harness in 3D', async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto('./#wiring');
+  await page.goto('./explore.html#wiring');
   await expect(page.locator('.wiring-svg').first()).toBeVisible();
   await page.screenshot({ path: 'shots/wiring-full.png', fullPage: true });
-  await page.goto('./#dock/wiring');
+  await page.goto('./explore.html#dock/wiring');
   await expect(page.locator('#view-dock [data-detail]')).toContainText('harness');
   await page.waitForTimeout(1800);
   await page.screenshot({ path: 'shots/dock-wiring.png' });
 });
 test('detail close-ups: dock electronics and cartridge interior', async ({ page }) => {
   test.setTimeout(120000);
-  await page.goto('./#dock/controller');
+  await page.goto('./explore.html#dock/controller');
   await page.waitForTimeout(2500);
   await page.locator('#view-dock canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/detail-pi.png' });
-  await page.goto('./#cartridge');
+  await page.goto('./explore.html#cartridge');
   await page.getByRole('button', { name: 'See-through', exact: true }).click();
   await page.waitForTimeout(2000);
   await page.locator('#view-cartridge canvas').scrollIntoViewIfNeeded();
@@ -324,9 +325,9 @@ test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#dock');
+  await page.goto('./explore.html#dock');
   await expect(page.getByRole('button', { name: 'X10 drone + bracket' })).toHaveAttribute('aria-pressed', 'true');
-  await page.goto('./#dock/x10-bracket');
+  await page.goto('./explore.html#dock/x10-bracket');
   await expect(page.locator('#view-dock [data-detail]')).toContainText('clamp');
   await page.waitForTimeout(2200);
   await page.locator('#view-dock canvas').scrollIntoViewIfNeeded();
@@ -339,9 +340,9 @@ test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#drone');
+  await page.goto('./explore.html#drone');
   const view = page.locator('#view-drone');
-  await expect(view.locator('[data-weight]')).toContainText('max takeoff');
+  await expect(view.locator('[data-weight]')).toContainText('315 g');
   await page.waitForTimeout(1500);
   await view.locator('canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/drone.png' });
@@ -353,7 +354,7 @@ test('dock: X10-class drone and clamp bracket swap in', async ({ page }) => {
   await page.waitForTimeout(2000);
   await view.locator('canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/drone-folded.png' });
-  await page.goto('./#drone/drone-mount');
+  await page.goto('./explore.html#drone/drone-mount');
   await expect(view.locator('[data-detail]')).toContainText('Guessed');
   expect(errors).toEqual([]);
 });
@@ -361,14 +362,14 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   test.setTimeout(180000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   const build = page.locator('[data-build]');
-  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$481');
-  await expect(build.getByRole('link', { name: /Print/ })).toContainText('2,001 g');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$486');
+  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,988 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
   await expect(page.locator('#view-parts')).toBeVisible();
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   await page.keyboard.press('Control+k');
   await expect(page.locator('dialog.palette')).toBeVisible();
   await page.keyboard.type('lift carriage');
@@ -379,12 +380,12 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   expect(errors).toEqual([]);
 });
 test('motion: titles are static text and nothing replays when a tab is revisited', async ({ page }) => {
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   await expect(page.locator('#view-overview h1')).toBeVisible();
   expect(await page.locator('main h1 .w').count()).toBe(0);
-  await page.goto('./#parts');
+  await page.goto('./explore.html#parts');
   await expect(page.locator('#view-parts h1')).toBeVisible();
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   await expect(page.locator('#view-overview h1')).toBeVisible();
   const replays = await page.evaluate(() => document.getAnimations()
     .map((a) => a.effect?.target)
@@ -394,14 +395,14 @@ test('motion: titles are static text and nothing replays when a tab is revisited
 test('motion: reduced motion stops every animation, pseudo-elements included', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
   const page = await ctx.newPage();
-  await page.goto('./#parts');
+  await page.goto('./explore.html#parts');
   await expect(page.locator('#view-parts h1')).toBeVisible();
   const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName || a.transitionProperty));
   expect(running).toEqual([]);
   await ctx.close();
 });
 test('chrome: one airflow background canvas, no stage corners, cursor glow or glass blur', async ({ page }) => {
-  await page.goto('./#dock');
+  await page.goto('./explore.html#dock');
   await expect(page.locator('#view-dock canvas')).toBeVisible();
   expect(await page.locator('canvas.bg-field').count()).toBe(1);
   await expect(page.locator('canvas.bg-field')).toHaveAttribute('aria-hidden', 'true');
@@ -421,7 +422,7 @@ test('icons: controls use drawn icons, not glyph text; no focus ring around main
   test.setTimeout(180000);
   const glyphs = /[◀▶←→☀☾▲▼]/;
   for (const v of ['dock', 'swap']) {
-    await page.goto(`./#${v}`);
+    await page.goto(`./explore.html#${v}`);
     await expect(page.locator(`#view-${v} h1`)).toBeVisible();
     const texts = await page.locator('button').allTextContents();
     expect(texts.filter((t) => glyphs.test(t))).toEqual([]);
@@ -437,7 +438,7 @@ test('icons: controls use drawn icons, not glyph text; no focus ring around main
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('main')).outlineStyle)).toBe('none');
 });
 test('parts: only the sorted column shows a sort mark', async ({ page }) => {
-  await page.goto('./#parts');
+  await page.goto('./explore.html#parts');
   await expect(page.locator('#view-parts table.parts-table')).toBeVisible();
   const marks = await page.evaluate(() => [...document.querySelectorAll('#view-parts th[aria-sort] button')]
     .map((b) => [b.closest('th').getAttribute('aria-sort'), getComputedStyle(b, '::after').content]));
@@ -449,14 +450,14 @@ test('parts: only the sorted column shows a sort mark', async ({ page }) => {
 test('links: a mangled link still opens a tab instead of a blank page', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('./#dock/%E0');
+  await page.goto('./explore.html#dock/%E0');
   await expect(page.locator('#view-dock h1')).toBeVisible();
-  await page.goto('./#dock/a%22b');
+  await page.goto('./explore.html#dock/a%22b');
   await expect(page.locator('#view-dock [data-detail]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 test('scroll: claim cards slide in and build numbers count up to their real values', async ({ page }) => {
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   const facts = page.locator('[data-build] b[data-count]');
   await expect(facts.first()).toBeVisible();
   const card = page.locator('#view-overview .feature').last();
@@ -471,14 +472,14 @@ test('scroll: claim cards slide in and build numbers count up to their real valu
 test('scroll: reduced motion shows every card at once, nothing hidden', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
   const page = await ctx.newPage();
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   await expect(page.locator('#view-overview h1')).toBeVisible();
   expect(await page.locator('[data-reveal]').count()).toBe(0);
   await ctx.close();
 });
 
 test('sidebar: collapses, page widens, state survives reload, [ toggles, not while typing', async ({ page }) => {
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   const width = () => page.locator('#main').evaluate((el) => el.getBoundingClientRect().width);
   const before = await width();
   await page.locator('.nav-close').click();
@@ -500,9 +501,70 @@ test('sidebar: collapses, page widens, state survives reload, [ toggles, not whi
 test('sidebar: phones keep the tab row and no collapse button', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: 'http://localhost:4173/' });
   const page = await ctx.newPage();
-  await page.goto('./#overview');
+  await page.goto('./explore.html#overview');
   await expect(page.locator('.nav-close')).toBeHidden();
   await expect(page.locator('.nav-open')).toBeHidden();
   await expect(page.locator('#tabs a').first()).toBeVisible();
   await ctx.close();
+});
+
+test('print: blank bracket and insert templates download as STL', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('./explore.html#print');
+  for (const kind of ['bracket', 'insert']) {
+    const form = page.locator(`[data-tpl="${kind}"]`);
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), form.getByRole('button').click()]);
+    expect(dl.suggestedFilename()).toMatch(/^aegis_template_.*\.stl$/);
+    await expect(form.locator('[role=status]')).toContainText('about');
+  }
+});
+test('modules: the 4TD refuses bleed control and takes light overdose; no missing pictures', async ({ page }) => {
+  await page.goto('./explore.html#modules');
+  const view = page.locator('#view-modules');
+  await expect(view).toContainText('Cannot take this call');
+  await view.getByRole('button', { name: 'Overdose response' }).click();
+  await expect(view).not.toContainText('Cannot take this call');
+  for (const t of ['modules', 'overview', 'engineering', 'app']) {
+    await page.goto(`./explore.html#${t}`);
+    const imgs = page.locator(`#view-${t} img`);
+    await expect(imgs.first()).toBeAttached();
+    for (const im of await imgs.all()) { if (!(await im.isVisible())) continue; await im.scrollIntoViewIfNeeded(); await expect.poll(() => im.evaluate((e) => e.naturalWidth)).toBeGreaterThan(0); }
+  }
+});
+test('dock: enclosure door opens and closes, Reset all closes it', async ({ page }) => {
+  test.setTimeout(180000);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./explore.html#dock');
+  await expect(page.locator('#view-dock .mech')).toBeVisible();
+  const door = page.getByRole('button', { name: 'Open door' });
+  await expect(page.locator('[data-door-out]')).toHaveText('Door closed');
+  await door.click();
+  await expect(page.locator('[data-door-out]')).toHaveText('Door open');
+  await expect(page.locator('[data-door]')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'shots/dock-door-open.png' });
+  await page.getByRole('button', { name: 'Reset all' }).click();
+  await expect(page.locator('[data-door-out]')).toHaveText('Door closed');
+  await expect(page.locator('[data-door]')).toHaveAttribute('aria-pressed', 'false');
+  expect(errors).toEqual([]);
+});
+
+test('downloads: a part offers its STL with the ownership header, and the zip holds every STL', async ({ page }) => {
+  await page.goto('./explore.html#dock/base');
+  const link = page.locator('#view-dock [data-detail] a[href$="stl/base.stl"]');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveText('Download STL');
+  const stl = await page.request.get((await link.getAttribute('href')) || '');
+  expect(stl.ok()).toBe(true);
+  const head = (await stl.body()).subarray(0, 80).toString('latin1');
+  expect(head).toContain('Aegis');                                  // binary STL header carries the ownership notice
+  await page.goto('./explore.html#parts');
+  const zip = page.getByRole('link', { name: /Download all STL files/ });
+  await expect(zip).toBeVisible();
+  const z = await page.request.get((await zip.getAttribute('href')) || '');
+  expect(z.ok()).toBe(true);
+  const bytes = await z.body();
+  expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK');
+  expect(bytes.length).toBeGreaterThan(1_000_000);
 });
