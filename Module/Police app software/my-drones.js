@@ -9,10 +9,11 @@ export const MOUNT_G = Math.max(...DRONES.map((d) => d.bracketG));
 
 // What we read on the makers' own pages in December 2026. null: the maker's page did not say, so a person must fill it in.
 const K = (name, massG, mtowG, payloadG, speedMs, hoverMin, maxWindMs, size, link, url, note = '') => ({ name, massG, mtowG, payloadG, speedMs, hoverMin, maxWindMs, size, link, url, note });
+// The DJI link flies drones kept in a DJI dock, so the two that have none start with the maker's own app.
 export const KNOWN = [
   K('DJI Matrice 30T', 3770, 4069, null, 23, 36, 12, '470 x 585 x 215 mm', 'dji', 'https://enterprise.dji.com/matrice-30/specs'),
-  K('DJI Matrice 350 RTK', 6470, 9200, 960, 23, 55, 12, '810 x 670 x 430 mm', 'dji', 'https://enterprise.dji.com/matrice-350-rtk/specs', 'The payload is for one camera mount. The minutes are flight time, not hover.'),
-  K('DJI Matrice 400', 9740, 15800, 6000, 25, 53, 12, '980 x 760 x 480 mm', 'dji', 'https://enterprise.dji.com/matrice-400/specs', 'The payload is at sea level and drops with height. The wind limit is for takeoff and landing.'),
+  K('DJI Matrice 350 RTK', 6470, 9200, 960, 23, 55, 12, '810 x 670 x 430 mm', 'hand', 'https://enterprise.dji.com/matrice-350-rtk/specs', 'The payload is for one camera mount. The minutes are flight time, not hover.'),
+  K('DJI Matrice 400', 9740, 15800, 6000, 25, 53, 12, '980 x 760 x 480 mm', 'hand', 'https://enterprise.dji.com/matrice-400/specs', 'The payload is at sea level and drops with height. The wind limit is for takeoff and landing.'),
   K('Parrot ANAFI USA', 500, 644, null, 14.7, 32, 14.7, '', 'parrot', 'https://www.parrot.com/en/drones/anafi-usa/technical-specifications', 'The minutes are flight time, not hover.'),
   K('BRINC Responder', null, null, null, null, 42, null, '', 'brinc', 'https://brincdrones.com/responder/', 'We found flight time only. Ask BRINC for the rest.'),
 ];

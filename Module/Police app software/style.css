@@ -105,6 +105,7 @@ summary { cursor: pointer; min-height: 44px; display: flex; align-items: center;
 .card .said { display: grid; gap: 8px; align-content: start; } .said li { background: var(--well); border: 1px solid var(--edge); border-radius: 14px 14px 14px 4px; padding: 10px 14px; width: fit-content; max-width: 100%; }
 .facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; } .facts dt { color: var(--mute); } .facts dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; } .facts dd::first-letter { text-transform: uppercase; }
 #phone .two[hidden] { display: none; }
+#own { display: grid; gap: 14px; } #own > div:empty { display: none; } #summary h3 { margin-bottom: 8px; }
 .form3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } @media (max-width: 760px) { .form3 { grid-template-columns: minmax(0, 1fr); } }
 
 /* States */

@@ -116,7 +116,7 @@ test('an officer adds a drone, and it is recommended, approved, armed, sent and 
   await expect(page.locator('#mod .lead')).toContainText('DJI Matrice 350 RTK'); await expect(page.locator('#mod .lead')).toContainText('FLT-01');
   await page.fill('#officer', 'badge-1'); await page.click('#sim-ok'); await page.click('#approve');
   await expect(page.locator('#fly')).toContainText('nothing is sent'); await expect(page.locator('[data-fly=release]')).toBeDisabled();
-  await page.click('[data-fly=arm]'); await page.click('[data-fly=send]'); await expect(page.locator('#fly')).toContainText('takeoff_to_point');
+  await page.click('[data-fly=arm]'); await page.click('[data-fly=send]'); await expect(page.locator('#fly')).toContainText("Fly to 37.");
   await page.click('[data-fly=release]'); await expect(page.locator('#fly')).toContainText('tick the box');
   await page.check('#clear'); await page.click('[data-fly=release]'); await expect(page.locator('#fly')).toContainText('Released.');
   await page.goto(`${APP}fleet.html`); for (const w of ['ARMED', 'SENT', 'RELEASED']) await expect(page.locator('#audit')).toContainText(w);
