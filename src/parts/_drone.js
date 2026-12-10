@@ -1,4 +1,4 @@
-import { THREE, add, cyl, finish } from './_kit.js';
+import { THREE, M, add, rbox, cyl, finish } from './_kit.js';
 import { S, x10Arm, x10Body, X10_PIVOT } from '../show/drones.js';
 import { labelMaterial } from '../engine/materials.js';
 
@@ -19,11 +19,21 @@ export function dims(P, belly, X = P.x10) {
   };
 }
 
-/** Drone tab layout, ground at y = 0: the pouch hangs 68 mm under the cartridge centre, 25 mm clear of the ground. */
+/** Drone tab layout: the mount's feet stand at y = 0, so every drone's belly is P.mount.height up. */
 export function standalone(P, X = P.x10) {
-  const cartY = 68 + 25;
-  const plateBottom = cartY + P.cartridge.h / 2 + 14; // same gap as the dock adapter (rail block on top of the cartridge)
-  return { ...dims(P, plateBottom + P.bracket.t + 7, X), cartY, plateBottom };
+  return { ...dims(P, P.mount.height, X), cartY: P.mount.height - P.mount.drop };
+}
+
+/** Two 25 mm hook-and-loop straps round the body, through the slots in the saddle. Belly-local coordinates. */
+export function addStraps(g, d, strapZ, P) {
+  const { bw, bh } = d, t = 1.6, w = P.mount.strapW;
+  for (const s of [-1, 1]) {
+    const z = s * strapZ;
+    for (const x of [-1, 1]) add(g, rbox(t, bh, w, 0.6), M.rubber, [x * (bw / 2 + 1), bh / 2, z]);
+    add(g, rbox(bw + 2, t, w, 0.6), M.rubber, [0, bh + 1, z]);
+    for (const x of [-1, 1]) add(g, rbox(bw / 2 - 36, t, w, 0.6), M.rubber, [x * (bw / 4 + 18), -1, z]);
+    add(g, rbox(t + 2, 30, w + 2, 1), M.petgRed, [bw / 2 + 2, bh / 2, z]); // overlap tab, red so it is easy to check
+  }
 }
 
 /** Fuselage, cameras, short legs and label, in belly-local coordinates. The shape is shared with the homepage. */

@@ -1,12 +1,13 @@
 // For each part id: use /models/<id>.glb, else .stl, else .obj; otherwise the procedural model in src/parts/<id>.js.
+// Parts of the real design come from cad/ instead: src/data/cad.json says where each one sits, and they have no code model.
 // See docs/CAD-IMPORT.md. The file list comes from the build (vite.config.js), so missing files are never fetched.
 import * as THREE from 'three';
 import files from 'virtual:aegis-models';
+import cad from '../data/cad.json';
 import { M } from '../engine/materials.js';
 
 const builders = import.meta.glob('../parts/[!_]*.js'); // loaded on demand, one small chunk per part
 
-export const hasBuilder = (id) => !!builders[`../parts/${id}.js`];
 
 async function load(file) {
   const url = `${import.meta.env.BASE_URL}models/${file}`;
@@ -35,7 +36,19 @@ async function breathe() {
   lastYield = performance.now();
 }
 
+// Blender and CAD models name each material after the shared set (M.petg, M.brass...); map them back so selection, x-ray and the
+// weight estimates keep working. An unknown material gets `fallback`.
+const useMaterials = (o, fallback = null) => o.traverse((m) => { if (m.isMesh) { m.material = (Object.hasOwn(M, m.material?.name || '') && M[m.material.name]) || fallback || m.material; if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals(); } });
+
+async function cadPart(id) {
+  const group = new THREE.Group(); group.position.set(...cad.homes[id]);
+  try { const o = (await loadOnce(`${cad.files[id] || id}.glb`)).clone(); useMaterials(o); group.add(...o.children.flatMap((c) => (c.isMesh ? [c] : [...c.children]))); } catch (err) { console.warn(`CAD part ${id} failed to load.`, err); }
+  await breathe();
+  return group;
+}
+
 export async function buildPart(id, P) {
+  if (cad.homes[id]) return cadPart(id);
   const builder = builders[`../parts/${id}.js`]; // not `load`: that name is the model-file loader above
   if (!builder) throw new Error(`No procedural model for part "${id}"`);
   const mod = await builder();
@@ -45,14 +58,12 @@ export async function buildPart(id, P) {
   const file = ['glb', 'stl', 'obj'].map((x) => `${id}.${x}`).find((f) => files.includes(f));
   if (!file) return group;
   try {
-    const cad = (await loadOnce(file)).clone(); // geometry is shared between copies; materials are set per copy below
+    const model = (await loadOnce(file)).clone(); // geometry is shared between copies; materials are set per copy below
     let mat = null;
     group.traverse((o) => { if (!mat && o.isMesh) mat = o.material; }); // the part's main material
-    // Blender models name each material after the shared set (M.petg, M.brass...); map them back so selection, x-ray
-    // and the weight estimates keep working. A CAD export with unknown materials gets the part's main material.
-    cad.traverse((o) => { if (o.isMesh) { o.material = (Object.hasOwn(M, o.material?.name || '') && M[o.material.name]) || mat; if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); } });
+    useMaterials(model, mat);
     group.clear();
-    group.add(cad);
+    group.add(model);
   } catch (err) {
     console.warn(`CAD file ${file} failed to load; using the procedural model.`, err);
   }

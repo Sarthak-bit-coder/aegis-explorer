@@ -16,6 +16,7 @@
     "demo": "node tests/bench/demo.mjs",
     "modules": "node modules/check.mjs --write",
     "fit": "node scripts/fit-check.mjs",
+    "cad": "node scripts/cad-models.mjs",
     "models": "node scripts/models.mjs",
     "show": "node scripts/show-models.mjs",
     "show:stills": "node scripts/show-stills.mjs",

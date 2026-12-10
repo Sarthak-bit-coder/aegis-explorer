@@ -3,7 +3,6 @@
 
 export const SPECS = {
   // Dock 5 V rail
-  armServo: { model: 'DS3218', torqueKgCm5V: 19, stallA5V: 2.1, qty: 2, src: 'DSSERVO DS3218 listings: 19 kg·cm at 5 V; stall 2.1 A at 5 V (DS3218 PRO listing)' },
   releaseServo: { model: 'MG90S', stallA: 0.7, src: 'protosupplies.com MG90S: measured stall about 700 mA' },
   controller: { model: 'ESP32 DevKitC-32E', peakA: 0.25, src: 'Espressif ESP32 datasheet: Wi-Fi TX up to about 240 mA' },
   cupCharge: { perCupA: 0.4, cups: 5, src: 'TP4056 datasheet: I = 1200 / Rprog; 3 kΩ gives 400 mA' },
@@ -23,8 +22,8 @@ export const SPECS = {
   // Cup charge pins: low-force pogo pins. Standard Mill-Max pins are 60 gf at mid-stroke and 95 gf at full stroke, so two of them
   // can push up 190 g, more than the lightest module weighs. Low-force springs (about 35 gf) keep it seated.
   pogo: { count: 2, midStrokeGf: 35, src: 'mill-max.com: standard 25 gf initial, 60 gf mid-stroke, 95 gf full; lower-force springs available' },
-  // Cartridge masses (grams). Electronics from seller listings, payloads are team estimates.
-  cartElectronicsG: { esp32c3: 3, lipo: 9, tp4056: 3, mg90s: 13.4, nfcTag: 1, ledsAndSwitch: 2, pogoPads: 2, wiresAndScrews: 8, windowFilm: 1 },
+  // Module masses (grams). Electronics from seller listings, screws and nuts from the CAD's screw list, payloads are team estimates.
+  cartElectronicsG: { esp32c3: 3, lipo: 9, tp4056: 3, mg90s: 13.4, nfcTag: 1, ledsAndSwitch: 2, wires: 2.6, screws: 27 },
   // Payloads are estimates: trainer tourniquet about 2.7 oz; printed spray 6 g. The COM phone (100 g) and FLT ballast (82 g)
   // were set to match the practice-run passports; weigh the real items and update both.
   payloadG: { BLD: 77, NAL: 6, COM: 100, FLT: 222 },

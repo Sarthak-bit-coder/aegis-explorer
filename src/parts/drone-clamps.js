@@ -1,11 +1,10 @@
 import { part, finish } from './_kit.js';
-import { standalone } from './_drone.js';
-import { addClamps } from './_bracket.js';
+import { standalone, addStraps } from './_drone.js';
 
-// Drone tab, option A: two hook-and-loop straps hold the bracket to the fuselage.
+// Drone page: the two straps that hold the X10 saddle.
 export function build(P) {
   const d = standalone(P);
-  const g = part([0, d.plateBottom, 0]);
-  addClamps(g, d, d.belly - d.plateBottom, P);
+  const g = part([0, d.belly, 0]);
+  addStraps(g, d, P.mount.drones.x10.strapZ, P);
   return finish(g);
 }

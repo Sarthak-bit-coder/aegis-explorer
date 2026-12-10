@@ -1,27 +1,28 @@
 import * as THREE from 'three';
 import { P } from '../params.js';
 import { DRONES } from '../data/fleet.js';
+import { moduleMassG } from '../practice/mass.js';
 import { createViewer, hasWebGL, reducedMotion } from '../engine/stage.js';
 import { buildDockScene } from './dockScene.js';
 import { icon } from '../ui/icons.js';
 
 const CAPTIONS = [
-  'The drone has landed with a used cartridge.',
-  'The centering arms close and square the drone over the swap point.',
-  'The lift rises and the release pin opens the mount catch.',
-  'The used cartridge rides down into an empty carousel slot to charge and be logged.',
-  'The carousel turns the next module under the lift.',
-  'The dock reads the NFC tag, weighs the module and checks its passport against the X10 profile.',
-  'The lift pushes the module up until the catch clicks into the adapter rail.',
-  'The arms open; the app shows Ready and which module is aboard.',
+  'The drone has landed with a used module. Four sloped guides slide the feet of its mount into place.',
+  'The lift rises under the module and takes its weight.',
+  'The release finger pushes the latch slide back 5 mm. The studs on the module are free.',
+  'The used module rides down into the empty cup, where it charges and is logged.',
+  'The index pin lifts out and the carousel turns the next module over the lift.',
+  'The dock reads the NFC tag, weighs the module and checks its passport against the X10.',
+  'The lift pushes the module up until the slide clicks shut under the heads of its studs.',
+  'The lift goes down. The scale now reads empty, which proves the latch holds. The app shows Ready.',
 ];
 
 // Sample passport for the next module (fictional values, same as the Practice run).
 const CHECKS = [
-  ['Mass 152 g', `under the X10's ${DRONES[0].cartridgeMaxG} g limit after the bracket`],
+  [`Mass ${moduleMassG('NAL')} g`, `under the X10's ${DRONES[0].cartridgeMaxG} g limit after the mount`],
   ['Passport expires 2027-09', 'not expired'],
   ['Charge 90%', 'at least 50%'],
-  ['Pouch seated', 'seat switch closed'],
+  ['Pouch on its latch', 'pouch switch closed'],
 ];
 
 const DUR = 1700;
@@ -29,26 +30,26 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 let v, D, steps, i = 0, cur, from, to, t0 = 0, timer = null, el;
 
 function stepStates(D) {
-  const up = D.liftMax, turn = -D.step, read = 148;
+  const up = D.liftMax, turn = -D.step, read = 86; // read: the height where the module's tag faces the reader
   return [
-    { arms: 1, lift: 0, pin: 0, turn: 0, used: 'adapter', next: 1, cam: 'overview' },
-    { arms: 0, lift: 0, pin: 0, turn: 0, used: 'adapter', next: 1, cam: 'deck' },
-    { arms: 0, lift: up, pin: 1, turn: 0, used: 'adapter', next: 1, cam: 'catch' },
-    { arms: 0, lift: 0, pin: 0, turn: 0, used: 'lift', next: 1, cam: 'carousel' },
-    { arms: 0, lift: 0, pin: 0, turn, used: 0, next: 1, cam: 'top' },
-    { arms: 0, lift: read, pin: 0, turn, used: 0, next: 'lift', cam: 'reader', check: true },
-    { arms: 0, lift: up, pin: 0, turn, used: 0, next: 'lift', cam: 'adapter' },
-    { arms: 1, lift: 0, pin: 0, turn, used: 0, next: 'adapter', cam: 'overview', ready: true },
+    { lift: 0, pin: 0, turn: 0, used: 'mount', next: 1, cam: 'overview' },
+    { lift: up, pin: 0, turn: 0, used: 'mount', next: 1, cam: 'deck' },
+    { lift: up, pin: 1, turn: 0, used: 'mount', next: 1, cam: 'latch' },
+    { lift: 0, pin: 0, turn: 0, used: 'lift', next: 1, cam: 'carousel' },
+    { lift: 0, pin: 0, turn, used: 0, next: 1, cam: 'top' },
+    { lift: read, pin: 0, turn, used: 0, next: 'lift', cam: 'reader', check: true },
+    { lift: up, pin: 0, turn, used: 0, next: 'lift', cam: 'mount' },
+    { lift: 0, pin: 0, turn, used: 0, next: 'mount', cam: 'overview', ready: true },
   ];
 }
 
 const SHOTS = {
   deck: [[420, 720, 560], [0, 470, 0]],
-  catch: [[-430, 560, 430], [-40, 470, 40]],
+  latch: [[-330, 590, -330], [0, 490, -50]],
   carousel: [[320, 520, 620], [-60, 220, 0]],
-  top: [[-130, 820, 330], [-130, 140, 0]],
+  top: [[-480, 420, 560], [-130, 220, 0]],
   reader: [[320, 340, 620], [-30, 300, 0]],
-  adapter: [[-380, 560, 440], [0, 460, 0]],
+  mount: [[-330, 560, 360], [0, 470, 0]],
 };
 
 function camera(name) {
@@ -69,7 +70,7 @@ function render() {
   card.innerHTML = s.ready
     ? `<h3><span class="pill ok">Ready</span> NAL-02 aboard</h3><p class="small muted" style="margin:0">Overdose response module, seated and latched. Release still needs a signed one-time approval.</p>`
     : `<h3>Readiness check · NAL-02 <span class="pill ok">Pass</span></h3><ul class="checks">${CHECKS.map(([a, b]) => `<li><span class="pill ok">Pass</span> <span><b>${a}</b> <span class="muted">${b}</span></span></li>`).join('')}</ul>
-       <p class="small muted" style="margin:6px 0 0">Sample values. An expired or underweight module would be blocked and the next one tried.</p>`;
+       <p class="small muted" style="margin:6px 0 0">Sample values. An expired, low or overweight module would be blocked and the next one tried.</p>`;
 }
 
 function go(n, animate = true) {
@@ -101,7 +102,7 @@ function play(on) {
 export function mount(root) {
   el = root;
   root.innerHTML = `
-    <div class="view-head"><h1>Swap</h1><p class="lead">How the dock trades a used cartridge for a ready one in eight steps. The camera follows the action; drag to look around at any time.</p></div>
+    <div class="view-head"><h1>Swap</h1><p class="lead">How the dock trades a used module for a ready one in eight steps. The camera follows the action; drag to look around at any time.</p></div>
     <div class="explorer">
       <div class="stage-col">
         <div class="stage" data-stage>
@@ -128,12 +129,12 @@ export function mount(root) {
   root.querySelector('[data-play]').addEventListener('click', (e) => play(e.currentTarget.getAttribute('aria-pressed') !== 'true'));
   root.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => { play(false); go(+b.dataset.step, false); }));
 
-  steps = stepStates({ liftMax: 246, step: (2 * Math.PI) / P.carousel.slots });
+  steps = stepStates({ liftMax: P.lift.travel, step: (2 * Math.PI) / P.carousel.slots });
   cur = { ...steps[0] };
   render();
   if (!hasWebGL()) { root.querySelector('.nogl').hidden = false; return; }
 
-  v = createViewer(root.querySelector('[data-stage]'), { size: 620, target: [-40, 260, 0], floorY: 0, label: 'Animated dock showing the eight-step cartridge swap' });
+  v = createViewer(root.querySelector('[data-stage]'), { size: 620, target: [-40, 260, 0], floorY: 0, label: 'Animated dock showing the eight-step module swap' });
   buildDockScene(v).then((d) => {
     D = d;
     steps = stepStates(D);
@@ -143,7 +144,9 @@ export function mount(root) {
       if (!t0) return;
       const k = ease(Math.min(1, (performance.now() - t0) / DUR));
       const s = { ...to };
-      for (const key of ['arms', 'lift', 'pin', 'turn']) s[key] = from[key] + (to[key] - from[key]) * k;
+      // Letting go takes the first moment of the ride down, so the finger holds the slide back until the studs are clear.
+      for (const key of ['lift', 'pin', 'turn']) s[key] = from[key] + (to[key] - from[key]) * k;
+      if (from.pin && !to.pin && from.lift > D.liftMax - 1) s.pin = s.lift > D.liftMax - 12 ? 1 : 0;
       cur = s;
       D.apply(s);
       if (k >= 1) t0 = 0;

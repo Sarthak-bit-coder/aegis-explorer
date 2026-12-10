@@ -11,17 +11,17 @@ export const SLOT_DEG = 360 / P.carousel.slots;
 export const MAX_DEG = (P.carousel.slots - 1) * SLOT_DEG; // 288: the charge-rail loop never winds more than this from home
 export const CHARGE_PCT_PER_MIN = (S.cupCharge.perCupA / (S.cartBattery.mAh / 1000)) * 100 / 60; // 400 mA into 400 mAh
 // The src/data/wiring.js link that carries each step, so this code and the Wiring tab cannot drift apart (tests check it).
-export const STEP_WIRES = { carousel: 'w6', lift: 'w5', endstop: 'w9', nfc: 'r1', weigh: 'w8', token: 'r2', arms: 'w10', release: 'w11' };
+export const STEP_WIRES = { carousel: 'w6', lift: 'w5', endstop: 'w9', nfc: 'r1', weigh: 'w8', token: 'r2', release: 'w11' };
 // Notes the design already carries; they do not block a launch but a person should read them.
 export const WARNINGS = S.cartBattery.vMax < S.latchServo.vMin
   ? [`Latch servo ${S.latchServo.model} needs ${S.latchServo.vMin} V but the cartridge cell gives ${S.cartBattery.vMin} to ${S.cartBattery.vMax} V: check torque on the bench or add a boost converter.`] : [];
 
 export const nominal = () => ({
-  arm: S.armServo.stallA5V * S.armServo.qty, rel: S.releaseServo.stallA, ctl: S.controller.peakA, cups: S.cupCharge.perCupA * S.cupCharge.cups,
+  rel: S.releaseServo.stallA, ctl: S.controller.peakA, cups: S.cupCharge.perCupA * S.cupCharge.cups,
 });
-// 5 V draw per phase. Cup charging pauses while the arm servos move, so that phase has no cups.
-export const phases = (c) => ({ armsMoving: c.arm + c.ctl, releasing: c.rel + c.ctl + c.cups, charging: c.ctl + c.cups });
-const PHASE = { arms: 'armsMoving', release: 'releasing' }; // every other step runs in the charging phase
+// 5 V draw per phase.
+export const phases = (c) => ({ releasing: c.rel + c.ctl + c.cups, charging: c.ctl + c.cups });
+const PHASE = { release: 'releasing' }; // every other step runs in the charging phase
 
 /**
  * type: module type to fetch. idleMin: minutes the cups have been charging. Faults for testing:
@@ -78,6 +78,6 @@ export async function runDock({ type, idleMin = 0, tag = 'right', extraG = 0, sc
   if ((r = seq('token', 1, v.reason))) return r;
   if (!v.ok) return stop('token', v.reason);
 
-  r = seq('arms', 5, 'centre the drone') ?? seq('release', 1, 'latch open');
+  r = seq('release', 1, 'latch slide pushed back');
   return r ?? out({ ok: true, reason: 'released', chosen });
 }

@@ -1,0 +1,313 @@
+{
+ "_about": "Written by scripts/cad-models.mjs from cad/out. Millimetres, floor at y = 0.",
+ "homes": {
+  "cart-shell-lower": [
+   0,
+   0,
+   0
+  ],
+  "cart-shell-upper": [
+   0,
+   0,
+   0
+  ],
+  "cart-cradle": [
+   0,
+   0,
+   0
+  ],
+  "cart-pogo-pads": [
+   0,
+   0,
+   0
+  ],
+  "cart-hook": [
+   0,
+   0,
+   0
+  ],
+  "cart-servo": [
+   0,
+   0,
+   0
+  ],
+  "cart-lipo": [
+   0,
+   0,
+   0
+  ],
+  "cart-charger": [
+   0,
+   0,
+   0
+  ],
+  "cart-esp32": [
+   0,
+   0,
+   0
+  ],
+  "cart-switch": [
+   0,
+   0,
+   0
+  ],
+  "cart-nfc-tag": [
+   0,
+   0,
+   0
+  ],
+  "cart-leds": [
+   0,
+   0,
+   0
+  ],
+  "pouch": [
+   0,
+   0,
+   0
+  ],
+  "base": [
+   -40,
+   0,
+   0
+  ],
+  "deck": [
+   0,
+   380,
+   0
+  ],
+  "deck-posts": [
+   0,
+   20,
+   0
+  ],
+  "corner-brackets": [
+   0,
+   20,
+   0
+  ],
+  "lift-motor": [
+   110,
+   20,
+   0
+  ],
+  "lift-motor-bracket": [
+   110,
+   20,
+   0
+  ],
+  "rod-holders": [
+   110,
+   20,
+   0
+  ],
+  "smooth-rods": [
+   110,
+   20,
+   0
+  ],
+  "limit-switches": [
+   110,
+   20,
+   0
+  ],
+  "lift-carriage": [
+   0,
+   0,
+   0
+  ],
+  "load-cell": [
+   0,
+   0,
+   0
+  ],
+  "load-cell-mount": [
+   0,
+   0,
+   0
+  ],
+  "carousel-motor-bracket": [
+   -137,
+   0,
+   0
+  ],
+  "carousel-motor": [
+   -137,
+   0,
+   0
+  ],
+  "turntable-bearing": [
+   -137,
+   0,
+   0
+  ],
+  "carousel-disc": [
+   -137,
+   0,
+   0
+  ],
+  "slot-cups": [
+   -137,
+   0,
+   0
+  ],
+  "carousel-index": [
+   0,
+   0,
+   0
+  ],
+  "controller-tray": [
+   205,
+   20,
+   0
+  ],
+  "controller": [
+   205,
+   20,
+   0
+  ],
+  "driver-boards": [
+   205,
+   20,
+   0
+  ],
+  "buck": [
+   205,
+   20,
+   0
+  ],
+  "power-jack": [
+   205,
+   20,
+   0
+  ],
+  "cable-clips": [
+   0,
+   20,
+   0
+  ],
+  "nfc-mount": [
+   0,
+   380,
+   0
+  ],
+  "nfc-reader": [
+   0,
+   380,
+   0
+  ],
+  "release-pin-holder": [
+   0,
+   386,
+   0
+  ],
+  "release-pin": [
+   0,
+   478,
+   -79
+  ],
+  "funnel": [
+   0,
+   386,
+   0
+  ],
+  "enclosure-panels": [
+   0,
+   20,
+   0
+  ],
+  "front-door": [
+   0,
+   20,
+   0
+  ],
+  "adapter-plate": [
+   0,
+   0,
+   0
+  ],
+  "latch-slide": [
+   0,
+   0,
+   0
+  ],
+  "drone-saddle": [
+   0,
+   0,
+   0
+  ],
+  "m4td-saddle": [
+   0,
+   -386,
+   0
+  ],
+  "drone-plate": [
+   0,
+   -386,
+   0
+  ],
+  "drone-slide": [
+   0,
+   -386,
+   0
+  ],
+  "x10-saddle": [
+   0,
+   -386,
+   0
+  ]
+ },
+ "files": {
+  "drone-plate": "adapter-plate",
+  "drone-slide": "latch-slide",
+  "x10-saddle": "drone-saddle"
+ },
+ "module": {
+  "latched": {
+   "at": [
+    0,
+    459,
+    0
+   ],
+   "turn": 1.5708
+  },
+  "cups": [
+   {
+    "slot": 1,
+    "at": [
+     -94.66,
+     266,
+     -130.29
+    ],
+    "turn": 2.8274
+   },
+   {
+    "slot": 2,
+    "at": [
+     -247.84,
+     266,
+     -80.53
+    ],
+    "turn": -2.1991
+   },
+   {
+    "slot": 3,
+    "at": [
+     -247.84,
+     266,
+     80.53
+    ],
+    "turn": -0.9425
+   },
+   {
+    "slot": 4,
+    "at": [
+     -94.66,
+     266,
+     130.29
+    ],
+    "turn": 0.3142
+   }
+  ]
+ }
+}

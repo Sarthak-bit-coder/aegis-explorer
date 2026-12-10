@@ -3,7 +3,7 @@
 import prints from '../data/prints.json' with { type: 'json' };
 import { SPECS as S } from '../data/specs.js';
 
-const SHELL = ['p-housing', 'p-rail', 'p-catch', 'p-hook', 'p-tray', 'p-sled', 'p-cradle'];
+const SHELL = ['p-tub', 'p-lid', 'p-cradle', 'p-hook'];
 const grams = (id) => prints.find((p) => p.id === id).grams;
 
 export const shellG = SHELL.reduce((s, id) => s + grams(id), 0);
