@@ -72,5 +72,17 @@ Messages are in [`firmware/PROTOCOL.md`](../firmware/PROTOCOL.md) and refusal co
 ## 6. Not allowed
 Weapons, irritants, anything meant to hurt or restrain a person, and surveillance payloads. Medical contents need a medical director before any real use.
 
-## 7. Versions
+## 7. Sharing a module
+A definition in `modules/` also needs these. A private one does not.
+
+| Field | Rule |
+|---|---|
+| `author` | Your GitHub username |
+| `license` | `CERN-OHL-P-2.0` |
+| `contents` | 1 to 12 items, so a reviewer can see what is inside |
+| `lot`, `agency` in each passport | Made-up ones for a design |
+
+`type` and every keyword must be free across all shared modules. The weight class (`light` fits every listed drone, `standard` fits only the stronger one) is worked out from the mass, never typed in. Being listed means level 1 only: the numbers fit. It does not mean anyone has built, tested or approved the module.
+
+## 8. Versions
 Adding an optional field keeps version 1. Removing a field, changing what one means or loosening a "must" is version 2. A dock refuses a version it does not know.

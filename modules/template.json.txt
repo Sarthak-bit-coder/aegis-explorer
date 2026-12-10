@@ -1,0 +1,14 @@
+{
+  "spec": 1,
+  "type": "ABC",
+  "name": "What it is",
+  "author": "your-github-username",
+  "license": "CERN-OHL-P-2.0",
+  "contents": ["first item, 20 g", "second item, 10 g"],
+  "kit": "light",
+  "keywords": ["first word", "second word"],
+  "research": "Why this helps, where you read it, and what is unverified.",
+  "payloadG": 30,
+  "replaces": "NAL-01",
+  "modules": [{ "id": "ABC-01", "expires": "2029-05", "charge": 90, "lot": "DEMO-ABC-01", "agency": "Example PD (made up)" }]
+}
