@@ -32,9 +32,9 @@ Printed grams are from the slicer; the rest are estimates.
 
 | | Grams |
 |---|---|
-| Module without a payload (print 101, electronics about 34, screws about 20) | about 155 |
-| Drone mount with the X10 saddle (print 87, legs 14, straps 14, pads and screws 8) | about 123 |
-| Left for the payload on a Skydio X10 (385 g attachment limit) | about 107 |
-| On a DJI Matrice 4TD (240 g margin) | **about 40 over, even with an empty module** |
+| Module without a payload (print 106, electronics about 34, screws and nuts about 27) | about 167 |
+| Drone mount with the X10 saddle (print 116, legs 14, straps 14, pads and screws 8) | about 152 |
+| Left for the payload on a Skydio X10 (385 g attachment limit) | about 66 |
+| On a DJI Matrice 4TD (240 g margin, saddle 3 g heavier) | **about 82 over, even with an empty module** |
 
-So the 4TD saddle fits the dock for a parked demo, but the 4TD could not carry this module. The steel studs, the tall tub and the mount legs are where weight can come off.
+So the 4TD saddle fits the dock for a parked demo, but the 4TD could not carry this module. The steel studs, the tall tub and the mount with its legs are where weight can come off.

@@ -43,6 +43,7 @@ L = [
 ('Frame', '3/4 in plywood, 2 x 4 ft', 1, 1, 'Base, 600 x 420 mm', 'https://www.homedepot.com/s/3%2F4%20in%20plywood%202x4', 'search', 25, 'Ask the store to cut it'),
 ('Frame', '1/4 in plywood, 2 x 4 ft', 1, 1, 'Deck 420 x 420 and back panel 380 x 350', 'https://www.homedepot.com/s/1%2F4%20in%20birch%20plywood%202x4', 'search', 21, 'One sheet makes both'),
 ('Frame', '3/4 in square dowel, 48 in', 2, 4, 'Four deck posts, 360 mm each', 'https://www.homedepot.com/s/3%2F4%20square%20dowel%2048', 'search', 8, 'New on the list. Three posts fit in one 48 in length, so buy 2'),
+('Frame', 'Stick-on rubber feet, 10 mm tall, 6 or more', 1, 6, 'Lift the base so the carousel screws underneath do not touch the table', A('adhesive rubber feet 10mm tall'), 'search', 5, 'New on the list'),
 ('Frame', 'Clear acrylic 3 mm, 380 x 350 mm', 1, 1, 'Front window (optional for the demo)', A('clear acrylic sheet 1/8 inch 16x16'), 'search', 20, 'Buy 16 x 16 in and cut it down'),
 ('Drone mount', '6 mm OD x 4 mm ID carbon tube, 500 mm', 2, 4, 'Four mount legs, 137 mm each', A('carbon fiber tube 6mm OD 4mm ID 500mm'), 'search', 11, 'New. Three legs per tube'),
 ('Drone mount', '25 mm hook-and-loop strap, 2 pieces of 600 mm', 1, 2, 'Hold the saddle under the drone', A('1 inch hook and loop cinch strap 24 inch'), 'search', 9, 'New on the list'),
@@ -82,12 +83,12 @@ o = [f"""# Print list
 - The STL files in `out/stl` are already turned the right way up. Do not rotate them.
 - Supports: only the two parts marked "yes" (tree supports, 40 degrees).
 - The carousel disc is 382 mm wide, so it needs the Kobra 3 Max bed (420 mm). It is the only part that does.
-- Infill: slicer default. Use 4 walls and 40 % for the latch core, latch slide, module lid and lift carriage, because they carry the load.
+- Settings: slicer default, except the four parts marked "strong": 4 walls and 40 % infill, because they carry the load. Grams and times below already use those settings.
 - Printer tolerance: holes are drawn 0.3 to 0.4 mm over size, inserts 4.0 mm. **Print one corner bracket and one module lid first** and test a screw, an insert and an M5 nut in them.
 
-| File | Pieces | Material | Size mm | Supports | g each | Time each | Build step |
-|---|---|---|---|---|---|---|---|"""]
-for r in sorted(P, key=lambda r: (r['step'], r['name'])): s = r['slice']; o.append(f"| {r['file']} | {r['qty']} | {r['mat']} | {' x '.join(f'{v:g}' for v in r['size'])} | {'yes' if r['support'] else 'no'} | {s['grams']:.0f} | {s['time']} | {r['step']} |")
+| File | Pieces | Material | Size mm | Supports | g each | Time each | Build step | Settings |
+|---|---|---|---|---|---|---|---|---|"""]
+for r in sorted(P, key=lambda r: (r['step'], r['name'])): s = r['slice']; o.append(f"| {r['file']} | {r['qty']} | {r['mat']} | {' x '.join(f'{v:g}' for v in r['size'])} | {'yes' if r['support'] else 'no'} | {s['grams']:.0f} | {s['time']} | {r['step']} | {'strong' if r.get('strong') else 'default'} |")
 open('PRINT-LIST.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')
 mod = sum(r['slice']['grams'] for r in P if r['id'].startswith('mod-')); mnt = sum(r['slice']['grams'] * (4 if r['id'].startswith('foot') else 1) for r in P if r['id'] in ('latch-core', 'latch-slide', 'saddle-x10') or r['id'].startswith('foot'))
 print(tot, g, round(H), 'module printed', mod, 'mount printed', mnt, 'new', len(new))

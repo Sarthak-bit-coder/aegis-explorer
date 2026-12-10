@@ -1,6 +1,6 @@
 # Order list
 
-Every bought part in the CAD, counted from the model itself. Estimated total: **$506** before tax and shipping.
+Every bought part in the CAD, counted from the model itself. Estimated total: **$511** before tax and shipping.
 
 - Prices are estimates. I have not put anything in a cart, and prices move. A "product" link goes to one listing. A "search" link opens a search, so check the size in the note before buying.
 - Order the first group first and measure those four parts with calipers before printing the parts that hold them.
@@ -69,6 +69,7 @@ Every bought part in the CAD, counted from the model itself. Estimated total: **
 | 3/4 in plywood, 2 x 4 ft | 1 | Base, 600 x 420 mm | 25 | [search](https://www.homedepot.com/s/3%2F4%20in%20plywood%202x4) | Ask the store to cut it |
 | 1/4 in plywood, 2 x 4 ft | 1 | Deck 420 x 420 and back panel 380 x 350 | 21 | [search](https://www.homedepot.com/s/1%2F4%20in%20birch%20plywood%202x4) | One sheet makes both |
 | 3/4 in square dowel, 48 in | 2 | Four deck posts, 360 mm each | 8 | [search](https://www.homedepot.com/s/3%2F4%20square%20dowel%2048) | New on the list. Three posts fit in one 48 in length, so buy 2 |
+| Stick-on rubber feet, 10 mm tall, 6 or more | 1 | Lift the base so the carousel screws underneath do not touch the table | 5 | [search](https://www.amazon.com/s?k=adhesive+rubber+feet+10mm+tall) | New on the list |
 | Clear acrylic 3 mm, 380 x 350 mm | 1 | Front window (optional for the demo) | 20 | [search](https://www.amazon.com/s?k=clear+acrylic+sheet+1%2F8+inch+16x16) | Buy 16 x 16 in and cut it down |
 
 ## Drone mount
@@ -85,7 +86,7 @@ Every bought part in the CAD, counted from the model itself. Estimated total: **
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
 | PLA, 1 kg | 2 | Slicer says 1019 g | 26 | [search](https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm) |  |
-| PETG, 1 kg | 1 | Slicer says 588 g (all three saddles, two modules) | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) |  |
+| PETG, 1 kg | 1 | Slicer says 671 g (all three saddles, two modules) | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) |  |
 
 ## Glue and tools
 

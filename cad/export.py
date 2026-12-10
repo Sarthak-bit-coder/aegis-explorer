@@ -32,16 +32,14 @@ for k in ('x10', 'm4td', 'any'): export_step(m.parts[f'saddle-{k}'].solid, str(O
 def mesh(s, mat):
     v, f = s.tessellate(.15, .3); v = np.array([tuple(q) for q in v]); t = trimesh.Trimesh(np.stack([v[:,0], v[:,2] + 20, -v[:,1]], 1), np.array(f), process=True)
     c = COL[mat]; t.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(baseColorFactor=[*c, 120 if mat == 'ACRYLIC' else 255], metallicFactor=.8 if mat in ('METAL', 'BRASS') else 0, roughnessFactor=.55, alphaMode='BLEND' if mat == 'ACRYLIC' else 'OPAQUE')); return t
-full, man = trimesh.Scene(), []
+full = trimesh.Scene()
 for p in m.parts.values():
     if p.group.startswith('alt'): continue
     for suf, loc in sc.get(p.group, []):
         t = mesh(loc * p.solid, p.mat); h = t.bounds.mean(0); t.apply_translation(-h); nm = p.id + suf.replace('@', '-')
         T = np.eye(4); T[:3, 3] = h; full.add_geometry(t, node_name=nm, geom_name=nm, transform=T)
-        if suf in ('', '@drone'):
-            t.export(O/f'glb/{p.id}.glb'); man.append(dict(id=p.id, name=p.name, kind=p.kind, group=p.group, material=p.mat, step=p.step, home=[round(float(x), 2) for x in h]))
 fs = trimesh.util.concatenate([trimesh.Trimesh(x.vertices, x.faces) for f in m.fix for s, l in sc.get(f.group, []) for x in [mesh(l * fix_solid(f), 'METAL')]])
-full.add_geometry(fs, node_name='screws', geom_name='screws'); full.export(O/'glb/aegis-full-assembly.glb'); (O/'glb/manifest.json').write_text(json.dumps(man, indent=1))
+full.add_geometry(fs, node_name='screws', geom_name='screws'); full.export(O/'glb/aegis-full-assembly.glb')
 # cut parts: DXF outlines at full size, plus where every screw lands
 def outline(pid, plane, name):
     s = m.parts[pid].solid; sec = section(s, section_by=plane) ; e = ExportDXF(unit=Unit.MM); loc = plane.location.inverse(); e.add_layer('CUT'); e.add_shape(loc * sec, layer='CUT'); e.write(str(O/f'cut/{name}.dxf'))

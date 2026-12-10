@@ -2,7 +2,7 @@
 
 The dock, the module and the drone mount as real solids, written in Python with [build123d](https://github.com/gumyr/build123d). All sizes are millimetres.
 
-- `out/step`: open these in Fusion, Onshape or Blender (with a STEP add-on). `out/stl`: print files, already turned the right way up. `out/glb`: for the website. `out/cut`: full-size board outlines and the hole table.
+- `out/step`: open these in Fusion, Onshape or Blender (with a STEP add-on). `out/stl`: print files, already turned the right way up. `out/glb-site`: one file per website part id, with `id-map.csv` saying what replaces what. `out/glb`: the whole assembly in one file. `out/cut`: full-size board outlines and the hole table.
 - `ORDER-LIST.md`, `PRINT-LIST.md`, `BUILD-GUIDE.md`, `WHAT-CHANGED.md`.
 
 ## Rebuild
@@ -13,6 +13,7 @@ python -m venv .venv
 .venv/Scripts/python chk.py        # clashes, screw lengths, loose parts, latch
 .venv/Scripts/python printset.py   # STL files, then Anycubic Slicer
 .venv/Scripts/python export.py     # STEP, GLB, DXF
+.venv/Scripts/python site_glb.py   # website files (needs build/homes.json, the site's part positions)
 .venv/Scripts/python docs.py       # order and print lists
 ```
 

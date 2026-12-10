@@ -29,7 +29,7 @@ Nothing here has been printed or tested yet. The CAD passes its own checks, but 
 
 Each number matches the "build step" column in `PRINT-LIST.md`. "Cap", "flat" and "pan" are screw head types.
 
-1. **Base.** Drill the 2.5 mm pilot holes and the eight 4 mm holes under the carousel stand.
+1. **Base.** Drill the 2.5 mm pilot holes and the eight 4 mm holes under the carousel stand. Stick rubber feet, 10 mm tall, under the corners so the screw heads clear the table.
 2. **Posts.** Screw four corner brackets to the base (one 3/4 in wood screw each), then each post to its bracket (two wood screws each).
 3. **Lift, lower half.** Fix the motor bracket over the motor (4 cap M3 x 8) and screw it down (4 wood screws). Screw down both bottom rod clamps and the bottom end stop with its switch (2 pan M2 x 12). Do not tighten the rod clamps yet.
 4. **Lift carriage.** On the bench, bolt four bearing blocks to the carriage (8 cap M4 x 35 with nuts), the nut bracket (4 cap M3 x 16), and the brass nut to the bracket (4 cap M3 x 16 from below). Bolt the load cell to the arm (2 cap M5 x 16 from below) and the platform to the cell (2 cap M4 x 16 from above). Tape the HX711 to the arm. Leave a 3 mm air gap under the free end of the cell. Thread the carriage onto the screw, then slide both rods down through the blocks into the clamps.
