@@ -3,6 +3,8 @@ import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, lineCost } from '../data/totals.js';
 import { schedule, scheduleCsv, hardwareNote, joints } from '../data/hardware.js';
+import { CAP, CONRAD_FEE } from '../data/money.js';
+import { DRONES, MODULE_VERSIONS, WEIGHED, commonG, electronicsG } from '../data/fleet.js';
 import purchased from '../data/purchased.json';
 
 // A product page if the row has `url`; otherwise a search on the store it names (a search, not a checked product page).
@@ -14,7 +16,7 @@ const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
 const meshScene = Object.fromEntries(data.meshes.map((m) => [m.id, m.scene]));
 
 // One row model for buy lines and printed parts.
-const hw = schedule().filter((r) => r.packs > 0);
+const hw = schedule().filter((r) => r.cost > 0); // some sizes come in the M3 kit line
 const rows = [
   ...data.buy.map((b) => ({ ...b, kind: 'Buy', group: b.subsystem, cost: b.supersededBy ? 0 : lineCost(b), name: b.supersededBy ? `${b.name} (replaced by the computed hardware lines)` : b.name })),
   ...hw.map((r) => ({ id: `hw-${r.id}`, name: `${r.name}, ${r.needed} needed + ${r.spares} spare`, kind: 'Hardware', group: 'Hardware', store: 'Any (estimate)', qty: r.packs, unitCost: r.price,
@@ -23,6 +25,15 @@ const rows = [
     id: p.id, name: p.name, kind: 'Print', group: `Printed · ${p.goesIn}`, store: 'Your printer', qty: p.qty,
     unitCost: null, cost: 0, tier: p.optional ? 'Optional' : 'Must-have', buyWhen: `Print wave ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
   })),
+];
+
+const heavy = [...MODULE_VERSIONS].sort((a, b) => a.massG - b.massG), SLICER = 'Slicer weight of the printed parts';
+const WEIGHTS = [
+  ['module-shell', 'Module shell, rail, catch and tray', commonG, SLICER],
+  ['module-electronics', 'Electronics in one module', electronicsG, 'Maker listings and estimates'],
+  ['module-lightest', `Lightest module, loaded (${heavy[0].name})`, heavy[0].massG, 'Sum of the estimates'],
+  ['module-heaviest', `Heaviest module, loaded (${heavy.at(-1).name})`, heavy.at(-1).massG, 'Sum of the estimates'],
+  ...DRONES.map((d) => [`bracket-${d.id}`, `Bracket for the ${d.name}`, d.bracketG, 'Slicer weight plus estimated straps, pads and legs']),
 ];
 
 const COLS = [
@@ -43,8 +54,17 @@ export function mount(root) {
     <div class="view-head"><h1>Parts</h1>
     <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p>
       <p class="small"><a class="btn" href="${stlZip.url}" download>Download all STL files (.zip)</a> <span class="muted">${stlZip.count} parts, millimetres, one file per part in its own coordinates. Marked "All rights reserved"; see OWNERSHIP.txt inside.</span></p></div>
-    <p class="ledger"><span><b>${money(t.must)}</b> must-have</span><span><b>${money(t.optional)}</b> optional</span><span><b>${money(t.all)}</b> all lines</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
-    ${t.must > 400 ? `<p class="small notice">Must-have is over our first $400 target once the computed hardware (${money(hwCost)}, estimated pack prices) replaces the old M3 kit lines. A mixed M3 kit may cover several sizes for less: check before ordering. Printing both drone brackets also needs a second PETG spool, about $20.</p>` : ''}
+    <p class="ledger"><span><b>${money(t.must)}</b> must-have</span><span><b>${money(t.later)}</b> cut or later</span><span><b>${money(t.optional)}</b> optional</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
+    <p class="notice-line"><b>Budget: ${money(CAP)} at most for parts.</b> The must-have list leaves ${money(CAP - t.must)} for tax and shipping, which are not in these prices. The Conrad fee (${money(CONRAD_FEE)} for each team that reaches the Innovation Stage, with financial aid available) is not included. It is more than the whole parts budget, so it needs its own money.</p>
+    <h2 class="section-title">Cut or moved to later</h2>
+    <p>The must-have list is for one real flight demo: one dock, two working modules and one drone. The drone itself is not in this budget. These lines stay in the design, but we do not buy them now.</p>
+    <div class="table-wrap"><table><caption class="sr-only">Lines cut or moved to later</caption><thead><tr><th scope="col">Line</th><th scope="col" class="num">Saves</th><th scope="col">Why</th></tr></thead>
+      <tbody>${data.buy.filter((b) => b.tier === 'Later').map((b) => `<tr><td>${b.name}</td><td class="num">${money(lineCost(b))}</td><td>${b.notes.match(/(?:Deferred|Cut)[^]*$/)[0]}</td></tr>`).join('')}</tbody></table></div>
+    <h2 class="section-title" id="weights">Weights: measured or estimated</h2>
+    <p>${Object.keys(WEIGHED).length ? `${Object.keys(WEIGHED).length} of ${WEIGHTS.length} weights have been on a scale.` : '<b>Nothing has been weighed yet.</b> Weigh every line before the first flight, and use the measured number if it differs.'} Our drone is not chosen here yet, so check its own limit first.</p>
+    <div class="table-wrap"><table><caption class="sr-only">Weight status</caption><thead><tr><th scope="col">What flies</th><th scope="col" class="num">Expected</th><th scope="col">Where it comes from</th><th scope="col" class="num">Measured</th></tr></thead>
+      <tbody>${WEIGHTS.map(([id, name, g, src]) => `<tr><td>${name}</td><td class="num">${Math.round(g)} g</td><td>${src}</td><td class="num">${id in WEIGHED ? `${WEIGHED[id]} g` : 'Not yet'}</td></tr>`).join('')}</tbody></table></div>
+    <h2 class="section-title">Full list</h2>
     <div class="row" role="search" style="margin-bottom:12px">
       <input type="search" id="p-q" placeholder="Search parts" aria-label="Search parts">
       <select id="p-kind" aria-label="Filter by type"><option value="">Buy and print</option>${opts('kind')}</select>
@@ -59,7 +79,7 @@ export function mount(root) {
       <tbody id="p-body"></tbody>
       <tfoot><tr><td colspan="7">Shown lines</td><td class="num" id="p-shown"></td><td colspan="3"></td></tr></tfoot>
     </table></div>
-    <p class="small muted" style="margin-top:8px">Printed parts cost nothing extra: their filament is in the PLA and PETG lines.</p>
+    <p class="small muted" style="margin-top:8px">Printed parts add no cost: their filament is in the PLA and PETG lines.</p>
     <h2 class="section-title" id="hardware">Hardware, computed from the joints</h2>
     <p class="muted">${hardwareNote} Four cartridges, 10 % spares shown separately. Cartridge and dock (adapter, lift, carousel, deck and corner fixings); the totals at the top include these lines.</p>
     <div class="table-wrap"><table>

@@ -28,7 +28,7 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./explore.html#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$486');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$376');
   await page.getByLabel('Search parts').fill('servo');
   await expect(page.locator('#p-body tr')).toHaveCount(4);
   await page.getByLabel('Ordered: Micro servo MG90S').check();
@@ -144,15 +144,12 @@ test('practice: full overdose call, forged token rejected, release only after la
   await page.getByRole('button', { name: 'Run AI' }).click();
   await expect(page.locator('[data-ai]')).toContainText('No recommendation');
 });
-test('keyboard: tab to a nav link, open Cartridge, arrow through the part list', async ({ page }) => {
+test('keyboard: open the Explore menu, go to Cartridge, arrow through the part list', async ({ page }) => {
   await page.goto('./explore.html#overview');
-  await page.keyboard.press('Tab'); // skip link
-  await page.keyboard.press('Tab'); // brand
-  await page.keyboard.press('Tab'); // Hide sidebar
-  await page.keyboard.press('Tab'); // Overview
-  await page.keyboard.press('Tab'); // Dock
-  await page.keyboard.press('Tab'); // Drone
-  await page.keyboard.press('Tab'); // Cartridge
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); // skip link, logo, Aegis, Explore
+  await expect(page.locator(':focus')).toContainText('Explore');
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); // Overview, Dock, Drone, Cartridge
   await expect(page.locator(':focus')).toContainText('Cartridge');
   await page.keyboard.press('Enter');
   await expect(page.locator('#view-cartridge')).toBeVisible();
@@ -165,7 +162,7 @@ test('keyboard: tab to a nav link, open Cartridge, arrow through the part list',
   await expect(page.locator('#view-cartridge [data-detail]')).toContainText('Select a part');
 });
 
-test('mobile: dock bottom sheet and tabs fit', async ({ page }) => {
+test('mobile: dock bottom sheet fits', async ({ page }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./explore.html#dock');
@@ -238,10 +235,14 @@ test('parts: CSV export has a header and every row', async ({ page }) => {
   const rows = await page.locator('#view-parts table.parts-table tbody tr').count();
   expect(lines.length).toBe(1 + rows); // header + one line per table row
 });
-test('white page by default, even when the system prefers dark', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+test('dark by default, and a saved light pick still works', async ({ page }) => {
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await page.goto('./explore.html#overview');
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(255, 255, 255)');
+  await expect.poll(bg).toBe('rgb(8, 11, 18)');
+  await page.locator('#theme').click();
+  await expect.poll(bg).toBe('rgb(255, 255, 255)');
+  await page.reload();
+  await expect.poll(bg).toBe('rgb(255, 255, 255)');
 });
 test('dark theme: dock and parts render', async ({ page }) => {
   test.setTimeout(120000);
@@ -364,7 +365,7 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#overview');
   const build = page.locator('[data-build]');
-  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$486');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$376');
   await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,988 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
@@ -478,34 +479,55 @@ test('scroll: reduced motion shows every card at once, nothing hidden', async ({
   await ctx.close();
 });
 
-test('sidebar: collapses, page widens, state survives reload, [ toggles, not while typing', async ({ page }) => {
+test('top bar: pointing opens a menu, a page opens from it, Escape closes it', async ({ page }) => {
   await page.goto('./explore.html#overview');
-  const width = () => page.locator('#main').evaluate((el) => el.getBoundingClientRect().width);
-  const before = await width();
-  await page.locator('.nav-close').click();
-  await expect(page.locator('html')).toHaveAttribute('data-nav', 'collapsed');
-  await expect(page.locator('.nav-open')).toBeFocused();
-  await expect.poll(width).toBeGreaterThan(before + 200);
-  expect(await page.evaluate(() => localStorage.getItem('aegis-nav'))).toBe('collapsed');
-  expect(await page.locator('.top').evaluate((el) => el.inert)).toBe(true);   // hidden sidebar takes no Tab focus
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-nav', 'collapsed');
-  await page.keyboard.press('[');
-  await expect(page.locator('html')).toHaveAttribute('data-nav', 'open');
-  await expect(page.locator('.nav-close')).toBeFocused();
-  await page.keyboard.press('Control+k');                                      // search box: a typed [ must not toggle
-  await page.keyboard.type('[');
-  await expect(page.locator('html')).toHaveAttribute('data-nav', 'open');
+  const build = page.locator('.bar .menu').nth(1), button = build.getByRole('button');
+  await expect(page.locator('.bar .menu > button')).toHaveText([/Explore/, /Build/, /Use/, /The case/]);
+  await expect(build.locator('.drop')).toBeHidden();
+  await button.hover();
+  await expect(build.locator('.drop a')).toHaveCount(4);
+  await expect(build.locator('.drop')).toBeVisible();
+  await button.click(); // a click after pointing must not shut it again
+  await expect(build.locator('.drop')).toBeVisible();
+  await build.getByRole('link', { name: /Wiring/ }).click();
+  await expect(page.locator('#view-wiring h1')).toBeVisible();
+  await expect(page.locator('#view-overview')).toBeHidden();
+  await expect(build).toHaveClass(/here/);
+  await expect(page.locator('.bar [aria-current=page]')).toHaveText(/Wiring/);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.mouse.move(10, 600);
+  await button.focus(); await page.keyboard.press('Enter');
+  await expect(build.locator('.drop')).toBeVisible();
   await page.keyboard.press('Escape');
+  await expect(build.locator('.drop')).toBeHidden();
+  await expect(button).toBeFocused();
 });
-test('sidebar: phones keep the tab row and no collapse button', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: 'http://localhost:4173/' });
+test('top bar: quick clicks end on the last page picked', async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./explore.html#overview');
+  await page.evaluate(async () => { for (const id of ['money', 'safety', 'why']) { location.hash = id; await new Promise((r) => setTimeout(r, 60)); } });
+  await expect(page.locator('#view-why h1')).toBeVisible();
+  await expect(page.locator('.view:not([hidden])')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+test('top bar: phones get one button, and nothing runs off the side', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, baseURL: 'http://localhost:4173/' });
   const page = await ctx.newPage();
   await page.goto('./explore.html#overview');
-  await expect(page.locator('.nav-close')).toBeHidden();
-  await expect(page.locator('.nav-open')).toBeHidden();
-  await expect(page.locator('#tabs a').first()).toBeVisible();
+  await expect(page.locator('.links')).toBeHidden();
+  await page.getByRole('button', { name: 'Open menu' }).tap();
+  await page.getByRole('button', { name: 'Use', exact: true }).tap();
+  await page.getByRole('link', { name: /^Safety/ }).tap();
+  await expect(page.locator('#view-safety h1')).toBeVisible();
+  await expect(page.locator('.links')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await ctx.close();
+});
+test('homepage menus open explorer pages', async ({ page }) => {
+  await page.goto('./index.html');
+  await page.locator('.bar .menu').nth(2).hover();
+  await page.getByRole('link', { name: /Practice run/ }).click();
+  await expect(page.locator('#view-practice h1')).toBeVisible();
 });
 
 test('print: blank bracket and insert templates download as STL', async ({ page }) => {

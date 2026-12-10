@@ -201,7 +201,7 @@
       "scene": "cartridge",
       "group": "electronics",
       "name": "Cartridge wiring",
-      "does": "Short soldered wires: pogo pads to charger, charger to ESP32, ESP32 to the LEDs and seat switch. See the Wiring tab.",
+      "does": "Short soldered wires: pogo pads to charger, charger to ESP32, ESP32 to the LEDs and seat switch. See the Wiring page.",
       "goesIn": "Cartridge",
       "mountsTo": "Soldered between the boards",
       "explode": [
@@ -761,7 +761,7 @@
       "scene": "dock",
       "group": "electronics",
       "name": "Wiring harness",
-      "does": "Every power and signal wire in the dock, colour-coded by signal. The Wiring tab shows the full map with proposed pins.",
+      "does": "Every power and signal wire in the dock, colour-coded by signal. The Wiring page shows the full map with proposed pins.",
       "goesIn": "Dock",
       "mountsTo": "Cable clips",
       "explode": [
@@ -817,7 +817,7 @@
       "scene": "dock",
       "group": "cartridges",
       "name": "Smart cartridge (loaded)",
-      "does": "The cartridge under the drone, held in the adapter rail by its spring catch. Open the Cartridge tab to see inside.",
+      "does": "The cartridge under the drone, held in the adapter rail by its spring catch. Open the Cartridge page to see inside.",
       "goesIn": "Adapter rail or carousel slot",
       "mountsTo": "Adapter rail (dovetail)",
       "explode": [
@@ -1234,7 +1234,7 @@
       "group": "m4td",
       "name": "Matrice 4TD-class drone (approximate)",
       "does": "A second police DFR drone, sized to DJI's published Matrice 4TD numbers (377.7 x 416.2 x 212.5 mm without propellers, 1,850 g). The shape is a guess. DJI drones are restricted for many US agencies.",
-      "goesIn": "Drone tab",
+      "goesIn": "Drone page",
       "mountsTo": "Its own bracket",
       "explode": [
         0,
@@ -1248,7 +1248,7 @@
       "group": "m4td-bracket",
       "name": "Matrice 4TD strap-on bracket",
       "does": "The same strap-on bracket and Aegis rail, with straps and leg extenders, sized for the 4TD. Strap positions are guessed until fitted to a real aircraft.",
-      "goesIn": "Drone tab",
+      "goesIn": "Drone page",
       "mountsTo": "Matrice 4TD belly",
       "explode": [
         0,
@@ -1277,7 +1277,7 @@
       "name": "ESP32-C3 mini dev board",
       "subsystem": "Cartridge electronics",
       "store": "Amazon",
-      "qty": 4,
+      "qty": 2,
       "unitCost": 5,
       "tier": "Must-have",
       "buyWhen": "Week 1",
@@ -1291,7 +1291,7 @@
       "name": "1S LiPo 400 mAh, JST plug",
       "subsystem": "Cartridge electronics",
       "store": "Adafruit",
-      "qty": 4,
+      "qty": 2,
       "unitCost": 8,
       "tier": "Must-have",
       "buyWhen": "Week 1",
@@ -1305,7 +1305,7 @@
       "name": "TP4056 USB-C charger board",
       "subsystem": "Cartridge electronics",
       "store": "Amazon",
-      "qty": 4,
+      "qty": 2,
       "unitCost": 1.5,
       "tier": "Must-have",
       "buyWhen": "Week 1",
@@ -1319,15 +1319,27 @@
       "name": "Micro servo MG90S",
       "subsystem": "Cartridge electronics",
       "store": "Amazon",
-      "qty": 5,
+      "qty": 3,
       "unitCost": 3,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "4 cartridge latches + 1 dock release pin. Waveshare lists the MG90S at $2.59 (checked 2026-11-30).",
+      "notes": "2 cartridge latches and 1 dock release pin. Waveshare lists the MG90S at $2.59 (checked 2026-11-30).",
       "meshIds": [
         "cart-servo",
         "release-pin"
       ]
+    },
+    {
+      "id": "modules-3-4",
+      "name": "Electronics for modules three and four (board, cell, charger, servo)",
+      "subsystem": "Cartridge electronics",
+      "store": "Amazon",
+      "qty": 2,
+      "unitCost": 17.5,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred: two working modules are enough to show a full swap.",
+      "meshIds": ["cart-esp32", "cart-lipo"]
     },
     {
       "id": "ntag424",
@@ -1409,26 +1421,38 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 12,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "",
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred: with two modules, a person can turn the carousel by hand. The lift and the release stay automatic.",
       "meshIds": [
         "carousel-motor"
       ]
     },
     {
       "id": "tmc2209",
-      "name": "Stepper drivers TMC2209 (2)",
+      "name": "Stepper driver TMC2209 (lift)",
       "subsystem": "Dock motion",
       "store": "Amazon",
-      "qty": 2,
+      "qty": 1,
       "unitCost": 7,
       "tier": "Must-have",
       "buyWhen": "Week 2",
-      "notes": "One driver per stepper. BIGTREETECH V1.3 is about $6.30 to $6.80 each (checked 2026-11-30).",
+      "notes": "BIGTREETECH V1.3 is about $6.30 to $6.80 (checked 2026-11-30).",
       "meshIds": [
         "driver-boards"
       ]
+    },
+    {
+      "id": "tmc-carousel",
+      "name": "Stepper driver TMC2209 (carousel)",
+      "subsystem": "Dock motion",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 7,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred with the carousel motor.",
+      "meshIds": ["driver-boards"]
     },
     {
       "id": "mg996r",
@@ -1437,9 +1461,9 @@
       "store": "Amazon",
       "qty": 2,
       "unitCost": 15,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "Was MG996R ($8): too little torque to push a full X10 (1.2x margin). DS3218 gives 19 kg·cm at 5 V (2.3x), same standard servo size, about $15 (checked 2026-11-30).",
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Was MG996R ($8): too little torque to push a full X10 (1.2x margin). DS3218 gives 19 kg·cm at 5 V (2.3x), same standard servo size, about $15 (checked 2026-11-30). Deferred: for the demo a person squares the parked drone on the deck by hand, with the motors off.",
       "meshIds": [
         "arm-servos"
       ]
@@ -1646,18 +1670,17 @@
     },
     {
       "id": "m3-kit",
-      "name": "M3 screw and nut kit",
+      "name": "M3 screw and nut kit, 500 pieces",
       "subsystem": "Frame and hardware",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 12,
+      "unitCost": 15,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "",
+      "notes": "A kit of M3 x 10, 12, 16 and 20 screws with 100 nuts was listed at $14.99 (checked 2026-12-09). It replaces four separate packs. Check the lengths before ordering.",
       "meshIds": [
         "bench-m3-kit"
-      ],
-      "supersededBy": "hardware"
+      ]
     },
     {
       "id": "inserts",
@@ -1712,7 +1735,7 @@
       "unitCost": 20,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). The dock and cartridges need 965 g with the waste estimate, so one spool just covers them. Printing both drone brackets too takes it to 1,072 g, which needs a second spool (about $20). The optional enclosure fittings make it 1,225 g, still within two spools.",
+      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). One spool covers the dock, two modules and one drone bracket: about 710 g with the waste estimate. Modules three and four, or a second bracket, need a second spool (about $20).",
       "meshIds": [
         "bench-filament"
       ]
@@ -1724,9 +1747,9 @@
       "store": "Home Depot",
       "qty": 1,
       "unitCost": 10,
-      "tier": "Must-have",
-      "buyWhen": "After CAD",
-      "notes": "",
+      "tier": "Later",
+      "buyWhen": "If the drone is late",
+      "notes": "Cut: the real drone replaces it. Buy it only if the bench tests start before the drone arrives.",
       "meshIds": [
         "drone-mock"
       ]
@@ -1738,9 +1761,9 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 15,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "Cheapest blue trainer found: DAN Tourniquet Trainer, $15 (checked 2026-11-30).",
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Cheapest blue trainer found: DAN Tourniquet Trainer, $15 (checked 2026-11-30). Deferred: the demo carries a soft dummy of the same weight.",
       "meshIds": [
         "payload-tourniquet",
         "pouch"
@@ -1819,17 +1842,18 @@
     },
     {
       "id": "scale",
-      "name": "Digital scale 0.1 g",
+      "name": "Digital scale, 600 g x 0.1 g",
       "subsystem": "Tools",
-      "store": "Amazon",
+      "store": "Walmart",
       "qty": 1,
-      "unitCost": 15,
-      "tier": "Optional",
-      "buyWhen": "Week 2",
-      "notes": "",
+      "unitCost": 7,
+      "tier": "Must-have",
+      "buyWhen": "Week 1",
+      "notes": "AWS 600 g x 0.1 g pocket scale at $6.99 on Walmart (checked 2026-12-09). Must-have for the flight demo: every weight we show is still an estimate until it has been on a scale.",
       "meshIds": [
         "bench-scale"
-      ]
+      ],
+      "url": "https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550"
     },
     {
       "id": "spare-esp32",

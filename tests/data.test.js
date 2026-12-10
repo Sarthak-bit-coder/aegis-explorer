@@ -9,15 +9,21 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('buy totals without the two lines replaced by computed hardware: must-have $386, optional $202, all $588', () => {
-  assert.deepEqual(buyTotals(buy), { must: 386, optional: 202, all: 588 });
-  assert.deepEqual(buy.filter((b) => b.supersededBy).map((b) => b.id), ['m3-kit', 'inserts']);
+test('flight demo list fits the $400 parts cap: $299 of must-have lines plus $77 of computed hardware', () => {
+  assert.deepEqual(buyTotals(buy), { must: 299, later: 109, optional: 187, all: 595 });
+  assert.deepEqual(buy.filter((b) => b.supersededBy).map((b) => b.id), ['inserts']);
+  const hw = schedule().reduce((n, r) => n + r.cost, 0);
+  assert.equal(hw, 77);
+  assert.ok(buyTotals(buy).must + hw <= 400);
 });
 
-test('computed hardware adds $100 (estimated pack prices): must-have $486 is OVER the $400 cap, flagged on the Parts tab', () => {
-  const hw = schedule().reduce((n, r) => n + r.cost, 0), t = buyTotals(buy);
-  assert.equal(hw, 100);
-  assert.deepEqual({ must: t.must + hw, all: t.all + hw }, { must: 486, all: 688 });
+test('every deferred line says why', () => {
+  for (const b of buy.filter((x) => x.tier === 'Later')) assert.match(b.notes, /Deferred|Cut/, b.id);
+});
+
+test('one PETG spool covers the dock, two modules and one bracket', () => {
+  const g = prints.filter((p) => p.material === 'PETG' && (!p.optional || p.id === 'p-x10-plate')).reduce((n, p) => n + p.grams * (p.goesIn === 'Cartridge' ? 2 : p.qty), 0);
+  assert.ok(g * P.wasteFactor.PETG < 1000, String(g * P.wasteFactor.PETG));
 });
 
 test('print grams as listed: PLA 1,300 g, PETG 688 g', () => {
@@ -29,7 +35,7 @@ test('print grams with waste factor: PLA 2,040 g, PETG 1,225 g', () => {
 });
 
 test('line counts match the brief', () => {
-  assert.equal(buy.length, 43);
+  assert.equal(buy.length, 45);
   assert.equal(prints.length, 29);
 });
 

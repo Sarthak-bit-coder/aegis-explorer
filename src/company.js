@@ -1,4 +1,5 @@
 // Behaviour for the company page and the Aegis product page: menu, entrances, counted numbers, the pinned tour and the drone match.
+import { startBar } from './ui/bar.js';
 import { LINKS } from './data/links.js';
 import { LINEUP } from './data/lineup.js';
 import { DRONES, FAMILIES, MODULE_VERSIONS, fits, marginG } from './data/fleet.js';
@@ -12,19 +13,7 @@ if (document.body.dataset.page === 'home' && TABS.includes(location.hash.slice(1
 
 document.documentElement.classList.add('js');
 
-// Menu: the product list opens on click, closes on Escape or a click elsewhere. Phones get one button for everything.
-const bar = $('.bar'), burger = $('.burger'), menu = $('.menu > button');
-const setMenu = (on) => menu.setAttribute('aria-expanded', on);
-const setBar = (on) => { bar.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); };
-menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
-burger.addEventListener('click', () => setBar(!bar.classList.contains('open')));
-addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (bar.classList.contains('open')) { setBar(false); burger.focus(); }
-  if (menu.getAttribute('aria-expanded') === 'true') { setMenu(false); menu.focus(); }
-});
-addEventListener('click', (e) => { if (!e.target.closest('.menu')) setMenu(false); if (!e.target.closest('.bar') || e.target.closest('.links a')) setBar(false); });
-$('.menu').addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMenu(false); });
+startBar();
 
 /** Count a number up once. The real value is already in the page, so nothing is lost if this never runs. */
 function count(el) {

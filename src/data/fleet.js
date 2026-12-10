@@ -21,6 +21,8 @@ export const DRONES = [
 /** Same housing, rail, catch, latch and electronics in both versions. Only the pouch frame depth and the contents change. */
 const COMMON = ['p-housing', 'p-rail', 'p-catch', 'p-hook', 'p-tray', 'p-sled'];
 export const electronicsG = Object.values(SPECS.cartElectronicsG).reduce((a, b) => a + b, 0);
+/** Grams read from a real scale, by the ids on the Parts page. Empty until the team weighs something. */
+export const WEIGHED = {};
 export const commonG = COMMON.reduce((s, id) => s + grams(id), 0);
 export const VERSIONS = { L: { name: 'Light', cradle: 'p-cradle-light', depthMm: P.cartridge.cradleLightH }, S: { name: 'Standard', cradle: 'p-cradle', depthMm: P.cartridge.cradle[2] } };
 

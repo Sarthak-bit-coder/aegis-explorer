@@ -3,12 +3,12 @@
 export const lineCost = (b) => b.qty * b.unitCost;
 
 export function buyTotals(buy) {
-  const t = { must: 0, optional: 0, all: 0 };
+  const t = { must: 0, later: 0, optional: 0, all: 0 }; // later = in the full design, but not bought for the flight demo
   for (const b of buy) {
     if (b.supersededBy) continue; // replaced by the computed hardware lines
     const c = lineCost(b);
     t.all += c;
-    if (b.tier === 'Must-have') t.must += c; else t.optional += c;
+    if (b.tier === 'Must-have') t.must += c; else if (b.tier === 'Later') t.later += c; else t.optional += c;
   }
   return t;
 }

@@ -1,9 +1,10 @@
 // Animated dock: every dock part, with handles for the moving ones (arms, lift, release pin,
-// carousel, and two individually placed cartridges). Used by the Swap and Overview tabs.
+// carousel, and two individually placed cartridges). Used by the Swap and Overview pages.
 import * as THREE from 'three';
 import data from '../data/parts.json';
 import { P } from '../params.js';
 import { layout } from '../parts/_dock.js';
+import { setFinish } from '../engine/materials.js';
 import { buildPart } from '../models/loader.js';
 import { buildArm, ARM_OPEN } from '../parts/centering-arms.js';
 import { buildCartridge, MODULES, loadCartridgeModels } from '../parts/_cartridge.js';
@@ -15,8 +16,9 @@ const SPIN = new Set(['carousel-disc', 'slot-cups']);
 
 export async function buildDockScene(v) {
   const L = layout(P);
+  setFinish(true); // same look as the homepage
   await loadCartridgeModels(P);
-  const ids = data.meshes.filter((m) => m.scene === 'dock' && !SKIP.has(m.id) && !['bench', 'optional', 'enclosure'].includes(m.group)).map((m) => m.id);
+  const ids = data.meshes.filter((m) => m.scene === 'dock' && !SKIP.has(m.id) && !['bench', 'optional', 'enclosure'].includes(m.group)).map((m) => m.id).concat('enclosure-panels');
   const objs = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await buildPart(id, P)])));
   const pivot = new THREE.Group();
   pivot.position.set(L.carouselX, 0, 0);

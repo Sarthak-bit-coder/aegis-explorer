@@ -10,7 +10,7 @@ This is a bench design. Nothing has been printed, weighed or flown. Drone limits
 
 - `index.html`: Apex Aerodynamics, the team's company page. Old links such as `/#dock` forward to the explorer.
 - `aegis.html`: the Aegis product page. Both use `src/company.js` and `src/styles/company.css`.
-- `explore.html`: the Aegis 3D explorer, with all its tabs.
+- `explore.html`: the Aegis 3D explorer, with all its pages.
 
 ## Scripts
 
@@ -55,25 +55,27 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 - `src/data/fleet.js`: drones, light and standard module versions, masses, and what fits what. Pages and tests read it.
 - `Module/Police app software/`: the officer app. `firmware/`: the dock and cartridge code. `docs/MODULE-SPEC-v1.md`: the module standard.
 - `src/engine/`: viewer, materials, interaction (explode, drag, select) and overlays.
-- `src/views/`: one module per tab.
+- `src/views/`: one module per page.
 - `src/practice/logic.js`: the practice-run rules and token signing.
-- `src/data/wiring.js`: every electrical connection (proposed pins). It drives the 3D harness, the Wiring tab diagram and its table.
+- `src/data/wiring.js`: every electrical connection (proposed pins). It drives the 3D harness, the Wiring page diagram and its table.
 - `src/print/`: printable parts as closed solids (manifold-3d): `housing.js`, `cartParts.js`, `dockParts.js`, the hole registry, STL writer and mesh checks, plate packer (`plates.js`), Wave 0 coupons (`calib.js`), zip bundle (`bundle.js`) and fit checks (`fit.js`). Print settings and clearances: `printParams.js`. Print poses: `src/data/printpose.json`.
-- `src/data/fasteners.json`: every screw joint. The Parts tab hardware lines, spares and CSV schedule are computed from it.
+- `src/data/fasteners.json`: every screw joint. The Parts page hardware lines, spares and CSV schedule are computed from it.
 - `src/data/purchased.json`: sizes of bought parts, each marked standard, typical or guess.
-- Printing: the Print tab exports one STL per part, plates per wave (one filament per plate) and a zip with a manifest and README. Print Wave 0 first.
+- Printing: the Print page exports one STL per part, plates per wave (one filament per plate) and a zip with a manifest and README. Print Wave 0 first.
 - Reports (regenerate with the scripts): `docs/FIT-REPORT.md` (`node scripts/fit-report.mjs`), `docs/SLICER-REPORT.md` (`node scripts/slicer-test.mjs`, needs Anycubic Slicer Next). `node scripts/export-stl.mjs <folder>` writes every STL to disk.
 - All printable geometry is test geometry made from code, never printed. After changing `params.js`, run `npm run models` (Blender) to rebuild the viewer models, or the site shows the code models.
 
 ## Notes
 
-- **STL files.** Every part has an STL (millimetres, in each part's own coordinates) in `stl/`. The site serves them: each part's detail panel has a Download STL link, and the Parts tab has a zip of all of them. Printed parts hold only the printed plastic with their screw and insert holes cut; bought parts hold the whole model. Each file's header and `stl/OWNERSHIP.txt` carry the notice from `scripts/ownership.json` (placeholder wording; edit before sharing).
+- **STL files.** Every part has an STL (millimetres, in each part's own coordinates) in `stl/`. The site serves them: each part's detail panel has a Download STL link, and the Parts page has a zip of all of them. Printed parts hold only the printed plastic with their screw and insert holes cut; bought parts hold the whole model. Each file's header and `stl/OWNERSHIP.txt` carry the notice from `scripts/ownership.json` (placeholder wording; edit before sharing).
 - **Renders.** `npm run renders` writes one studio render per part to `public/renders/` (JPEG); the part's detail panel shows it. Rerun it after `npm run models`.
-- **Enclosure.** Optional finish: two 6 mm plywood side panels, a back panel and a clear acrylic front door on printed hinges, with magnet catches. The Dock tab has an Open door control. Its parts are in the Optional tier, so the must-have total stays at $486.
-- **Sidebar.** On wide screens the sidebar collapses (button by the logo, or the `[` key) and the page takes the full width. The choice is remembered.
+- **Enclosure.** Optional finish: two 6 mm plywood side panels, a back panel and a clear acrylic front door on printed hinges, with magnet catches. The Dock page has an Open door control. Its parts are in the Optional tier, so the must-have total stays at $486.
+- **Top bar.** Every page shares one bar (`src/ui/bar.js`, `src/styles/bar.css`). Its menus come from `src/data/pages.js`, which the explorer also uses to open pages. Point at a menu or press it to open it; Escape closes it.
+- **Dock finish.** The dock shows the homepage look: dark metal and clear panels. The Dock page has a button for the plywood bench build, which is what the parts list buys.
 
 - `tests/sim.test.js` runs the bench checks on the parts list: cartridge weight, 5 V and 12 V power budget, lift and arm torque, and filament. Its spec numbers and sources are in `src/data/specs.js` (checked 2026-11-30).
-- Must-have parts come to $486 with the computed hardware lines (estimated pack prices), over the team's first $400 cap. The working budget is about $506, which adds a second PETG spool (about $20) for both drone brackets; the old M3 kit lines were $24, so check whether a mixed kit covers several sizes. The dock runs on an ESP32 DevKitC; the team laptop runs the dispatcher app.
+- The must-have list buys one flight demo: one dock with hand centering, two working modules and one drone bracket. It comes to $376 before tax and shipping, under the $400 cap. Deferred lines have the tier `Later` in `src/data/parts.json` and say why. The $499 Conrad Innovation Stage fee is separate.
+- Weights are estimates until weighed. Put scale readings in `WEIGHED` in `src/data/fleet.js` and the Parts page shows them.
 
-- Print grams are slicer weights, copied into `src/data/prints.json` by `node scripts/sync-grams.mjs` after `node scripts/slicer-test.mjs`. The Print tab adds a team waste estimate from `src/params.js`, which is not measured. One PETG spool covers the dock and cartridges with waste (965 g); printing both drone brackets takes it to 1,072 g, which needs a second spool. The optional enclosure hinges and handle make it 1,225 g, still within two spools. Their grams are estimates: they have no print-ready model or slicer weight yet, so they are not on the print plates.
+- Print grams are slicer weights, copied into `src/data/prints.json` by `node scripts/sync-grams.mjs` after `node scripts/slicer-test.mjs`. The Print page adds a team waste estimate from `src/params.js`, which is not measured. One PETG spool covers the dock and cartridges with waste (965 g); printing both drone brackets takes it to 1,072 g, which needs a second spool. The optional enclosure hinges and handle make it 1,225 g, still within two spools. Their grams are estimates: they have no print-ready model or slicer weight yet, so they are not on the print plates.
 - Vite is pinned to version 6, because Vite 8's native binary was blocked by Windows Application Control on the team laptop.

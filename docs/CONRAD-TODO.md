@@ -15,7 +15,7 @@ Target: everything done by **Dec 20**, submit by **Jan 7 2027**.
 - [ ] Time a hand swap with a paper passport check against the Aegis flow (Key Metrics)
 - [ ] Order an NTAG 424 DNA tag (signed passport) to replace the NTAG215
 - [ ] Pitch the cartridge battery as self-enforcement of the rules on any drone
-- [ ] Use real parts costs ($486 must-have total plus about $20 for a second PETG spool, so a working budget of about $506 instead of the first $400 cap) plus a price per agency backed by the interviews (Finances, 10%)
+- [ ] Use real parts costs ($376 of must-have parts for the flight demo, before tax and shipping, under the $400 cap; the $499 Innovation Stage fee is separate) plus a price per agency backed by the interviews (Finances, 10%)
 - [ ] Demo plan: fly the light flotation module (262 g) on the X10. The standard one (376 g) stays on the bench to show Aegis refusing a launch
 - [ ] Rotate the four weekly jobs (build/test, software/AI, research/interviews, story/Brief) and keep one shared log per job
 

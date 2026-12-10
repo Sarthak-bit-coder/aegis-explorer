@@ -3,6 +3,7 @@ import { layout } from '../parts/_dock.js';
 import { ARM_OPEN } from '../parts/centering-arms.js';
 import { PIN_TRAVEL } from '../parts/release-pin.js';
 import { reducedMotion } from '../engine/stage.js';
+import { setFinish } from '../engine/materials.js';
 import { icon } from '../ui/icons.js';
 import { createExplorer } from './explorer.js';
 
@@ -34,7 +35,7 @@ function mechanisms(ia, el, v) {
       <div class="mech-row"><span>Front door</span><div class="ctl"><button type="button" data-door aria-pressed="false">Open door</button></div><output data-door-out>Door closed</output></div>
       <div class="mech-row"><span>Release pin</span><div class="ctl"><button type="button" data-pin>Press the catch</button></div><span></span></div>
     </div>
-    <p class="small muted" style="margin:8px 0 0">Moves the parts in place. The full sequence with cartridges is on the <a href="#swap">Swap</a> tab.</p></div>`;
+    <p class="small muted" style="margin:8px 0 0">Moves the parts in place. The full sequence with cartridges is on the <a href="#swap">Swap</a> page.</p></div>`;
   const slotOut = el.querySelector('[data-slot-out]');
   let slot = 0, pinTimer = null;
   el.addEventListener('input', (e) => {
@@ -90,20 +91,23 @@ function swapDrone(root, ia, on, pick = true) {
   if (on && pick) ia.select('x10-bracket');
 }
 
+let display = true;
+function finish(ia, on) { display = on; setFinish(on); ia.repaint(); }
+
 export function mount(root, arg) {
   const L = layout(P), h = P.deck.w / 2;
   let resetMech = () => {};
   ex = createExplorer(root, {
     scene: 'dock',
     title: 'Dock',
-    lead: 'The full bench dock with an X10-class drone (approximate shape, published size) and its clamp bracket landed, next to the workbench of tools and spares. Drag any part out, run the lift and carousel, or build it in assembly order. Dimensions are placeholders until CAD.',
+    lead: 'The full bench dock with an X10-class drone (approximate shape, published size) and its clamp bracket landed, next to the workbench of tools and spares. Drag any part out, run the lift and carousel, or build it in assembly order. Shown in our display finish; the bench build uses plywood, and one button switches to it. Dimensions are placeholders until CAD.',
     intro: 'Select a part to see what it does, where it goes and what it costs. Optional parts start hidden; open Show or hide part groups below to show them.',
     viewer: { size: 700, target: [80, 240, 0], floorY: 0 },
     groups: [['frame', 'Frame'], ['carousel', 'Carousel'], ['lift', 'Lift'], ['arms', 'Arms'], ['sensors', 'Sensors'], ['electronics', 'Electronics'],
       ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['enclosure', 'Enclosure'], ['optional', 'Optional'], ['x10', 'X10 drone']],
     hiddenGroups: ['optional', 'x10', 'bench'], // the workbench stays one click away so the dock leads
     noChip: ['x10'],
-    extra: [{ label: 'X10 drone + bracket', on: (on, ia) => swapDrone(root, ia, on) }],
+    extra: [{ label: 'X10 drone + bracket', on: (on, ia) => swapDrone(root, ia, on) }, { label: 'Plywood bench build', on: (on, ia) => finish(ia, !on) }],
     labelIds: LABELS,
     build: BUILD,
     dims: [
@@ -117,13 +121,15 @@ export function mount(root, arg) {
       resetMech = mechanisms(ia, el, v);
       root.querySelector('[data-x="0"]').setAttribute('aria-pressed', 'true'); // X10 + bracket shown by default
       swapDrone(root, ia, true, false);
+      finish(ia, true);
     },
-    onReset: (ia) => { resetMech(); root.querySelector('[data-x="0"]').setAttribute('aria-pressed', 'true'); swapDrone(root, ia, true, false); },
+    onReset: (ia) => { resetMech(); finish(ia, true); root.querySelector('[data-x="1"]').setAttribute('aria-pressed', 'false'); root.querySelector('[data-x="0"]').setAttribute('aria-pressed', 'true'); swapDrone(root, ia, true, false); },
   });
   ex.ready.then(() => arg && ex.select(arg));
 }
 
 export function show(arg) {
+  setFinish(display); // the Swap and Overview pages always use the display finish
   ex?.viewer?.start();
   if (arg) ex?.ready.then(() => ex.select(arg));
 }

@@ -1,4 +1,4 @@
-// CAD for the five drones in the homepage switcher, in millimetres (y up, drone forward = +z, belly at y = 0).
+// CAD for the five drones in the homepage switcher; the explorer's X10 and Matrice 4TD use the same shapes. In millimetres (y up, drone forward = +z, belly at y = 0).
 // Every model fills its maker's published size. The shape inside that size is our own approximation: no logos, no maker's drawings.
 import { THREE, add, rbox, cyl, tube } from '../parts/_kit.js';
 
@@ -56,18 +56,27 @@ function eye(g, [x, y, z], r, lenses) {
 const corners = (f) => { for (const x of [-1, 1]) for (const z of [-1, 1]) f(x, z); };
 const lights = (g, x, y, z) => { add(g, new THREE.SphereGeometry(3.4, 12, 8), S.red, [-x, y, z]); add(g, new THREE.SphereGeometry(3.4, 12, 8), S.green, [x, y, z]); };
 
+/** X10 body without arms. The arms are separate so the Drone page can fold them and spin the propellers. */
+export function x10Body(g) {
+  add(g, loft([[-158, 34, 22, 62, 3], [-140, 58, 8, 80, 4], [-60, 70, 0, 90, 4.5], [60, 70, 0, 90, 4.5], [128, 60, 6, 82, 4], [160, 40, 20, 66, 3]]), S.hull);
+  add(g, loft([[-120, 44, 80, 92, 4], [-90, 52, 80, 97, 5], [40, 52, 80, 97, 5], [70, 44, 80, 92, 4]]), S.trim);       // battery lid
+  eye(g, [0, 34, 178], 32, [[-15, 8, 11], [15, 8, 9], [0, -12, 7]]);
+  add(g, rbox(26, 22, 34, 6), S.trim, [0, 52, 152]);
+  for (const [x, z] of [[-34, 104], [34, 104], [0, -134]]) { add(g, cyl(8, 3, 24), S.trim, [x, 90, z]); add(g, cyl(5.5, 4, 24), S.lens, [x, 90.5, z]); }
+  lights(g, 68, 60, 60);
+}
+export const X10_PIVOT = (x, z) => [x * 58, 58, z * 104];
+export function x10Arm(g, x, z) {
+  const r = 140, m = [x * (325 - r), z > 0 ? 70 : 92, z * (395 - r)];
+  arm(g, X10_PIVOT(x, z), [m[0], m[1] - 14, m[2]], 13); rotor(g, m, r, { dir: x * z, turn: x * 0.5 + z * 0.3 });
+}
+
 export const BUILD = {
   // 790 x 650 x 145 mm with propellers: the tips touch that box
   x10() {
-    const g = new THREE.Group(), r = 140, rx = 325 - r, rz = 395 - r;
-    add(g, loft([[-158, 34, 22, 62, 3], [-140, 58, 8, 80, 4], [-60, 70, 0, 90, 4.5], [60, 70, 0, 90, 4.5], [128, 60, 6, 82, 4], [160, 40, 20, 66, 3]]), S.hull);
-    add(g, loft([[-120, 44, 80, 92, 4], [-90, 52, 80, 97, 5], [40, 52, 80, 97, 5], [70, 44, 80, 92, 4]]), S.trim);       // battery lid
-    eye(g, [0, 34, 178], 32, [[-15, 8, 11], [15, 8, 9], [0, -12, 7]]);
-    add(g, rbox(26, 22, 34, 6), S.trim, [0, 52, 152]);
-    for (const [x, z] of [[-34, 104], [34, 104], [0, -134]]) { add(g, cyl(8, 3, 24), S.trim, [x, 90, z]); add(g, cyl(5.5, 4, 24), S.lens, [x, 90.5, z]); }
-    corners((x, z) => { const m = [x * rx, z > 0 ? 70 : 92, z * rz]; arm(g, [x * 58, 58, z * 104], [m[0], m[1] - 14, m[2]], 13); rotor(g, m, r, { dir: x * z, turn: x * 0.5 + z * 0.3 }); });
+    const g = new THREE.Group(); x10Body(g); corners((x, z) => x10Arm(g, x, z));
     for (const [x, z] of [[-55, -110], [55, -110], [-55, 110], [55, 110]]) add(g, cyl(6, 50, 20, 8), S.trim, [x, -24, z]);
-    lights(g, 68, 60, 60); return g;
+    return g;
   },
   // 377.7 x 416.2 x 212.5 mm without propellers, 498.5 mm wheelbase
   m4td() {

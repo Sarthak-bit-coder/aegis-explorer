@@ -13,7 +13,7 @@ const LIMITS = [
   'Part prices are estimates.',
   'We searched for similar products, papers and patents ourselves. No professional has done a patent search.',
   'Printable parts are test geometry made from code, in millimetres: not editable CAD, and never printed.',
-  'Bought-part sizes (servos, bearing, load cell, boards) are typical or guessed values, not measured. The Parts tab says which.',
+  'Bought-part sizes (servos, bearing, load cell, boards) are typical or guessed values, not measured. The Parts page says which.',
   'The slicer accepts every file (Anycubic Slicer Next 2.0.0.7), but no print has confirmed a clearance, hole size or weight. Print the Wave 0 plate first.',
   'The standard flotation module is too heavy for both drones. Light bleed control and light communications are slightly too heavy for the Matrice 4TD.',
 ];

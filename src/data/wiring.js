@@ -1,4 +1,4 @@
-// Every electrical connection in the dock and the cartridge. The 3D harness, the Wiring tab
+// Every electrical connection in the dock and the cartridge. The 3D harness, the Wiring page
 // diagram and its table all read from here. Pin numbers are a PROPOSED map, to confirm on the bench.
 
 export const NETS = {

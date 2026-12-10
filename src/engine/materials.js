@@ -37,6 +37,7 @@ export const M = {
   brass: std(0xc9a14f, 0.28, 1),        // heat-set inserts, pogo pads
   copper: std(0xb8733d, 0.35, 1),
   ply: std(0xffffff, 0.78, 0, { map: plywoodTexture() }),
+  panel: std(0xffffff, 0.78),            // enclosure sides and back: plywood on the bench, clear in the display finish
   acrylic: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, transmission: 0.92, thickness: 3, ior: 1.49, transparent: true }),
   pcb: std(0x17663a, 0.45),
   pcbBlue: std(0x1f4f9e, 0.45),
@@ -58,6 +59,20 @@ export const M = {
   ledRed: std(0xff3b2f, 0.3, 0, { emissive: 0xff2a1a, emissiveIntensity: 0.9 }),
   ledGreen: std(0x37d46b, 0.3, 0, { emissive: 0x1ec95a, emissiveIntensity: 0.6 }),
 };
+
+M.panel.map = M.ply.map;
+
+// Two finishes for the same dock. "display" is the homepage look: dark metal frame and clear acrylic panels.
+// Bench is what the parts list builds: plywood. It is the starting value, so prints, renders and exports never change.
+const CLEAR = { color: 0xdff1ff, map: null, roughness: 0.04, opacity: 0.16, transparent: true, depthWrite: false, transmission: 0 };
+const DISPLAY = [[M.ply, { color: 0x242932, map: null, roughness: 0.46, metalness: 0.55 }], [M.panel, CLEAR], [M.acrylic, CLEAR]]
+  .map(([m, look]) => [m, look, { ...Object.fromEntries(Object.keys(look).filter((k) => k in m).map((k) => [k, m[k]])), color: m.color.getHex() }]);
+export function setFinish(display) {
+  for (const [m, look, bench] of DISPLAY) {
+    for (const [k, val] of Object.entries(display ? look : bench)) { if (k === 'color') m.color.set(val); else if (k in m) m[k] = val; }
+    m.needsUpdate = true;
+  }
+}
 
 // Printed label sticker: a canvas texture with the module name.
 export function labelMaterial(lines, { w = 512, h = 256, accent = '#e8251a' } = {}) {

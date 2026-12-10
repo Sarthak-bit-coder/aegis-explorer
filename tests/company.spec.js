@@ -27,14 +27,14 @@ test('company: an old link to an explorer tab still opens that tab', async ({ pa
   await expect(page.locator('#view-parts')).toBeVisible();
 });
 
-test('company: product menu opens by click, closes with Escape, and works on a phone', async ({ page }) => {
+test('company: menu opens by click, closes with Escape, and works on a phone', async ({ page }) => {
   await page.goto('./');
-  const b = page.getByRole('button', { name: 'Products' }), dock = page.locator('.drop').getByRole('link', { name: /Aegis Dock/ });
+  const b = page.getByRole('button', { name: 'Explore', exact: true }), dock = page.locator('.drop').getByRole('link', { name: /^Dock/ });
   await expect(dock).toBeHidden();
   await b.click(); await expect(dock).toBeVisible();
   await page.keyboard.press('Escape'); await expect(dock).toBeHidden(); await expect(b).toBeFocused();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Open menu' }).click(); await expect(dock).toBeVisible();
+  await page.getByRole('button', { name: 'Open menu' }).click(); await b.click(); await expect(dock).toBeVisible();
 });
 
 test('company: reduced motion shows everything at once, with final numbers', async ({ page }) => {

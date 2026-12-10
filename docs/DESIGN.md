@@ -10,7 +10,7 @@
 - Dark mode is a real second theme with its own steps, chosen by the visitor.
 
 ## Layout
-- Wide screens have a navy sidebar in four groups: Explore, Build, Use, The case. Phones get one scrolling row of tabs.
+- Every page has the homepage's top bar with four menus: Explore, Build, Use, The case. On narrow screens the menus fold behind one button.
 - One idea per section, with a heading that says the point. The picture sits beside the text it explains.
 - Tables hold the facts. Wide tables scroll inside their own box, never the page.
 
