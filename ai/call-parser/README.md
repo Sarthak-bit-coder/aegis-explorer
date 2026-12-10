@@ -10,7 +10,8 @@ Reads a **made-up** 911 call transcript and returns structured fields. It never 
 | Plain keyword rule | 36 | 1 | 43 | 15 of 20 |
 | **Trained local classifier (threshold 0.85)** | **37** | **0** | **43** | **20 of 20** |
 | Same, threshold 0.6 | 53 | 1 | 26 | 20 of 20 |
-| Ollama / Gemini pass | not measured yet (see below) | | | |
+| **Classifier + Ollama qwen2.5:3b** (team laptop, CPU, ~2.9 s per call) | **65** | **0** | **15** | 19 of 20 (offered a bleeding kit for a broken ankle) |
+| Gemini pass | not measured | | | |
 
 `node ai/call-parser/bench/eval.mjs --threshold 0.85 --misses` repeats it. Honest caveats:
 - Claude wrote both the training calls and the holdout. Real calls are messier.
@@ -22,7 +23,7 @@ Reads a **made-up** 911 call transcript and returns structured fields. It never 
 2. `src/train.mjs` trains a logistic-regression classifier on words, word pairs and character pieces (so typos still match). **Under a second on a laptop CPU, no GPU, no download.** Output `src/weights.json` is 250 KB and runs in the browser.
 3. `src/parser.js` adds rule-based fields: call type, injuries, hazards, location.
 
-This is the "train a small model on a lot of words" step, done the cheapest way. A LoRA fine-tune of a language model was not done: it needs a GPU and a model download, and the classifier already beats the app with zero wrong answers. Do it only if the Ollama pass below shows a big gap.
+This is the "train a small model on a lot of words" step, done the cheapest way. A LoRA fine-tune of a language model was not done: it needs a GPU and a model download, and the classifier already beats the app with zero wrong answers. The Ollama pass closed most of the gap without any fine-tuning, so LoRA is not needed now.
 
 ## JSON interface
 ```js
