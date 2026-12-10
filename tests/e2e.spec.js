@@ -523,11 +523,15 @@ test('top bar: phones get one button, and nothing runs off the side', async ({ b
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await ctx.close();
 });
-test('homepage menus open explorer pages', async ({ page }) => {
+test('company bar leads with Aegis, and the Aegis homepage menus open explorer pages', async ({ page }) => {
   await page.goto('./index.html');
+  const links = page.locator('.bar .links > *'); await expect(links).toHaveCount(6);
+  expect((await links.allInnerTexts()).map((t) => t.split('\n')[0].trim())).toEqual(['Aegis', 'Officer app', 'GitHub', 'Open source', 'About us', 'Our team']);
+  await links.first().click(); await expect(page).toHaveURL(/aegis\.html$/);
   await page.locator('.bar .menu').nth(2).hover();
-  await page.getByRole('link', { name: /Practice run/ }).click();
+  await page.locator('.bar').getByRole('link', { name: /Practice run/ }).click();
   await expect(page.locator('#view-practice h1')).toBeVisible();
+  await page.locator('.bar .logo').click(); await expect(page).toHaveURL(/aegis\.html$/);
 });
 
 test('print: blank bracket and insert templates download as STL', async ({ page }) => {

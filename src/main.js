@@ -64,8 +64,8 @@ function reveal(el) {
 function enhance(el) {
   reveal(el);
   const i = VIEWS.findIndex((v) => `view-${v[0]}` === el.id), next = VIEWS[i + 1];
-  const [id, label, , blurb] = next || VIEWS[0];
-  el.insertAdjacentHTML('beforeend', `<a class="next-link" href="#${id}"><span>${next ? 'Next' : 'Back to the start'}</span><strong>${label}</strong><small>${blurb}</small></a>`);
+  const [id, label, blurb] = next ? [`#${next[0]}`, next[1], next[3]] : ['./aegis.html', 'Aegis homepage', 'One module, taken apart as you scroll'];
+  el.insertAdjacentHTML('beforeend', `<a class="next-link" href="${id}"><span>${next ? 'Next' : 'Back to the start'}</span><strong>${label}</strong><small>${blurb}</small></a>`);
 }
 
 /** Slides the old page away and the new one in. Browsers without view transitions, and reduced motion, switch at once. */

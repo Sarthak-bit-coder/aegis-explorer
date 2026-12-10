@@ -1,14 +1,17 @@
-// The top bar shared by the homepage, the Aegis page and the explorer: one menu per group of pages.
+// The top bar. The company page lists the company's links; the Aegis homepage and the explorer list the Aegis pages.
 // A mouse opens a menu by pointing, a tap or the keyboard by pressing. Escape or leaving closes it.
-import { PAGES } from '../data/pages.js';
+import { COMPANY_MENU, aegisMenu } from '../data/pages.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const CHEV = '<svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1.5 5 5 5-5"/></svg>';
 
-/** `base` is what goes before "#page": empty inside the explorer, its address everywhere else. */
+const out = (href) => (href.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : '');
+
+/** `base` is what goes before "#page": empty inside the explorer, its address on the Aegis homepage. */
 export function startBar(base = './explore.html') {
-  const bar = $('.bar'), burger = $('.burger', bar);
-  $('[data-pages]', bar).outerHTML = PAGES.map(([g, list], i) => `<div class="menu"><button type="button" aria-expanded="false" aria-controls="drop-${i}">${g} ${CHEV}</button><div class="drop" id="drop-${i}">${list.map(([id, label, blurb]) => `<a href="${base}#${id}" data-v="${id}">${label}<small>${blurb}</small></a>`).join('')}</div></div>`).join('');
+  const bar = $('.bar'), burger = $('.burger', bar), slot = $('[data-pages]', bar);
+  slot.outerHTML = (slot.dataset.pages === 'company' ? COMPANY_MENU : aegisMenu(base)).map(([g, to], i) => (typeof to === 'string' ? `<a href="${to}">${g}</a>`
+    : `<div class="menu"><button type="button" aria-expanded="false" aria-controls="drop-${i}">${g} ${CHEV}</button><div class="drop" id="drop-${i}">${to.map(([href, label, blurb, id]) => `<a href="${href}"${out(href)}${id ? ` data-v="${id}"` : ''}>${label}<small>${blurb}</small></a>`).join('')}</div></div>`)).join('');
   const menus = $$('.menu', bar), btn = (m) => $('button', m), isOpen = (m) => btn(m).getAttribute('aria-expanded') === 'true';
   const open = (m) => menus.forEach((x) => btn(x).setAttribute('aria-expanded', x === m));
   const setBar = (on) => { bar.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); burger.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); if (!on) open(null); };
@@ -26,5 +29,5 @@ export function startBar(base = './explore.html') {
     const m = menus.find(isOpen);
     if (m) { open(null); btn(m).focus(); } else if (bar.classList.contains('open')) { setBar(false); burger.focus(); }
   });
-  addEventListener('click', (e) => { if (e.target.closest('.drop a')) { e.target.closest('a').blur(); setBar(false); } else if (!e.target.closest('.bar')) setBar(false); });
+  addEventListener('click', (e) => { if (e.target.closest('.links a')) { e.target.closest('a').blur(); setBar(false); } else if (!e.target.closest('.bar')) setBar(false); });
 }

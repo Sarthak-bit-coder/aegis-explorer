@@ -91,6 +91,20 @@ const SCENES = {
     out.userData = { slotY: L.slotY + L.below, loadedY: L.loadedY, liftMax: L.seatY - L.discTop, top: L.deckTop, adapterY: L.adapterBottom, bellyY: L.adapterBottom + P.adapter.t + 2, offsetX, slots };
     return out;
   },
+  // One module in loose groups, so the Aegis page can pull it apart. `lift` is how far each group moves when it opens (mm).
+  async 'module-open'() {
+    const root = named(new THREE.Group(), 'module'), GROUPS = {
+      rail: [150, ['cart-rail-block', 'cart-catch']], upper: [76, ['cart-shell-upper']],
+      inner: [0, ['cart-tray', 'cart-esp32', 'cart-battery-sled', 'cart-lipo', 'cart-charger', 'cart-nfc-tag', 'cart-leds', 'cart-switch', 'cart-wiring', 'cart-servo', 'cart-hook']],
+      lower: [-66, ['cart-shell-lower', 'cart-pogo-pads']], frameS: [-122, ['cart-cradle']], frameL: [-122, ['cart-cradle-light']],
+    };
+    const lift = {};
+    for (const [n, [mm, ids]] of Object.entries(GROUPS)) { const g = named(new THREE.Group(), n); for (const id of ids) g.add(await buildPart(id, P)); root.add(g); lift[n] = mm; }
+    const p = named(new THREE.Group(), 'pouch'); { const q = buildPouch(P); q.position.set(0, 0, 0); p.add(q); p.position.y = -P.cartridge.h / 2 - 24; } p.traverse((o) => { if (o.isMesh && o.material === M.silicone) o.material = std('pouch', MODULES[0][2], .62); }); root.add(p); lift.pouch = -196;
+    const out = bake(root, Object.keys(lift)), light = P.cartridge.cradleLightH / P.cartridge.cradle[2];
+    out.userData = { lift, light, pouchY: -P.cartridge.h / 2 - 24, pouchLightY: -P.cartridge.h / 2 - 24 * light };
+    return out;
+  },
   async 'module-std'() { return cart(0); },
   async 'module-light'() { return cart(1, true); },
 };

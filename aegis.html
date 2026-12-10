@@ -22,38 +22,36 @@
   <a class="skip" href="#main">Skip to content</a>
   <p class="notice">Aegis is a bench design. Nothing has flown yet. <a href="./explore.html#safety">See the limits</a></p>
   <header class="bar">
-    <a class="logo" href="./index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28h-7.2L16 15.4 9.2 28H2Z" fill="currentColor"/><path d="M16 20.2 20.3 28h-8.6Z" fill="#ff6b2c"/></svg>Apex Aerodynamics</a>
+    <a class="logo" href="./aegis.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28h-7.2L16 15.4 9.2 28H2Z" fill="currentColor"/><path d="M16 20.2 20.3 28h-8.6Z" fill="#ff6b2c"/></svg>Aegis</a>
     <nav class="links" id="links" aria-label="Main">
-      <a href="./aegis.html">Aegis</a>
-      <a data-pages href="./explore.html">All pages</a>
+      <a data-pages="aegis" href="./explore.html#dock">All pages</a>
     </nav>
-    <a class="btn" href="./explore.html">Open the 3D explorer</a>
+    <a class="btn" href="./explore.html#dock">Open the 3D explorer</a>
     <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 6h16M2 14h16"/></svg></button>
   </header>
   <main id="main" tabindex="-1">
-    <section class="hero">
-      <div class="hero-pic push"><img src="./img/hero-module.webp" alt="An Aegis bleed control module on a dark floor" width="1920" height="1080" fetchpriority="high"></div>
-      <div class="wrap hero-text">
+    <div class="show" data-show="module">
+      <div class="show-stage"><picture><source media="(max-aspect-ratio: 19/20)" srcset="./img/aegis-phone.webp"><img src="./img/aegis-stage.webp" alt="An Aegis bleed control module: a sealed shell with a rail on top and a red pouch below" width="1920" height="1080" fetchpriority="high"></picture></div>
+      <section class="ch first"><div class="wrap">
         <h1>Aegis checks the kit before the drone takes off</h1>
-        <div class="hero-side"><p>A dock and a set of smart modules for drones that reach emergencies first.</p><a class="btn" href="./explore.html">Open the 3D explorer <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
-      </div>
-    </section>
-    <section class="band light"><div class="wrap">
-      <div class="top-text" data-rise><h2>Everything a module needs is inside it</h2><p class="lead">Scroll to go down through one cartridge, from the rail to the pouch.</p></div>
-      <div class="tour"><div class="tour-pic"><img src="./img/exploded.webp" alt="An Aegis cartridge pulled apart into rail, housing, electronics, latch and pouch frame" width="1050" height="1400" loading="lazy"></div>
-        <ol class="tour-steps">
-          <li data-z="1.9" data-y="38%"><h3>A rail that fits every Aegis bracket</h3><p>The module slides on and a red catch holds it. The drone needs a printed bracket, and no wiring.</p></li>
-          <li data-z="1.8" data-y="16%"><h3>One shell for both weights</h3><p>The housing is the same for every job, so spare parts are too.</p></li>
-          <li data-z="2" data-y="0%"><h3>Its own battery, chip and tag</h3><p>The tag carries the type, expiry date and weight. The chip is there to check the approval.</p></li>
-          <li data-z="1.9" data-y="-14%"><h3>A latch that starts closed</h3><p>A small servo holds the hook. Losing the signal never opens it.</p></li>
-          <li data-z="1.8" data-y="-34%"><h3>A pouch that comes in two depths</h3><p>A shallow frame makes the light version. A deeper one carries the full kit.</p></li>
-        </ol></div>
-    </div></section>
-    <section class="band" data-match><div class="wrap">
-      <div class="top-text" data-rise><h2>The right weight for the right drone</h2><p class="lead">Pick an emergency. Aegis offers the fuller kit if the drone can lift it, the light kit if not, and says no when neither fits.</p></div>
-      <div class="pick" role="group" aria-label="Emergency"></div><div class="match" aria-live="polite"></div>
-      <p class="lead" style="margin-top:24px;font-size:16px">Estimated weights. The white line is the drone's limit. <a href="./explore.html#modules">See every version</a></p>
-    </div></section>
+        <p class="lead">A dock and a set of smart modules for drones that reach emergencies first.</p>
+        <div class="btns"><a class="btn" href="./explore.html#dock">Open the 3D explorer <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="btn line" href="#match">Pick an emergency</a></div>
+      </div></section>
+      <section class="ch"><div class="wrap"><h2>Everything a module needs is inside it</h2><p class="lead">A rail on top, a sealed shell, a latch and a pouch. The drone needs a printed bracket, and no wiring.</p><a class="more-link" href="./explore.html#cartridge">Take a module apart</a></div></section>
+      <section class="ch"><div class="wrap"><h2>It brings its own battery, chip and tag</h2><p class="lead">The tag carries the type, expiry date and weight. The latch starts closed, and losing the signal never opens it.</p><a class="more-link" href="./explore.html#wiring">See how it is wired</a></div></section>
+      <section class="ch pickup" id="match" tabindex="-1" data-match><div class="wrap">
+        <h2>Pick an emergency</h2>
+        <div class="lineup" role="group" aria-label="Emergency" data-emergency></div>
+        <div class="fit" aria-live="polite" data-fit></div>
+        <div class="turns"><button type="button" data-turn="-45" aria-label="Turn the model left"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5M4.6 9a6.5 6.5 0 1 1-.6 4"/></svg></button><button type="button" data-turn="45" aria-label="Turn the model right"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v5h-5M15.4 9a6.5 6.5 0 1 0 .6 4"/></svg></button><span>Or drag the model</span></div>
+      </div></section>
+      <section class="ch figures"><div class="wrap"><h2>Light enough to fly, hard to misuse</h2><p class="lead">These weights are estimates. Nothing has been printed, weighed or flown yet.</p>
+        <dl class="nums">
+          <div data-rise><dt>Lightest module, loaded</dt><dd><strong><span data-count="158">158</span><small>g</small></strong><p>Overdose response, light version</p></dd></div>
+          <div data-rise style="--d:120ms"><dt>Versions a Skydio X10 can lift</dt><dd><strong><span data-count="7">7</span><small>of 8</small></strong><p>The standard flotation module is too heavy for every drone we checked</p></dd></div>
+          <div data-rise style="--d:240ms"><dt>Approvals for each drop</dt><dd><strong data-count="1">1</strong><p>One named person signs for one module on one drone, and it works once</p></dd></div>
+        </dl></div></section>
+    </div>
     <section class="band light"><div class="wrap">
       <div class="top-text" data-rise><h2>From the call to the drop</h2></div>
       <ol class="run">
@@ -62,13 +60,26 @@
         <li data-rise style="--d:200ms"><svg viewBox="0 0 300 92" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="60" cy="46" r="30"/><path d="m47 47 9 9 18-20" stroke="#ff6b2c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 46h92" stroke-dasharray="4 6"/><circle class="move" cx="112" cy="46" r="6" fill="#ff6b2c" stroke="none" style="--by:76px"/><rect x="204" y="22" width="76" height="48" rx="12"/></svg><h3>A person approves</h3><p>One named officer signs for one module on one drone. The approval works once.</p></li>
       </ol>
     </div></section>
-    <section class="band"><div class="wrap"><div class="panels"><article class="panel day" data-rise><div class="panel-head"><h3>Light and standard, side by side</h3><span>Same shell, different pouch</span></div><div class="pic whole"><img src="./img/versions.webp" alt="A light module with a shallow frame beside a standard module with a full pouch" width="1500" height="917" loading="lazy"></div>
-      <ul class="specs"><li>Skydio X10 can lift seven of the eight versions</li><li>Matrice 4TD can lift one, the light overdose module</li><li>No drone here can lift the standard flotation module</li></ul><div class="btns"><a class="btn line" href="./explore.html#engineering">See the weight budget <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div></article></div></div></section>
+    <section class="band"><div class="wrap">
+      <div class="top-text" data-rise><h2>What the system is made of</h2></div>
+      <div class="panels">
+        <article class="panel day" data-rise><div class="panel-head"><h3>Aegis Dock</h3><span>On the roof</span></div><div class="pic whole"><img src="./img/dock-display.webp" alt="Aegis dock in its display finish, with clear panels, a carousel of modules and a drone on top" width="1400" height="1400" loading="lazy"></div>
+          <ul class="specs"><li>Five-slot carousel and a lift</li><li>Weighs each one before launch</li><li>$376 in must-have parts for the flight demo version</li></ul><div class="btns"><a class="btn line" href="./explore.html#dock">Explore the dock <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div></article>
+        <article class="panel" data-rise><div class="panel-head"><h3>Aegis Module</h3><span>Under the drone</span></div><div class="pic shade"><img src="./img/hero-module.webp" alt="An Aegis bleed control module on a dark floor" width="1920" height="1080" loading="lazy"></div>
+          <ul class="specs"><li>Bleed control, overdose, communications, flotation</li><li>Runs on its own battery</li><li>The latch is designed to check the approval itself</li></ul><div class="btns"><a class="btn line" href="./explore.html#modules">Compare the modules <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div></article>
+        <article class="panel day" data-rise><div class="panel-head"><h3>Light and standard, side by side</h3><span>Same shell, different pouch</span></div><div class="pic whole"><img src="./img/versions.webp" alt="A light module with a shallow frame beside a standard module with a full pouch" width="1500" height="917" loading="lazy"></div>
+      <ul class="specs"><li>Skydio X10 can lift seven of the eight versions</li><li>Matrice 4TD can lift one, the light overdose module</li><li>No drone here can lift the standard flotation module</li></ul><div class="btns"><a class="btn line" href="./explore.html#engineering">See the weight budget <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div></article>
+      </div>
+    </div></section>
+    <section class="band light"><div class="wrap">
+      <div class="top-text" data-rise><h2>Go deeper</h2><p class="lead">Open any page. Each one is part of the same 3D explorer.</p></div>
+      <div class="ways4" data-ways></div>
+    </div></section>
     <section class="close band"><div class="wrap"><h2 data-rise>See what could go wrong</h2><p class="lead" data-rise>Nothing has been printed, weighed or flown yet. We list the failures we know about and what is meant to stop each one.</p><div class="btns" data-rise><a class="btn" href="./explore.html#safety">Read the safety page <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="btn line" href="./explore.html#practice">Try a practice call <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div></div></section>
   </main>
   <footer class="foot"><div class="wrap">
-    <div><a class="logo" href="./index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28h-7.2L16 15.4 9.2 28H2Z" fill="currentColor"/><path d="M16 20.2 20.3 28h-8.6Z" fill="#ff6b2c"/></svg>Apex Aerodynamics</a><p>A student engineering team. Aegis is our Conrad Challenge entry in Aerospace and Aviation. Pictures are computer renders of the design, not photographs of a finished product.</p></div>
-    <div><h2>Products</h2><ul><li><a href="./aegis.html">Aegis</a></li><li><a href="./explore.html#dock">Dock</a></li><li><a href="./explore.html#modules">Modules</a></li><li><a href="./explore.html#app">Officer app</a></li></ul></div>
+    <div><a class="logo" href="./aegis.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28h-7.2L16 15.4 9.2 28H2Z" fill="currentColor"/><path d="M16 20.2 20.3 28h-8.6Z" fill="#ff6b2c"/></svg>Aegis</a><p>Aegis is made by <a href="./index.html">Apex Aerodynamics</a>, a student engineering team. It is our Conrad Challenge entry in Aerospace and Aviation. Pictures are computer renders of the design, not photographs of a finished product.</p></div>
+    <div><h2>Products</h2><ul><li><a href="./aegis.html">Aegis homepage</a></li><li><a href="./index.html">Apex Aerodynamics</a></li><li><a href="./explore.html#dock">Dock</a></li><li><a href="./explore.html#modules">Modules</a></li><li><a href="./explore.html#app">Officer app</a></li></ul></div>
     <div><h2>The work</h2><ul><li><a href="./explore.html#engineering">Engineering</a></li><li><a href="./explore.html#parts">Parts and cost</a></li><li><a href="./explore.html#safety">Safety</a></li><li><a href="./explore.html#limits">Limits and roadmap</a></li></ul></div>
     <div><h2>The team's case</h2><ul><li><a href="./explore.html#why">Why Aegis</a></li><li><a href="./explore.html#prior">Compared with others</a></li><li><a href="./explore.html#money">Money</a></li><li><a href="https://github.com/Sarthak-bit-coder/aegis-explorer" target="_blank" rel="noopener noreferrer">Website code on GitHub</a></li><li><a href="https://github.com/Sarthak-bit-coder/aegis-modules" target="_blank" rel="noopener noreferrer">Open modules on GitHub</a></li></ul></div>
   </div></footer>

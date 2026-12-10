@@ -12,10 +12,10 @@ for (const url of PAGES) test(`company ${url}: no errors, every picture loads, e
   for (const im of await page.locator('img').all()) { await im.scrollIntoViewIfNeeded(); await expect.poll(() => im.evaluate((e) => e.naturalWidth)).toBeGreaterThan(0); }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   const links = await page.locator('a[href]').evaluateAll((as) => [...new Set(as.map((a) => a.href).filter((h) => h.startsWith(location.origin)))]);
-  const tabs = ['swap', 'dock', 'cartridge', 'modules', 'app', 'open', 'engineering', 'safety', 'parts', 'why', 'prior', 'practice', 'money', 'limits', ''];
+  const { PAGES: GROUPS } = await import('../src/data/pages.js'), tabs = GROUPS.flatMap(([, l]) => l.map(([id]) => id));
   for (const l of links) {
     const u = new URL(l), body = await (await request.get(u.href.split('#')[0])).text();
-    if (u.pathname.endsWith('explore.html')) { expect(body).toContain('id="tabs"'); expect(tabs).toContain(u.hash.slice(1)); }
+    if (u.pathname.endsWith('explore.html')) { expect(body).toContain('data-pages="aegis"'); expect(tabs).toContain(u.hash.slice(1)); }
     else if (!u.hash) expect(body).toMatch(/Apex Aerodynamics|Aegis/);
   }
   expect(errors).toEqual([]);
@@ -46,7 +46,7 @@ test('company: reduced motion shows everything at once, with final numbers', asy
 
 test('aegis: the match follows the same weights as the rest of the site', async ({ page }) => {
   await page.goto('./aegis.html');
-  const out = page.locator('.match article');
+  const out = page.locator('.fit article'); await page.getByRole('button', { name: 'Overdose response' }).click();
   await expect(out.nth(0)).toContainText('Standard module fits'); await expect(out.nth(1)).toContainText('Light module fits');
   await page.getByRole('button', { name: 'Flotation' }).click();
   await expect(out.nth(0)).toContainText('Light module fits'); await expect(out.nth(1)).toContainText('Refused');
@@ -92,4 +92,15 @@ test('home: the officer section has exactly two buttons and both open', async ({
   await page.goto('./');
   const links = page.locator('#officers a.btn'); await expect(links).toHaveCount(2);
   for (const a of await links.all()) expect((await request.get(await a.evaluate((e) => e.href.split('#')[0]))).ok()).toBe(true);
+});
+
+test('aegis 3D: the module draws while you scroll, rests when you stop, and follows the chosen emergency', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('./aegis.html');
+  await expect(page.locator('.show-stage')).toHaveClass(/live/);
+  const c = page.locator('.show-stage canvas'), frames = () => c.evaluate((e) => +e.dataset.frames);
+  await expect(c).toHaveAttribute('data-active', '0');
+  const a = await frames(); await chapter(page, 1); await expect.poll(frames).toBeGreaterThan(a); await expect(c).toHaveAttribute('data-active', '0');
+  await chapter(page, 3); await expect(c).toHaveAttribute('data-active', '0');
+  const b = await frames(); await page.getByRole('button', { name: 'Flotation' }).click(); await expect.poll(frames).toBeGreaterThan(b);
 });
