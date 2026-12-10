@@ -42,7 +42,7 @@ export function mount(root) {
     <div class="view-head"><h1>Parts</h1>
     <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p></div>
     <p class="ledger"><span><b>${money(t.must)}</b> must-have</span><span><b>${money(t.optional)}</b> optional</span><span><b>${money(t.all)}</b> all lines</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
-    ${t.must > 400 ? `<p class="small notice">Must-have is over the $400 cap once the computed hardware (${money(hwCost)}, estimated pack prices) replaces the old M3 kit lines. A mixed M3 kit may cover several sizes for less: check before ordering.</p>` : ''}
+    ${t.must > 400 ? `<p class="small notice">Must-have is over our first $400 target once the computed hardware (${money(hwCost)}, estimated pack prices) replaces the old M3 kit lines. A mixed M3 kit may cover several sizes for less: check before ordering. Printing both drone brackets also needs a second PETG spool, about $20.</p>` : ''}
     <div class="row" role="search" style="margin-bottom:12px">
       <input type="search" id="p-q" placeholder="Search parts" aria-label="Search parts">
       <select id="p-kind" aria-label="Filter by type"><option value="">Buy and print</option>${opts('kind')}</select>
@@ -63,7 +63,7 @@ export function mount(root) {
     <div class="table-wrap"><table>
       <caption class="sr-only">Cartridge fastener schedule</caption>
       <thead><tr><th scope="col">Item</th><th scope="col" class="num">Needed</th><th scope="col" class="num">Spares</th><th scope="col" class="num">Pack</th><th scope="col" class="num">Packs</th><th scope="col" class="num">Est. cost</th><th scope="col">Used in</th></tr></thead>
-      <tbody>${schedule().map((r) => `<tr><td>${r.name}<br><span class="muted small">${r.status}</span></td><td class="num">${r.needed}</td><td class="num">${r.spares}</td><td class="num">${r.pack || '–'}</td><td class="num">${r.packs || '–'}</td><td class="num">${r.cost ? money(r.cost) : '–'}</td>
+      <tbody>${schedule().map((r) => `<tr><td>${r.name}<br><span class="muted small">${r.status}</span></td><td class="num">${r.needed}</td><td class="num">${r.spares}</td><td class="num">${r.pack || 'â€“'}</td><td class="num">${r.packs || 'â€“'}</td><td class="num">${r.cost ? money(r.cost) : 'â€“'}</td>
         <td>${r.joints.map((id) => `<span class="pill" title="${joints.find((j) => j.id === id).name}">${id}</span>`).join(' ')}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="5">Estimated hardware cost, cartridge</td><td class="num">${money(schedule().reduce((t, r) => t + r.cost, 0))}</td><td></td></tr></tfoot>
     </table></div>
