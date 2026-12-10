@@ -25,7 +25,7 @@ Code Dock::ready() {
 
 // Brings a module down out of the mount. The finger lets go only once the studs are clear; if the lift sticks, it stays pushed.
 void Dock::lowerOpen() {
-  if (!hw_.liftTo(kLiftReadMm)) return;
+  if (!hw_.liftTo(readMm)) return;
   hw_.finger(false);
   hw_.liftTo(0);
 }
@@ -75,7 +75,7 @@ SwapResult Dock::run(const SwapRequest& req, const Clock& clk) {
   log(Step::carousel);
 
   if ((c = ready()) != Code::none) return refuse(Step::lift, c);
-  if (!hw_.liftTo(kLiftReadMm)) return refuse(Step::lift, Code::jam);
+  if (!hw_.liftTo(readMm)) return refuse(Step::lift, Code::jam);
   log(Step::lift);
 
   // A refusal from here to the token puts the module back in its cup. The drone has not been touched.

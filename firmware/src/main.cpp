@@ -25,6 +25,24 @@ constexpr int STEP_HALF_US = 200;  // 400 us a step: 209 mm of lift in about 34 
 #ifndef AEGIS_CAROUSEL_BY_HAND
 #define AEGIS_CAROUSEL_BY_HAND 1   // the first build has no carousel motor
 #endif
+// Per-dock settings, explained in config.example.h.
+#ifndef AEGIS_TAG_MM
+#define AEGIS_TAG_MM 82
+#endif
+#ifndef AEGIS_LEAD_MM
+#define AEGIS_LEAD_MM 8
+#endif
+#ifndef AEGIS_FINGER_REST
+#define AEGIS_FINGER_REST 90
+#endif
+#ifndef AEGIS_FINGER_DIR
+#define AEGIS_FINGER_DIR 1
+#endif
+static_assert(AEGIS_TAG_MM >= 72 && AEGIS_TAG_MM <= 92, "AEGIS_TAG_MM must be 72 to 92");
+static_assert(AEGIS_LEAD_MM == 8 || AEGIS_LEAD_MM == 2, "AEGIS_LEAD_MM must be 8 or 2");
+static_assert(AEGIS_FINGER_REST >= 60 && AEGIS_FINGER_REST <= 120, "AEGIS_FINGER_REST must be 60 to 120");
+static_assert(AEGIS_FINGER_DIR == 1 || AEGIS_FINGER_DIR == -1, "AEGIS_FINGER_DIR must be 1 or -1");
+static long steps(int mm) { return liftSteps(mm, AEGIS_LEAD_MM); }
 // Rail monitors: a 10k/3k3 divider for 5 V and a 33k/6k8 divider for 12 V. PROPOSED pins, not in wiring.js yet. Unwired they read
 // near 0 V, so the dock refuses with `brownout` instead of assuming the rails are fine.
 constexpr int V5_PIN = 36, V12_PIN = 39;
@@ -51,8 +69,8 @@ static void pump() {
   static uint32_t last = 0;
   if (linkOk && millis() - last > 100) { last = millis(); ws.loop(); }
 }
-// Steps until `steps` are done or `stopPin` closes. Returns the steps taken. The driver stays on: the 8 mm screw lets the lift slide
-// down under its own weight with the motor off.
+// Steps until `steps` are done or `stopPin` closes. Returns the steps taken. The driver stays on: there is no brake, and an unpowered
+// 8 mm screw may let the lift creep or fall.
 static long stepUntil(int stepPin, int dirPin, bool up, long steps, int stopPin) {
   digitalWrite(dirPin, up); digitalWrite(DRV_EN, LOW);
   long i = 0;
@@ -79,7 +97,7 @@ struct EspHw : Hw {
   }
   bool liftTo(int mm) override {
     if (mm <= 0) {
-      stepUntil(LIFT_STEP, LIFT_DIR, false, liftSteps(0, kLiftFullMm + 5), STOP_BOTTOM);
+      stepUntil(LIFT_STEP, LIFT_DIR, false, steps(kLiftFullMm + 5), STOP_BOTTOM);
       if (digitalRead(STOP_BOTTOM) != LOW) { liftPos = -1; return false; }
       liftPos = 0; digitalWrite(DRV_EN, HIGH);
       delay(500); if (scale.wait_ready_timeout(1000)) scale.tare();
@@ -87,9 +105,9 @@ struct EspHw : Hw {
     }
     if (liftPos < 0) return false;  // height unknown
     bool full = mm >= kLiftFullMm;
-    long d = liftSteps(0, mm) - liftPos, n = labs(d) + (full ? 2 * kLiftStepsPerMm : 0);  // 2 mm to find the top switch
+    long d = steps(mm) - liftPos, n = labs(d) + (full ? steps(2) : 0);  // 2 mm to find the top switch
     long done = stepUntil(LIFT_STEP, LIFT_DIR, d >= 0, n, d >= 0 ? STOP_TOP : STOP_BOTTOM);
-    if (d >= 0 && topStop()) liftPos = liftSteps(0, kLiftFullMm);  // a closed switch is better than a step count
+    if (d >= 0 && topStop()) liftPos = steps(kLiftFullMm);  // a closed switch is better than a step count
     else if (d < 0 && done < n) liftPos = 0;
     else liftPos += d >= 0 ? done : -done;
     return full ? topStop() : done == n;  // a switch that came early, or not at all, is a jam
@@ -132,7 +150,7 @@ struct EspHw : Hw {
     return false;
 #endif
   }
-  void finger(bool pushed) override { release.write(pushed ? kFingerPush : kFingerHome); delay(500); }  // check the direction on the bench
+  void finger(bool pushed) override { release.write(fingerAngle(AEGIS_FINGER_REST, AEGIS_FINGER_DIR, pushed ? kFingerStroke : 0)); delay(500); }
   float rail5() override { return analogReadMilliVolts(V5_PIN) * (13.3f / 3.3f) / 1000.0f; }
   float rail12() override { return analogReadMilliVolts(V12_PIN) * (39.8f / 6.8f) / 1000.0f; }
   int elapsedS() override { return (millis() - swapT0) / 1000; }
@@ -214,7 +232,7 @@ void setup() {
   for (int p : {LIFT_STEP, LIFT_DIR, CAR_STEP, CAR_DIR, DRV_EN}) pinMode(p, OUTPUT);
   digitalWrite(DRV_EN, HIGH);
   pinMode(STOP_BOTTOM, INPUT_PULLUP); pinMode(STOP_TOP, INPUT_PULLUP);
-  release.attach(RELEASE); release.write(kFingerHome);  // clear of the slide, so the mount's spring keeps the latch closed
+  release.attach(RELEASE); release.write(AEGIS_FINGER_REST);  // clear of the slide, so the mount's spring keeps the latch closed
   prefs.begin("aegis");
   Wire.begin(SDA_PIN, SCL_PIN); nfc.begin(); nfc.SAMConfig();
   scale.begin(HX_DT, HX_SCK); scale.set_scale(prefs.getFloat("hxScale", 420.0f));  // zeroed each time the lift is at rest
@@ -222,6 +240,7 @@ void setup() {
   keyOk = strlen(AEGIS_HMAC_KEY) == 64 && strspn(AEGIS_HMAC_KEY, "0123456789abcdefABCDEF") == 64;
   if (!keyOk) keyLen = 0;  // openApproval refuses everything without a real key
   dock = new Dock(hw, key, keyLen);
+  dock->readMm = AEGIS_TAG_MM;
   int slot = 0;
   for (const Enrolled& e : ENROLLED) if (slot < kSlots) {
     static char types[kSlots][4]; strncpy(types[slot], e.module, 3);
@@ -244,9 +263,21 @@ void loop() {
   ws.loop();
   if (inbox.length()) { String m = inbox; inbox = ""; onMessage(m.c_str()); }
 #ifdef AEGIS_BENCH_NO_CARTRIDGE
-  if (Serial.read() == 'u') {  // bench only: take the module off the parked drone, with an empty cup under it
-    busy = true; Code c = dock->unload(); busy = false;
-    Serial.println(c == Code::none ? "unloaded" : codeName(c));
+  // Bench only. u: take the module off the parked drone, with an empty cup under it. + and -: move the finger one degree.
+  // 0: finger to rest. h: lift to the bottom. m: lift halfway and hold, for the power-cut test.
+  static int stroke = 0;
+  int key1 = Serial.read();
+  if (key1 == '+' || key1 == '-' || key1 == '0') {
+    stroke = key1 == '0' ? 0 : constrain(stroke + (key1 == '+' ? 1 : -1), 0, kFingerStroke);
+    release.write(fingerAngle(AEGIS_FINGER_REST, AEGIS_FINGER_DIR, stroke));
+    Serial.printf("finger %d of %d degrees\n", stroke, kFingerStroke);
+  } else if (key1 == 'u' || key1 == 'h' || key1 == 'm') {
+    stroke = 0; busy = true;
+    Code c = Code::none;
+    if (key1 == 'u') c = dock->unload();
+    else if (!hw.liftTo(0) || (key1 == 'm' && !hw.liftTo(kLiftFullMm / 2))) c = Code::jam;
+    busy = false;
+    Serial.println(c == Code::none ? "done" : codeName(c));
   }
 #endif
   static bool clockSet = false;

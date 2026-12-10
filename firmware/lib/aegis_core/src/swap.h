@@ -19,16 +19,18 @@ constexpr int kSlotDeg = 360 / kSlots;               // 72
 constexpr int kMaxDeg = (kSlots - 1) * kSlotDeg;     // 288: the charge-rail loop never winds past this
 
 // Lift heights in mm above rest, from cad/aegis/dock.py. Not measured on a built dock.
-constexpr int kLiftReadMm = 82;    // tag centre level with the PN532
+constexpr int kLiftReadMm = 82;    // tag centre level with the PN532, about 10 mm away: the default for Dock::readMm
 constexpr int kLiftFullMm = 209;   // studs home in the drone mount, top switch pressed
 constexpr int kLiftCheckMm = 199;  // 10 mm below the top: a latched module hangs free of the platform
-// 200-step motor, 1/16 microstep, 8 mm of lift per turn of the screw.
-constexpr long kLiftStepsPerMm = 200L * 16 / 8;
-constexpr long liftSteps(int fromMm, int toMm) { return (toMm - fromMm) * kLiftStepsPerMm; }
+// 200-step motor, 1/16 microstep. leadMm is the lift per turn of the screw: 8 as drawn, 2 if the 8 mm screw creeps with the power off.
+constexpr long liftSteps(int mm, int leadMm = 8) { return mm * 200L * 16 / leadMm; }
 // Same motor, one to one with the disc. Multiply before dividing: 3200 / 360 is not a whole number.
 constexpr long carouselSteps(int deg) { return deg * 200L * 16 / 360; }
-// Release finger: fitted with the servo centred, 4 mm short of the slide. It jams if it turns much past 17 degrees.
-constexpr int kFingerHome = 90, kFingerPush = 107;
+// Release finger: 17 degrees and no more. In the CAD it presses hard on the slide at 18 and hits the latch core at 25.
+constexpr int kFingerStroke = 17;
+constexpr int fingerAngle(int restDeg, int dir, int strokeDeg) {
+  return restDeg + (dir < 0 ? -1 : 1) * (strokeDeg < 0 ? 0 : strokeDeg > kFingerStroke ? kFingerStroke : strokeDeg);
+}
 
 constexpr float kMin5V = 4.6f;
 constexpr float kMin12V = 11.0f;
@@ -82,6 +84,7 @@ class Dock {
   Dock(Hw& hw, const uint8_t* key, size_t keyLen) : hw_(hw), key_(key), keyLen_(keyLen) {}
   Slot slots[kSlots] = {};
   Policy policy;
+  int readMm = kLiftReadMm;  // set on the bench, see config.example.h
   NonceStore nonces;
   SwapResult run(const SwapRequest& req, const Clock& clk);
   // Takes a module off a parked drone. The cup under the lift must be empty.

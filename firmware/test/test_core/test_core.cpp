@@ -135,7 +135,7 @@ enum class LatchFault { none, misses, halfHeld };
 struct FakeHw : Hw {
   bool jamLift = false, jamTop = false, tagOk = true, link = true, cartAccepts = true, moving = false;
   int extraG = 0; float v5 = 5.0f; const char* tagId = nullptr;
-  int passportG = 140, took = 0;
+  int passportG = 140, took = 0, tagMm = kLiftReadMm;
   LatchFault fault = LatchFault::none;
   int mm = 0, pushes = 0, atTurn = -1; bool pushed = false, onLift = false, latched = false, jammed = false, dropped = false;
   int elapsedS() override { return took; }
@@ -156,7 +156,7 @@ struct FakeHw : Hw {
     if (!on && pushed && mm == kLiftCheckMm) jammed = true;             // let go with the studs still in the mount
     pushed = on;
   }
-  bool readTag(char* out, int n) override { if (!tagOk || mm != kLiftReadMm) return false; snprintf(out, n, "%s", tagId); return true; }
+  bool readTag(char* out, int n) override { if (!tagOk || mm != tagMm) return false; snprintf(out, n, "%s", tagId); return true; }
   int weighG() override { return latched ? (fault == LatchFault::halfHeld ? 60 : 0) : onLift ? passportG + extraG : 0; }
   bool sendApproval(const char*, const char*) override { return cartAccepts; }
   float rail5() override { return v5; }
@@ -242,6 +242,10 @@ void test_swap_jam_at_the_top_comes_down_with_the_finger_pushed() {
   SwapResult r = swap(a, "abcdabcdabcdabd3"); CODE_EQ(Code::jam, r.reason); TEST_ASSERT_EQUAL_STRING("endstop", stepName(r.blockedAt));
   TEST_ASSERT_EQUAL(0, a.mm); TEST_ASSERT_FALSE(a.pushed); TEST_ASSERT_FALSE(a.jammed);
 }
+void test_swap_uses_the_tag_height_set_for_this_dock() {
+  FakeHw a; a.tagId = "NAL-02"; a.tagMm = 76; Dock* d = makeDock(a); d->readMm = 76;
+  TEST_ASSERT_TRUE(swap(a, "abcdabcdabcdabd5", X10, "NAL", d).ok);
+}
 void test_unload_brings_the_module_down() {
   FakeHw a; a.tagId = "NAL-02"; Dock* d = makeDock(a);
   TEST_ASSERT_TRUE(swap(a, "abcdabcdabcdabd4", X10, "NAL", d).ok);
@@ -250,9 +254,12 @@ void test_unload_brings_the_module_down() {
   FakeHw b; b.v5 = 4.1f; CODE_EQ(Code::brownout, makeDock(b)->unload()); TEST_ASSERT_EQUAL(0, b.pushes);
 }
 void test_motion_numbers_match_the_cad() {
-  TEST_ASSERT_EQUAL(83600, liftSteps(0, kLiftFullMm));
+  TEST_ASSERT_EQUAL(83600, liftSteps(kLiftFullMm));
   TEST_ASSERT_EQUAL(3200, carouselSteps(360)); TEST_ASSERT_EQUAL(640, carouselSteps(72)); TEST_ASSERT_EQUAL(2560, carouselSteps(288));
-  TEST_ASSERT_EQUAL(17, kFingerPush - kFingerHome);
+  TEST_ASSERT_EQUAL(4 * 83600, liftSteps(kLiftFullMm, 2));  // the finer screw
+  TEST_ASSERT_EQUAL(107, fingerAngle(90, 1, 17)); TEST_ASSERT_EQUAL(73, fingerAngle(90, -1, 17));
+  TEST_ASSERT_EQUAL(112, fingerAngle(95, 1, 40));           // never past 17, whatever it is asked for
+  TEST_ASSERT_EQUAL(90, fingerAngle(90, 1, -5));
 }
 
 // ---- cartridge window ----
@@ -346,6 +353,7 @@ int main() {
   RUN_TEST(test_swap_happy_path_skips_expired);
   RUN_TEST(test_swap_latch_is_proved_by_the_scale);
   RUN_TEST(test_swap_jam_at_the_top_comes_down_with_the_finger_pushed);
+  RUN_TEST(test_swap_uses_the_tag_height_set_for_this_dock);
   RUN_TEST(test_unload_brings_the_module_down);
   RUN_TEST(test_motion_numbers_match_the_cad);
   RUN_TEST(test_swap_refusals_never_move_the_finger);
