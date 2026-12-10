@@ -146,7 +146,7 @@ test('practice: full overdose call, forged token rejected, release only after la
 });
 test('keyboard: open the Explore menu, go to Cartridge, arrow through the part list', async ({ page }) => {
   await page.goto('./explore.html#overview');
-  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); // skip link, logo, Aegis, Explore
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab'); // skip link, logo, Explore
   await expect(page.locator(':focus')).toContainText('Explore');
   await page.keyboard.press('Enter');
   for (let i = 0; i < 4; i++) await page.keyboard.press('Tab'); // Overview, Dock, Drone, Cartridge
