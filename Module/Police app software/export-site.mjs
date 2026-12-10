@@ -10,7 +10,7 @@ if (!out || !relative(root, out).startsWith('..')) throw new Error('Give a targe
 const inRoot = (d) => readdirSync(join(root, d)).map((f) => join(root, d, f));
 const REF = /(?:from\s*|import\s*\(?\s*|@import\s*|src=|href=|readFileSync\(new URL\()["']([^"'?#]+)/g;
 const todo = [...inRoot('Module/Police app software'), ...inRoot('modules').filter((f) => f.endsWith('.json')), join(root, 'public/fonts/InterVariable.woff2'),
-  ...['api/second-opinion.js', 'api/read-call.js', 'vite.officer.config.js', 'playwright.app.config.js', 'vercel.json', 'LICENSE', '.gitignore', 'tests/officer.test.js', 'tests/field.test.js', 'tests/fleet.test.js', 'tests/audit.test.js'].map((f) => join(root, f))];
+  ...['api/second-opinion.js', 'vite.officer.config.js', 'playwright.app.config.js', 'vercel.json', 'LICENSE', '.gitignore', 'tests/officer.test.js', 'tests/field.test.js', 'tests/fleet.test.js', 'tests/audit.test.js'].map((f) => join(root, f))];
 const done = new Set();
 while (todo.length) {
   const f = todo.pop();
@@ -48,13 +48,13 @@ npm test
 2. Fixed rules check each module's date, charge, seat and weight against each drone, and recommend a pair.
 3. A named person scans the tag and approves. Nothing moves without a signed approval.
 
-An optional language model can turn a call into a few fields. It never approves, and any quote that is not in the call is thrown away.
+A small AI trained on made-up calls gives a second reading after the keyword rules. It runs in the page, so call text stays on the device. It can suggest, never choose or approve.
 
 ## How it connects
 - A link opens one call: \`/?call=INC-4101\`. The link holds only the call's ID.
 - The approval log, signatures and dock run through the relay in [aegis-explorer](https://github.com/Sarthak-bit-coder/aegis-explorer/tree/master/firmware/relay).
 - Module designs come live from [aegis-modules](https://github.com/Sarthak-bit-coder/aegis-modules).
-- Another call reader can be used by setting \`VITE_CALL_READER\`. It gets \`{ "text": "..." }\` and answers \`{ "fields": { "type", "quote", "people", "hazards", "place" } }\`, described in \`api/read-call.js\`.
+- The call AI comes from [aegis-explorer](https://github.com/Sarthak-bit-coder/aegis-explorer), folder \`ai/call-parser\`, where its training data and scores are.
 
 ## Where to change it
 The app is kept in [aegis-explorer](https://github.com/Sarthak-bit-coder/aegis-explorer), under \`Module/Police app software\`, and copied here with \`export-site.mjs\`. Please open pull requests there.

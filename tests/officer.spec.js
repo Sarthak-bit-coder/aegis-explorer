@@ -1,4 +1,4 @@
-// Browser run of the officer app's newer parts: roles, reports, the chain, the map, the AI call reader and the registry. All web sources are mocked.
+// Browser run of the officer app's newer parts: roles, reports, the chain, the map, the call AI and the registry. All web sources are mocked.
 import { test, expect } from '@playwright/test';
 
 const APP = 'Module/Police%20app%20software/';
@@ -52,14 +52,22 @@ test('the map marks the call with a triangle, and moving the call clears the old
   await page.fill('#lat', 'x'); await expect(page.locator('#map')).toContainText('Enter a latitude');
 });
 
-test('the AI call reader only offers a choice, backed by the caller\'s words', async ({ page }) => {
-  let fields = { type: 'BLD', quote: 'made up words', people: 0, hazards: [], place: '' };
-  await page.route('**/api/read-call', (r) => r.fulfill({ json: { fields } }));
+test('when the keywords are not clear the call AI offers a module, and only a person can take it', async ({ page }) => {
+  await page.goto(APP);
+  await page.locator('#samples [data-i="3"]').click(); await page.click('#analyse');
+  await expect(page.locator('#call-ai')).toContainText('AI suggests'); await expect(page.locator('#chain li').nth(1)).toContainText('You choose');
+  for (const id of ['#sim-ok', '#approve']) await expect(page.locator(id)).toBeDisabled();
+  await page.locator('#ai .primary').click();
+  await expect(page.locator('#ai')).toContainText('your choice'); await expect(page.locator('#call-ai')).toContainText('AI agrees');
+  await page.fill('#officer', 'badge-1'); await page.click('#sim-ok'); await page.click('#approve');
+  await expect(page.locator('#chain li').nth(4)).toContainText('Approved');
+});
+
+test('the AI marks an unclear call as not sure, and the app still works when the AI cannot load', async ({ page }) => {
   await page.goto(APP); await page.locator('#samples [data-i="2"]').click(); await page.click('#analyse');
-  await page.click('#read'); await expect(page.locator('#second-out')).toContainText('nothing in the words'); await expect(page.locator('#second-out button')).toHaveCount(0);
-  const words = (await page.inputValue('#call-text')).split(' ').slice(0, 3).join(' '); fields = { ...fields, quote: words };
-  await page.click('#read'); await expect(page.locator('#second-out mark')).toHaveText(words); await expect(page.locator('#sim-ok')).toBeDisabled();
-  await page.locator('#second-out button').click(); await expect(page.locator('#ai')).toContainText('your choice'); await expect(page.locator('#approve')).toBeDisabled();
+  await expect(page.locator('#call-ai')).toContainText('AI unsure'); await expect(page.locator('#ai .primary')).toHaveCount(0);
+  await page.route('**/assets/weights*', (r) => r.abort()); await page.goto(APP);
+  await suggest(page); await expect(page.locator('#call-ai')).toContainText('AI off'); await expect(page.locator('#sim-ok')).toBeEnabled();
 });
 
 test('the registry falls back to its saved copy and filters by drone', async ({ page }) => {

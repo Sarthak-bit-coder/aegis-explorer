@@ -70,7 +70,7 @@ test('officer site: swimmer call picks flotation and the map backs it', async ({
 test('officer site: unclear call abstains and nothing can be approved', async ({ page }) => {
   await mock(page);
   await go(page, 2);
-  await expect(page.locator('#ai')).toContainText('No recommendation');
+  await expect(page.locator('#ai')).toContainText('keywords do not settle');
   await expect(page.locator('#sim-ok')).toBeDisabled();
   await expect(page.locator('#approve')).toBeDisabled();
 });
@@ -150,7 +150,7 @@ test('build page: checks a definition as you type and says what is wrong', async
 test('officer site: when the AI is silent or wrong, a person chooses the module and every check still runs', async ({ page }) => {
   await mock(page);
   await go(page, 2);
-  await expect(page.locator('#ai')).toContainText('No recommendation');
+  await expect(page.locator('#ai')).toContainText('keywords do not settle');
   await page.click('#ai [data-type="COM"]');
   await expect(page.locator('#ai')).toContainText('your choice');
   await expect(page.locator('#ai')).toContainText('had no suggestion');

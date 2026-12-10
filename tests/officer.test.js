@@ -1,4 +1,4 @@
-// The officer app's newer parts: accounts, reports, the chain from call to approval, the map, the registry and the AI call reader.
+// The officer app's newer parts: accounts, reports, the chain from call to approval, the map, the registry and the call AI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEMO, ROLES, signIn, signOut, signUp, user } from '../Module/Police app software/auth.js';
@@ -6,8 +6,8 @@ import { addReport, reports } from '../Module/Police app software/reports.js';
 import { chain, heard, needs } from '../Module/Police app software/link-call.js';
 import { mapSvg, project, shapesFor } from '../Module/Police app software/map.js';
 import { designFor, openModules } from '../Module/Police app software/open-modules.js';
-import { grounded, readCall } from '../Module/Police app software/read-call.js';
-import { handle, MODEL, SCHEMA } from '../api/read-call.js';
+import { compare, readCall } from '../Module/Police app software/call-ai.js';
+import { readFileSync } from 'node:fs';
 import { parseTerrain } from '../Module/Police app software/web.js';
 
 const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
@@ -91,29 +91,17 @@ test('registry: reads the live list, drops bad entries, and falls back to the sa
   assert.match(designFor('NAL', 'light'), /^https:\/\/github\.com\/Sarthak-bit-coder\/aegis-modules\/tree\/main\/modules\//); assert.equal(designFor('ZZZ', 'light'), null);
 });
 
-const TYPES = { BLD: 'Bleed control', NAL: 'Overdose response' }, CALL = 'My friend took  pills and is blue. There is a dog here.';
-test('AI call reader: quotes that are not in the call are thrown away, and no quote means no module', () => {
-  const f = { type: 'NAL', quote: 'took pills', people: 1, hazards: ['a dog', 'a gunman'], place: 'Main Street' };
-  assert.deepEqual(grounded(f, CALL, TYPES), { type: 'NAL', quote: 'took pills', people: 1, hazards: ['a dog'], place: null });
-  assert.equal(grounded({ ...f, quote: 'bleeding heavily' }, CALL, TYPES).type, null);
-  for (const type of ['NONE', 'toString', undefined]) assert.equal(grounded({ ...f, type }, CALL, TYPES).type, null);
-  for (const junk of [null, 'x', { hazards: 'x', people: -1 }]) assert.equal(grounded(junk, CALL, TYPES).type, null);
+const TYPES = { BLD: 'Bleed control', NAL: 'Overdose response' }, weights = async () => JSON.parse(readFileSync(new URL('../ai/call-parser/src/weights.json', import.meta.url)));
+test('call AI: agrees, disagrees, offers or stays quiet, and only ever names a module the app knows', () => {
+  const said = { abstain: false, type: 'NAL' }, none = { abstain: true }, hint = (moduleHint, o) => ({ moduleHint, ...o });
+  const kind = (...a) => compare(...a, TYPES).kind;
+  assert.equal(kind(said, hint('NAL')), 'agrees'); assert.equal(kind(said, hint('BLD')), 'differs'); assert.equal(kind(said, hint(null)), 'quiet');
+  assert.equal(kind(said, hint(null, { noModuleLikely: true })), 'differs'); assert.equal(kind(none, hint('BLD')), 'offers'); assert.equal(kind(none, hint(null)), 'quiet');
+  assert.equal(kind(said, null), 'off'); assert.equal(compare(none, hint('toString'), TYPES).type, null);
 });
 
-test('AI call reader client: any reader with the same JSON works, and a missing one says so', async () => {
-  let sent; const ok = await readCall(CALL, TYPES, async (url, init) => { sent = { url, body: JSON.parse(init.body) }; return resp({ fields: { type: 'NAL', quote: 'pills' } }); });
-  assert.deepEqual([ok.ok, ok.type, sent.url, sent.body], [true, 'NAL', '/api/read-call', { text: CALL }]);
-  assert.match((await readCall(CALL, TYPES, async () => resp({}, false, 503))).reason, /no model key/);
-  assert.match((await readCall(CALL, TYPES, async () => resp({}))).reason, /Not available/);
-  assert.match((await readCall(CALL, TYPES, async () => { throw new Error('x'); })).reason, /Could not reach/);
-});
-
-test('AI call reader server: the call goes in as data, a cut-off answer is refused, and it never sees the fleet', async () => {
-  const env = { ANTHROPIC_API_KEY: 'k' }, fields = { type: 'NONE', quote: '', people: 0, hazards: [], place: '' }; let body;
-  const reply = (stop_reason) => async (_, init) => { body = JSON.parse(init.body); return resp({ stop_reason, content: [{ type: 'thinking' }, { type: 'text', text: JSON.stringify(fields) }] }); };
-  assert.deepEqual(await handle({ text: CALL }, env, reply('end_turn')), { status: 200, json: { fields } });
-  assert.equal(body.model, MODEL); assert.deepEqual(body.output_config.format.schema, SCHEMA); assert.deepEqual(JSON.parse(body.messages[0].content), { call: CALL });
-  for (const why of ['max_tokens', 'refusal']) assert.equal((await handle({ text: CALL }, env, reply(why))).status, 502);
-  for (const text of [undefined, ' ', 'x'.repeat(1001), 5]) assert.equal((await handle({ text }, env)).status, 400);
-  assert.equal((await handle({ text: CALL }, {})).status, 503);
+test('call AI: a failed load leaves the keyword rules working, and the next call tries again', async () => {
+  assert.equal(await readCall('hello', async () => { throw new Error('offline'); }), null);
+  const r = await readCall('My son cut his arm, blood is spurting everywhere at 12 Oak Street', weights);
+  assert.equal(r.moduleHint, 'BLD'); assert.equal(r.location, '12 Oak Street'); assert.equal(r.decides, false);
 });

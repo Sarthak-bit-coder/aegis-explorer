@@ -1,5 +1,5 @@
 // Ties one call to one module on one drone, and says what is still missing. Pure functions, so tests run with no page.
-// Order of trust: keyword rules read the call, the fleet rules pick the pair, and a named person approves. Nothing in this file can
+// Order of trust: keyword rules read the call, the call AI gives a second reading (call-ai.js), the fleet rules pick the pair, and a named person approves. Nothing in this file can
 // approve or move anything. "Set aside" only means the app has chosen the slot: the dock stays still until a signed approval arrives.
 
 // Things worth telling the officer. They never change the pick. Our own word list, not a trained model.
@@ -16,12 +16,12 @@ export const heard = (text) => HEARD.filter(([, re]) => re.test(text)).map(([nam
  * a: result of assess(), or null before a call is read. pick: result of matchFleet(). Returns the five links, in order:
  * { state: 'todo' | 'ok' | 'warn' | 'bad', title, detail }.
  */
-export function chain({ incident, a = null, pick = null, slot = -1, droneName = (d) => d, tagOk = false, officer = '', mayApprove = true, done = null }) {
+export function chain({ incident, a = null, pick = null, slot = -1, droneName = (d) => d, tagOk = false, officer = '', mayApprove = true, done = null, hint = '' }) {
   const best = a && !a.abstain ? pick?.best : null, go = a?.flight?.go;
   return [
     { state: 'ok', title: incident ?? 'Call', detail: 'This call is on the record from here to the approval' },
-    !a ? { state: 'todo', title: 'Read the call', detail: 'Keywords decide, and must be clear' }
-      : a.abstain ? { state: 'warn', title: 'Needs a person', detail: 'The words are not clear enough. Choose a module' }
+    !a ? { state: 'todo', title: 'Read the call', detail: 'Keyword rules first, then our call AI' }
+      : a.abstain ? { state: 'warn', title: 'Needs a person', detail: hint ? `The AI suggests ${hint}. You choose` : 'The words are not clear enough. Choose a module' }
         : { state: 'ok', title: a.name, detail: a.byPerson ? 'Chosen by a person' : `Request accepted on ${a.evidence.map((w) => `"${w}"`).join(', ')}` },
     best ? { state: best.verdict === 'warn' ? 'warn' : 'ok', title: best.module, detail: `Set aside${slot >= 0 ? ` in slot ${slot + 1}` : ''}. Nothing moves yet` }
       : a && !a.abstain ? { state: 'bad', title: 'No module', detail: 'Nothing of this type can launch' } : { state: 'todo', title: 'Pick a module', detail: 'Checked for date, charge, seat and weight' },

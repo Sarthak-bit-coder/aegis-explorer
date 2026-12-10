@@ -18,7 +18,7 @@ import { appendAudit, browserStore } from './audit.js';
 import { designFor } from './open-modules.js';
 import { chain, heard, needs } from './link-call.js';
 import { mapSvg, shapesFor } from './map.js';
-import { readCall } from './read-call.js';
+import { compare, readCall } from './call-ai.js';
 import { reports } from './reports.js';
 import { ROLES, user } from './auth.js';
 
@@ -31,7 +31,9 @@ let S, abort, ver = 0; // S: state for the current call; ver: newest suggestion 
 // The fictional scenes sit at real map points so live weather and map data have somewhere to look.
 const SAMPLE_LOC = { 'INC-4100': [37.5485, -121.9665], 'INC-4101': [37.556, -121.964], 'INC-4102': [37.549, -121.989] };
 const me = user(), mayApprove = !me || ROLES[me.role].approve; // nobody signed in: a preview, where a visitor plays the officer
-const calls = [...CALLS, ...reports().map((r) => ({ ...r, loc: [r.lat, r.lon] }))];
+// The keywords alone leave this one open, so it shows the call AI's part.
+const EXTRA = { id: 'INC-4103', title: 'Logger hurt', text: 'Tourniquet needed, a logger is hurt with a deep wound.', loc: [37.5532, -121.9748] };
+const calls = [...CALLS, EXTRA, ...reports().map((r) => ({ ...r, loc: [r.lat, r.lon] }))];
 
 const MARK = { ok: 'M7 12.5l3.5 3.5 6.5-7.5', bad: 'M8 8l8 8M16 8l-8 8', warn: 'M12 6.5v6.5M12 17v.01', todo: '' };
 const SAY = { ok: 'done', bad: 'stopped', warn: 'needs a look', todo: 'to do' };
@@ -40,7 +42,7 @@ const place = () => { const n = (id) => ($(id).value.trim() === '' ? NaN : Numbe
 function ready() {
   const a = S.a, best = a && !a.abstain ? S.pick?.best ?? null : null, who = officer();
   const slot = best ? stock().filter((m) => m.dock === DRONES.find((d) => d.id === best.drone).dock).findIndex((m) => m.id === best.module) : -1;
-  $('chain').innerHTML = chain({ incident: S.incident, a, pick: S.pick, slot, droneName, tagOk: S.tagOk, officer: who, mayApprove, done: S.done })
+  $('chain').innerHTML = chain({ incident: S.incident, a, pick: S.pick, slot, droneName, tagOk: S.tagOk, officer: who, mayApprove, done: S.done, hint: S.ai?.kind === 'offers' ? TYPES[S.ai.type] : '' })
     .map((x) => `<li class="${x.state}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="${MARK[x.state]}"/></svg><b>${esc(x.title)}<span class="sr">, ${SAY[x.state]}</span></b>${esc(x.detail)}</li>`).join('');
   $('need').textContent = S.done ? '' : needs({ a, best, go: a?.flight?.go, tagOk: S.tagOk, officer: who, mayApprove });
   const call = place();
@@ -92,17 +94,22 @@ function ctxHtml(ctx, a) {
 const fold = (items, n) => items.slice(0, n).join('') + (items.length > n ? `<details><summary>${items.length - n} other option${items.length - n > 1 ? 's' : ''} checked</summary>${items.slice(n).join('')}</details>` : '');
 
 const alsoHeard = (text) => { const h = heard(text); return h.length ? `<p class="small"><span class="pill warn">Also heard</span>${esc(h.join(', '))}. Check before you send anyone.</p>` : ''; };
-const READ = '<div class="row"><button type="button" id="read">Read the call with AI</button><span class="muted small">Sends the call text to the model service.</span></div>';
+/** What the trained reader made of the same words, shown beside the keyword result. */
+const aiNote = ({ kind, type, words }, read) => {
+  const [c, t] = { agrees: ['ok', 'AI agrees'], differs: ['bad', 'AI disagrees'], offers: ['warn', 'AI suggests'], quiet: ['warn', 'AI unsure'], off: ['warn', 'AI off'] }[kind];
+  const saw = [read?.injuries.length && `People: ${read.injuries.join(', ')}.`, read?.location && `Place: ${read.location}.`].filter(Boolean).join(' ');
+  return `<p class="small" id="call-ai"><span class="pill ${c}">${t}</span>${esc(words)}${saw ? ` <span class="muted">${esc(saw)}</span>` : ''}</p>${kind === 'offers' ? `<div class="row"><button type="button" class="primary" data-type="${esc(type)}">Choose ${esc(TYPES[type])}</button></div>` : ''}`;
+};
 /** A person can always choose the module, whether the AI spoke or not. */
 const chooser = (now) => `<div class="row" role="group" aria-label="Choose the module yourself"><span class="muted small">${now ? 'Not right? Choose yourself:' : 'Choose a module:'}</span>${Object.entries(TYPES).filter(([t]) => t !== now).map(([t, n]) => `<button type="button" data-type="${esc(t)}">${esc(n)}</button>`).join('')}</div>`;
 
 const analyse = async (picked) => { const my = ver + 1; try { await suggest(picked); } finally { if (my === ver) ready(); } };
 async function suggest(picked) {
   const text = $('call-text').value, my = ++ver;
-  S.mod = null; S.tagOk = false; S.a = null; S.pick = null; S.done = null; enable(false); $('approve').disabled = true; $('reject').disabled = true;
+  S.mod = null; S.tagOk = false; S.a = null; S.pick = null; S.ai = null; S.done = null; enable(false); $('approve').disabled = true; $('reject').disabled = true;
   $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('reference').innerHTML = ''; $('second-out').innerHTML = ''; $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
   S.incident ??= 'INC-FIELD';
-  const web = $('use-web').checked;
+  const web = $('use-web').checked, reading = readCall(text);
   let ctx = null;
   if (web) {
     $('ctx').innerHTML = '<p class="muted">Fetching live conditions...</p>';
@@ -113,21 +120,24 @@ async function suggest(picked) {
   const at = place();
   S.shapes = ctx?.terrain?.shapes ?? [];
   const a = S.a = assess({ text, ctx, chosen: picked, ready: (type) => (S.pick = matchFleet({ type, at }, stock(), DRONES, loadPolicy(), today)).best && { id: S.pick.best.module } });
+  const read = await reading;
+  if (my !== ver) return;
+  S.ai = compare(a, read, TYPES);
   $('ctx').innerHTML = ctxHtml(ctx, a);
   for (const e of ctx?.errors ?? []) log(`Live data: ${esc(e)}`, 'bad');
   if (a.abstain) {
-    $('ai').innerHTML = `<p><b>No recommendation.</b> ${esc(a.reason)} This call is yours to decide: choose a module below, or send the drone with its camera only. Every check still runs.</p>${alsoHeard(text)}${READ}${chooser()}`;
-    return log(`No AI suggestion: ${esc(a.reason.toLowerCase())} The officer chooses.`);
+    $('ai').innerHTML = `<p><b>The keywords do not settle this one.</b> ${esc(a.reason)} This call is yours to decide: choose a module below, or send the drone with its camera only. Every check still runs.</p>${aiNote(S.ai, read)}${alsoHeard(text)}${chooser(S.ai.type)}`;
+    return log(`Keywords not clear: ${esc(a.reason.toLowerCase())} ${S.ai.kind === 'offers' ? `The call AI suggests ${esc(TYPES[S.ai.type])}.` : ''} The officer chooses.`);
   }
   let html = esc(text);
   for (const w of new Set(a.evidence)) html = html.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i'), (m) => `<mark>${m}</mark>`);
   $('ai').innerHTML = `<p><b>${esc(a.name)}</b> ${a.byPerson ? '<span class="pill ok">your choice</span>' : pill(a.confidence !== 'low', `${a.confidence} confidence`)}</p><p class="small" style="margin:0">Call: ${html}</p>
-    ${a.byPerson ? `<p class="small">You chose this. The AI ${a.suggested === a.type ? 'agrees' : a.suggested ? `suggested ${esc(TYPES[a.suggested])}` : 'had no suggestion'}.</p>`
+    ${a.byPerson ? `<p class="small">You chose this. The keyword rules ${a.suggested === a.type ? 'agree' : a.suggested ? `suggested ${esc(TYPES[a.suggested])}` : 'had no suggestion'}.</p>`
       : `<p class="small">Evidence: ${a.evidence.map((h) => `<mark>${esc(h)}</mark>`).join(', ')}. Runner-up: ${a.runnerUp ? esc(TYPES[a.runnerUp]) : 'none'}.</p>`}
-    ${alsoHeard(text)}${a.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
+    ${aiNote(S.ai, read)}${alsoHeard(text)}${a.notes.map((n) => `<p class="small">${esc(n)}</p>`).join('')}
     <p class="small muted">Research: ${esc(a.research)}</p>
     <div class="row"><button type="button" id="second">Ask for an AI second opinion</button></div>${chooser(a.type)}`;
-  log(a.byPerson ? `A person chose ${esc(a.name)}. The AI ${a.suggested ? `suggested ${esc(TYPES[a.suggested])}` : 'had no suggestion'}.` : `AI suggested ${a.name} (${a.evidence.length} details point to it, ${a.confidence} confidence).`);
+  log(a.byPerson ? `A person chose ${esc(a.name)}. The keyword rules ${a.suggested ? `suggested ${esc(TYPES[a.suggested])}` : 'had no suggestion'}. The call AI ${S.ai.type ? `pointed to ${esc(TYPES[S.ai.type])}` : 'had no suggestion'}.` : `Keywords point to ${a.name} (${a.evidence.length} details point to it, ${a.confidence} confidence).`);
   if (web) fetchReference(REFERENCE[a.type]).then((ref) => {
     if (ref && my === ver) $('reference').innerHTML = `<p class="small muted">Reference (public Wikipedia text, not medical advice): ${esc(ref.text)} <a href="${esc(ref.url)}" target="_blank" rel="noopener noreferrer">${esc(ref.title)}</a></p>`;
   });
@@ -270,17 +280,6 @@ async function second() {
   btn.disabled = false;
 }
 
-/** The model's reading of an unclear call. It can only offer a button: a person still chooses. */
-async function read() {
-  const my = ver, text = $('call-text').value;
-  $('read').disabled = true; $('second-out').innerHTML = '<p class="muted small">Reading...</p>';
-  const r = await readCall(text, TYPES);
-  if (my !== ver) return;
-  $('second-out').innerHTML = !r.ok ? `<p class="small muted">AI reading unavailable: ${esc(r.reason)}</p>`
-    : `<p class="small"><b>AI reading (a person decides):</b> ${r.type ? `the caller says <mark>${esc(r.quote)}</mark>, which points to ${esc(TYPES[r.type])}.` : 'nothing in the words clearly calls for a module.'}${r.people ? ` People who need help: ${r.people}.` : ''}${r.place ? ` Place: ${esc(r.place)}.` : ''}${r.hazards.length ? ` Dangers: ${esc(r.hazards.join(', '))}.` : ''}</p>${r.type ? `<div class="row"><button type="button" data-type="${esc(r.type)}">Choose ${esc(TYPES[r.type])}</button></div>` : ''}`;
-  log(r.ok ? `AI read the call: ${r.type ? `points to ${esc(TYPES[r.type])}` : 'no clear module'}.` : 'AI reading unavailable.');
-  $('read').disabled = false;
-}
 /** New words or a new place make the old suggestion wrong, so it is cleared instead of left standing. */
 function changed(what) {
   if (S.a || S.done) { const id = S.incident; reset(); S.incident = id; log(`The ${what} changed. Get a new suggestion.`); }
@@ -306,8 +305,7 @@ if (!globalThis.crypto?.subtle) {
   $('samples').innerHTML = calls.map((c, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(c.id)} ${esc(c.title)}</button>`).join('');
   $('samples').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) pickCall(+b.dataset.i); });
   $('analyse').addEventListener('click', () => analyse());
-  $('ai').addEventListener('click', (e) => { if (e.target.id === 'second') second(); else if (e.target.id === 'read') read(); else if (e.target.dataset.type) analyse(e.target.dataset.type); });
-  $('second-out').addEventListener('click', (e) => { if (e.target.dataset.type) analyse(e.target.dataset.type); });
+  $('ai').addEventListener('click', (e) => { if (e.target.id === 'second') second(); else if (e.target.dataset.type) analyse(e.target.dataset.type); });
   $('call-text').addEventListener('input', () => changed('call'));
   for (const id of ['lat', 'lon']) $(id).addEventListener('input', () => { S.shapes = []; changed('location'); });
   $('add-module').addEventListener('click', addModule);

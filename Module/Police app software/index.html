@@ -35,7 +35,7 @@
           <button type="button" class="primary wide" id="analyse">Get suggestion</button>
         </div>
       </div>
-      <details><summary>What live data shares</summary><p class="muted small">It sends this location, rounded to about 110 m, to Open-Meteo (weather) and OpenStreetMap (map), and asks Wikipedia for reference text. The call text stays on this page unless you press one of the AI buttons. Turn live data off to stay offline.</p></details>
+      <details><summary>What live data shares</summary><p class="muted small">It sends this location, rounded to about 110 m, to Open-Meteo (weather) and OpenStreetMap (map), and asks Wikipedia for reference text. The call AI runs on this device, so the call text stays here unless you press Ask for an AI second opinion. Turn live data off to stay offline.</p></details>
     </section>
 
     <ol class="chain" id="chain" aria-label="From the call to the approval"></ol>
@@ -47,7 +47,7 @@
           <div id="ai" aria-live="polite"><p class="muted">Pick a call, then press Get suggestion.</p></div>
           <div id="second-out" aria-live="polite"></div>
           <div id="reference"></div>
-          <p class="muted small">The AI suggests a module only when the call is clear, and leaves the rest to you. On 100 made-up calls it had never seen, it was right on 30 of the 80 that needed a module, left 50 to the officer and was never wrong.</p>
+          <p class="muted small">Keyword rules read the call first, then an AI we trained gives a second reading. On 100 made-up calls that were not used to train either one, the two together were right on 48 of the 80 that needed a module, left 32 to the officer and were never wrong. Claude wrote those calls, and real ones are messier.</p>
         </section>
       </div>
       <div class="col">
