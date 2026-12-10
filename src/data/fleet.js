@@ -43,6 +43,13 @@ export const marginG = (d, m) => d.cartridgeMaxG - m.massG;
 export const fits = (d, m) => marginG(d, m) >= 0;
 export const fitTable = () => MODULE_VERSIONS.map((m) => ({ ...m, fits: Object.fromEntries(DRONES.map((d) => [d.id, { ok: fits(d, m), marginG: marginG(d, m) }])) }));
 
+/** Balance point of the module itself: mm below the centre of its shell. The shell, latch and electronics count as centred in the shell;
+ *  the frame and contents sit in the middle of the pouch. Arithmetic, not a measurement. */
+export const balancePoint = (m) => {
+  const v = VERSIONS[m.version], low = grams(v.cradle) + m.payloadG;
+  return low * (P.cartridge.h + v.depthMm) / 2 / m.massG;
+};
+
 /**
  * How far the centre of gravity moves with a cartridge on, in mm. `down` assumes the drone's own centre is at half its height and the
  * cartridge hangs under the bracket; `along` is the shift if the cartridge sits `offMm` off centre. Arithmetic, not a measurement.

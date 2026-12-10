@@ -1,6 +1,6 @@
 # Two Claude Code chats for Aegis
 
-Open each as a new Claude Code chat in `C:\Users\brijb\Documents\aegis-explorer`, **each in its own git worktree** so they never overwrite each other. Paste the shared header and then that chat's block. Chat A owns the officer app, monitoring and the dock's robot program. Chat B owns the CAD and the website. Neither chat touches the other's folders.
+Open each as a new Claude Code chat in `aegis-explorer`, **each in its own git worktree** so they never overwrite each other. Paste the shared header and then that chat's block. Chat A owns the officer app, monitoring and the dock's robot program. Chat B owns the CAD and the website. Neither chat touches the other's folders.
 
 ---
 
@@ -9,7 +9,7 @@ Open each as a new Claude Code chat in `C:\Users\brijb\Documents\aegis-explorer`
 ```
 Project: Aegis, our Conrad Challenge (Aerospace & Aviation) entry: a drone-as-first-responder
 dock that swaps self-powered smart payload cartridges (bleed control, overdose, comms,
-flotation) under a police drone. Repo: C:\Users\brijb\Documents\aegis-explorer (Vite +
+flotation) under a police drone. Repo: aegis-explorer (Vite +
 three.js site on Vercel). Read README.md, PRODUCT.md, CONTRIBUTING.md and docs/MODULE-SDK.md first.
 The two claims that lead everything: (1) module passport gate: the dock checks each
 cartridge's mass, expiry, charge and seating before launch; (2) approval-bound release: the

@@ -12,7 +12,7 @@ for (const url of PAGES) test(`company ${url}: no errors, every picture loads, e
   for (const im of await page.locator('img').all()) { await im.scrollIntoViewIfNeeded(); await expect.poll(() => im.evaluate((e) => e.naturalWidth)).toBeGreaterThan(0); }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   const links = await page.locator('a[href]').evaluateAll((as) => [...new Set(as.map((a) => a.href).filter((h) => h.startsWith(location.origin)))]);
-  const tabs = ['dock', 'cartridge', 'modules', 'app', 'open', 'engineering', 'safety', 'parts', 'why', 'prior', 'practice', ''];
+  const tabs = ['dock', 'cartridge', 'modules', 'app', 'open', 'engineering', 'safety', 'parts', 'why', 'prior', 'practice', 'money', 'limits', ''];
   for (const l of links) {
     const u = new URL(l), body = await (await request.get(u.href.split('#')[0])).text();
     if (u.pathname.endsWith('explore.html')) { expect(body).toContain('id="tabs"'); expect(tabs).toContain(u.hash.slice(1)); }

@@ -20,8 +20,10 @@ const VIEWS = [
   ['safety', 'Safety', () => import('./views/safety.js')],
   ['why', 'Why Aegis', () => import('./views/why.js')],
   ['prior', 'What exists', () => import('./views/prior.js')],
+  ['limits', 'Limits and roadmap', () => import('./views/limits.js')],
   ['open', 'Open source', () => import('./views/open.js')],
   ['canvas', 'Lean canvas', () => import('./views/canvas.js')],
+  ['money', 'Money', () => import('./views/money.js')],
 ];
 
 const main = document.getElementById('main');
@@ -31,14 +33,14 @@ let current = null;
 
 // Sidebar groups (wide screens show the headings; phones show one scrolling row of tabs).
 const GROUPS = [['Explore', ['overview', 'dock', 'drone', 'cartridge', 'modules', 'swap']], ['Build', ['parts', 'print', 'wiring', 'engineering']],
-  ['Use', ['app', 'practice', 'safety']], ['The case', ['why', 'prior', 'open', 'canvas']]];
+  ['Use', ['app', 'practice', 'safety']], ['The case', ['why', 'prior', 'limits', 'open', 'canvas', 'money']]];
 // One line under each tab on wide screens says what you will find there (hidden in the phone tab row).
 const BLURBS = {
   overview: 'What it is, in 2 minutes', dock: 'Pull the bench dock apart', drone: 'Two drones and their brackets',
   cartridge: 'Inside one smart cartridge', modules: 'Light and standard, and what fits', swap: 'Eight steps from landing to ready', parts: 'Every buy line and printed part',
   print: 'Filament, beds and print waves', wiring: 'Every connection, pin by pin',
   engineering: 'Weight, balance and drop tests', app: 'Suggest, check, approve', safety: 'What fails, and what stops it',
-  prior: 'Closest work, and our part', open: 'Module Spec, version 1', canvas: 'The business on one page', practice: 'Approve a drop, try a forged token',
+  prior: 'Next to BRINC and Motorola', money: 'Costs and a sample city', limits: 'Not proven yet, and next steps', open: 'Module Spec, version 1', canvas: 'The business on one page', practice: 'Approve a drop, try a forged token',
   why: 'How it differs, and its limits',
 };
 tabs.innerHTML = GROUPS.map(([g, ids]) => `<p class="tab-group" aria-hidden="true">${g}</p>${ids.map((id) => `<a href="#${id}" data-v="${id}"><span>${VIEWS.find((v) => v[0] === id)[1]}</span><small class="tab-blurb">${BLURBS[id]}</small></a>`).join('')}`).join('')

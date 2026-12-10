@@ -11,7 +11,7 @@ async function openGroups(page, view) {
   if (!(await d.getAttribute('open') !== null)) await d.locator('summary').click();
 }
 
-const TABS = ['overview', 'dock', 'drone', 'cartridge', 'modules', 'swap', 'parts', 'print', 'wiring', 'engineering', 'app', 'practice', 'safety', 'why', 'prior', 'open', 'canvas'];
+const TABS = ['overview', 'dock', 'drone', 'cartridge', 'modules', 'swap', 'parts', 'print', 'wiring', 'engineering', 'app', 'practice', 'safety', 'why', 'prior', 'open', 'canvas', 'money', 'limits'];
 
 for (const tab of TABS) {
   test(`${tab}: renders with no console errors`, async ({ page }) => {

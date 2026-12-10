@@ -5,7 +5,7 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The explorer used to live at this address. Old links such as /#dock still open the right tab.
-const TABS = ['overview', 'dock', 'drone', 'cartridge', 'modules', 'swap', 'parts', 'print', 'wiring', 'engineering', 'app', 'practice', 'safety', 'why', 'prior', 'open', 'canvas'];
+const TABS = ['overview', 'dock', 'drone', 'cartridge', 'modules', 'swap', 'parts', 'print', 'wiring', 'engineering', 'app', 'practice', 'safety', 'why', 'prior', 'open', 'canvas', 'money', 'limits'];
 if (document.body.dataset.page === 'home' && TABS.includes(location.hash.slice(1).split('/')[0])) location.replace(`./explore.html${location.hash}`);
 
 document.documentElement.classList.add('js');

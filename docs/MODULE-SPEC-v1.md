@@ -10,9 +10,13 @@ An open standard for a swappable emergency module that a drone carries to a pers
 | [Picatinny CLIK](https://aal.mil/assets/files/pdf/picatinny-clik-design-standard.pdf) (US Army), with the smaller sUPI | Mount, power, network and arming for lethal payloads on military drones | Civilian medical stock, expiry, agency rules |
 | [Mod Payload](https://www.jhuapl.edu/news/news-releases/250805-mod-payload) (US Department of Defense) | Modular payloads for small unmanned systems | The same |
 | [MAVLink-Military](https://dronecode.org/kicking-off-the-new-mavlink-military-working-group-in-washington-d-c/) (Dronecode, draft) | Messages for controlling and arming a payload | What a civilian agency checks before takeoff |
+| [Pixhawk Payload Bus, DS-014](https://dronecode.org/announcing-the-pixhawk-payload-bus-open-standard/) (Dronecode) | Open mount, electronics and messages, mainly for cameras | Whether the module is ready, and who approved its release |
+| [IEEE 1937.1](https://standards.ieee.org/ieee/1937.1/7456/) | Mechanical, electrical and data interfaces for drone payloads | The same |
+| [DRONERESPONDERS Payload Working Group](https://www.hstoday.us/subject-matter-areas/unmanned-vehicles/behind-the-scenes-in-the-effort-to-standardize-drone-payload-delivery-for-public-safety/) | Agencies and makers working on payload delivery practice and test methods | Work to follow and join, not a file format |
+| [BRINC SkyCradle](https://brincdrones.com/guardian-station/) | A payload connector BRINC describes as open source | Passport and approval rules are not mentioned on its page |
 | Maker attachments (Skydio, DJI) | One maker's drones | The same module on another maker's drone |
 
-We found no open standard for civilian emergency modules in our searches (December 2026). That is a search result, not proof that none exists.
+Open payload standards already exist. This spec is a readiness and release layer that can sit on top of an existing mount. We searched in December 2026 and did not find that layer published elsewhere. That is a search result, not proof.
 
 Aegis adds the part between the shelf and takeoff: a passport that travels with the module, a check against the exact drone it is about to fly on, and a release that one named person approved once.
 

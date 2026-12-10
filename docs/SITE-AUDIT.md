@@ -52,7 +52,7 @@ I did not regenerate the fit and slicer reports, because both are dated today an
 
 - `src/practice/` belongs to Chat A, but the passport gate and token logic live there (`logic.js`, `dock.js`, `mass.js`). I read from them and never edit them. The Practice view `src/views/practice.js` is in my folder.
 - `src/data/specs.js` and `src/data/wiring.js` are in `src/`, so mine, but Chat A's tests (`dock.test.js`, `sim.test.js`) pin to them. Changing payload or mass numbers can break those tests.
-- Two worktrees exist: this one and `C:/Users/brijb/Documents/aegis-merge` (`merge-prep`). Chat B has no worktree of its own yet.
+- Two worktrees exist: this one and `aegis-merge` (`merge-prep`). Chat B has no worktree of its own yet.
 - Vite stays at v6 (Windows policy blocks v8).
 
 ## Correction, 2026-12-08 (after plan commit ea31b9f)

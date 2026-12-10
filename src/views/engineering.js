@@ -1,5 +1,5 @@
 import { P } from '../params.js';
-import { DRONES, MODULE_VERSIONS, fits, cgShift, commonG, electronicsG } from '../data/fleet.js';
+import { DRONES, MODULE_VERSIONS, fits, cgShift, balancePoint, commonG, electronicsG } from '../data/fleet.js';
 import drops from '../data/droptests.json'; // after real tests: [{ "heightM": 3, "speedMs": 7.1, "module": "BLD-S", "opened": false }]
 import { head, section, table, picture, flow, ext } from '../ui/page.js';
 
@@ -53,6 +53,7 @@ export function mount(root) {
     <div class="split tall">${picture('exploded', 'The cartridge pulled apart: rail and catch on top, housing halves, electronics tray and battery, latch, and the pouch frame below', 1050, 1400)}
       <div>${section('What it does to the balance', `<p>A load under a drone pulls its centre of gravity down. If the load sits off centre, it pulls sideways too. The last column is the shift if the cartridge sits 5 mm off centre.</p>${table(['Drone and module', 'Loaded', 'Down', 'Sideways'], loads, 'Centre of gravity shift for each pair that fits')}
       <p class="small muted">Arithmetic, not a measurement. It assumes the drone's own centre of gravity is at half its height, which we have not found published. A real check hangs the drone from two points and marks where the lines cross.</p>`)}</div></div>
+    ${section('Where each module balances', `<p>Hold a module at its balance point and it stays level. A deeper, fuller pouch moves that point down, which makes the module swing more.</p>${table(['Module', 'Loaded', 'Below the middle of the shell'], MODULE_VERSIONS.map((m) => [m.name, `${m.massG} g`, `${balancePoint(m).toFixed(0)} mm`]), 'Balance point of each module version')}<p class="small muted">Estimated from slicer weights. It treats the shell and electronics as centred and the contents as sitting in the middle of the pouch. Check it by balancing a printed module on a ruler, front to back and side to side.</p>`)}
     ${section('How we will test a drop', `${dropChart()}<p class="small muted">The line is a fall with no air drag. The heaviest module that flies, ${heavy.massG} g, would land from 5 m with about ${(0.5 * heavy.massG / 1000 * speed(5) ** 2).toFixed(0)} joules. Measured drops will appear as filled dots.</p>${flow(PLAN)}`)}
     ${section('How we built it', flow(BUILT))}
     ${section('What we have not proved', `<div class="prose"><p>No part has been printed, weighed, dropped or flown. The bracket's straps and legs are estimates. The ${P.bracket.t} mm bracket frame and the 1.2 mm housing walls are the biggest strength questions, so they come first.</p></div>`)}`;

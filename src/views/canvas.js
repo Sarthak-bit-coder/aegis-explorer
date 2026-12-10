@@ -14,7 +14,7 @@ export function mount(root) {
     ['channels', 'How we reach them', ['Police drone teams near us, starting with a station visit', 'GitHub and the open spec', 'Conrad Challenge']],
     ['segments', 'Customers', ['First: police drone teams that fly more than one maker\'s drone', 'Later: fire, search and rescue, campus safety', 'The agency pays. The person helped is the user']],
     ['cost', 'Costs', [`${cost} of must-have parts for one bench dock, at checked or estimated prices`, 'Over our first $400 target. A second PETG spool for both drone brackets adds about $20', 'Later: testing, insurance and certification, not priced yet']],
-    ['revenue', 'Income', ['Dock and module kits sold to agencies', 'Yearly refills, checks and fleet software', 'The spec stays free'], 'No price until the interviews'],
+    ['revenue', 'Income', ['Dock and module kits sold to agencies', 'Yearly refills, checks and fleet software', 'The spec stays free'], 'Prices are guesses. <a href="#money">See the model</a>'],
   ];
   root.innerHTML = `${head('Lean canvas', 'The business on one page. Lines marked as assumptions still need a real agency to confirm or correct them.')}
     <div class="canvas">${BOX.map(([k, h, xs, note]) => `<section class="cv cv-${k}"><h2>${h}</h2><ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>${note ? `<p class="small muted">${note}</p>` : ''}</section>`).join('')}</div>
