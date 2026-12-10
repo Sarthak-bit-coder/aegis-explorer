@@ -66,5 +66,5 @@ export default defineConfig({
   base: './',
   plugins: [aegisModels(), aegisDownloads()],
   preview: { headers },
-  build: { rollupOptions: { input: { main: 'index.html', aegis: 'aegis.html', explore: 'explore.html', police: 'Module/Police app software/index.html', fleet: 'Module/Police app software/fleet.html', build: 'Module/Police app software/build.html' } } },
+  build: { rollupOptions: { input: { main: 'index.html', aegis: 'aegis.html', explore: 'explore.html', police: 'Module/Police app software/index.html', fleet: 'Module/Police app software/fleet.html', build: 'Module/Police app software/build.html', signin: 'Module/Police app software/signin.html', signup: 'Module/Police app software/signup.html', report: 'Module/Police app software/report.html' } } },
 });

@@ -48,6 +48,6 @@ test('modules: the weight class is worked out from the mass', () => {
 test('modules: the share link carries the exact definition and a safe file name', () => {
   const u = new URL(shareUrl({ ...good, name: 'Cold & wet: ../kit' }));
   assert.equal(u.host, 'github.com');
-  assert.equal(u.searchParams.get('filename'), 'cold-wet-kit.json');
+  assert.equal(u.searchParams.get('filename'), 'modules/cold-wet-kit/module.json');
   assert.deepEqual(JSON.parse(new URL(shareUrl(good)).searchParams.get('value')), good);
 });

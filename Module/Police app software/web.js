@@ -35,25 +35,28 @@ export function parseWeather(j) {
 
 export function parseTerrain(j, at, radiusM) {
   if (!Array.isArray(j?.elements)) return null;
-  let waterM = null, open = 0;
+  let waterM = null, open = 0; const shapes = [];
   for (const el of j.elements) {
     const t = el.tags ?? {}, c = el.center ?? (el.lat !== undefined ? { lat: el.lat, lon: el.lon } : null);
-    if (t.natural === 'water' || t.waterway || t.natural === 'coastline') {
-      if (c) { const d = Math.round(km(at, c)); if (waterM === null || d < waterM) waterM = d; }
-    } else if (t.leisure === 'park' || t.leisure === 'pitch' || t.landuse === 'grass') open++;
+    const pts = (Array.isArray(el.geometry) ? el.geometry : []).filter((p) => num(p?.lat) !== null && num(p?.lon) !== null);
+    const wet = t.natural === 'water' || t.waterway || t.natural === 'coastline', green = t.leisure === 'park' || t.leisure === 'pitch' || t.landuse === 'grass';
+    if (pts.length > 1 && (wet || green || t.highway)) shapes.push({ kind: t.natural === 'water' ? 'water' : wet ? 'river' : green ? 'open' : 'road', pts });
+    // The nearest bank, not the middle of the lake. Replies with no outline fall back to the middle.
+    if (wet) for (const p of pts.length ? pts : c ? [c] : []) { const d = Math.round(km(at, p)); if (waterM === null || d < waterM) waterM = d; }
+    else if (green) open++;
   }
-  return { radiusM, waterM, open };
+  return { radiusM, waterM, open, shapes };
 }
 
 /** { weather, waves, terrain, loc, errors } ; any piece is null when its source failed. */
 export async function fetchContext(loc, fetchImpl = globalThis.fetch, radiusM = 500) {
   if (!validLoc(loc)) return { loc: null, weather: null, waves: null, terrain: null, errors: ['location is not valid'] };
   const at = { lat: r3(loc.lat), lon: r3(loc.lon) }, errors = [];
-  const q = `[out:json][timeout:10];(way(around:${radiusM},${at.lat},${at.lon})["natural"="water"];way(around:${radiusM},${at.lat},${at.lon})["waterway"];way(around:${radiusM},${at.lat},${at.lon})["leisure"~"park|pitch"];way(around:${radiusM},${at.lat},${at.lon})["landuse"="grass"];);out tags center 40;`;
+  const q = `[out:json][timeout:10];(way(around:${radiusM},${at.lat},${at.lon})["natural"="water"];way(around:${radiusM},${at.lat},${at.lon})["waterway"];way(around:${radiusM},${at.lat},${at.lon})["leisure"~"park|pitch"];way(around:${radiusM},${at.lat},${at.lon})["landuse"="grass"];);out tags geom 40;way(around:${radiusM},${at.lat},${at.lon})["highway"~"^(primary|secondary|tertiary|residential|unclassified)$"];out tags geom 80;`;
   const [w, m, t] = await Promise.allSettled([
-    getJson(fetchImpl, `https://api.open-meteo.com/v1/forecast?latitude=${at.lat}&longitude=${at.lon}&current=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms`),
-    getJson(fetchImpl, `https://marine-api.open-meteo.com/v1/marine?latitude=${at.lat}&longitude=${at.lon}&current=wave_height`),
-    getJson(fetchImpl, 'https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(q)}` }, 12000),
+    getJson(fetchImpl, `https://api.open-meteo.com/v1/forecast?latitude=${at.lat}&longitude=${at.lon}&current=temperature_2m,precipitation,wind_speed_10m,wind_gusts_10m&wind_speed_unit=ms`, {}, 5000),
+    getJson(fetchImpl, `https://marine-api.open-meteo.com/v1/marine?latitude=${at.lat}&longitude=${at.lon}&current=wave_height`, {}, 5000),
+    getJson(fetchImpl, 'https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(q)}` }, 5000),
   ]);
   const weather = w.status === 'fulfilled' ? parseWeather(w.value) : null;
   if (!weather) errors.push(`weather unavailable${w.status === 'rejected' ? ` (${w.reason.message})` : ''}`);
