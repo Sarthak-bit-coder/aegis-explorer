@@ -1,12 +1,12 @@
 // A dock that speaks firmware/PROTOCOL.md, so the app runs with no hardware. Same steps, order and refusals as the firmware's
 // Dock::run. Times and currents come from the practice run's dock (src/practice/dock.js). Used by the page, the relay and the tests.
-import { STEP_WIRES, SLOT_DEG, phases, nominal } from '../../src/practice/dock.js';
+import { STEP_WIRES, LIFT_SECS, SLOT_DEG, phases, nominal } from '../../src/practice/dock.js';
 import { SPECS as S } from '../../src/data/specs.js';
 import { checkPair, checkPolicy, DEFAULT_POLICY } from './fleet.js';
 import { openApproval, verifyApproval, Cartridge } from './approval.js';
 
-const SECS = { lift: 6, endstop: 0.2, nfc: 1, weigh: 2, token: 1, release: 1 };
-const PHASE = { release: 'releasing' };
+const SECS = { ...LIFT_SECS, nfc: 1, weigh: 2, token: 1 };
+const PHASE = { endstop: 'releasing', release: 'releasing' }; // the release servo holds the slide open on the way up
 
 /**
  * faults, any of: jam (step name), brownout (step name), tag: 'wrong' | 'blank', extraG, moving, noClock, cartridgeSilent, cartBattMv.
@@ -76,7 +76,7 @@ export class SimDock {
       return null;
     };
     const deg = slot * SLOT_DEG;
-    for (const [name, secs, detail] of [['carousel', 4 + deg / 45, `to slot ${slot} (${deg}° from home)`], ['lift', SECS.lift, 'up to the carriage'], ['endstop', SECS.endstop, 'top stop closed']]) {
+    for (const [name, secs, detail] of [['carousel', 4 + deg / 45, `to slot ${slot} (${deg}° from home)`], ['lift', SECS.lift, 'up to the tag reader, below the drone']]) {
       const bad = run(name, secs, detail); if (bad) return refuse(name, bad);
     }
     if (f.tag) return refuse('nfc', 'tag');
@@ -92,7 +92,9 @@ export class SimDock {
     const cart = this.cartridges.get(m.id), armed = await cart.arm(msg, sig, t, f.cartBattMv);
     if (armed) return refuse('token', armed);
     bad = run('token', SECS.token, 'dock and cartridge both checked the signature, module, drone, time and one-time number'); if (bad) return refuse('token', bad);
-    bad = run('release', SECS.release, 'latch slide pushed back'); if (bad) { cart.released(); return refuse('release', bad); }
+    for (const [name, detail] of [['endstop', 'slide held open, lift up to the top stop'], ['release', 'slide let go, lift down, scale reads empty: the latch holds']]) {
+      bad = run(name, SECS[name], detail); if (bad) { cart.released(); return refuse(name, bad); }
+    }
     this.latchOpens++;
     return this.msg('release_result', { ...base, ok: true, blockedAt: null, reasons: [], warns: gate.reasons, steps, rail });
   }

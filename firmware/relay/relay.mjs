@@ -7,7 +7,7 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { SimDock } from '../../Module/Police app software/dock-sim.js';
-import { signApproval } from '../../Module/Police app software/approval.js';
+import { signApproval, WINDOW_S } from '../../Module/Police app software/approval.js';
 import { appendAudit, memoryStore, verifyAudit } from '../../Module/Police app software/audit.js';
 import { DRONES, stock } from '../../Module/Police app software/catalog.js';
 
@@ -39,7 +39,7 @@ export function createRelay({ key, officers, store = memoryStore(), origins = ['
     if (req.method === 'GET' && path === '/state') return [200, { sub, docks: docks.map((d) => ({ status: d.status(), passports: d.passports() })) }];
     if (req.method === 'GET' && path === '/audit') return [200, { rows: store.get() }];
     if (req.method !== 'POST' || !['/approve', '/reject'].includes(path)) return [404, { error: 'no such route' }];
-    const { incident, module, drone, win = 120 } = body ?? {};
+    const { incident, module, drone, win = WINDOW_S } = body ?? {};
     if (![incident, module, drone].every((x) => typeof x === 'string' && ID.test(x)) || !Number.isInteger(win) || win < 1 || win > 300) return [400, { error: 'incident, module, drone or win is not valid' }];
     const dock = docks.find((d) => d.drone.id === drone);
     if (!dock) return [404, { error: 'no dock serves that drone' }];

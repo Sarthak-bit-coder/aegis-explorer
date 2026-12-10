@@ -57,12 +57,12 @@ test('cartridge: closed by default, times its own window, one release, closes on
 test('dock: a good approval runs all seven steps and opens the latch once', async () => {
   const d = dock(), r = await approve(d);
   assert.equal(r.ok, true); assert.equal(d.latchOpens, 1); assert.equal(d.state, 'idle');
-  assert.deepEqual(r.steps.map((s) => s.name), ['carousel', 'lift', 'endstop', 'nfc', 'weigh', 'token', 'release']);
+  assert.deepEqual(r.steps.map((s) => s.name), ['carousel', 'lift', 'nfc', 'weigh', 'token', 'endstop', 'release']);
 });
 
 test('dock: each fault stops at its step with a known code, and the latch stays shut', async () => {
   const cases = [
-    [{ jam: 'carousel' }, 'carousel', 'jam'], [{ jam: 'lift' }, 'lift', 'jam'], [{ jam: 'release' }, 'release', 'jam'],
+    [{ jam: 'carousel' }, 'carousel', 'jam'], [{ jam: 'lift' }, 'lift', 'jam'], [{ jam: 'endstop' }, 'endstop', 'jam'], [{ jam: 'release' }, 'release', 'jam'],
     [{ brownout: 'lift' }, 'lift', 'brownout'], [{ brownout: 'release' }, 'release', 'brownout'], [{ moving: true }, 'carousel', 'overlap'],
     [{ tag: 'wrong' }, 'nfc', 'tag'], [{ extraG: 16 }, 'weigh', 'weigh'], [{ extraG: -16 }, 'weigh', 'weigh'],
     [{ noClock: true }, 'pick', 'clock_unknown'], [{ cartridgeSilent: true }, 'token', 'link_lost'], [{ cartBattMv: 3400 }, 'token', 'charge'],
@@ -173,4 +173,11 @@ test('relay: refuses to start on a weak key or an edited log', async () => {
   assert.equal((await fileStore(file)).get().length, 2);
   writeFileSync(file, readFileSync(file, 'utf8').replace('badge-4471', 'badge-0001'));
   await assert.rejects(fileStore(file), /was changed at entry 1/);
+});
+
+test('cartridge: after the slow lift there is still time to fly 1.5 km and drop', async () => {
+  const d = dock(), r = await approve(d), ms = (n) => r.steps.find((s) => s.name === n).tMs / 1000;
+  const there = ms('release') + 1500 / DRONES[0].speedMs + 30; // the swap, the flight and 30 s over the scene
+  assert.ok(ms('release') - ms('token') > 50, 'the window is already running while the lift moves');
+  assert.equal(d.drop('NAL-02', there), true);
 });

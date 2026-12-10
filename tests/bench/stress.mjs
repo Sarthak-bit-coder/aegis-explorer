@@ -22,13 +22,13 @@ async function relay(opt = {}) {
 
 { // 50 incidents approved at the same moment: each dock does one swap at a time, and a cartridge takes one approval a second
   const t0 = Math.floor(Date.now() / 1000), r = await relay({ now: () => t0 }), res = await Promise.all(Array.from({ length: 50 }, (_, i) => r.post('/approve', i % 2 ? { incident: `INC-${5000 + i}`, module: 'NAL-02', drone: 'X10-1' } : { incident: `INC-${5000 + i}`, module: 'NAL-12', drone: 'M4TD-1' })));
-  const ok = res.filter((x) => x.j.result?.ok).length, busy = res.filter((x) => x.j.result?.code === 'overlap' || x.j.result?.reasons?.[0] === 'token_replayed').length, log = await verifyAudit(r.store.get());
-  check('50 incidents at once', res.every((x) => x.status === 200) && ok === r.opens() && ok === 2 && ok + busy === 50 && log.ok && r.store.get().length === 100, `${ok} released, ${busy} refused because the dock was busy or the cartridge already gone, ${r.opens()} latch openings, log of ${r.store.get().length} entries ${log.ok ? 'intact' : 'BROKEN'}, slowest ${pct(res.map((x) => x.ms), 1)} ms`);
+  const ok = res.filter((x) => x.j.result?.ok).length, busy = res.filter((x) => x.j.result?.code === 'overlap' || x.j.result?.reasons?.[0] === 'token_replayed').length, mass = res.filter((x) => x.j.result?.reasons?.[0] === 'mass').length, log = await verifyAudit(r.store.get());
+  check('50 incidents at once', res.every((x) => x.status === 200) && ok === r.opens() && ok === 1 && busy === 24 && mass === 25 && ok + busy + mass === 50 && log.ok && r.store.get().length === 100, `${ok} released, ${busy} refused because the dock was busy or the cartridge already gone, ${mass} refused as too heavy for the Matrice 4TD, ${r.opens()} latch openings, log of ${r.store.get().length} entries ${log.ok ? 'intact' : 'BROKEN'}, slowest ${pct(res.map((x) => x.ms), 1)} ms`);
   await r.close();
 }
-{ // 500 approve and reject cycles, 30 seconds apart on the docks' clock (a real swap takes about 23 s)
+{ // 500 approve and reject cycles, 100 seconds apart on the docks' clock (a swap takes about 80 s at the firmware's lift speed)
   let t = 1796800000; const r = await relay({ now: () => t }), ms = []; let ok = 0, rej = 0;
-  for (let i = 0; i < 500; i++, t += 30) {
+  for (let i = 0; i < 500; i++, t += 100) {
     const b = { incident: `INC-${6000 + i}`, module: 'NAL-02', drone: 'X10-1' };
     if (i % 2) { const x = await r.post('/reject', b); rej += x.j.ok === true; ms.push(x.ms); }
     else { const x = await r.post('/approve', b); ms.push(x.ms); if (x.j.result.ok) ok++; }

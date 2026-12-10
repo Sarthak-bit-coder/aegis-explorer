@@ -11,7 +11,7 @@ npm run demo
 Press Enter for each step. Run `npm run demo -- --all` once first. It stops with an error if any step does the wrong thing.
 
 ## Before filming on the real dock
-- Dummy contents only. Keep fingers and faces away from the lift, the arms and the latch, and have someone ready at the power switch.
+- Dummy contents only. Keep fingers and faces away from the lift and the latch, and have someone ready at the power switch.
 - Weigh the good cartridge and write that weight into its passport. The dock refuses it if the scale is more than 15 g off.
 - Prepare three bad ones: one whose passport says more than 233 g, one that expired in October 2026, and one you can leave off its seat.
 - Film the dock, the latch and the screen in the same shot. Say the date out loud. Do not cut inside a step.

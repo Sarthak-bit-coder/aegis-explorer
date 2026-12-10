@@ -3,7 +3,7 @@
 const enc = new TextEncoder();
 const toHex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const LIMITS = { sub: 32, module: 24, drone: 24, incident: 24 }; // the dock's fixed buffers, one byte each kept for the end mark
-export const MAX_VALID_S = 600, SKEW_S = 30, MAX_WINDOW_S = 300, MIN_KEY = 16;
+export const MAX_VALID_S = 600, SKEW_S = 30, MAX_WINDOW_S = 300, WINDOW_S = 240, MIN_KEY = 16;
 
 async function hmac(key, msg) {
   const k = await crypto.subtle.importKey('raw', typeof key === 'string' ? enc.encode(key) : key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -13,7 +13,7 @@ export const newNonce = () => toHex(crypto.getRandomValues(new Uint8Array(8)));
 const plain = (s, max) => typeof s === 'string' && s.length > 0 && s.length < max && /^[\x20-\x7e]+$/.test(s) && !/["\\]/.test(s);
 
 /** Build and sign an approval. Throws on a field the dock would refuse, so a bad approval is never issued. */
-export async function signApproval({ sub, incident, module, drone, now, validS = MAX_VALID_S, win = 120, nonce = newNonce() }, key) {
+export async function signApproval({ sub, incident, module, drone, now, validS = MAX_VALID_S, win = WINDOW_S, nonce = newNonce() }, key) {
   for (const [k, v] of Object.entries({ sub, module, drone, incident })) if (!plain(v, LIMITS[k])) throw new Error(`${k} must be 1 to ${LIMITS[k] - 1} plain characters`);
   if (!Number.isInteger(win) || win < 1 || win > MAX_WINDOW_S) throw new Error(`win must be 1 to ${MAX_WINDOW_S} seconds`);
   const msg = JSON.stringify({ v: 1, sub, iat: now, exp: now + validS, win, nonce, incident, module, drone });

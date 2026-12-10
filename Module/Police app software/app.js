@@ -232,7 +232,7 @@ async function approve() {
   const reasons = r.reasons ?? [r.code];
   S.done = r.ok ? 'approved' : 'refused'; ready();
   if (r.ok) {
-    $('tok').innerHTML = `<p>Approved by <b>${esc(e.sub)}</b> (${esc(role)}). One-time approval for ${esc(e.module)} on the ${esc(droneName(e.drone))}, valid 10 minutes. Once armed, the cartridge closes by itself after 2 minutes.</p>
+    $('tok').innerHTML = `<p>Approved by <b>${esc(e.sub)}</b> (${esc(role)}). One-time approval for ${esc(e.module)} on the ${esc(droneName(e.drone))}, valid 10 minutes. Once armed, the cartridge closes by itself after 4 minutes.</p>
       ${tok ? `<div class="mono">${esc(tok.msg)}<br>HMAC-SHA256 ${tok.sig.slice(0, 32)}...</div><p class="small muted">Demo signing: this page holds a public demo key, so this proves the steps, not the security. Connect the relay to sign for real.</p>` : '<p class="small muted">Signed and logged by the relay. This page never held the key.</p>'}
       <p class="armed">${esc(e.module)} verified the approval and armed its latch. Ready for the drone pilot.</p>`;
     log(`${esc(e.module)} verified the approval and armed its latch.`);
