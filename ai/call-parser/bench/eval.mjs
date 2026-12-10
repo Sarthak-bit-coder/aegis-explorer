@@ -7,7 +7,9 @@ import { loadModel, parseCall } from '../src/parser.js';
 loadModel(JSON.parse(readFileSync(new URL('../src/weights.json', import.meta.url))));
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const threshold = +arg('--threshold', 0.85);
-const set = arg('--set', 'holdout') === 'dev'
+const which = arg('--set', 'holdout'), em = JSON.parse(readFileSync(new URL('../data/emergency100.json', import.meta.url))).map(([m, , t]) => [m, t]);
+// emergency-test: the 30 of the 100 hand-written calls never trained on (every row whose index % 10 >= 7).
+const set = which === 'emergency' ? em : which === 'emergency-test' ? em.filter((_, i) => i % 10 >= 7) : which === 'dev'
   ? readFileSync(new URL('../data/dev.jsonl', import.meta.url), 'utf8').trim().split('\n').map((l) => { const r = JSON.parse(l); return [r.module, r.text]; })
   : JSON.parse(readFileSync(new URL('../../../tests/bench/holdout.json', import.meta.url)));
 

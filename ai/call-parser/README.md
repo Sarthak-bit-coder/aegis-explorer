@@ -8,12 +8,18 @@ Reads a **made-up** 911 call transcript and returns structured fields. It never 
 |---|---|---|---|---|
 | App engine today | 30 | 0 | 50 | 20 of 20 |
 | Plain keyword rule | 36 | 1 | 43 | 15 of 20 |
-| **Trained local classifier (threshold 0.85)** | **37** | **0** | **43** | **20 of 20** |
+| **Trained local classifier (threshold 0.85)** | **39** (37 before the 100 hand-written calls) | **0** | **43** | **20 of 20** |
 | Same, threshold 0.6 | 53 | 1 | 26 | 20 of 20 |
 | **Classifier + Ollama qwen2.5:3b** (team laptop, CPU, ~2.9 s per call) | **65** | **0** | **15** | 19 of 20 (offered a bleeding kit for a broken ankle) |
 | Gemini pass | not measured | | | |
 
-`node ai/call-parser/bench/eval.mjs --threshold 0.85 --misses` repeats it. Honest caveats:
+`node ai/call-parser/bench/eval.mjs --threshold 0.85 --misses` repeats it.
+
+### 100 hand-written emergency calls (`data/emergency100.json`)
+100 new made-up calls over 54 emergency types (cardiac arrest, hazmat, tornado, avalanche, carbon monoxide, hunting accident, flood surge and more), 28 of which need no module. Written separately from the holdout, no shared lines.
+- Before any training on them, the classifier got 27 of 72 right, 0 wrong, and was quiet on all 28 that need none.
+- 70 of them were then added to training. On the 30 kept back (`--set emergency-test`): 9 of 21 right (was 6), 0 wrong, quiet 9 of 9. On the old holdout: 39 of 80 (was 37), 0 wrong, quiet 20 of 20.
+- 30 calls is a small test, so treat the gain as a direction, not a precise number. Honest caveats:
 - Claude wrote both the training calls and the holdout. Real calls are messier.
 - While building, the first 20 holdout lines (bleeding calls) were visible, which may have nudged the word lists. No tuning was done against holdout scores after that.
 - Every miss is a silent one (left to the officer). Most are calls with words the training set never had: "OD'd", "hydrocodone", "marooned", "silo", "walkie talkies".

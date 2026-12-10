@@ -6,7 +6,10 @@ import { features } from './features.js';
 
 export const LABELS = ['BLD', 'NAL', 'FLT', 'COM', 'NONE'];
 const load = (f) => readFileSync(new URL(f, import.meta.url), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-const train = load('../data/train.jsonl');
+// Plus 70 of the 100 hand-written emergency calls (index % 10 < 7), repeated 5 times so real wording counts as much as templates.
+// The other 30 stay unseen for bench/eval.mjs --set emergency-test.
+const hand = JSON.parse(readFileSync(new URL('../data/emergency100.json', import.meta.url))).filter((_, i) => i % 10 < 7).map(([module, , text]) => ({ module, text }));
+const train = [...load('../data/train.jsonl'), ...Array(5).fill(hand).flat()];
 
 // Vocabulary: features seen at least twice.
 const count = new Map();
