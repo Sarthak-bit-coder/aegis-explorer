@@ -13,7 +13,7 @@ import { KNOWN, MOUNT_G, addDrone, allDrones, known, lookUp, makeDrone, myDrones
 import { Flight, LINKS, linkFor } from '../Module/Police app software/drone-link.js';
 import { matchFleet, stock } from '../Module/Police app software/fleet.js';
 import { assess } from '../Module/Police app software/model.js';
-import { TYPES } from '../src/practice/logic.js';
+import { TYPES as ALL_TYPES } from '../src/practice/logic.js';
 import { cleanSpec, handle as lookupHandle } from '../api/drone-lookup.js';
 import { parseTerrain } from '../Module/Police app software/web.js';
 
@@ -114,15 +114,14 @@ test('call AI: a failed load leaves the keyword rules working, and the next call
   assert.equal(r.moduleHint, 'BLD'); assert.equal(r.location, '12 Oak Street'); assert.equal(r.decides, false);
 });
 
-const weights = () => Promise.resolve(JSON.parse(readFileSync(new URL('../ai/call-parser/src/weights.json', import.meta.url))));
 test('phone: each practice call ends in a summary that matches what the caller said', async () => {
   const want = { 'TEL-5001': ['NAL', '1420 Oak Street'], 'TEL-5002': ['BLD', null] };
   for (const c of PHONE_CALLS) {
-    const text = c.lines.join(' '), said = assess({ text }), sum = Object.fromEntries(summarise(c, text, said, await readCall(text, weights), TYPES)), [type, place] = want[c.id];
-    assert.equal(said.type, type); assert.equal(sum['Keyword rules'], TYPES[type]); assert.match(sum.Place, place ? new RegExp(place) : /Ask the caller/);
+    const text = c.lines.join(' '), said = assess({ text }), sum = Object.fromEntries(summarise(c, text, said, await readCall(text, weights), ALL_TYPES)), [type, place] = want[c.id];
+    assert.equal(said.type, type); assert.equal(sum['Keyword rules'], ALL_TYPES[type]); assert.match(sum.Place, place ? new RegExp(place) : /Ask the caller/);
     assert.match(c.from, /555-01\d\d$/, 'a number kept for fiction');
   }
-  const off = Object.fromEntries(summarise(PHONE_CALLS[0], 'hello', assess({ text: 'hello' }), null, TYPES));
+  const off = Object.fromEntries(summarise(PHONE_CALLS[0], 'hello', assess({ text: 'hello' }), null, ALL_TYPES));
   assert.match(off['Keyword rules'], /person chooses/); assert.equal(off.People, 'Nothing heard yet');
 });
 

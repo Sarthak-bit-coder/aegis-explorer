@@ -31,4 +31,4 @@ Press Enter for each step. Run `npm run demo -- --all` once first. It stops with
 ## What not to say
 - Not "it works" or "it is tested" while the dock is simulated. Say "in our simulation".
 - Not "the AI decides". The officer decides. The AI offers a suggestion when the call is clear, and stays quiet when it is not.
-- If you give an AI number, give all of it: on 100 made-up calls it had never seen, 30 of 80 right, 50 left to the officer, none wrong.
+- If you give an AI number, give all of it: on 100 made-up calls it had never seen, the keyword rules and the trained AI together were right on 49 of 80, left 31 to the officer and were never wrong.

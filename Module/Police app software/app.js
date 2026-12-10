@@ -36,7 +36,7 @@ let S, abort, ver = 0, ringing = 0; // S: state for the current call; ver: newes
 const SAMPLE_LOC = { 'INC-4100': [37.5485, -121.9665], 'INC-4101': [37.556, -121.964], 'INC-4102': [37.549, -121.989] };
 const me = user(), mayApprove = !me || ROLES[me.role].approve; // nobody signed in: a preview, where a visitor plays the officer
 // The keywords alone leave this one open, so it shows the call AI's part.
-const EXTRA = { id: 'INC-4103', title: 'Logger hurt', text: 'Tourniquet needed, a logger is hurt with a deep wound.', loc: [37.5532, -121.9748] };
+const EXTRA = { id: 'INC-4103', title: 'Worker hurt', text: 'Construction worker impaled on rebar through the leg.', loc: [37.5532, -121.9748] };
 const calls = [...CALLS, EXTRA, ...reports().map((r) => ({ ...r, loc: [r.lat, r.lon] }))];
 
 const MARK = { ok: 'M7 12.5l3.5 3.5 6.5-7.5', bad: 'M8 8l8 8M16 8l-8 8', warn: 'M12 6.5v6.5M12 17v.01', todo: '' };
