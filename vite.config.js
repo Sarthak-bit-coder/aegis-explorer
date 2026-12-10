@@ -35,8 +35,11 @@ function aegisDownloads() {
   const id = 'virtual:aegis-assets', rid = '\0' + id;
   const list = (dir, ext) => (existsSync(dir) ? readdirSync(dir).filter((f) => ext.test(f)) : []);
   const files = new Map([['stl', /\.txt$/], ['cad/out/stl', /\.stl$/], ['cad/out/cut', /\.(dxf|csv)$/]].flatMap(([dir, ext]) => list(dir, ext).map((f) => [f, `${dir}/${f}`])));
+  // The 80-byte header of each print file says whose design it is and its licence.
+  const NOTE = 'Aegis Explorer team. Hardware licensed CERN-OHL-P v2. Bench design, not tested.'.padEnd(80).slice(0, 80);
+  const read = (path) => { const d = readFileSync(path); if (path.endsWith('.stl')) d.write(NOTE, 0, 'latin1'); return d; };
   let zipped = null;
-  const zipFile = () => (zipped ||= zip([...files].map(([name, path]) => ({ name, data: readFileSync(path) }))));
+  const zipFile = () => (zipped ||= zip([...files].map(([name, path]) => ({ name, data: read(path) }))));
   const type = (f) => ({ stl: 'model/stl', zip: 'application/zip', dxf: 'image/vnd.dxf', csv: 'text/csv' })[f.split('.').pop()] || 'text/plain';
   return {
     name: 'aegis-downloads',
@@ -47,11 +50,11 @@ function aegisDownloads() {
         const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''));
         if (f === 'aegis-print-files.zip') { res.setHeader('Content-Type', type(f)); return res.end(zipFile()); }
         if (!files.has(f)) return next();
-        res.setHeader('Content-Type', type(f)); res.end(readFileSync(files.get(f)));
+        res.setHeader('Content-Type', type(f)); res.end(read(files.get(f)));
       });
     },
     generateBundle() {
-      for (const [f, path] of files) this.emitFile({ type: 'asset', fileName: `stl/${f}`, source: readFileSync(path) });
+      for (const [f, path] of files) this.emitFile({ type: 'asset', fileName: `stl/${f}`, source: read(path) });
       this.emitFile({ type: 'asset', fileName: 'stl/aegis-print-files.zip', source: zipFile() });
     },
   };
