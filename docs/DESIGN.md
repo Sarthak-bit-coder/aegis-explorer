@@ -10,7 +10,7 @@
 - Dark mode is a real second theme with its own steps, chosen by the visitor.
 
 ## Layout
-- Every page has the homepage's top bar with four menus: Explore, Build, Use, The case. On narrow screens the menus fold behind one button.
+- The Aegis homepage and the explorer share a top bar with four menus: Explore, Build, Use, The case. The company homepage has its own bar: Aegis, Officer app, GitHub, Open source, About us, Our team. Both lists live in `src/data/pages.js`. On narrow screens the menus fold behind one button.
 - One idea per section, with a heading that says the point. The picture sits beside the text it explains.
 - Tables hold the facts. Wide tables scroll inside their own box, never the page.
 

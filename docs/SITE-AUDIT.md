@@ -1,5 +1,7 @@
 # Site and CAD audit (Chat B, step 1)
 
+> This is the starting point, kept as a record. Several items are fixed since: competitors are named, weights and balance have their own page, the explorer's tabs are now pages with a top menu, and the parts list fits a $400 cap.
+
 Written 2026-12-08 on branch `part-audit-holes-stl` at 674d64f (worktree branch chat-b-cad-site). Nothing was changed to produce this; it only reads, runs the checks and lists what I found. **Bench design: nothing printed, nothing flown.**
 
 ## What I ran

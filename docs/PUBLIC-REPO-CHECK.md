@@ -12,6 +12,8 @@ The repository is **already public**. Checked 9 December 2026 across all 126 com
 | Folder paths from a team computer | Two documents, now cleaned. Older commits still show the Windows user name |
 | Names and email addresses on commits | Yes. Every commit shows its author's name and email address |
 
+Checked again on 9 December 2026 after the homepage and menu changes: no secrets in the new code, no inline scripts, every link to another site blocks access back to ours, `npm audit` reports no known problems, and the security headers in `vercel.json` are unchanged.
+
 This was a pattern search, not proof. Pictures, 3D models and print files were not searched.
 
 ## Do now

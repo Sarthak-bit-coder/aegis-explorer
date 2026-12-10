@@ -9,7 +9,7 @@ This is a bench design. Nothing has been printed, weighed or flown. Drone limits
 ## Pages
 
 - `index.html`: Apex Aerodynamics, the team's company page. Old links such as `/#dock` forward to the explorer.
-- `aegis.html`: the Aegis product page. Both use `src/company.js` and `src/styles/company.css`.
+- `aegis.html`: the Aegis homepage, with its own 3D scroll story and the Explore, Build, Use and The case menus. Both homepages use `src/company.js` and `src/styles/company.css`.
 - `explore.html`: the Aegis 3D explorer, with all its pages.
 
 ## Scripts
