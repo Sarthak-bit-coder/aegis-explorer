@@ -144,9 +144,9 @@ test('approval log: a damaged log is reported, and nothing can be approved on to
 
 test('security headers: the pages run under the live site\'s content policy with nothing blocked', async ({ page }) => {
   const blocked = []; page.on('console', (m) => /Content Security Policy/i.test(m.text()) && blocked.push(m.text()));
-  const res = await page.goto('./');
+  const res = await page.goto('./explore.html');
   expect(res.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
-  for (const tab of ['cartridge', 'drone', 'dock', 'parts', 'practice', 'print']) { await page.goto(`./#${tab}`); await page.waitForTimeout(1500); }
+  for (const tab of ['cartridge', 'drone', 'dock', 'parts', 'practice', 'print']) { await page.goto(`./explore.html#${tab}`); await page.waitForTimeout(1500); }
   for (const p of [APPROVE, `${APPROVE}build.html`, FLEET]) await page.goto(p);
   expect(blocked).toEqual([]);
 });

@@ -6,6 +6,12 @@ It also holds the officer app, the dock firmware and Aegis Module Spec v1, an op
 
 This is a bench design. Nothing has been printed, weighed or flown. Drone limits come from the makers' spec pages and prices are estimates.
 
+## Pages
+
+- `index.html`: Apex Aerodynamics, the team's company page. Old links such as `/#dock` forward to the explorer.
+- `aegis.html`: the Aegis product page. Both use `src/company.js` and `src/styles/company.css`.
+- `explore.html`: the Aegis 3D explorer, with all its tabs.
+
 ## Scripts
 
 | Command | What it does |

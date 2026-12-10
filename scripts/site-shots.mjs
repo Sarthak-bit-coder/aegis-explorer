@@ -22,7 +22,7 @@ if (mode === 'app') {
     page.on('console', (m) => m.type() === 'error' && console.log(name, page.url().split('#')[1], m.text()));
     page.on('pageerror', (e) => console.log(name, page.url().split('#')[1], e.message));
     for (const t of tabs) {
-      await page.goto(`${URL}#${t}`); await page.waitForTimeout(['overview', 'drone', 'cartridge'].includes(t) ? 5000 : 900);
+      await page.goto(`${URL}explore.html#${t}`); await page.waitForTimeout(['overview', 'drone', 'cartridge'].includes(t) ? 5000 : 900);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) console.log(name, t, `scrolls sideways by ${over}px`);
       await page.screenshot({ path: `shots/look/${t}-${name}.png`, fullPage: true });

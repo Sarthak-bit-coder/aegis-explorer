@@ -37,14 +37,27 @@ def main():
     mid, r = (lo + hi) / 2, (hi - lo).length / 2
 
     bpy.ops.mesh.primitive_plane_add(size=r * 40, location=(mid.x, mid.y, lo.z - .002 * r))
-    bpy.context.active_object.is_shadow_catcher = True
+    floor = bpy.context.active_object; dark = shot.get('dark')
+    if dark:
+        fm = bpy.data.materials.new('floor'); fm.use_nodes = True
+        fb = next(n for n in fm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        fb.inputs['Base Color'].default_value = (.012, .016, .026, 1); fb.inputs['Roughness'].default_value = .32
+        floor.data.materials.append(fm)
+    else: floor.is_shadow_catcher = True
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     bg = w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground')
     bg.inputs[0].default_value = (.82, .88, 1, 1); bg.inputs[1].default_value = .55
+    if dark: bg.inputs[0].default_value = (.010, .015, .028, 1); bg.inputs[1].default_value = 1
     e = r * r
-    area('key', mid + Vector((-1.6, -1.9, 2.6)) * r, 1.6 * r, 62 * e, mid)
-    area('fill', mid + Vector((2.6, -1.2, 1.1)) * r, 2.4 * r, 18 * e, mid)
-    area('rim', mid + Vector((.8, 2.6, 1.9)) * r, 1.2 * r, 46 * e, mid)
+    if dark:
+        area('key', mid + Vector((-2.2, -.9, 2.2)) * r, 1.1 * r, 46 * e, mid)
+        area('rim', mid + Vector((1.5, 2.3, 1.5)) * r, 1.4 * r, 90 * e, mid)
+        area('rim2', mid + Vector((-2.2, 2.0, .9)) * r, 1.0 * r, 45 * e, mid)
+        area('fill', mid + Vector((1.2, -2.8, .7)) * r, 2.6 * r, 9 * e, mid)
+    else:
+        area('key', mid + Vector((-1.6, -1.9, 2.6)) * r, 1.6 * r, 62 * e, mid)
+        area('fill', mid + Vector((2.6, -1.2, 1.1)) * r, 2.4 * r, 18 * e, mid)
+        area('rim', mid + Vector((.8, 2.6, 1.9)) * r, 1.2 * r, 46 * e, mid)
 
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens = shot['lens']; cam.data.clip_end = 1000
@@ -58,14 +71,16 @@ def main():
         bpy.context.view_layer.update()
         uv = [world_to_camera_view(sc, cam, p) for p in pts]
         u0, u1, v0, v1 = min(p.x for p in uv), max(p.x for p in uv), min(p.y for p in uv), max(p.y for p in uv)
-        dist *= max(u1 - u0, v1 - v0) / shot['fill']
+        dist *= max(u1 - u0, v1 - v0) / min(shot['fill'], .95)
         frame = 36 / shot['lens'] * dist
         asp = shot['h'] / shot['w']
         centre += cam.matrix_world.to_3x3() @ Vector((((u0 + u1) / 2 - .5) * frame, ((v0 + v1) / 2 - .5) * frame * asp, 0))
 
+    if shot['fill'] > .95: cam.location = centre + Vector((0, 0, shot.get('lift', 0) * r)) + d * dist * .95 / shot['fill']  # closer than the whole subject
+    cam.data.shift_x = shot.get('shiftX', 0)  # leaves room for words beside the subject
     sc.render.engine = 'CYCLES'
     sc.cycles.samples = shot['samples']; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 6
-    sc.render.film_transparent = True
+    sc.render.film_transparent = not dark
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.exposure = shot.get('exposure', 0)
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
