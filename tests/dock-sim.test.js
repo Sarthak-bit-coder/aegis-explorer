@@ -54,15 +54,15 @@ test('cartridge: closed by default, times its own window, one release, closes on
   assert.equal(await back.arm(a.msg, a.sig, 0), 'token_replayed'); assert.equal(await back.arm(next.msg, next.sig, 0), null);
 });
 
-test('dock: a good approval runs all eight steps and opens the latch once', async () => {
+test('dock: a good approval runs all seven steps and opens the latch once', async () => {
   const d = dock(), r = await approve(d);
   assert.equal(r.ok, true); assert.equal(d.latchOpens, 1); assert.equal(d.state, 'idle');
-  assert.deepEqual(r.steps.map((s) => s.name), ['carousel', 'lift', 'endstop', 'nfc', 'weigh', 'token', 'arms', 'release']);
+  assert.deepEqual(r.steps.map((s) => s.name), ['carousel', 'lift', 'endstop', 'nfc', 'weigh', 'token', 'release']);
 });
 
 test('dock: each fault stops at its step with a known code, and the latch stays shut', async () => {
   const cases = [
-    [{ jam: 'carousel' }, 'carousel', 'jam'], [{ jam: 'lift' }, 'lift', 'jam'], [{ jam: 'arms' }, 'arms', 'jam'], [{ jam: 'release' }, 'release', 'jam'],
+    [{ jam: 'carousel' }, 'carousel', 'jam'], [{ jam: 'lift' }, 'lift', 'jam'], [{ jam: 'release' }, 'release', 'jam'],
     [{ brownout: 'lift' }, 'lift', 'brownout'], [{ brownout: 'release' }, 'release', 'brownout'], [{ moving: true }, 'carousel', 'overlap'],
     [{ tag: 'wrong' }, 'nfc', 'tag'], [{ extraG: 16 }, 'weigh', 'weigh'], [{ extraG: -16 }, 'weigh', 'weigh'],
     [{ noClock: true }, 'pick', 'clock_unknown'], [{ cartridgeSilent: true }, 'token', 'link_lost'], [{ cartBattMv: 3400 }, 'token', 'charge'],

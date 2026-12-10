@@ -19,13 +19,13 @@ test('dock: an overdose launch runs every step in order and releases', async () 
   const r = await runDock({ type: 'NAL' });
   assert.equal(r.ok, true);
   assert.equal(r.chosen.id, 'NAL-02'); // NAL-01 is expired
-  assert.deepEqual(r.steps.map((s) => s.name), ['pick', 'carousel', 'lift', 'endstop', 'nfc', 'weigh', 'token', 'arms', 'release']);
+  assert.deepEqual(r.steps.map((s) => s.name), ['pick', 'carousel', 'lift', 'endstop', 'nfc', 'weigh', 'token', 'release']);
   assert.ok(r.rail.a5 <= r.rail.cap5 && r.rail.a12 <= r.rail.cap12);
   console.log(`  dock: NAL-02 released after ${r.steps.at(-1).t.toFixed(0)} s, 5 V peak ${r.rail.a5.toFixed(2)} A of ${r.rail.cap5}, 12 V peak ${r.rail.a12.toFixed(2)} A of ${r.rail.cap12}`);
 });
 
 test('dock: every step names a real wire whose parts exist', async () => {
-  const r = await runDock({ type: 'FLT' });
+  const r = await runDock({ type: 'NAL' });
   for (const s of r.steps.filter((x) => x.wire)) {
     const w = [...DOCK, ...CARTRIDGE].find((x) => x.id === s.wire);
     assert.ok(w, `${s.name}: no wire ${s.wire}`);
@@ -58,15 +58,20 @@ test('dock: wrong or blank tag, heavy module, forged token and overlapping motio
   assert.match(o.violations[0], /carousel started while lift still moving/);
 });
 
+test('dock: flotation is over the X10 limit with our mount on, so it never leaves its cup', async () => {
+  const r = await runDock({ type: 'FLT' });
+  assert.equal(r.blockedAt, 'pick'); assert.equal(r.steps.length, 1);
+});
+
 test('dock: scale noise inside the rating still passes', async () => {
-  for (const e of [-5, 0, 5]) assert.equal((await runDock({ type: 'FLT', scaleErrG: e })).ok, true, String(e));
+  for (const e of [-5, 0, 5]) assert.equal((await runDock({ type: 'NAL', scaleErrG: e })).ok, true, String(e));
 });
 
 test('dock: an overloaded 5 V rail stops the launch', async () => {
   const c = nominal();
-  const r = await runDock({ type: 'BLD', currents: { ...c, arm: c.arm * 3 } });
+  const r = await runDock({ type: 'BLD', currents: { ...c, cups: c.cups * 6 } });
   assert.equal(r.blockedAt, 'power');
-  assert.ok(r.violations.some((v) => /^5 V armsMoving .* over 8 A$/.test(v)), r.violations.join('; '));
+  assert.ok(r.violations.some((v) => /^5 V charging .* over 8 A$/.test(v)), r.violations.join('; '));
 });
 
 test('dock: it reports the latch servo voltage risk the wiring notes already flag', () => {

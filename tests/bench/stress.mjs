@@ -52,7 +52,7 @@ async function relay(opt = {}) {
   check('dock or cartridge offline', x.j.result.reasons[0] === 'link_lost' && y.status === 500 && r.opens() === 0 && r.store.get().at(-1).result === 'requested', `silent cartridge refused with link_lost, dead dock gives "${y.j.error}", 0 latch openings`);
   await r.close();
 }
-const FAULTS = [{}, {}, {}, { jam: 'carousel' }, { jam: 'lift' }, { jam: 'arms' }, { jam: 'release' }, { brownout: 'lift' }, { brownout: 'arms' }, { tag: 'wrong' }, { extraG: 20 }, { extraG: -20 }, { extraG: 10 }, { cartridgeSilent: true }, { noClock: true }, { missing: true }, { cartBattMv: 3400 }];
+const FAULTS = [{}, {}, {}, { jam: 'carousel' }, { jam: 'lift' }, { jam: 'release' }, { brownout: 'lift' }, { tag: 'wrong' }, { extraG: 20 }, { extraG: -20 }, { extraG: 10 }, { cartridgeSilent: true }, { noClock: true }, { missing: true }, { cartBattMv: 3400 }];
 async function swaps(stop) { // random swaps on both docks; a good one must release once, a bad one never
   let n = 0, good = 0, refused = 0, wrong = 0, t = 1796800000; const by = {};
   while (!stop(n)) {

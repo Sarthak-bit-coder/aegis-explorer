@@ -1,7 +1,7 @@
 import { head, section, table } from '../ui/page.js';
 
 const LIMITS = [
-  ['It has never flown', 'No drone has lifted a module. Nothing has been dropped from the air.', 'Indoor drops with dummies first. Then a maker\'s view on the bracket, a certified pilot and an agency\'s approval'],
+  ['It has never flown', 'No drone has lifted a module. Nothing has been dropped from the air.', 'Indoor drops with dummies first. Then a maker\'s view on the mount, a certified pilot and an agency\'s approval'],
   ['No part has been weighed', 'Masses are slicer figures and estimates. A few grams decide whether some modules fit.', 'Print one module and weigh every piece. Put the real numbers in'],
   ['The officer ID is typed in', 'Anyone at the keyboard could type another person\'s ID. The log records it but cannot prove it.', 'Agency sign-in, described below'],
   ['The tag is untested', 'The code for reading a secure NTAG 424 tag passes its tests. No real tag has been read.', 'Buy tags, then try a good one, a copied one and a blank one'],
@@ -11,7 +11,7 @@ const LIMITS = [
   ['We are not lawyers or doctors', 'Nobody has done a professional patent search. No medical director has reviewed the kits.', 'Ask both before anything real goes in a pouch'],
 ];
 const ROAD = [
-  ['Now', 'Finish the bench design', 'The site, the app and the dock rules run on made-up calls. Every printable part on the plates slices.'],
+  ['Now', 'Finish the bench design', 'The site, the app and the dock rules run on made-up calls. Every printable part passes a slicer.'],
   ['Next', 'Print, weigh, correct', 'One module first. If it is over weight, the fit table changes and we say so.'],
   ['Then', 'Make it refuse and release', 'Real tags, real scale, real latch. We publish every pass and every failure.'],
   ['After that', 'Drop it indoors', 'Dummy contents, 1 to 5 metres, nobody below.'],

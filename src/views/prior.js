@@ -9,7 +9,7 @@ const COMPARE = [
   ['Ties the release to a one-time approval', 'Yes, by design: one person, one module, one drone, a short time window, checked again by the module', 'Not mentioned', 'Not mentioned'],
   ['Swaps payloads by itself', 'Yes, by design. Five slots', 'Yes. Up to 20 payloads, loaded by mission type or chosen in preflight', 'No'],
   ['Reads the 911 call', 'Yes, on made-up calls. It shows the words it used and often says nothing', 'Takes call information from dispatch', 'Yes. It flags words that suggest sending a drone'],
-  ['Works with other makers\' drones', 'Meant to, with a printed bracket for each drone. Untested', 'Built for the Guardian drone. Its SkyCradle connector is described as open source', 'Works inside Motorola\'s command software'],
+  ['Works with other makers\' drones', 'Meant to, with a printed saddle for each drone. Untested', 'Built for the Guardian drone. Its SkyCradle connector is described as open source', 'Works inside Motorola\'s command software'],
   ['Swaps drone batteries', 'No', 'Yes', 'No'],
   ['Weather', 'Indoors only', 'Built for outdoors', 'Software'],
 ];

@@ -5,8 +5,8 @@ import { SPECS as S } from '../../src/data/specs.js';
 import { checkPair, checkPolicy, DEFAULT_POLICY } from './fleet.js';
 import { openApproval, verifyApproval, Cartridge } from './approval.js';
 
-const SECS = { lift: 6, endstop: 0.2, nfc: 1, weigh: 2, token: 1, arms: 5, release: 1 };
-const PHASE = { arms: 'armsMoving', release: 'releasing' };
+const SECS = { lift: 6, endstop: 0.2, nfc: 1, weigh: 2, token: 1, release: 1 };
+const PHASE = { release: 'releasing' };
 
 /**
  * faults, any of: jam (step name), brownout (step name), tag: 'wrong' | 'blank', extraG, moving, noClock, cartridgeSilent, cartBattMv.
@@ -92,9 +92,7 @@ export class SimDock {
     const cart = this.cartridges.get(m.id), armed = await cart.arm(msg, sig, t, f.cartBattMv);
     if (armed) return refuse('token', armed);
     bad = run('token', SECS.token, 'dock and cartridge both checked the signature, module, drone, time and one-time number'); if (bad) return refuse('token', bad);
-    for (const [name, detail] of [['arms', 'centre the drone'], ['release', 'latch open']]) {
-      bad = run(name, SECS[name], detail); if (bad) { cart.released(); return refuse(name, bad); }
-    }
+    bad = run('release', SECS.release, 'latch slide pushed back'); if (bad) { cart.released(); return refuse('release', bad); }
     this.latchOpens++;
     return this.msg('release_result', { ...base, ok: true, blockedAt: null, reasons: [], warns: gate.reasons, steps, rail });
   }

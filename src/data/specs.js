@@ -27,6 +27,8 @@ export const SPECS = {
   // Payloads are estimates: trainer tourniquet about 2.7 oz; printed spray 6 g. The COM phone (100 g) and FLT ballast (82 g)
   // were set to match the practice-run passports; weigh the real items and update both.
   payloadG: { BLD: 77, NAL: 6, COM: 100, FLT: 222 },
+  // The light version of each: compressed gauze (34 g, published by North American Rescue); the rest are estimates.
+  lightG: { BLD: 34, NAL: 6, COM: 36, FLT: 110 },
 };
 
 export const g = 9.81;

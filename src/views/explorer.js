@@ -7,7 +7,7 @@ import { createInteraction } from '../engine/interact.js';
 import { icon } from '../ui/icons.js';
 import { createOverlays } from '../engine/overlays.js';
 import { buildPart } from '../models/loader.js';
-import { stlFor, renderFor } from '../models/downloads.js';
+import { fileUrl, renderFor } from '../models/downloads.js';
 import * as THREE from 'three';
 
 const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
@@ -21,10 +21,10 @@ function sources(id) {
 
 export function detailHtml(m) {
   const { buy, pr } = sources(m.id);
-  const stlUrl = stlFor(m.id), img = renderFor(m.id);
+  const img = renderFor(m.id);
   const rows = [
     ...buy.map((b) => `<li><span><b>Buy</b> · ${esc(b.name)}<br><span class="muted small">${esc(b.store)} · ${b.qty} × ${money(b.unitCost)} · ${b.tier} · ${b.buyWhen}</span></span><b class="num">${money(b.qty * b.unitCost)}</b></li>`),
-    ...pr.map((p) => `<li><span><b>Print</b> · ${esc(p.name)}<br><span class="muted small">${p.material} · ${p.qty} × ${p.grams} g · longest ${p.longest} mm · wave ${p.wave}</span></span><b class="num">filament</b></li>`),
+    ...pr.map((p) => `<li><span><b>Print</b> · ${esc(p.name)}<br><span class="muted small">${p.material} · ${p.qty} × ${p.grams} g · longest ${p.longest} mm · build step ${p.wave}</span></span><a class="link-btn" href="${fileUrl(`${p.file}.stl`)}" download aria-label="Download the STL file for ${esc(p.name)}">STL</a></li>`),
   ];
   return `<h2 class="d-name">${esc(m.name)}</h2>
     ${img ? `<img class="d-render" src="${img}" alt="Blender render of ${esc(m.name)}" loading="lazy" width="512" height="384">` : ''}
@@ -34,7 +34,6 @@ export function detailHtml(m) {
       <div><dt>Mounts to</dt><dd>${esc(m.mountsTo)}</dd></div>
       <div><dt>Subsystem</dt><dd>${esc(m.group[0].toUpperCase() + m.group.slice(1))}</dd></div>
     </dl>
-    ${stlUrl ? `<p class="d-dl"><a class="btn" href="${stlUrl}" download>Download STL</a> <span class="muted small">millimetres, in the part's own coordinates</span></p>` : ''}
     ${m.sourceNote ? `<p class="small notice">${esc(m.sourceNote)}</p>` : ''}${rows.length ? `<ul class="src">${rows.join('')}</ul>` : m.sourceNote ? '' : '<p class="muted small">Covered by shared hardware (screws, inserts, filament).</p>'}`;
 }
 

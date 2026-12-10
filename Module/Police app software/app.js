@@ -64,7 +64,7 @@ function reset() {
   $('ai').innerHTML = '<p class="muted">Pick a call, then press Get suggestion.</p>';
   $('ctx').innerHTML = '<p class="muted">Weather and map data load with the suggestion.</p>'; $('reference').innerHTML = ''; $('second-out').innerHTML = '';
   $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
-  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('log').innerHTML = ''; $('dock').innerHTML = '<p class="muted">Runs after approval: carousel, lift, tag, scale, token, arms, release.</p>';
+  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('log').innerHTML = ''; $('dock').innerHTML = '<p class="muted">Runs after approval: carousel, lift, tag, scale, token, release.</p>';
   enable(false); $('approve').disabled = true; $('reject').disabled = true;
   $('nfc-note').textContent = 'Scanning opens once a module is ready.';
   log('Ready.');

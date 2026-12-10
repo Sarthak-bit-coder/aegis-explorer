@@ -1,11 +1,9 @@
-import { stlZip } from '../models/downloads.js';
+import { zipUrl } from '../models/downloads.js';
 import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, lineCost } from '../data/totals.js';
-import { schedule, scheduleCsv, hardwareNote, joints } from '../data/hardware.js';
 import { CAP, CONRAD_FEE } from '../data/money.js';
 import { DRONES, MODULE_VERSIONS, WEIGHED, commonG, electronicsG } from '../data/fleet.js';
-import purchased from '../data/purchased.json';
 
 // A product page if the row has `url`; otherwise a search on the store it names (a search, not a checked product page).
 const SEARCH = { Amazon: 'https://www.amazon.com/s?k=', 'Home Depot': 'https://www.homedepot.com/s/', Adafruit: 'https://www.adafruit.com/search?q=', DigiKey: 'https://www.digikey.com/en/products/result?keywords=' };
@@ -16,24 +14,21 @@ const money = (n) => `$${n % 1 ? n.toFixed(2) : n.toFixed(0)}`;
 const meshScene = Object.fromEntries(data.meshes.map((m) => [m.id, m.scene]));
 
 // One row model for buy lines and printed parts.
-const hw = schedule().filter((r) => r.cost > 0); // some sizes come in the M3 kit line
 const rows = [
-  ...data.buy.map((b) => ({ ...b, kind: 'Buy', group: b.subsystem, cost: b.supersededBy ? 0 : lineCost(b), name: b.supersededBy ? `${b.name} (replaced by the computed hardware lines)` : b.name })),
-  ...hw.map((r) => ({ id: `hw-${r.id}`, name: `${r.name}, ${r.needed} needed + ${r.spares} spare`, kind: 'Hardware', group: 'Hardware', store: 'Any (estimate)', qty: r.packs, unitCost: r.price,
-    cost: r.cost, tier: 'Must-have', buyWhen: 'With the build', notes: `Pack of ${r.pack}. Used in: ${r.joints.join(', ')}`, meshIds: [] })),
+  ...data.buy.map((b) => ({ ...b, kind: 'Buy', group: b.subsystem, cost: lineCost(b) })),
   ...prints.map((p) => ({
     id: p.id, name: p.name, kind: 'Print', group: `Printed · ${p.goesIn}`, store: 'Your printer', qty: p.qty,
-    unitCost: null, cost: 0, tier: p.optional ? 'Optional' : 'Must-have', buyWhen: `Print wave ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
+    unitCost: null, cost: 0, tier: p.optional ? 'Optional' : 'Must-have', buyWhen: `Build step ${p.wave}`, notes: `${p.material}, ${p.grams} g each`, meshIds: p.meshIds,
   })),
 ];
 
 const heavy = [...MODULE_VERSIONS].sort((a, b) => a.massG - b.massG), SLICER = 'Slicer weight of the printed parts';
 const WEIGHTS = [
-  ['module-shell', 'Module shell, rail, catch and tray', commonG, SLICER],
-  ['module-electronics', 'Electronics in one module', electronicsG, 'Maker listings and estimates'],
+  ['module-shell', 'Printed module: box, lid, pouch frame and latch arm', commonG, SLICER],
+  ['module-electronics', 'Electronics, screws and nuts in one module', electronicsG, 'Maker listings and estimates'],
   ['module-lightest', `Lightest module, loaded (${heavy[0].name})`, heavy[0].massG, 'Sum of the estimates'],
   ['module-heaviest', `Heaviest module, loaded (${heavy.at(-1).name})`, heavy.at(-1).massG, 'Sum of the estimates'],
-  ...DRONES.map((d) => [`bracket-${d.id}`, `Bracket for the ${d.name}`, d.bracketG, 'Slicer weight plus estimated straps, pads and legs']),
+  ...DRONES.map((d) => [`bracket-${d.id}`, `Drone mount with the ${d.name} saddle`, d.bracketG, 'Slicer weight plus estimated straps, pads and legs']),
 ];
 
 const COLS = [
@@ -47,15 +42,14 @@ let el;
 
 export function mount(root) {
   el = root;
-  const t = buyTotals(data.buy), hwCost = hw.reduce((n, r) => n + r.cost, 0);
-  t.must += hwCost; t.all += hwCost;
+  const t = buyTotals(data.buy), over = t.must - CAP;
   const opts = (k) => [...new Set(rows.map((r) => r[k]))].sort().map((v) => `<option>${v}</option>`).join('');
   root.innerHTML = `
     <div class="view-head"><h1>Parts</h1>
     <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p>
-      <p class="small"><a class="btn" href="${stlZip.url}" download>Download all STL files (.zip)</a> <span class="muted">${stlZip.count} parts, millimetres, one file per part in its own coordinates. Marked "All rights reserved"; see OWNERSHIP.txt inside.</span></p></div>
+      <p class="small"><a class="btn" href="${zipUrl}" download>Download the print and cutting files (.zip)</a> <span class="muted">${prints.length} STL files, two DXF files and the hole table. See <a href="#print">Print</a> for each one.</span></p></div>
     <p class="ledger"><span><b>${money(t.must)}</b> must-have</span><span><b>${money(t.later)}</b> cut or later</span><span><b>${money(t.optional)}</b> optional</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
-    <p class="notice-line"><b>Budget: ${money(CAP)} at most for parts.</b> The must-have list leaves ${money(CAP - t.must)} for tax and shipping, which are not in these prices. The Conrad fee (${money(CONRAD_FEE)} for each team that reaches the Innovation Stage, with financial aid available) is not included. It is more than the whole parts budget, so it needs its own money.</p>
+    <p class="notice-line"><b>Budget: ${money(CAP)} at most for parts.</b> ${over > 0 ? `The must-have list is ${money(over)} over that, before tax and shipping. The finished CAD needs more screws, bearings and frame material than the first design. The team has to cut lines or raise the limit.` : `The must-have list leaves ${money(-over)} for tax and shipping, which are not in these prices.`} The Conrad fee (${money(CONRAD_FEE)} for each team that reaches the Innovation Stage, with financial aid available) is not included. It is more than the whole parts budget, so it needs its own money.</p>
     <h2 class="section-title">Cut or moved to later</h2>
     <p>The must-have list is for one real flight demo: one dock, two working modules and one drone. The drone itself is not in this budget. These lines stay in the design, but we do not buy them now.</p>
     <div class="table-wrap"><table><caption class="sr-only">Lines cut or moved to later</caption><thead><tr><th scope="col">Line</th><th scope="col" class="num">Saves</th><th scope="col">Why</th></tr></thead>
@@ -79,29 +73,8 @@ export function mount(root) {
       <tbody id="p-body"></tbody>
       <tfoot><tr><td colspan="7">Shown lines</td><td class="num" id="p-shown"></td><td colspan="3"></td></tr></tfoot>
     </table></div>
-    <p class="small muted" style="margin-top:8px">Printed parts add no cost: their filament is in the PLA and PETG lines.</p>
-    <h2 class="section-title" id="hardware">Hardware, computed from the joints</h2>
-    <p class="muted">${hardwareNote} Four cartridges, 10 % spares shown separately. Cartridge and dock (adapter, lift, carousel, deck and corner fixings); the totals at the top include these lines.</p>
-    <div class="table-wrap"><table>
-      <caption class="sr-only">Cartridge fastener schedule</caption>
-      <thead><tr><th scope="col">Item</th><th scope="col" class="num">Needed</th><th scope="col" class="num">Spares</th><th scope="col" class="num">Pack</th><th scope="col" class="num">Packs</th><th scope="col" class="num">Est. cost</th><th scope="col">Used in</th></tr></thead>
-      <tbody>${schedule().map((r) => `<tr><td>${r.name}<br><span class="muted small">${r.status}</span></td><td class="num">${r.needed}</td><td class="num">${r.spares}</td><td class="num">${r.pack || '–'}</td><td class="num">${r.packs || '–'}</td><td class="num">${r.cost ? money(r.cost) : '–'}</td>
-        <td>${r.joints.map((id) => `<span class="pill" title="${joints.find((j) => j.id === id).name}">${id}</span>`).join(' ')}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td colspan="5">Estimated hardware cost, cartridge</td><td class="num">${money(schedule().reduce((t, r) => t + r.cost, 0))}</td><td></td></tr></tfoot>
-    </table></div>
-    <p><button type="button" id="p-hw-csv">Export fastener schedule (CSV)</button></p>
-    <h2 class="section-title" id="sources">Bought-part dimensions: where the numbers come from</h2>
-    <p class="muted">The 3D models of bought parts use these sizes. <b>Standard</b> = a published standard. <b>Typical</b> = usual figure for this kind of part, not yet checked against the vendor page or calipers. <b>Guess</b> = placeholder until measured.</p>
-    <div class="table-wrap"><table>
-      <caption class="sr-only">Bought-part dimension sources</caption>
-      <thead><tr><th scope="col">Part</th><th scope="col">Source</th><th scope="col">Note</th></tr></thead>
-      <tbody>${Object.entries(purchased).filter(([k]) => k[0] !== '_').map(([, p]) => `<tr><td>${p.name}</td><td><span class="pill ${p.source === 'guess' ? '' : 'must'}">${p.source}</span></td><td class="small">${p.note}${p.guess?.length ? ` <b>Guess:</b> ${p.guess.join(', ')}.` : ''}</td></tr>`).join('')}</tbody>
-    </table></div>`;
+    <p class="small muted" style="margin-top:8px">Printed parts add no cost: their filament is in the PLA and PETG lines.</p>`;
 
-  root.querySelector('#p-hw-csv').addEventListener('click', () => {
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([scheduleCsv()], { type: 'text/csv' })), download: 'aegis_fastener_schedule.csv' });
-    document.body.append(a); a.click(); a.remove();
-  });
   root.querySelectorAll('#p-q, select').forEach((i) => i.addEventListener('input', render));
   root.querySelector('thead').addEventListener('click', (e) => {
     const th = e.target.closest('th[aria-sort]');

@@ -1,13 +1,12 @@
 import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, gramsByMaterial } from '../data/totals.js';
-import { hardwareCost } from '../data/hardware.js';
 import { picture } from '../ui/page.js';
 import { DOCK, CARTRIDGE } from '../data/wiring.js';
 
 const HEADLINE = 'A drone dock that swaps in the right emergency payload, and checks it is ready.';
 const n = (x) => x.toLocaleString('en-US');
-const budget = () => `$${n(Math.round(buyTotals(data.buy).must + hardwareCost()))}`; // the bench build: must-have lines only
+const budget = () => `$${n(Math.round(buyTotals(data.buy).must))}`; // the bench build: must-have lines only
 
 // Two ways in: a reviewer's short tour, and the build team's reference tabs with live facts from the data.
 const TOUR = [
@@ -30,7 +29,7 @@ function build() {
 const CLAIMS = () => [
   ['Checked before it flies', 'The dock reads each module\'s passport and weighs it against the exact drone it is about to fly on. Too heavy, expired, low on charge or not seated means it stays in the dock.'],
   ['Nothing drops without a person', 'The cartridge latch opens only after a person signs a one-time approval; a forged or reused approval is refused. The AI only suggests a module, shows its evidence, and stays silent when unsure.'],
-  ['One module set, different drones', 'Each drone model gets one printed bracket, and the rail stays the same. Every module has a light and a standard version, so a smaller drone can still carry something that helps.'],
+  ['One module set, different drones', 'One mount carries every module. A new drone needs only its own printed saddle, held by four screws, so the modules never change.'],
 ];
 
 const links = (items, mark) => items.map((it, i) => {
@@ -46,7 +45,7 @@ export function mount(root) {
       <div class="hero-text">
         <h1 class="hero-title">${HEADLINE}</h1>
         <p class="hero-note">Bench design: nothing has flown, and costs are estimates. <a href="#why">See the limits</a></p>
-        <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a person signs a one-time approval. The same modules work on drones from different makers, through one printed bracket per model.</p>
+        <p class="lead">A police drone lands on the dock, and the dock swaps a self-powered smart cartridge under it: bleed control, overdose response, communications or flotation. The latch opens only after a person signs a one-time approval. The same modules work on drones from different makers, through one mount with a swappable printed saddle for each model.</p>
         <div class="row" style="margin-top:18px"><a class="btn primary" href="#dock">Pull the dock apart</a></div>
       </div>
       <div class="stage hero-stage" data-stage>
@@ -66,9 +65,9 @@ export function mount(root) {
     </div>
     <h2 class="section-title">What makes it different</h2>
     <div class="cards3">${CLAIMS().map(([h, p]) => `<article class="card feature"><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
-    <div class="split show">${picture('exploded', 'The cartridge pulled apart: rail and catch, housing, electronics, latch and pouch frame', 1050, 1400)}
-      <div><h2>Everything the module needs is inside it</h2><p>A battery, a chip, a passport tag and a latch sit in one printed shell. The drone only holds a rail, so it needs no payload port and no wiring.</p>
-        <p>The light version uses the same shell with a shallower pouch. That one change is what lets a smaller drone help.</p>
+    <div class="split show">${picture('exploded', 'The cartridge pulled apart: lid with two steel studs, electronics, housing, hook, pouch frame and pouch', 1050, 1400)}
+      <div><h2>Everything the module needs is inside it</h2><p>A battery, a chip, a passport tag and a latch sit in one printed shell. Two steel studs on top click into the drone mount, so the drone needs no payload port and no wiring.</p>
+        <p>The light version uses the same shell with lighter contents. That is what lets it fit under a Skydio X10 today.</p>
         <div class="row"><a class="btn" href="#cartridge">Open the cartridge</a><a class="btn" href="#modules">Compare the versions</a></div></div></div>
     <div class="split show flip"><a class="app-link" href="#app"><span class="app-shot">${picture('app-fleet', 'The fleet readiness page of the officer app: modules, drones and what is ready', 1280, 800)}</span></a>
       <div><h2>The app suggests. A person decides</h2><p>The officer app reads the call, compares the drones and modules that are ready, and explains its pick. Nothing is released until a named person signs for it.</p>
@@ -86,7 +85,7 @@ function startHero(root, { createViewer, hasWebGL, reducedMotion }, { buildDockS
   v.controls.addEventListener('start', () => { v.controls.autoRotate = false; });
   if (shown) v.start(); else v.stop(); // the visitor may have left while this loaded
   buildDockScene(v).then((D) => {
-    D.apply({ arms: 1, lift: 0, pin: 0, turn: -D.step, used: 0, next: 'adapter' });
+    D.apply({ lift: 0, pin: 0, turn: -D.step, used: 0, next: 'mount' });
     if (reducedMotion()) return;
     let k = 0; // the dock rises into place once
     const stop = v.onFrame((dt) => { k = Math.min(1, k + dt / 1.4); v.content.position.y = -180 * (1 - k) ** 3; if (k === 1) stop(); });

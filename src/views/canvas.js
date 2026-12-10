@@ -1,10 +1,9 @@
 import data from '../data/parts.json';
 import { buyTotals } from '../data/totals.js';
-import { hardwareCost } from '../data/hardware.js';
 import { head } from '../ui/page.js';
 
 export function mount(root) {
-  const cost = `$${Math.round(buyTotals(data.buy).must + hardwareCost())}`;
+  const must = Math.round(buyTotals(data.buy).must), cost = `$${must}`, over = must - 400;
   const BOX = [
     ['problem', 'Problem', ['A drone can arrive first with a camera and nothing that helps', 'Attachments are often tied to one maker\'s drones', 'A kit\'s expiry, charge and weight can go unchecked at launch'], 'Our assumptions. Two interviews planned'],
     ['solution', 'Solution', ['A dock that swaps in the right emergency module', 'A passport check against the exact drone', 'Light and standard versions of each module']],
@@ -13,7 +12,7 @@ export function mount(root) {
     ['edge', 'Hard to copy', ['The passport and the approval are tied together, and the module checks them itself', 'An open spec that other builders can add to']],
     ['channels', 'How we reach them', ['Police drone teams near us, starting with a station visit', 'GitHub and the open spec', 'Conrad Challenge']],
     ['segments', 'Customers', ['First: police drone teams that fly more than one maker\'s drone', 'Later: fire, search and rescue, campus safety', 'The agency pays. The person helped is the user']],
-    ['cost', 'Costs', [`${cost} of must-have parts for the flight demo, at checked or estimated prices`, 'Under our $400 parts cap, before tax and shipping. The Conrad fee is separate', 'Later: testing, insurance and certification, not priced yet']],
+    ['cost', 'Costs', [`${cost} of must-have parts for the flight demo, at checked or estimated prices`, `$${over} over the $400 we planned for parts, before tax and shipping. The Conrad fee is separate`, 'Later: testing, insurance and certification, not priced yet']],
     ['revenue', 'Income', ['Dock and module kits sold to agencies', 'Yearly refills, checks and fleet software', 'The spec stays free'], 'Prices are guesses. <a href="#money">See the model</a>'],
   ];
   root.innerHTML = `${head('Lean canvas', 'The business on one page. Lines marked as assumptions still need a real agency to confirm or correct them.')}

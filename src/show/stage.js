@@ -5,7 +5,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 const BASE = import.meta.env.BASE_URL, loader = new GLTFLoader(), cache = new Map();
 const get = (id) => { if (!cache.has(id)) { const p = loader.loadAsync(`${BASE}show/${id}.glb`).then((g) => g.scene.children[0]); p.catch(() => cache.delete(id)); cache.set(id, p); } return cache.get(id); };
-const POUCH = [0x2f6fd6, 0x2a9d5c, 0xf2a516], FITS = { x10: 'module-std', m4td: 'module-light' };
+const POUCH = [0x2f6fd6, 0x2a9d5c, 0xf2a516];
+const ON_MOUNT = ['x10', 'm4td'], CARRIES = 'x10'; // both stand on our mount, but the Matrice 4TD cannot lift a module, so the dock keeps it down
 
 /** One pose per chapter. az/el: camera angles in degrees. at: point looked at (mm). w/h: how much must stay in view. side: 1 leaves room for text on the left (below, on phones). tight: more text, so a smaller model on phones. */
 export const POSES = [
@@ -15,7 +16,7 @@ export const POSES = [
   { az: -205, el: 14, at: [0, 385, 0], w: 980, h: 1000, side: 1, tight: 1, lift: 1 },
   { az: -328, el: 10, at: [-20, 330, 0], w: 1000, h: 900, side: 0, lift: 1 },
 ];
-/** The Aegis page. open: 0 closed, 1 pulled apart. light: 0 the deep pouch, 1 the shallow one. */
+/** The Aegis page. open: 0 closed, 1 pulled apart. */
 const MODULE_POSES = [
   { az: 34, el: 14, at: [0, -14, 0], w: 250, h: 215, side: 1, open: 0 },
   { az: -20, el: 8, at: [0, -24, 0], w: 260, h: 470, side: 1, open: 1 },
@@ -59,7 +60,7 @@ export async function createStage(host, { still = false, alphaOnly = false, keep
   const shade = (m) => m.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   const at = await (subject === 'dock' ? dockSubject : moduleSubject)({ scene, shade, alphaOnly });
 
-  const now = { az: poses[0].az, el: 0, x: 0, y: 0, z: 0, w: 0, h: 0, side: 1, tight: 0, lift: 1, zoomW: 1, zoomH: 1, up: 0, fly: 1, yaw: 0, open: 0, light: 0 }, goal = { ...now, fly: 0 };
+  const now = { az: poses[0].az, el: 0, x: 0, y: 0, z: 0, w: 0, h: 0, side: 1, tight: 0, lift: 1, zoomW: 1, zoomH: 1, up: 0, fly: 1, yaw: 0, open: 0 }, goal = { ...now, fly: 0 };
   let W = 0, H = 0, showing = true, running = false, last = 0, first = true, dead = false, slow = 0, lite = false;
 
   function pose(p) { // p: 0 at the first chapter, 1 at the second, and so on
@@ -84,7 +85,7 @@ export async function createStage(host, { still = false, alphaOnly = false, keep
     const gap = last ? t - last : 16, dt = Math.min(.25, gap / 1000); last = t;
     // A slow graphics chip gets fewer pixels and no shadows instead of a stutter.
     slow = gap > 45 ? slow + 1 : Math.max(0, slow - 1); if (slow > 8 && !lite) { lite = true; renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.isMesh) o.material.needsUpdate = true; }); resize(); } let moving = false;
-    for (const k in now) { const d = goal[k] - now[k]; if (Math.abs(d) < (k === 'fly' || k === 'lift' || k === 'side' || k === 'open' || k === 'light' || k.length === 1 && 'rgb'.includes(k) || k.startsWith('zoom') ? .0008 : .02)) { now[k] = goal[k]; continue; } moving = true; now[k] += still || first ? d : d * (1 - Math.exp(-dt * (RATE[k] || 6.5))); }
+    for (const k in now) { const d = goal[k] - now[k]; if (Math.abs(d) < (k === 'fly' || k === 'lift' || k === 'side' || k === 'open' || k.length === 1 && 'rgb'.includes(k) || k.startsWith('zoom') ? .0008 : .02)) { now[k] = goal[k]; continue; } moving = true; now[k] += still || first ? d : d * (1 - Math.exp(-dt * (RATE[k] || 6.5))); }
     first = false;
     if (at.step?.(now, goal, canvas)) moving = true;
     apply(); renderer.render(scene, camera); canvas.dataset.frames = +(canvas.dataset.frames || 0) + 1;
@@ -104,7 +105,7 @@ export async function createStage(host, { still = false, alphaOnly = false, keep
 
   const ctl = { now, goal, wake, still, canvas, gone: () => dead };
   await at.start?.(ctl); host.append(canvas); resize();
-  return { pose, setDrone: (id) => at.setDrone(id, ctl), setModule: (colour, light) => at.setModule(colour, light, ctl), turn: (d) => { goal.yaw += d; wake(); }, canvas, renderer };
+  return { pose, setDrone: (id) => at.setDrone(id, ctl), setModule: (colour) => at.setModule(colour, ctl), turn: (d) => { goal.yaw += d; wake(); }, canvas, renderer };
 }
 
 /** The dock with a drone on top. */
@@ -120,45 +121,42 @@ async function dockSubject({ scene, shade, alphaOnly }) {
   const spin = []; let drone = null, wanted = null, ask = 0;
   const me = {
     apply(s) {
-      const up = drone && !FITS[drone] ? 0 : s.lift;
-      lift.position.y = liftY + up * D.liftMax; held.position.y = lerp(D.slotY, D.loadedY, up);
-      sky.position.y = D.bellyY + (FITS[drone] ? 0 : drone === 'guardian' ? 330 : 110) + s.fly * 420; sky.scale.setScalar(Math.max(.001, 1 - s.fly * .25)); sky.visible = s.fly < .98;
+      const up = drone && drone !== CARRIES ? 0 : s.lift;
+      lift.position.y = liftY + up * D.liftMax; held.position.y = Math.max(D.slotY, D.restY + up * D.liftMax); // the platform meets the module on its way up
+      sky.position.y = D.bellyY + (ON_MOUNT.includes(drone) ? 0 : drone === 'guardian' ? 330 : 110) + s.fly * 420; sky.scale.setScalar(Math.max(.001, 1 - s.fly * .25)); sky.visible = s.fly < .98;
       for (const p of spin) p.rotation.y += p.userData.dir * s.fly * 1.1;
     },
     /** Swaps the drone while it is out of sight. True if it did. */
     step(now, goal, canvas) {
       if (!wanted || now.fly <= .97) return false;
-      const { id, model, cart } = wanted; wanted = null; drone = id; sky.clear(); spin.length = 0; sky.add(model); held.clear(); held.add(cart || mod.clone());
-      if (id === 'm4td') held.children[0].traverse((o) => { if (o.isMesh && o.material.name === 'pouch') o.material.color.setHex(POUCH[0]); });
+      const { id, model } = wanted; wanted = null; drone = id; sky.clear(); spin.length = 0; sky.add(model);
       model.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; if (o.name.startsWith('prop')) spin.push(o); });
       const z = WIDE[id] || { w: 1, h: 1, up: 0 }; Object.assign(goal, { fly: 0, zoomW: z.w, zoomH: z.h, up: z.up }); canvas.dataset.drone = id;
       return true;
     },
     async setDrone(id, { now, goal, wake, still, gone }) {
-      const mine = ++ask, [model, cart] = await Promise.all([get(id), FITS[id] ? get(FITS[id]) : null]); if (mine !== ask || gone()) return; // a later choice wins
-      shade(model); wanted = { id, model, cart: cart?.clone() }; if (still || !drone) now.fly = 1; goal.fly = 1; wake();
+      const mine = ++ask, model = await get(id); if (mine !== ask || gone()) return; // a later choice wins
+      shade(model); wanted = { id, model }; if (still || !drone) now.fly = 1; goal.fly = 1; wake();
     },
     start: (ctl) => me.setDrone('x10', ctl),
   };
   return me;
 }
 
-/** One module. Scrolling pulls it apart; picking an emergency changes the pouch colour and depth. */
+/** One module. Scrolling pulls it apart; picking an emergency changes the pouch colour. */
 async function moduleSubject({ scene, shade, alphaOnly }) {
   const mod = await get('module-open'), D = mod.userData, part = (n) => mod.getObjectByName(n), pouch = part('pouch');
-  shade(mod); scene.add(mod); const parts = Object.keys(D.lift).map((n) => [part(n), part(n).position.y, D.lift[n]]), [deep, shallow] = [part('frameS'), part('frameL')];
+  shade(mod); scene.add(mod); const parts = Object.keys(D.lift).map((n) => [part(n), part(n).position.y, D.lift[n]]);
   if (!alphaOnly) { const f = floor(0); f.scale.setScalar(.28); f.position.y = -95; f.name = 'floor'; scene.add(f); }
   const cloth = [], ground = scene.getObjectByName('floor'), PICK = new THREE.Color();
   pouch.traverse((o) => { if (o.isMesh && o.material.name === 'pouch') { o.material = o.material.clone(); cloth.push(o.material); } });
   return {
     apply(s) {
       for (const [o, y, mm] of parts) o.position.y = y + mm * s.open;
-      pouch.scale.y = lerp(1, D.light, s.light); pouch.position.y += (D.pouchLightY - D.pouchY) * s.light;
-      deep.visible = s.light < .5; shallow.visible = !deep.visible;
       if (ground) ground.position.y = -84 - 190 * s.open;
       for (const m of cloth) m.color.setRGB(s.r, s.g, s.b);
     },
     start({ now, goal }) { PICK.set(0xd33325); for (const k of ['r', 'g', 'b']) now[k] = goal[k] = PICK[k]; },
-    setModule(colour, light, { goal, wake }) { PICK.set(colour); for (const k of ['r', 'g', 'b']) goal[k] = PICK[k]; goal.light = light ? 1 : 0; wake(); },
+    setModule(colour, { goal, wake }) { PICK.set(colour); for (const k of ['r', 'g', 'b']) goal[k] = PICK[k]; wake(); },
   };
 }

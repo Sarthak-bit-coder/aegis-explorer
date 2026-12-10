@@ -6,7 +6,6 @@ import { MODULES } from '../src/practice/logic.js';
 import { DRONES, PLAN, PRIORITIES, DEFAULT_POLICY, stock, checkPolicy, checkPair, daysToExpiry, rechargeMin, scorecard, matchFleet, alerts, enduranceMin, weightClass } from '../Module/Police app software/fleet.js';
 import { checkTag, tagText } from '../Module/Police app software/flow.js';
 import { KITS, kitMassG, maxLimitG } from '../Module/Police app software/catalog.js';
-import { existsSync } from 'node:fs';
 import { appendAudit, verifyAudit, memoryStore, toCsv } from '../Module/Police app software/audit.js';
 
 const TODAY = '2026-12-08';
@@ -41,7 +40,7 @@ test('pair check: mass is a hard block on a lighter drone whatever the policy', 
     const r = checkPair(mod('FLT-01'), drone('M4TD-1'), p, TODAY);
     assert.equal(r.verdict, 'blocked'); assert.ok(r.reasons.includes('mass'));
   }
-  assert.equal(checkPair(mod('NAL-02'), drone('M4TD-1'), DEFAULT_POLICY, TODAY).verdict, 'go'); // a light cartridge is fine
+  assert.equal(checkPair({ ...mod('NAL-02'), grams: drone('M4TD-1').limitG - 1 }, drone('M4TD-1'), DEFAULT_POLICY, TODAY).verdict, 'go'); // a light enough cartridge is fine
 });
 
 test('pair check: expiry blocks or warns as the agency sets it', () => {
@@ -81,12 +80,13 @@ test('scorecard: one row per module, a cell per launchable drone, a CAD-only dro
 
 test('match: the nearer drone wins between two clean pairs', () => {
   const nearM4td = drone('M4TD-1').at, nearX10 = drone('X10-1').at;
-  assert.equal(matchFleet({ type: 'NAL', at: nearM4td }, MODULES, DRONES, DEFAULT_POLICY, TODAY).best.drone, 'M4TD-1');
-  assert.equal(matchFleet({ type: 'NAL', at: nearX10 }, MODULES, DRONES, DEFAULT_POLICY, TODAY).best.drone, 'X10-1');
+  const light = MODULES.map((m) => ({ ...m, grams: 80 })); // no real module is light enough for the 4TD yet
+  assert.equal(matchFleet({ type: 'NAL', at: nearM4td }, light, DRONES, DEFAULT_POLICY, TODAY).best.drone, 'M4TD-1');
+  assert.equal(matchFleet({ type: 'NAL', at: nearX10 }, light, DRONES, DEFAULT_POLICY, TODAY).best.drone, 'X10-1');
 });
 
 test('match: the heavy cartridge goes only on the drone that can carry it, and refusals say why', () => {
-  const m = matchFleet({ type: 'FLT', at: drone('M4TD-1').at }, [{ ...mod('FLT-01'), grams: 250 }], DRONES, DEFAULT_POLICY, TODAY);
+  const m = matchFleet({ type: 'FLT', at: drone('M4TD-1').at }, [{ ...mod('FLT-01'), grams: 200 }], DRONES, DEFAULT_POLICY, TODAY);
   assert.equal(m.best.drone, 'X10-1'); // the M4TD is nearer but cannot carry it
   assert.ok(m.refused.some((r) => r.drone === 'M4TD-1' && r.reasons.includes('mass')));
 });
@@ -146,20 +146,18 @@ test('audit: lot and agency are part of the chain', async () => {
 });
 
 // ---- drones, kits and the recommender ----
-test('kits: every purpose has a light and a standard kit, and the light one is lighter and fits the X10', () => {
+test('kits: every purpose has a light and a standard kit, and the light one is lighter; only flotation fits no drone', () => {
   assert.deepEqual(Object.keys(KITS).sort(), ['BLD', 'COM', 'FLT', 'NAL']);
   for (const [t, k] of Object.entries(KITS)) {
     assert.ok(kitMassG(t, 'light') < kitMassG(t, 'standard'), t);
-    assert.ok(kitMassG(t, 'light') < maxLimitG, `${t} light fits no drone`);
+    assert.equal(kitMassG(t, 'light') < maxLimitG, t !== 'FLT', t);
     assert.ok(k.light.lacks, `${t}: the light kit must say what it leaves out`);
   }
 });
 
-test('drones: the bracket comes out of the takeoff margin, and the limits match the CAD data once it is merged', async () => {
-  for (const d of DRONES) assert.ok(d.limitG + d.bracketG <= Math.min(d.marginG, d.attachG ?? Infinity) && d.limitG > 100 && /^https:/.test(d.url));
-  const cad = new URL('../src/data/fleet.js', import.meta.url);
-  if (!existsSync(cad)) return assert.deepEqual(DRONES.map((d) => d.limitG), [315, 174]); // what Chat B measured from the sliced parts
-  const { DRONES: theirs } = await import(cad), byId = { x10: 'X10-1', m4td: 'M4TD-1' };
+test('drones: the mount comes out of the takeoff margin, and the limits match the website data', async () => {
+  for (const d of DRONES) assert.ok(d.limitG + d.bracketG <= Math.min(d.marginG, d.attachG ?? Infinity) && d.limitG > 0 && /^https:/.test(d.url));
+  const { DRONES: theirs } = await import('../src/data/fleet.js'), byId = { x10: 'X10-1', m4td: 'M4TD-1' };
   for (const d of theirs) assert.equal(drone(byId[d.id]).limitG, d.cartridgeMaxG, d.name);
 });
 
@@ -181,7 +179,7 @@ test('recommender: priorities add up to 1, scores stay in 0 to 1, and a module n
   for (const w of Object.values(PRIORITIES)) assert.ok(Math.abs(w.time + w.kit + w.margin + w.stay - 1) < 1e-9);
   for (const type of Object.keys(PRIORITIES)) for (const d of DRONES) {
     const r = matchFleet({ type, at: d.at }, undefined, undefined, warn, TODAY);
-    for (const p of [r.best, ...r.alternatives]) {
+    for (const p of [r.best, ...r.alternatives].filter(Boolean)) { // flotation has no match: it is too heavy for both
       assert.ok(p.score > 0 && p.score <= 1.0000001, `${p.module} ${p.score}`);
       assert.equal(stock().find((m) => m.id === p.module).dock, DRONES.find((x) => x.id === p.drone).dock);
     }
@@ -190,7 +188,7 @@ test('recommender: priorities add up to 1, scores stay in 0 to 1, and a module n
 
 test('recommender: says what the choice gains and what it gives up', () => { // masses given here, so the test is about the reasoning
   const item = (id, dock, kit, grams) => ({ id, type: 'BLD', dock, kit, grams, expires: '2028-08', charge: 95, seated: true });
-  const two = [item('BLD-01', 'dock-01', 'standard', 230), item('BLD-11', 'dock-02', 'light', 160)], at = (d) => matchFleet({ type: 'BLD', at: drone(d).at }, two, DRONES, DEFAULT_POLICY, TODAY);
+  const two = [item('BLD-01', 'dock-01', 'standard', 230), item('BLD-11', 'dock-02', 'light', 80)], at = (d) => matchFleet({ type: 'BLD', at: drone(d).at }, two, DRONES, DEFAULT_POLICY, TODAY);
   const nearLight = at('M4TD-1'), nearFull = at('X10-1');
   assert.equal(nearLight.best.module, 'BLD-11');
   assert.match(nearLight.why, /no tourniquet/); assert.match(nearLight.why, /sooner/); assert.match(nearLight.why, /but brings less/);

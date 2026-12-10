@@ -40,8 +40,8 @@ test('modules: two that replace the same slot can both be listed, but not two wi
 });
 
 test('modules: the weight class is worked out from the mass', () => {
-  const [light, heavy] = checkAll([{ file: 'a.json', def: { ...good, payloadG: 5 } }, { file: 'b.json', def: { ...other, payloadG: 120 } }]).index;
-  assert.deepEqual([light.weightClass, light.drones.length], ['light', 2]);
+  const [light, heavy] = checkAll([{ file: 'a.json', def: { ...good, payloadG: 5 } }, { file: 'b.json', def: { ...other, payloadG: 60 } }]).index;
+  assert.deepEqual([light.weightClass, light.drones], ['standard', ['X10-1']]); // an empty box is already over the 4TD's limit
   assert.deepEqual([heavy.weightClass, heavy.drones], ['standard', ['X10-1']]);
 });
 

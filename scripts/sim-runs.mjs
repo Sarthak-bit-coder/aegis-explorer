@@ -1,11 +1,11 @@
 // 100 simulated runs of the whole chain: random call, AI layer, suggestion model, then the dock simulator (passport pick,
-// carousel, lift, NFC tag, load cell, signed token, arms, release) on a jittered circuit with an optional injected fault.
+// carousel, lift, NFC tag, load cell, signed token, release) on a jittered circuit with an optional injected fault.
 // Needs >= 50 passes and a streak of 5. A run passes when the dock does exactly what the rules say it should.
 // The field layers join the chain: fake weather through the real fetch and parse code, the scored model, and the no-go block.
 // Usage: node scripts/sim-runs.mjs [runs=100] [seed=1]
 import { SPECS as S } from '../src/data/specs.js';
 import { LEXICON } from '../src/practice/layer.js';
-import { recommend, signToken, verifyToken, nonce, DRONE, MODULES } from '../src/practice/logic.js';
+import { recommend, signToken, verifyToken, nonce, DRONE, MODULES, MASS_LIMIT_G } from '../src/practice/logic.js';
 import { runDock, nominal, CHARGE_PCT_PER_MIN } from '../src/practice/dock.js';
 import { fetchContext } from '../Module/Police app software/web.js';
 import { assess } from '../Module/Police app software/model.js';
@@ -21,7 +21,7 @@ const shuffle = (a) => a.map((v) => [rnd(), v]).sort((x, y) => x[0] - y[0]).map(
 function circuit() {
   const n = nominal();
   return {
-    currents: { arm: jit(n.arm, 0.1), rel: jit(n.rel, 0.1), ctl: jit(n.ctl, 0.1), cups: jit(n.cups, 0.1) },
+    currents: { rel: jit(n.rel, 0.1), ctl: jit(n.ctl, 0.1), cups: jit(n.cups, 0.1) },
     eff: S.buck.efficiency * (1 + (rnd() * 2 - 1) * 0.03), psuV: jit(S.psu.v, 0.05), stepperA: jit(S.stepper.supplyA12V, 0.1),
   };
 }
@@ -79,11 +79,12 @@ async function chain() {
   const d = await runDock(opts);
 
   const lowCom = r.type === 'COM' && COM_START + idleMin * CHARGE_PCT_PER_MIN < 50;
-  const want = lowCom ? 'pick' : STOP[fault], tag = `${r.type} idle ${idleMin} min fault ${fault}`;
-  meta = { scenario: lowCom ? 'low charge' : fault === 'none' ? 'clean' : fault, type: r.type, fault, idleMin, a5: d.rail.a5, a12: d.rail.a12, secs: d.steps.at(-1).t, stop: d.blockedAt };
+  const heavyKit = MODULES.find((m) => m.type === r.type).grams >= MASS_LIMIT_G; // flotation: over the X10's limit, so it never leaves its cup
+  const want = lowCom || heavyKit ? 'pick' : STOP[fault], tag = `${r.type} idle ${idleMin} min fault ${fault}`;
+  meta = { scenario: heavyKit ? 'too heavy' : lowCom ? 'low charge' : fault === 'none' ? 'clean' : fault, type: r.type, fault, idleMin, a5: d.rail.a5, a12: d.rail.a12, secs: d.steps.at(-1).t, stop: d.blockedAt };
   if ((d.blockedAt ?? null) !== want) return [...fails, `${tag}: dock stopped at ${d.blockedAt} (${d.reason}), wanted ${want}`];
   if (want !== null) return fails;
-  if (!d.ok || d.steps.length !== 9) fails.push(`${tag}: ${d.steps.length} steps, ok ${d.ok}`);
+  if (!d.ok || d.steps.length !== 8) fails.push(`${tag}: ${d.steps.length} steps, ok ${d.ok}`);
   if (d.steps.some((x) => x.name !== 'pick' && !x.wire)) fails.push(`${tag}: a step has no wire`);
 
   // The signed approval must also refuse replay and expiry after a good run.

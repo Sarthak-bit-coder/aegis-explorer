@@ -10,7 +10,7 @@ function screenTexture() {
   g.fillStyle = '#fff'; g.font = '700 32px Inter, sans-serif'; g.fillText('AEGIS DOCK · STATION 4', 24, 40);
   g.fillStyle = '#4fd07e'; g.font = '700 64px Inter, sans-serif'; g.fillText('READY', 24, 150);
   g.fillStyle = '#eef0f2'; g.font = '500 30px Inter, sans-serif';
-  ['Aboard: NAL-02 (sample)', 'Passport OK · 152 g · 90%', 'Slots: 3 charging, 1 empty', 'Demo screen, fictional data'].forEach((t, i) => g.fillText(t, 24, 220 + i * 44));
+  ['Aboard: NAL-02 (sample)', 'Passport OK · 173 g · 90%', 'Slots: 3 charging, 1 empty', 'Demo screen, fictional data'].forEach((t, i) => g.fillText(t, 24, 220 + i * 44));
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.55, roughness: 0.2 });

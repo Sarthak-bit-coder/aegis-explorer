@@ -31,24 +31,24 @@
   </header>
   <main id="main" tabindex="-1">
     <div class="show" data-show>
-      <div class="show-stage"><picture><source media="(max-aspect-ratio: 19/20)" srcset="./img/stage-phone.webp"><img src="./img/stage.webp" alt="The Aegis dock: a drone on top, spare emergency modules behind clear panels below" width="1920" height="1080" fetchpriority="high"></picture></div>
+      <div class="show-stage"><picture><source media="(max-aspect-ratio: 19/20)" srcset="./img/stage-phone.webp"><img src="./img/stage.webp" alt="The Aegis dock: a drone on top, spare emergency modules behind a clear window below" width="1920" height="1080" fetchpriority="high"></picture></div>
       <section class="ch first"><div class="wrap">
         <h1>Emergency gear that arrives with the drone</h1>
         <p class="lead">We design payload systems for police drones that answer 911 calls.</p>
         <div class="btns"><a class="btn" href="./aegis.html">Meet Aegis <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="btn line" href="#drones">Choose a drone</a></div>
       </div></section>
-      <section class="ch"><div class="wrap"><h2>Every module waits behind clear panels</h2><p class="lead">Four kinds of emergency, one shared shape. You can see what is loaded before anyone opens the door.</p><a class="more-link" href="./explore.html#modules">Compare the modules</a></div></section>
-      <section class="ch"><div class="wrap"><h2>The dock checks it, then lifts it</h2><p class="lead">It reads the module's tag, weighs it against the exact drone on top, and only then raises it into the rail.</p><a class="more-link" href="./explore.html#swap">Step through a swap</a></div></section>
+      <section class="ch"><div class="wrap"><h2>Every module waits behind a clear window</h2><p class="lead">Four kinds of emergency, one shared shape. You can see what is loaded before anyone opens it.</p><a class="more-link" href="./explore.html#modules">Compare the modules</a></div></section>
+      <section class="ch"><div class="wrap"><h2>The dock checks it, then lifts it</h2><p class="lead">It reads the module's tag, weighs it against the exact drone on top, and only then raises it onto the drone.</p><a class="more-link" href="./explore.html#swap">Step through a swap</a></div></section>
       <section class="ch pickup" id="drones" tabindex="-1"><div class="wrap">
         <h2>Choose a drone</h2>
         <div class="lineup" role="group" aria-label="Drone on the dock" data-lineup></div>
         <div class="about" data-about aria-live="polite"></div>
         <div class="turns"><button type="button" data-turn="-45" aria-label="Turn the model left"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5M4.6 9a6.5 6.5 0 1 1-.6 4"/></svg></button><button type="button" data-turn="45" aria-label="Turn the model right"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4v5h-5M15.4 9a6.5 6.5 0 1 0 .6 4"/></svg></button><span>Or drag the model</span></div>
       </div></section>
-      <section class="ch figures"><div class="wrap"><h2>What the design says so far</h2><p class="lead">These come from makers' published limits, slicer weights and simulation. We have not measured a real one yet.</p>
+      <section class="ch figures"><div class="wrap"><h2>What the design says so far</h2><p class="lead">These come from drone makers' published limits, slicer weights and simulation. We have not measured a real one yet.</p>
         <dl class="nums">
           <div data-rise><dt>Module versions</dt><dd><strong data-count="8">8</strong><p>A light and a standard one for each of four emergencies</p></dd></div>
-          <div data-rise style="--d:120ms"><dt>Most a module can weigh</dt><dd><strong><span data-count="315">315</span><small>g</small></strong><p>On a Skydio X10, after our own bracket</p></dd></div>
+          <div data-rise style="--d:120ms"><dt>Most a module can weigh</dt><dd><strong><span data-count="233">233</span><small>g</small></strong><p>On a Skydio X10, after our own drone mount</p></dd></div>
           <div data-rise style="--d:240ms"><dt>Bad launches refused</dt><dd><strong><span data-count="30">30</span><small>of 30</small></strong><p>Expired, heavy, low on charge, mismatched, forged or reused, in simulation</p></dd></div>
         </dl></div></section>
     </div>
@@ -56,7 +56,7 @@
       <div data-rise><h2>One system, built from four parts</h2><p class="lead">Aegis is our first product. Each part has its own job, and each one can refuse a launch that is not safe.</p><a class="btn line" href="./aegis.html">See how it works <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
       <div class="parts" data-rise style="--d:120ms">
         <details open><summary><span class="plus" aria-hidden="true"></span><span>Aegis Dock</span><img src="./img/dock-display.webp" alt="" width="1400" height="1400" loading="lazy"></summary><div class="more"><p>The drone lands on top. A carousel and a lift swap the module underneath, and the dock weighs it before launch.</p><a href="./explore.html#dock">Pull the dock apart in 3D</a></div></details>
-        <details><summary><span class="plus" aria-hidden="true"></span><span>Aegis Module</span><img src="./img/cartridge.webp" alt="" width="1400" height="1050" loading="lazy"></summary><div class="more"><p>A self-powered cartridge with its own battery, chip, tag and latch. The drone only holds a rail.</p><a href="./explore.html#cartridge">Look inside a module</a></div></details>
+        <details><summary><span class="plus" aria-hidden="true"></span><span>Aegis Module</span><img src="./img/cartridge.webp" alt="" width="1400" height="1050" loading="lazy"></summary><div class="more"><p>A self-powered cartridge with its own battery, chip, tag and latch. Two steel studs on top click into the drone mount.</p><a href="./explore.html#cartridge">Look inside a module</a></div></details>
         <details><summary><span class="plus" aria-hidden="true"></span><span>Officer app</span><img class="cover" src="./img/app-index.webp" alt="" width="1200" height="750" loading="lazy"></summary><div class="more"><p>It reads the call, suggests a module and shows its reasons. One named person approves or rejects.</p><a href="./explore.html#app">See the app</a></div></details>
         <details><summary><span class="plus" aria-hidden="true"></span><span>Module Spec</span><img src="./img/versions.webp" alt="" width="1500" height="917" loading="lazy"></summary><div class="more"><p>A free, open draft standard, so other teams can build modules that fit the same dock.</p><a href="./explore.html#open">Read the spec</a></div></details>
       </div>
@@ -64,7 +64,7 @@
     <section class="band light" id="about" tabindex="-1"><div class="wrap">
       <div class="top-text" data-rise><h2>About us</h2><p class="lead">A drone can reach a call first and still have nothing to hand over. We want it to bring something useful, and to prove that the thing it brings is ready.</p></div>
       <ol class="road">
-        <li class="done" data-rise><b>Done</b><h3>Design it</h3><p>Every part is modelled, sliced and checked for fit on a computer.</p></li>
+        <li class="done" data-rise><b>Done</b><h3>Design it</h3><p>Every part is modelled in CAD, sliced and checked for fit on a computer.</p></li>
         <li data-rise style="--d:90ms"><b>Next</b><h3>Print and weigh it</h3><p>The first real parts replace our estimates with numbers from a scale.</p></li>
         <li data-rise style="--d:180ms"><b>Then</b><h3>Drop it indoors</h3><p>Dummy contents only, from 1 to 5 metres, with every result published.</p></li>
         <li data-rise style="--d:270ms"><b>Also</b><h3>Ask the people who fly</h3><p>We have asked a police drone team to show us what we got wrong.</p></li>
@@ -86,7 +86,7 @@
       </ul>
     </div></section>
     <section class="band"><div class="wrap split">
-      <div data-rise><h2>Open source</h2><p class="lead">The website code and the module files are public. Copy them, check them, or build a module that fits our rail.</p></div>
+      <div data-rise><h2>Open source</h2><p class="lead">The website code and the module files are public. Copy them, check them, or build a module that fits our mount.</p></div>
       <ul class="repos" data-rise style="--d:120ms">
         <li><a data-link="siteRepo" href="https://github.com/Sarthak-bit-coder/aegis-explorer" target="_blank" rel="noopener noreferrer"><strong>Website code</strong><span>This site, the 3D models and the tests</span></a></li>
         <li><a data-link="modulesRepo" href="https://github.com/Sarthak-bit-coder/aegis-modules" target="_blank" rel="noopener noreferrer"><strong>Open modules</strong><span>The draft Module Spec and an example module</span></a></li>

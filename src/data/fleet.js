@@ -33,10 +33,10 @@ export const VERSIONS = { L: { name: 'Light' }, S: { name: 'Standard' } };
 // Standard payload grams come from specs.js (the dock and the passports use those). Light ones are estimates of lighter bench items.
 const family = (type, name, purpose, standard, light) => ({ type, name, purpose, versions: { L: light, S: { payloadG: SPECS.payloadG[type], ...standard } } });
 export const FAMILIES = [
-  family('BLD', 'Bleed control', 'Stop severe bleeding', { contents: 'Windlass tourniquet' }, { contents: 'Compressed gauze (34 g, published by North American Rescue)', payloadG: 34 }),
-  family('NAL', 'Overdose response', 'Reverse an opioid overdose', { contents: 'Two nasal sprays, gloves and a face shield (printed dummies on the bench)', payloadG: 42 }, { contents: 'One nasal spray (printed dummy on the bench)', payloadG: SPECS.payloadG.NAL }),
-  family('COM', 'Communications', 'Let a stranded person talk to responders', { contents: 'Old phone or radio' }, { contents: 'Small two-way radio board, speaker and microphone', payloadG: 36 }),
-  family('FLT', 'Flotation', 'Keep a person in the water afloat', { contents: 'Weighted flotation dummy' }, { contents: 'Small manual-inflate float', payloadG: 110 }),
+  family('BLD', 'Bleed control', 'Stop severe bleeding', { contents: 'Windlass tourniquet' }, { contents: 'Compressed gauze (34 g, published by North American Rescue)', payloadG: SPECS.lightG.BLD }),
+  family('NAL', 'Overdose response', 'Reverse an opioid overdose', { contents: 'Two nasal sprays, gloves and a face shield (printed dummies on the bench)', payloadG: 42 }, { contents: 'One nasal spray (printed dummy on the bench)', payloadG: SPECS.lightG.NAL }),
+  family('COM', 'Communications', 'Let a stranded person talk to responders', { contents: 'Old phone or radio' }, { contents: 'Small two-way radio board, speaker and microphone', payloadG: SPECS.lightG.COM }),
+  family('FLT', 'Flotation', 'Keep a person in the water afloat', { contents: 'Weighted flotation dummy' }, { contents: 'Small manual-inflate float', payloadG: SPECS.lightG.FLT }),
 ];
 
 export const MODULE_VERSIONS = FAMILIES.flatMap((f) => Object.entries(f.versions).map(([v, c]) => ({

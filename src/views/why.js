@@ -1,9 +1,9 @@
 const POINTS = [
   ['Other docks', 'BRINC\'s Guardian Station already loads payloads by mission type, for its own drone. Docks that take more than one maker\'s drone are mostly for charging or battery swaps. <a href="#prior">See everything we found</a>.'],
-  ['One module set, different drones', 'Each drone model gets one cheap printed bracket. The cartridge carries its own battery, chip and passport, so the drone needs no payload port. An agency that flies two makers\' drones can share one set of modules. We are asking agencies how much that matters to them.'],
-  ['Two weights for each job', 'A light and a standard version share one shell. When the nearest drone is too light for the full kit, the app offers the light one and says what it leaves out. <a href="#modules">See what fits</a>.'],
+  ['One module set, different drones', 'One mount fits under every drone, and each model gets its own cheap printed saddle. The cartridge carries its own battery, chip and passport, so the drone needs no payload port. An agency that flies two makers\' drones can share one set of modules. We are asking agencies how much that matters to them.'],
+  ['Two weights for each job', 'A light and a standard version share one shell. When the full kit is too heavy for the drone, the app offers the light one and says what it leaves out. <a href="#modules">See what fits</a>.'],
   ['Checked before launch', 'The dock verifies each module before launch: weight against that exact drone\'s limit, passport expiry, charge, and that it is seated.'],
-  ['Two locks on the drop', 'The latch opens only after a signed one-time approval, and only the dock\'s release pin opens the mount catch.'],
+  ['Two locks on the drop', 'The latch opens only after a signed one-time approval, and only the dock\'s release finger opens the latch on the mount.'],
   ['The AI only recommends', 'Plain code, not the AI, decides what the drone can carry. The AI shows its evidence and abstains when it is unsure.'],
 ];
 
@@ -12,10 +12,10 @@ const LIMITS = [
   'Drone limits come from the makers\' spec pages. We have not tested them.',
   'Part prices are estimates.',
   'We searched for similar products, papers and patents ourselves. No professional has done a patent search.',
-  'Printable parts are test geometry made from code, in millimetres: not editable CAD, and never printed.',
+  'The printable parts come from our own CAD, in millimetres. Nothing has been printed yet.',
   'Bought-part sizes (servos, bearing, load cell, boards) are typical or guessed values, not measured. The Parts page says which.',
-  'The slicer accepts every file (Anycubic Slicer Next 2.0.0.7), but no print has confirmed a clearance, hole size or weight. Print the Wave 0 plate first.',
-  'The standard flotation module is too heavy for both drones. Light bleed control and light communications are slightly too heavy for the Matrice 4TD.',
+  'The slicer accepts every file (Anycubic Slicer Next 2.0.0.7), but no print has confirmed a clearance, hole size or weight. Print the fit test pieces first.',
+  'The drone mount is heavier than we hoped. A Skydio X10 can lift four of the eight module versions, and a Matrice 4TD cannot lift any.',
 ];
 
 export function mount(root) {

@@ -3,9 +3,10 @@
 
 import { LEXICON, extract, points } from './layer.js';
 import { moduleMassG } from './mass.js';
+import { DRONES } from '../data/fleet.js';
 
 export const DEMO_DATE = '2026-11-23'; // fixed so the demo always behaves the same
-export const MASS_LIMIT_G = 385;      // Skydio X10 attachment limit, unverified
+export const MASS_LIMIT_G = DRONES[0].cartridgeMaxG; // what the Skydio X10 may carry once our mount is on it, not tested
 export const MIN_CHARGE = 50;
 export const DRONE = 'X10-1';
 // Demo key, deliberately public. A real system keeps keys on a server and inside each cartridge.
@@ -56,7 +57,7 @@ export function recommend(text) {
 export function checkModule(m, today = DEMO_DATE) {
   const lastDay = `${m.expires}-31`; // a passport is valid through the end of its expiry month
   const checks = [
-    { ok: m.grams < MASS_LIMIT_G, label: `Mass ${m.grams} g`, rule: `under ${MASS_LIMIT_G} g (X10, unverified)` },
+    { ok: m.grams < MASS_LIMIT_G, label: `Mass ${m.grams} g`, rule: `under ${MASS_LIMIT_G} g (X10 with our mount, not tested)` },
     { ok: lastDay >= today, label: `Passport expires ${m.expires}`, rule: 'not expired' },
     { ok: m.charge >= MIN_CHARGE, label: `Charge ${m.charge}%`, rule: `at least ${MIN_CHARGE}%` },
     { ok: m.seated, label: m.seated ? 'Pouch seated' : 'Pouch not seated', rule: 'seat switch closed' },

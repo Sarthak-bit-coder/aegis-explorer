@@ -34,16 +34,16 @@ function chart() {
 
 export function mount(root) {
   const m4 = DRONES[1];
-  root.innerHTML = `${head('Eight modules, two weights, one shell', 'Each of the four jobs comes in a light and a standard version. Both use the same housing, rail, catch, latch and electronics. Only the pouch depth and the contents change, so a lighter drone can still help.')}
-    <div class="split">${picture('versions', 'Two Aegis cartridges side by side: the light one has a shallow pouch frame, the standard one a deeper frame with a pouch', 1500, 917)}
+  root.innerHTML = `${head('Eight modules, two weights, one shell', 'Each of the four jobs comes in a light and a standard version. Both use the same housing, latch, pouch frame and electronics. Only the contents change.')}
+    <div class="split">${picture('versions', 'Four Aegis modules side by side: bleed control, overdose response, communications and flotation, each with its own pouch colour', 1500, 917)}
       <div><h2>One call, two ways</h2><p>Pick the job. The page works out which version each drone can carry.</p>
         <div class="row" role="group" aria-label="Job">${FAMILIES.map((f) => `<button type="button" class="pick" data-type="${f.type}" aria-pressed="false"><span class="swatch" style="background:${color(f.type)}"></span>${f.name}</button>`).join('')}</div></div></div>
     <div class="ways" data-ways aria-live="polite"></div>
     ${section('Every version against every drone', chart() + table(['Version', 'Contents', 'Loaded', ...DRONES.map((d) => d.name)],
     fitTable().map((m) => [m.name, m.contents, `${m.massG} g`, ...DRONES.map((d) => { const f = m.fits[d.id]; return f.ok ? `<span class="yes">Fits, ${f.marginG} g spare</span>` : `<span class="no">No, ${-f.marginG} g over</span>`; })]), 'Module versions and the drones that can carry them')
       + '<p class="small muted">Printed parts are slicer weights. Electronics and most contents are estimates. Nothing has been weighed. Medical items on the bench are dummies or trainers.</p>')}
-    ${section('What this table tells us', `<div class="prose"><p>The Matrice 4TD can carry only the light overdose module today. Light bleed control misses by ${-marginG(m4, version('BLD', 'L'))} g and light communications by ${-marginG(m4, version('COM', 'L'))} g. A lighter battery or a thinner housing might close that gap. Both need a real print on a real scale first.</p>
-      <p>The standard flotation module fits neither drone. It stays on the bench, where it shows the dock refusing a load that is too heavy.</p></div>`)}`;
+    ${section('What this table tells us', `<div class="prose"><p>The Skydio X10 can carry ${MODULE_VERSIONS.filter((x) => fits(DRONES[0], x)).length} of the 8 versions. Standard bleed control, the one with a tourniquet, misses by ${-marginG(DRONES[0], version('BLD', 'S'))} g. A slightly lighter mount would fix that.</p>
+      <p>The Matrice 4TD cannot carry any of them today. Even the lightest is ${-marginG(m4, version('NAL', 'L'))} g over. The drone mount uses ${m4.bracketG} g of its ${m4.marginG} g allowance.</p><p>Flotation fits neither drone. It stays on the bench, where it shows the dock refusing a load that is too heavy. These gaps need a real print on a real scale before we redesign anything.</p></div>`)}`;
   const out = root.querySelector('[data-ways]');
   const pick = (type) => {
     out.innerHTML = DRONES.map((d) => card(d, type)).join('');

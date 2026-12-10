@@ -1,16 +1,16 @@
 # Studio renders of each part (run headless by scripts/renders.mjs):
-#   blender -b --factory-startup --python part_renders.py -- <glb_dir> <stl_dir> <out_dir> <done_file> [id,id,...]
+#   blender -b --factory-startup --python part_renders.py -- <glb_dir> <out_dir> <done_file> [id,id,...]
 # One three-quarter Cycles image per part (JPEG, 640 x 480), on a light studio floor with a soft key, a cool fill, a rim and a gentle world light.
-# A part's .glb is used when there is one (it carries the materials); otherwise its .stl is drawn in neutral grey.
+# Draws every part that has a .glb in public/models.
 import bpy, sys, os, math, json
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:]
-glb_dir, stl_dir, out_dir, done = argv[0], argv[1], argv[2], argv[3]
-only = set(filter(None, argv[4].split(','))) if len(argv) > 4 else None
+glb_dir, out_dir, done = argv[0], argv[1], argv[2]
+only = set(filter(None, argv[3].split(','))) if len(argv) > 3 else None
 os.makedirs(out_dir, exist_ok=True)
 
-ids = {f[:-4] for f in os.listdir(glb_dir) if f.endswith('.glb')} | {f[:-4] for f in os.listdir(stl_dir) if f.endswith('.stl')}
+ids = {f[:-4] for f in os.listdir(glb_dir) if f.endswith('.glb')}
 if only: ids &= only
 report = {}
 
@@ -31,16 +31,8 @@ def setup_scene():
 
 
 def import_part(pid):
-    glb = os.path.join(glb_dir, pid + '.glb'); stl = os.path.join(stl_dir, pid + '.stl')
     before = set(bpy.data.objects)
-    if os.path.exists(glb): bpy.ops.import_scene.gltf(filepath=glb)
-    else:
-        bpy.ops.wm.stl_import(filepath=stl)
-        for o in set(bpy.data.objects) - before:
-            m = bpy.data.materials.new('clay'); m.use_nodes = True
-            m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.72, 0.74, 0.78, 1)
-            m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 0.55
-            o.data.materials.append(m)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(glb_dir, pid + '.glb'))
     return [o for o in set(bpy.data.objects) - before if o.type == 'MESH']
 
 
@@ -78,7 +70,7 @@ for pid in sorted(ids):
         look = (c - cam.location).to_track_quat('-Z', 'Y'); cam.rotation_euler = look.to_euler()
         sc.render.filepath = os.path.join(out_dir, pid + '.jpg')
         bpy.ops.render.render(write_still=True)
-        report[pid] = {'source': 'glb' if os.path.exists(os.path.join(glb_dir, pid + '.glb')) else 'stl'}
+        report[pid] = {}
     except Exception as e:
         report[pid] = {'error': str(e)[:200]}
 

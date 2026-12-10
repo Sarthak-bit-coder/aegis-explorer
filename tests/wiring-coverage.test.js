@@ -12,11 +12,14 @@ const linked = new Set(links.flatMap((l) => [l.from, l.to]));
 
 // Parts in an electrical subsystem that carry no signal themselves, and why.
 const PASSIVE = {
-  'lead-screw': 'mechanical: turned by the lift stepper, which is wired',
   'turntable-bearing': 'mechanical: carries the carousel',
   'smooth-rods': 'mechanical: guide the lift carriage',
-  'opt-mgn12': 'optional mechanical rail',
   wiring: 'the harness itself: it draws every link below',
+  'cart-wiring': 'the module harness itself: it draws every link inside the module',
+  'controller-tray': 'holds the boards',
+  'cable-clips': 'hold the wires',
+  'bench-spare-esp32': 'a spare, not fitted',
+  'bench-spare-servos': 'spares, not fitted',
   'bench-breadboard': 'workbench item for bench testing',
   'fifth-module': 'optional module reusing the cartridge circuit (CARTRIDGE links)',
   'payload-light': 'optional payload on the fifth module',
@@ -38,5 +41,5 @@ test('wiring: every link ends on real parts, uses a known net and names its pins
 
 test('wiring: the passive list stays honest (no part is both wired and passive)', () => {
   for (const id of Object.keys(PASSIVE)) assert.ok(ids.has(id), `${id} is not a part`);
-  for (const id of ['wiring', 'lead-screw']) assert.ok(!linked.has(id) || !PASSIVE[id], id);
+  for (const id of ['wiring', 'cart-wiring']) assert.ok(!linked.has(id) || !PASSIVE[id], id);
 });

@@ -15,13 +15,11 @@
     "e2e": "playwright test",
     "demo": "node tests/bench/demo.mjs",
     "modules": "node modules/check.mjs --write",
-    "fit": "node scripts/fit-check.mjs",
     "cad": "node scripts/cad-models.mjs",
     "models": "node scripts/models.mjs",
     "show": "node scripts/show-models.mjs",
     "show:stills": "node scripts/show-stills.mjs",
     "render": "node scripts/render.mjs",
-    "models:check": "node scripts/models-check.mjs",
     "endurance": "node scripts/endurance.mjs",
     "speed": "node scripts/speed.mjs",
     "audit": "node scripts/audit.mjs",
@@ -30,8 +28,6 @@
   },
   "type": "module",
   "dependencies": {
-    "fflate": "^0.8.4",
-    "manifold-3d": "^3.5.5",
     "three": "^0.187.0"
   },
   "devDependencies": {

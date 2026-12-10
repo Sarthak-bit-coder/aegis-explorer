@@ -8,4 +8,5 @@ const grams = (id) => prints.find((p) => p.id === id).grams;
 
 export const shellG = SHELL.reduce((s, id) => s + grams(id), 0);
 export const elecG = Object.values(S.cartElectronicsG).reduce((a, b) => a + b, 0);
-export const moduleMassG = (type) => Math.round(shellG + elecG + S.payloadG[type]);
+/** The demo dock holds the light version of each module, because those are the ones the X10 can lift. A plugged-in module has one version. */
+export const moduleMassG = (type) => Math.round(shellG + elecG + (S.lightG[type] ?? S.payloadG[type]));

@@ -28,10 +28,10 @@ Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, th
 ## Drone limits (data, not code)
 | Drone | Cartridge limit | Source |
 |---|---|---|
-| `X10-1` Skydio X10 | 315 g | 385 g attachment limit minus a 70 g bracket, not tested |
-| `M4TD-1` DJI Matrice 4TD | 174 g | 240 g published takeoff margin minus a 66 g bracket, not tested |
+| `X10-1` Skydio X10 | 233 g | 385 g attachment limit minus a 152 g drone mount, not tested |
+| `M4TD-1` DJI Matrice 4TD | 85 g | 240 g published takeoff margin minus a 155 g drone mount, not tested |
 
-The bracket counts: plate, straps, pads and leg extenders come out first, and the limit above is what is left for the cartridge. The smaller of two figures binds: the published takeoff margin (590 g for the X10) and the maker's attachment limit (385 g). The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
+The mount counts: latch, saddle, legs, straps and pads come out first, and the limit above is what is left for the cartridge. The smaller of two figures binds: the published takeoff margin (590 g for the X10) and the maker's attachment limit (385 g). The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
 
 A light or standard **kit** is a label for people. It is never a check: the passport's grams and the load cell decide.
 
@@ -74,10 +74,10 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "v": 1, "type": "passport", "dock": "dock-01", "seq": 119,
   "slot": 0, "module": "NAL-01", "moduleType": "NAL",
   "drone": "X10-1",
-  "grams": 140, "expires": "2027-08", "charge": 88, "seated": true,
+  "grams": 173, "expires": "2027-08", "charge": 88, "seated": true,
   "kit": "light", "lot": "DEMO-NAL-01", "agency": "Example PD",
   "checks": [
-    { "code": "mass", "ok": true, "detail": "140 g under 315 g" },
+    { "code": "mass", "ok": true, "detail": "173 g under 233 g" },
     { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
     { "code": "charge", "ok": true, "detail": "88 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
@@ -96,9 +96,9 @@ A refusal on mass for the 4TD:
   "v": 1, "type": "passport", "dock": "dock-01", "seq": 131,
   "slot": 1, "module": "FLT-01", "moduleType": "FLT",
   "drone": "M4TD-1",
-  "grams": 356, "expires": "2029-06", "charge": 95, "seated": true,
+  "grams": 277, "expires": "2029-06", "charge": 95, "seated": true,
   "checks": [
-    { "code": "mass", "ok": false, "detail": "356 g over 174 g (DJI Matrice 4TD, published takeoff margin, not tested by us)" },
+    { "code": "mass", "ok": false, "detail": "277 g over 85 g (DJI Matrice 4TD, published takeoff margin, not tested by us)" },
     { "code": "expiry", "ok": true, "detail": "expires 2029-06" },
     { "code": "charge", "ok": true, "detail": "95 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }

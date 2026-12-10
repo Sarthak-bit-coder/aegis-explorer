@@ -3,21 +3,18 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { P } from '/src/params.js';
+import data from '/src/data/parts.json';
 import { M } from '/src/engine/materials.js';
 import { buildPart } from '/src/models/loader.js';
 import { layout } from '/src/parts/_dock.js';
-import { enclosure } from '/src/parts/_enclosure.js';
 import { MODULES } from '/src/parts/_cartridge.js';
-import { buildArm, ARM_OPEN } from '/src/parts/centering-arms.js';
-import { add, rbox, cyl, finish } from '/src/parts/_kit.js';
-import { addPlate, addClamps, addLegs } from '/src/parts/_bracket.js';
-import { dims } from '/src/parts/_drone.js';
-import { build as buildPouch } from '/src/parts/pouch.js';
-import { BUILD, S } from '/src/show/drones.js';
+import { add, cyl } from '/src/parts/_kit.js';
+import { dims, addStraps } from '/src/parts/_drone.js';
+import { BUILD } from '/src/show/drones.js';
 
-// Display finish. Same parts and sizes as the bench build; plywood becomes dark metal and the panels become clear acrylic.
+// Display finish. Same parts and sizes as the bench build; plywood becomes dark metal and the window becomes clear acrylic.
 const std = (name, color, roughness, metalness = 0) => Object.assign(new THREE.MeshStandardMaterial({ color, roughness, metalness }), { name });
-const F = { frame: std('frame', 0x242932, .46, .55), snow: std('snow', 0xeceff3, .42), edge: std('metal', 0xaab2bc, .28, .95), accent: std('accent', 0xff6b2c, .42), glass: std('acrylic', 0xdff1ff, .04), glassEdge: std('acrylicEdge', 0xbfe6ff, .2) };
+const F = { frame: std('frame', 0x242932, .46, .55), snow: std('snow', 0xeceff3, .42), edge: std('metal', 0xaab2bc, .28, .95), accent: std('accent', 0xff6b2c, .42), glass: std('acrylic', 0xdff1ff, .04) };
 const swap = new Map([[M.ply, F.frame], [M.pla, F.snow], [M.plaGray, F.frame], [M.alu, F.edge], [M.petgRed, F.accent], [M.acrylic, F.glass]]);
 const names = new Map(Object.entries(M).map(([k, m]) => [m, k]));
 const named = (o, n) => Object.assign(o, { name: n });
@@ -55,64 +52,51 @@ function squeeze(root) {
 }
 
 const L = layout(P);
-async function cart(i, light = false) {
-  const g = new THREE.Group();
-  // Outside parts only: nothing inside the closed housing can be seen here.
-  for (const id of ['cart-shell-upper', 'cart-shell-lower', 'cart-rail-block', 'cart-catch', 'cart-hook', 'cart-switch', 'cart-leds', 'cart-pogo-pads', light ? 'cart-cradle-light' : 'cart-cradle']) g.add(await buildPart(id, P));
-  const p = buildPouch(P), k = light ? P.cartridge.cradleLightH / P.cartridge.cradle[2] : 1; p.scale.y = k; p.position.y = -P.cartridge.h / 2 - 24 * k; g.add(p);
-  g.traverse((o) => { if (o.isMesh && o.material === M.silicone) o.material = std('pouch', MODULES[i][2], .62); });
-  return named(bake(g), `module-${MODULES[i][0].slice(0, 3)}`);
-}
+const parts = async (g, ids) => { for (const id of ids) g.add(await buildPart(id, P)); return g; };
+const tint = (g, i) => g.traverse((o) => { if (o.isMesh && o.material === M.silicone) o.material = std('pouch', MODULES[i][2], .62); });
 
 const SCENES = {
   async dock() {
-    const root = named(new THREE.Group(), 'dock');
-    const FRAME = ['base', 'deck', 'deck-posts', 'funnel', 'lift-motor', 'lift-motor-bracket', 'smooth-rods', 'rod-holders', 'carousel-motor', 'carousel-motor-bracket', 'turntable-bearing', 'controller-tray', 'driver-boards', 'psu', 'buck', 'arm-servos', 'nfc-mount', 'nfc-reader'];
-    const fixed = named(new THREE.Group(), 'fixed');
-    for (const id of FRAME) fixed.add(await buildPart(id, P));
-    add(fixed, cyl(4, P.lift.screwLength, 24), F.edge, [L.towerX, L.baseTop + P.lift.screwLength / 2, 0]); // the screw without its thread, to keep the file small
-    for (const side of [-1, 1]) { const a = buildArm(P, side); a.rotation.y = side * ARM_OPEN; fixed.add(a); }
-    const lift = named(new THREE.Group(), 'lift'); for (const id of ['lift-carriage', 'load-cell', 'load-cell-mount']) lift.add(await buildPart(id, P));
+    const root = named(new THREE.Group(), 'dock'), LIFT = ['lift-carriage', 'load-cell', 'load-cell-mount'], SPIN = ['carousel-disc', 'slot-cups'];
+    // Everything in the bench dock that can be seen, without the drone, its mount, the modules, the wires and the workbench tools.
+    const OUT = new Set([...LIFT, ...SPIN, 'lift-motor', 'psu', 'wiring', 'x10-approx', 'x10-straps']);
+    const fixed = await parts(named(new THREE.Group(), 'fixed'), data.meshes.filter((m) => m.scene === 'dock' && !OUT.has(m.id) && !['bench', 'optional', 'adapter', 'cartridges'].includes(m.group)).map((m) => m.id));
+    const motor = await buildPart('lift-motor', P); motor.traverse((o) => { if (o.isMesh && new THREE.Box3().setFromObject(o).max.y > 150) o.visible = false; }); fixed.add(motor);
+    add(fixed, cyl(4, P.lift.screwLength, 24), F.edge, [L.towerX, L.baseTop + 40 + P.lift.screwLength / 2, 0]); // the screw without its thread, to keep the file small
+    const lift = await parts(named(new THREE.Group(), 'lift'), LIFT);
     const car = named(new THREE.Group(), 'carousel'); car.position.set(L.carouselX, 0, 0);
-    for (const id of ['carousel-disc', 'slot-cups']) { const o = await buildPart(id, P); o.position.x -= L.carouselX; car.add(o); }
-    // Acrylic on all four sides, held in metal corner posts. The front is the same left-hinged door as the bench build.
-    const { h, w, d, offsetX, hinge, doorW, doorH, E } = enclosure(P), t = 4;
-    const pane = (g, W, H, pos, rot) => { const p = new THREE.Group(); p.position.set(...pos); p.rotation.set(...rot); add(p, rbox(W, H, t, 1.2, 2), F.glass); for (const s of [-1, 1]) { add(p, rbox(W, 1.2, t + .3, .3, 1), F.glassEdge, [0, s * H / 2, 0]); add(p, rbox(1.2, H, t + .3, .3, 1), F.glassEdge, [s * W / 2, 0, 0]); } for (const x of [-1, 1]) for (const y of [-1, 1]) add(p, cyl(6, t + 5, 28), F.edge, [x * (W / 2 - 18), y * (H / 2 - 18), 0], [Math.PI / 2, 0, 0]); g.add(p); };
-    const panels = named(new THREE.Group(), 'panels'), y = L.baseTop + h / 2;
-    for (const s of [-1, 1]) pane(panels, d - 24, h - 8, [offsetX + s * (w / 2 + 2), y, 0], [0, Math.PI / 2, 0]);
-    pane(panels, w - 24, h - 8, [offsetX, y, -d / 2 - 2], [0, 0, 0]);
-    for (const x of [-1, 1]) for (const z of [-1, 1]) add(panels, rbox(12, h, 12, 2.5), F.edge, [offsetX + x * (w / 2 - 1), y, z * (d / 2 - 1)]);
-    for (const z of [-1, 1]) add(panels, rbox(w, 10, 10, 2), F.edge, [offsetX, L.deckBottom - 5, z * (d / 2 - 1)]);
-    for (const x of [-1, 1]) add(panels, rbox(10, 10, d, 2), F.edge, [offsetX + x * (w / 2 - 1), L.deckBottom - 5, 0]);
-    const door = named(new THREE.Group(), 'door'); door.position.set(hinge.x, hinge.y, hinge.z + 8);
-    pane(door, doorW, doorH - 4, [doorW / 2, doorH / 2, 0], [0, 0, 0]); add(door, rbox(12, 90, 10, 4), F.accent, [doorW - 34, doorH / 2, 10]);
-    root.add(fixed, lift, car, panels, door);
-    const out = bake(root, ['fixed', 'lift', 'carousel', 'panels', 'door']), slots = [1, 2, 3].map((i) => { const q = L.slot(i); return [q.x - L.carouselX, q.z, Math.PI / 2 + q.rotY]; });
-    out.userData = { slotY: L.slotY + L.below, loadedY: L.loadedY, liftMax: L.seatY - L.discTop, top: L.deckTop, adapterY: L.adapterBottom, bellyY: L.adapterBottom + P.adapter.t + 2, offsetX, slots };
+    for (const id of SPIN) { const o = await buildPart(id, P); o.position.x -= L.carouselX; car.add(o); }
+    root.add(fixed, lift, car);
+    const out = bake(root, ['fixed', 'lift', 'carousel']), slots = [1, 2, 3].map((i) => { const q = L.slot(i); return [q.x - L.carouselX, q.z, Math.PI / 2 + q.rotY]; });
+    out.userData = { slotY: L.slotY + L.below, restY: L.restY + L.below, loadedY: L.loadedY, liftMax: L.seatY - L.restY, bellyY: L.belly, offsetX: P.base.offsetX, slots };
     return out;
   },
   // One module in loose groups, so the Aegis page can pull it apart. `lift` is how far each group moves when it opens (mm).
   async 'module-open'() {
     const root = named(new THREE.Group(), 'module'), GROUPS = {
-      rail: [150, ['cart-rail-block', 'cart-catch']], upper: [76, ['cart-shell-upper']],
-      inner: [0, ['cart-tray', 'cart-esp32', 'cart-battery-sled', 'cart-lipo', 'cart-charger', 'cart-nfc-tag', 'cart-leds', 'cart-switch', 'cart-wiring', 'cart-servo', 'cart-hook']],
-      lower: [-66, ['cart-shell-lower', 'cart-pogo-pads']], frameS: [-122, ['cart-cradle']], frameL: [-122, ['cart-cradle-light']],
+      lid: [128, ['cart-shell-upper']],
+      inner: [66, ['cart-esp32', 'cart-lipo', 'cart-charger', 'cart-nfc-tag', 'cart-leds', 'cart-switch', 'cart-wiring', 'cart-servo']],
+      tub: [0, ['cart-shell-lower', 'cart-pogo-pads', 'cart-hook']], frame: [-52, ['cart-cradle']], pouch: [-118, ['pouch']],
     };
-    const lift = {};
-    for (const [n, [mm, ids]] of Object.entries(GROUPS)) { const g = named(new THREE.Group(), n); for (const id of ids) g.add(await buildPart(id, P)); root.add(g); lift[n] = mm; }
-    const p = named(new THREE.Group(), 'pouch'); { const q = buildPouch(P); q.position.set(0, 0, 0); p.add(q); p.position.y = -P.cartridge.h / 2 - 24; } p.traverse((o) => { if (o.isMesh && o.material === M.silicone) o.material = std('pouch', MODULES[0][2], .62); }); root.add(p); lift.pouch = -196;
-    const out = bake(root, Object.keys(lift)), light = P.cartridge.cradleLightH / P.cartridge.cradle[2];
-    out.userData = { lift, light, pouchY: -P.cartridge.h / 2 - 24, pouchLightY: -P.cartridge.h / 2 - 24 * light };
+    for (const [n, [, ids]] of Object.entries(GROUPS)) root.add(await parts(named(new THREE.Group(), n), ids));
+    tint(root, 0);
+    const out = bake(root, Object.keys(GROUPS));
+    out.userData = { lift: Object.fromEntries(Object.entries(GROUPS).map(([n, [mm]]) => [n, mm])) };
     return out;
   },
-  async 'module-std'() { return cart(0); },
-  async 'module-light'() { return cart(1, true); },
+  // Outside parts only: nothing inside the closed box can be seen on the dock.
+  async 'module-std'() {
+    const g = await parts(new THREE.Group(), ['cart-shell-upper', 'cart-shell-lower', 'cart-hook', 'cart-switch', 'cart-leds', 'cart-pogo-pads', 'cart-cradle', 'pouch']);
+    tint(g, 0); return named(bake(g), 'module');
+  },
 };
 for (const id of Object.keys(BUILD)) SCENES[id] = async () => {
   const root = named(new THREE.Group(), id), body = BUILD[id](); body.name = 'body'; root.add(body);
-  if (id === 'x10' || id === 'm4td') { // our bracket, at its real place under the belly
-    const d = dims(P, L.adapterBottom + P.adapter.t + 2, P[id]), g = named(new THREE.Group(), 'bracket'), b = named(new THREE.Group(), 'bracket'); g.position.y = L.adapterBottom - d.belly;
-    addPlate(g, P, d); addClamps(g, d, d.belly - L.adapterBottom, P); if (id === 'x10') addLegs(g, d, L.adapterBottom, L.deckTop + 13); b.add(g); root.add(b);
+  if (P.mount.drones[id]) { // the Aegis mount at its real place: latch core with legs, slide, and the saddle for this drone
+    const g = await parts(named(new THREE.Group(), 'mount'), ['adapter-plate', 'latch-slide']), saddle = await buildPart(id === 'x10' ? 'x10-saddle' : 'm4td-saddle', P), core = await buildPart('drone-plate', P);
+    saddle.position.y += g.children[0].position.y - core.position.y; g.add(saddle); // the saddles are stored standing on the floor, under the mount on the Drone page
+    const straps = new THREE.Group(); straps.position.y = L.belly; addStraps(straps, dims(P, L.belly, P[id]), P.mount.drones[id].strapZ, P);
+    g.add(straps); g.position.y = -L.belly; root.add(g);
   }
   const size = new THREE.Box3().setFromObject(body).getSize(new THREE.Vector3()).toArray().map((n) => Math.round(n));
   const out = bake(root, ['prop']); out.userData = { size }; return out;
