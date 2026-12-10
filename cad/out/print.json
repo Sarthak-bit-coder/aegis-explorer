@@ -1,0 +1,931 @@
+[
+ {
+  "id": "corner0b",
+  "name": "Corner bracket",
+  "file": "corner-bracket.stl",
+  "qty": 8,
+  "mat": "PLA",
+  "size": [
+   52.0,
+   52.0,
+   34.0
+  ],
+  "overhang": 27,
+  "foot": 1323,
+  "support": false,
+  "vol": 20847,
+  "step": 2,
+  "slice": {
+   "layers": 170,
+   "z": 34.0,
+   "grams": 11.58,
+   "time": "40m 29s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "lift-motor-bracket",
+  "name": "Lift motor bracket",
+  "file": "lift-motor-bracket.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   100.0,
+   45.0,
+   56.0
+  ],
+  "overhang": 194,
+  "foot": 930,
+  "support": false,
+  "vol": 49555,
+  "step": 3,
+  "slice": {
+   "layers": 280,
+   "z": 56.0,
+   "grams": 29.6,
+   "time": "1h 13m 3s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "rod-foot-a",
+  "name": "Rod clamp, bottom",
+  "file": "rod-clamp-bottom.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   74.0,
+   28.0,
+   22.0
+  ],
+  "overhang": 75,
+  "foot": 2047,
+  "support": false,
+  "vol": 24803,
+  "step": 3,
+  "slice": {
+   "layers": 110,
+   "z": 22.0,
+   "grams": 11.65,
+   "time": "34m 4s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "rod-top-a",
+  "name": "Rod clamp, top",
+  "file": "rod-clamp-top.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   72.0,
+   28.0,
+   62.0
+  ],
+  "overhang": 75,
+  "foot": 1998,
+  "support": false,
+  "vol": 59069,
+  "step": 5,
+  "slice": {
+   "layers": 310,
+   "z": 62.0,
+   "grams": 21.67,
+   "time": "1h 13m 4s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "stop-bottom",
+  "name": "End-stop post, bottom",
+  "file": "end-stop-post-bottom.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   34.0,
+   14.0,
+   53.5
+  ],
+  "overhang": 33,
+  "foot": 463,
+  "support": false,
+  "vol": 12027,
+  "step": 3,
+  "slice": {
+   "layers": 267,
+   "z": 53.4,
+   "grams": 6.04,
+   "time": "43m 0s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "stop-top",
+  "name": "End-stop post, top",
+  "file": "end-stop-post-top.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   34.0,
+   14.0,
+   65.0
+  ],
+  "overhang": 33,
+  "foot": 467,
+  "support": false,
+  "vol": 14302,
+  "step": 5,
+  "slice": {
+   "layers": 325,
+   "z": 65.0,
+   "grams": 7.04,
+   "time": "51m 51s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "nut-bracket",
+  "name": "Lead nut bracket",
+  "file": "lead-nut-bracket.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   29.0,
+   60.0,
+   28.0
+  ],
+  "overhang": 0,
+  "foot": 1018,
+  "support": false,
+  "vol": 14262,
+  "step": 4,
+  "slice": {
+   "layers": 140,
+   "z": 28.0,
+   "grams": 8.33,
+   "time": "33m 28s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "carriage",
+  "name": "Lift carriage",
+  "file": "lift-carriage.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   112.3,
+   208.0,
+   65.0
+  ],
+  "overhang": 168,
+  "foot": 12362,
+  "support": false,
+  "vol": 136816,
+  "step": 4,
+  "slice": {
+   "layers": 325,
+   "z": 65.0,
+   "grams": 105.9,
+   "time": "5h 30m 40s",
+   "support": false,
+   "warn": []
+  },
+  "strong": true
+ },
+ {
+  "id": "platform",
+  "name": "Lift platform",
+  "file": "lift-platform.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   37.0,
+   110.0,
+   13.0
+  ],
+  "overhang": 3497,
+  "foot": 90,
+  "support": true,
+  "vol": 29476,
+  "step": 4,
+  "slice": {
+   "layers": 65,
+   "z": 13.0,
+   "grams": 16.85,
+   "time": "53m 47s",
+   "support": true,
+   "warn": []
+  }
+ },
+ {
+  "id": "cage",
+  "name": "Carousel stand",
+  "file": "carousel-stand.stl",
+  "qty": 1,
+  "mat": "PLA",
+  "size": [
+   156.0,
+   156.0,
+   136.0
+  ],
+  "overhang": 0,
+  "foot": 23337,
+  "support": false,
+  "vol": 355446,
+  "step": 6,
+  "slice": {
+   "layers": 680,
+   "z": 136.0,
+   "grams": 156.48,
+   "time": "6h 42m 54s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "hub",
+  "name": "Carousel hub",
+  "file": "carousel-hub.stl",
+  "qty": 1,
+  "mat": "PLA",
+  "size": [
+   196.0,
+   196.0,
+   20.0
+  ],
+  "overhang": 105,
+  "foot": 29507,
+  "support": false,
+  "vol": 253920,
+  "step": 6,
+  "slice": {
+   "layers": 100,
+   "z": 20.0,
+   "grams": 121.92,
+   "time": "5h 10m 38s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "disc",
+  "name": "Carousel disc",
+  "file": "carousel-disc.stl",
+  "qty": 1,
+  "mat": "PLA",
+  "size": [
+   380.7,
+   382.0,
+   6.0
+  ],
+  "overhang": 401,
+  "foot": 79106,
+  "support": false,
+  "vol": 476749,
+  "step": 7,
+  "slice": {
+   "layers": 30,
+   "z": 6.0,
+   "grams": 223.08,
+   "time": "9h 31m 13s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "cup0",
+  "name": "Carousel cup",
+  "file": "carousel-cup.stl",
+  "qty": 5,
+  "mat": "PLA",
+  "size": [
+   78.0,
+   138.0,
+   30.0
+  ],
+  "overhang": 7,
+  "foot": 2122,
+  "support": false,
+  "vol": 40408,
+  "step": 7,
+  "slice": {
+   "layers": 150,
+   "z": 30.0,
+   "grams": 29.86,
+   "time": "1h 8m 14s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "charge-post0",
+  "name": "Charge post",
+  "file": "charge-post.stl",
+  "qty": 5,
+  "mat": "PLA",
+  "size": [
+   34.0,
+   8.2,
+   40.3
+  ],
+  "overhang": 79,
+  "foot": 211,
+  "support": false,
+  "vol": 10058,
+  "step": 7,
+  "slice": {
+   "layers": 201,
+   "z": 40.2,
+   "grams": 5.98,
+   "time": "39m 32s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "index-post",
+  "name": "Carousel index post",
+  "file": "carousel-index-post.stl",
+  "qty": 1,
+  "mat": "PLA",
+  "size": [
+   50.9,
+   55.3,
+   176.0
+  ],
+  "overhang": 453,
+  "foot": 1319,
+  "support": false,
+  "vol": 75442,
+  "step": 6,
+  "slice": {
+   "layers": 880,
+   "z": 176.0,
+   "grams": 41.68,
+   "time": "2h 59m 20s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "index-pin",
+  "name": "Index plunger",
+  "file": "index-plunger.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   8.0,
+   8.0,
+   19.1
+  ],
+  "overhang": 5,
+  "foot": 45,
+  "support": false,
+  "vol": 832,
+  "step": 6,
+  "slice": {
+   "layers": 95,
+   "z": 19.0,
+   "grams": 0.62,
+   "time": "5m 53s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "index-knob",
+  "name": "Index pull knob",
+  "file": "index-pull-knob.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   14.0,
+   14.0,
+   11.7
+  ],
+  "overhang": 0,
+  "foot": 145,
+  "support": false,
+  "vol": 1518,
+  "step": 6,
+  "slice": {
+   "layers": 58,
+   "z": 11.6,
+   "grams": 1.07,
+   "time": "8m 47s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "elec-tray",
+  "name": "Electronics tray",
+  "file": "electronics-tray.stl",
+  "qty": 1,
+  "mat": "PLA",
+  "size": [
+   90.0,
+   190.0,
+   7.0
+  ],
+  "overhang": 0,
+  "foot": 16930,
+  "support": false,
+  "vol": 54204,
+  "step": 8,
+  "slice": {
+   "layers": 35,
+   "z": 7.0,
+   "grams": 41.27,
+   "time": "1h 44m 21s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "clip0",
+  "name": "Cable clip",
+  "file": "cable-clip.stl",
+  "qty": 6,
+  "mat": "PETG",
+  "size": [
+   24.0,
+   12.0,
+   10.0
+  ],
+  "overhang": 8,
+  "foot": 116,
+  "support": false,
+  "vol": 1122,
+  "step": 8,
+  "slice": {
+   "layers": 50,
+   "z": 10.0,
+   "grams": 1.18,
+   "time": "8m 44s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "nfc-bracket",
+  "name": "NFC reader bracket",
+  "file": "nfc-reader-bracket.stl",
+  "qty": 1,
+  "mat": "PLA",
+  "size": [
+   70.0,
+   54.0,
+   36.0
+  ],
+  "overhang": 26,
+  "foot": 3720,
+  "support": false,
+  "vol": 26530,
+  "step": 5,
+  "slice": {
+   "layers": 180,
+   "z": 36.0,
+   "grams": 15.31,
+   "time": "54m 48s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "release-post",
+  "name": "Release servo post",
+  "file": "release-servo-post.stl",
+  "qty": 1,
+  "mat": "PLA",
+  "size": [
+   52.0,
+   51.5,
+   101.0
+  ],
+  "overhang": 8,
+  "foot": 2044,
+  "support": false,
+  "vol": 31678,
+  "step": 9,
+  "slice": {
+   "layers": 505,
+   "z": 101.0,
+   "grams": 18.43,
+   "time": "1h 39m 57s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "release-finger",
+  "name": "Release finger",
+  "file": "release-finger.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   39.0,
+   16.0,
+   6.0
+  ],
+  "overhang": 14,
+  "foot": 392,
+  "support": false,
+  "vol": 2173,
+  "step": 9,
+  "slice": {
+   "layers": 30,
+   "z": 6.0,
+   "grams": 1.64,
+   "time": "6m 25s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "guide0",
+  "name": "Landing corner guide",
+  "file": "landing-corner-guide.stl",
+  "qty": 4,
+  "mat": "PLA",
+  "size": [
+   74.0,
+   74.0,
+   40.0
+  ],
+  "overhang": 25,
+  "foot": 3687,
+  "support": false,
+  "vol": 100905,
+  "step": 9,
+  "slice": {
+   "layers": 200,
+   "z": 40.0,
+   "grams": 32.21,
+   "time": "1h 19m 46s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "panel-foot-front0",
+  "name": "Panel foot, 3 mm",
+  "file": "panel-foot-3-mm.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   40.0,
+   7.0,
+   28.0
+  ],
+  "overhang": 53,
+  "foot": 280,
+  "support": false,
+  "vol": 5881,
+  "step": 10,
+  "slice": {
+   "layers": 140,
+   "z": 28.0,
+   "grams": 3.98,
+   "time": "24m 43s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "panel-button-front0",
+  "name": "Panel turn button, 3 mm",
+  "file": "panel-turn-button-3-mm.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   31.0,
+   14.0,
+   8.0
+  ],
+  "overhang": 0,
+  "foot": 400,
+  "support": false,
+  "vol": 2193,
+  "step": 10,
+  "slice": {
+   "layers": 40,
+   "z": 8.0,
+   "grams": 1.53,
+   "time": "7m 20s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "panel-foot-back0",
+  "name": "Panel foot, 6 mm",
+  "file": "panel-foot-6-mm.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   40.0,
+   10.0,
+   28.0
+  ],
+  "overhang": 84,
+  "foot": 400,
+  "support": false,
+  "vol": 7783,
+  "step": 10,
+  "slice": {
+   "layers": 140,
+   "z": 28.0,
+   "grams": 4.71,
+   "time": "25m 35s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "panel-button-back0",
+  "name": "Panel turn button, 6 mm",
+  "file": "panel-turn-button-6-mm.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   31.0,
+   14.0,
+   11.0
+  ],
+  "overhang": 0,
+  "foot": 400,
+  "support": false,
+  "vol": 2617,
+  "step": 10,
+  "slice": {
+   "layers": 55,
+   "z": 11.0,
+   "grams": 1.77,
+   "time": "9m 30s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "mod-tub",
+  "name": "Module tub",
+  "file": "module-tub.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   130.0,
+   70.0,
+   57.5
+  ],
+  "overhang": 122,
+  "foot": 8776,
+  "support": false,
+  "vol": 49838,
+  "step": 11,
+  "slice": {
+   "layers": 287,
+   "z": 57.4,
+   "grams": 53.17,
+   "time": "2h 0m 58s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "mod-lid",
+  "name": "Module lid",
+  "file": "module-lid.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   130.0,
+   70.0,
+   9.0
+  ],
+  "overhang": 71,
+  "foot": 8918,
+  "support": false,
+  "vol": 26294,
+  "step": 11,
+  "slice": {
+   "layers": 45,
+   "z": 9.0,
+   "grams": 26.86,
+   "time": "1h 12m 12s",
+   "support": false,
+   "warn": []
+  },
+  "strong": true
+ },
+ {
+  "id": "mod-frame",
+  "name": "Pouch frame",
+  "file": "pouch-frame.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   126.0,
+   70.0,
+   40.0
+  ],
+  "overhang": 146,
+  "foot": 2451,
+  "support": true,
+  "vol": 22688,
+  "step": 11,
+  "slice": {
+   "layers": 200,
+   "z": 40.0,
+   "grams": 24.56,
+   "time": "1h 9m 11s",
+   "support": true,
+   "warn": []
+  }
+ },
+ {
+  "id": "mod-latch",
+  "name": "Pouch latch arm",
+  "file": "pouch-latch-arm.stl",
+  "qty": 2,
+  "mat": "PETG",
+  "size": [
+   23.5,
+   26.0,
+   5.0
+  ],
+  "overhang": 14,
+  "foot": 276,
+  "support": false,
+  "vol": 1194,
+  "step": 11,
+  "slice": {
+   "layers": 25,
+   "z": 5.0,
+   "grams": 1.07,
+   "time": "4m 55s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "foot++",
+  "name": "Mount foot",
+  "file": "mount-foot.stl",
+  "qty": 4,
+  "mat": "PETG",
+  "size": [
+   14.0,
+   14.0,
+   20.0
+  ],
+  "overhang": 0,
+  "foot": 154,
+  "support": false,
+  "vol": 2146,
+  "step": 12,
+  "slice": {
+   "layers": 100,
+   "z": 20.0,
+   "grams": 1.35,
+   "time": "11m 49s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "latch-core",
+  "name": "Drone mount latch core",
+  "file": "drone-mount-latch-core.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   124.0,
+   118.0,
+   16.0
+  ],
+  "overhang": 124,
+  "foot": 7573,
+  "support": false,
+  "vol": 78011,
+  "step": 12,
+  "slice": {
+   "layers": 80,
+   "z": 16.0,
+   "grams": 70.48,
+   "time": "3h 18m 56s",
+   "support": false,
+   "warn": []
+  },
+  "strong": true
+ },
+ {
+  "id": "latch-slide",
+  "name": "Latch slide",
+  "file": "latch-slide.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   116.0,
+   24.0,
+   6.0
+  ],
+  "overhang": 16,
+  "foot": 2602,
+  "support": false,
+  "vol": 14794,
+  "step": 12,
+  "slice": {
+   "layers": 30,
+   "z": 6.0,
+   "grams": 12.59,
+   "time": "37m 4s",
+   "support": false,
+   "warn": []
+  },
+  "strong": true
+ },
+ {
+  "id": "saddle-x10",
+  "name": "Saddle, Skydio X10",
+  "file": "saddle-skydio-x10.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   124.0,
+   100.0,
+   8.6
+  ],
+  "overhang": 0,
+  "foot": 10413,
+  "support": false,
+  "vol": 34789,
+  "step": 12,
+  "slice": {
+   "layers": 43,
+   "z": 8.6,
+   "grams": 27.12,
+   "time": "1h 6m 6s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "saddle-m4td",
+  "name": "Saddle, DJI Matrice 4TD",
+  "file": "saddle-dji-matrice-4td.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   124.0,
+   112.0,
+   8.6
+  ],
+  "overhang": 0,
+  "foot": 11901,
+  "support": false,
+  "vol": 39253,
+  "step": 12,
+  "slice": {
+   "layers": 43,
+   "z": 8.6,
+   "grams": 30.46,
+   "time": "1h 13m 53s",
+   "support": false,
+   "warn": []
+  }
+ },
+ {
+  "id": "saddle-any",
+  "name": "Saddle, universal",
+  "file": "saddle-universal.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   150.0,
+   120.0,
+   8.6
+  ],
+  "overhang": 0,
+  "foot": 15163,
+  "support": false,
+  "vol": 49037,
+  "step": 12,
+  "slice": {
+   "layers": 43,
+   "z": 8.6,
+   "grams": 38.48,
+   "time": "1h 36m 32s",
+   "support": false,
+   "warn": []
+  }
+ }
+]
