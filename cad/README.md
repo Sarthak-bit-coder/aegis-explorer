@@ -1,0 +1,19 @@
+# Aegis CAD
+
+The dock, the module and the drone mount as real solids, written in Python with [build123d](https://github.com/gumyr/build123d). All sizes are millimetres.
+
+- `out/step`: open these in Fusion, Onshape or Blender (with a STEP add-on). `out/stl`: print files, already turned the right way up. `out/glb`: for the website. `out/cut`: full-size board outlines and the hole table.
+- `ORDER-LIST.md`, `PRINT-LIST.md`, `BUILD-GUIDE.md`, `WHAT-CHANGED.md`.
+
+## Rebuild
+
+```
+python -m venv .venv
+.venv/Scripts/pip install "build123d==0.13.0" trimesh pillow
+.venv/Scripts/python chk.py        # clashes, screw lengths, loose parts, latch
+.venv/Scripts/python printset.py   # STL files, then Anycubic Slicer
+.venv/Scripts/python export.py     # STEP, GLB, DXF
+.venv/Scripts/python docs.py       # order and print lists
+```
+
+`chk.py` moves the dock through a full swap (lift at eight heights, carousel at five angles) and reports any two solids that overlap. It also pushes the lift 1 mm sideways to look for rubbing, checks that every screw has enough thread, and that every part traces back to the base.

@@ -104,7 +104,7 @@ def mount(m):
     c += B(59, 62, -12.4, 12.4, z0, z0 + 4)
     for s in (1, -1):                                  # lighten the side blocks, keep four insert posts
         c -= B(-22, 22, s * 14.5, s * 18, z0 + 2, z0 + 17)
-    top = z0 + 14.5
+    top = z0 + 13
     for sx in (1, -1):
         for sy in (1, -1):
             c += B(sx * (SOCK[1] - 10), sx * (SOCK[1] + 10), sy * 12.4, sy * (SOCK[0] + 11), z0, z0 + 16) - B(sx * (SOCK[1] - 6), sx * (SOCK[1] + 6), sy * 22, sy * 34, z0 + 2, z0 + 17)

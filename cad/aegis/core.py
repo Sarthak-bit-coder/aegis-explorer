@@ -56,7 +56,7 @@ class Model:
         s.fix.append(Fix(kind, size, L, p, d, list(joins), list(bite), nut, group, note))
     def touch(s, a, b, how): s.contact.append((a, b, how))
 
-HEAD = {('cap', 'M3'): (5.5, 3.0), ('cap', 'M4'): (7.0, 4.0), ('cap', 'M5'): (8.5, 5.0), ('button', 'M4'): (7.6, 2.2), ('cap', 'M2'): (3.8, 2.0), ('pan', 'M2'): (3.8, 1.6), ('wood', '#6'): (6.8, 2.2), ('button-brass', 'M3'): (5.7, 1.7), ('stud', 'M5'): (8.5, 5.0)}
+HEAD = {('button', 'M3'): (5.7, 1.65), ('cap', 'M3'): (5.5, 3.0), ('cap', 'M4'): (7.0, 4.0), ('cap', 'M5'): (8.5, 5.0), ('button', 'M4'): (7.6, 2.2), ('cap', 'M2'): (3.8, 2.0), ('pan', 'M2'): (3.8, 1.6), ('wood', '#6'): (6.8, 2.2), ('button-brass', 'M3'): (5.7, 1.7), ('stud', 'M5'): (8.5, 5.0)}
 DIA = {'M2': 2.0, 'M3': 3.0, 'M4': 4.0, 'M5': 5.0, '#6': 3.5}
 def fix_solid(f):
     """Simple solid of a screw (and its nut)."""

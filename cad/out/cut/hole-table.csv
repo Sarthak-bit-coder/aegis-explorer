@@ -1,0 +1,57 @@
+board,x from left edge mm,y from front edge mm,hole,screw,holds
+base,129.0,193.0,"from below, 4 mm through",#6 x 32 wood,cage
+base,129.0,227.0,"from below, 4 mm through",#6 x 32 wood,cage
+base,170.0,40.0,"pilot 2.5 mm, 15 deep",#6 x 19 wood,corner2b
+base,170.0,380.0,"pilot 2.5 mm, 15 deep",#6 x 19 wood,corner1b
+base,186.0,136.0,"from below, 4 mm through",#6 x 32 wood,cage
+base,186.0,284.0,"from below, 4 mm through",#6 x 32 wood,cage
+base,220.0,136.0,"from below, 4 mm through",#6 x 32 wood,cage
+base,220.0,284.0,"from below, 4 mm through",#6 x 32 wood,cage
+base,234,408,"pilot 2.5 mm, 15 deep",#6 x 19 wood,clip3
+base,277.0,193.0,"from below, 4 mm through",#6 x 32 wood,cage
+base,277.0,227.0,"from below, 4 mm through",#6 x 32 wood,cage
+base,354,20,"pilot 2.5 mm, 15 deep",#6 x 19 wood,clip4
+base,354,400,"pilot 2.5 mm, 15 deep",#6 x 19 wood,clip2
+base,363.9,70.8,"pilot 2.5 mm, 15 deep",#6 x 19 wood,index-post
+base,385.1,100.0,"pilot 2.5 mm, 15 deep",#6 x 19 wood,index-post
+base,408,192,"pilot 2.5 mm, 15 deep",#6 x 19 wood,lift-motor-bracket
+base,408,228,"pilot 2.5 mm, 15 deep",#6 x 19 wood,lift-motor-bracket
+base,408,263,"pilot 2.5 mm, 15 deep",#6 x 19 wood,stop-bottom
+base,423,125,"pilot 2.5 mm, 15 deep",#6 x 19 wood,rod-foot-b
+base,423,295,"pilot 2.5 mm, 15 deep",#6 x 19 wood,rod-foot-a
+base,483,125,"pilot 2.5 mm, 15 deep",#6 x 19 wood,rod-foot-b
+base,483,295,"pilot 2.5 mm, 15 deep",#6 x 19 wood,rod-foot-a
+base,486,150,"pilot 2.5 mm, 15 deep",#6 x 19 wood,clip0
+base,486,270,"pilot 2.5 mm, 15 deep",#6 x 19 wood,clip1
+base,492,192,"pilot 2.5 mm, 15 deep",#6 x 19 wood,lift-motor-bracket
+base,492,228,"pilot 2.5 mm, 15 deep",#6 x 19 wood,lift-motor-bracket
+base,504,360,"pilot 2.5 mm, 15 deep",#6 x 19 wood,clip5
+base,510.0,40.0,"pilot 2.5 mm, 15 deep",#6 x 19 wood,corner3b
+base,510.0,380.0,"pilot 2.5 mm, 15 deep",#6 x 19 wood,corner0b
+base,511,120,"pilot 2.5 mm, 15 deep",#6 x 19 wood,elec-tray
+base,511,300,"pilot 2.5 mm, 15 deep",#6 x 19 wood,elec-tray
+base,591,120,"pilot 2.5 mm, 15 deep",#6 x 19 wood,elec-tray
+base,591,300,"pilot 2.5 mm, 15 deep",#6 x 19 wood,elec-tray
+deck,40.0,40.0,"3.4 mm through, countersunk",M3 x 16 flat,corner2t
+deck,40.0,380.0,"3.4 mm through, countersunk",M3 x 16 flat,corner1t
+deck,75,100,"from below, 3.4 mm through",M3 x 12 cap,guide2
+deck,75,320,"from below, 3.4 mm through",M3 x 12 cap,guide1
+deck,100,75,"from below, 3.4 mm through",M3 x 12 cap,guide2
+deck,100,345,"from below, 3.4 mm through",M3 x 12 cap,guide1
+deck,147,193,"3.4 mm through, countersunk",M3 x 16 flat,nfc-bracket
+deck,147,211,"3.4 mm through, countersunk",M3 x 16 flat,nfc-bracket
+deck,177,294,3.4 mm through,M3 x 16 cap,release-post
+deck,177,322,3.4 mm through,M3 x 16 cap,release-post
+deck,215,294,3.4 mm through,M3 x 16 cap,release-post
+deck,215,323,3.4 mm through,M3 x 16 cap,release-post
+deck,278,263,"3.4 mm through, countersunk",M3 x 16 flat,stop-top
+deck,297,125,"3.4 mm through, countersunk",M3 x 16 flat,rod-top-b
+deck,297,295,"3.4 mm through, countersunk",M3 x 16 flat,rod-top-a
+deck,320,75,"from below, 3.4 mm through",M3 x 12 cap,guide3
+deck,320,345,"from below, 3.4 mm through",M3 x 12 cap,guide0
+deck,345,100,"from below, 3.4 mm through",M3 x 12 cap,guide3
+deck,345,320,"from below, 3.4 mm through",M3 x 12 cap,guide0
+deck,351,125,"3.4 mm through, countersunk",M3 x 16 flat,rod-top-b
+deck,351,295,"3.4 mm through, countersunk",M3 x 16 flat,rod-top-a
+deck,380.0,40.0,"3.4 mm through, countersunk",M3 x 16 flat,corner3t
+deck,380.0,380.0,"3.4 mm through, countersunk",M3 x 16 flat,corner0t

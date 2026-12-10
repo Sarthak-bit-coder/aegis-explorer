@@ -159,9 +159,9 @@ def carousel(m):
     low = cut(B(CX - 76.2, CX + 76.2, -76.2, 76.2, 136, 137.5), Cz(CX, 0, 135, 138, 119)) ; hi = cut(Pos(CX, 0, 0) * Rot(0, 0, 54 - 0) * B(-76.2, 76.2, -76.2, 76.2, 142.5, 144), Cz(CX, 0, 142, 145, 119))
     race = cut(Cz(CX, 0, 137.5, 142.5, 146), Cz(CX, 0, 137, 143, 128))
     for k in range(4):
-        a = 45 + 90 * k; x, y = CX + 94 * cos(radians(a)), 94 * sin(radians(a)); low -= Cz(x, y, 135, 138, 4.4); c -= slotz(x, y, 129, 137, 4.5, 14, a)
-        m.screw('button', 'M4', 12, (x, y, 137.5), DN, ['bearing-low', 'cage'], [], nut=7.5)
-        b = 99 + 90 * k; hi -= Cz(CX + 94 * cos(radians(b)), 94 * sin(radians(b)), 142, 145, 4.4)
+        a = 45 + 90 * k; x, y = CX + 86 * cos(radians(a)), 86 * sin(radians(a)); low -= Cz(x, y, 135, 138, 4); c -= slotz(x, y, 129, 137, 3.6, 18, a)
+        m.screw('button', 'M3', 12, (x, y, 137.5), DN, ['bearing-low', 'cage'], [], nut=7.5)
+        b = 99 + 90 * k; hi -= Cz(CX + 86 * cos(radians(b)), 86 * sin(radians(b)), 142, 145, 4)
     m.add('cage', 'Carousel stand', 'print', c, mat='PLA', rot=(180, 0, 0), step=6)
     m.add('bearing-low', '6 in lazy-susan bearing (fixed plate)', 'buy', low, mat='METAL', buy='turntable', step=6)
     m.add('bearing-high', '6 in lazy-susan bearing (turning plate and balls)', 'buy', hi + race, 'turn', 'METAL', buy='turntable', step=6); m.touch('bearing-high', 'bearing-low', 'bearing')
@@ -175,9 +175,9 @@ def carousel(m):
     for a in range(0, 360, 60): h += about(CX, 0, a + 30) * B(12, 93, -1.5, 1.5, 149, 160)
     G = 'turn'
     for k in range(4):
-        b = 99 + 90 * k; x, y = CX + 94 * cos(radians(b)), 94 * sin(radians(b))
-        h = h + (about(CX, 0, b) * B(78, 96, -9, 9, 149, 150)); h = cut(h, about(CX, 0, b) * B(80, 99, -5.2, 5.2, 150, 165), slotz(x, y, 143, 151, 4.5, 11, b))
-        m.screw('button', 'M4', 12, (x, y, 142.5), UP, ['bearing-high', 'hub'], [], nut=7.5, group=G)
+        b = 99 + 90 * k; x, y = CX + 86 * cos(radians(b)), 86 * sin(radians(b))
+        h = h + (about(CX, 0, b) * B(70, 94, -9, 9, 149, 150)); h = cut(h, about(CX, 0, b) * B(74, 91.9, -5.2, 5.2, 150, 165), slotz(x, y, 143, 151, 3.6, 14, b))
+        m.screw('button', 'M3', 12, (x, y, 142.5), UP, ['bearing-high', 'hub'], [], nut=7.5, group=G)
     for k in range(5):
         a = 36 + 72 * k; x, y = CX + 82 * cos(radians(a)), 82 * sin(radians(a)); h += Cz(x, y, 149, 164, 10); h -= Cz(x, y, 157.5, 165, INSERT_D)
         m.screw('cap', 'M3', 12, (x, y, DISC1), DN, ['disc', 'hub'], ['hub'], nut=None, group=G, note='insert')
