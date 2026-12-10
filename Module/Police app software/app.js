@@ -4,7 +4,7 @@
 import { CALLS, TYPES, DEMO_KEY } from '../../src/practice/logic.js';
 import { checkTag, tagText } from './flow.js';
 import { WARNINGS } from '../../src/practice/dock.js';
-import { DRONES, stock, matchFleet } from './fleet.js';
+import { stock, matchFleet } from './fleet.js';
 import { today, loadPolicy } from './settings.js';
 import { signApproval } from './approval.js';
 import { SimDock } from './dock-sim.js';
@@ -21,13 +21,17 @@ import { mapSvg, shapesFor } from './map.js';
 import { compare, readCall } from './call-ai.js';
 import { reports } from './reports.js';
 import { ROLES, user } from './auth.js';
+import { PHONE_CALLS, summarise } from './phone.js';
+import { allDrones } from './my-drones.js';
+import { Flight, LINKS, linkFor } from './drone-link.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const because = (codes) => codes.map((c) => reasonList.codes[c]?.text ?? c).join('. ');
+const DRONES = allDrones(); // our two, plus the ones this team added on the fleet page
 const droneName = (id) => DRONES.find((d) => d.id === id)?.name ?? id;
 const nfcOk = 'NDEFReader' in globalThis && globalThis.isSecureContext;
-let S, abort, ver = 0; // S: state for the current call; ver: newest suggestion request, so a slow answer cannot overwrite a newer one
+let S, abort, ver = 0, ringing = 0; // S: state for the current call; ver: newest suggestion request, so a slow answer cannot overwrite a newer one
 // The fictional scenes sit at real map points so live weather and map data have somewhere to look.
 const SAMPLE_LOC = { 'INC-4100': [37.5485, -121.9665], 'INC-4101': [37.556, -121.964], 'INC-4102': [37.549, -121.989] };
 const me = user(), mayApprove = !me || ROLES[me.role].approve; // nobody signed in: a preview, where a visitor plays the officer
@@ -64,13 +68,15 @@ function reset() {
   $('ai').innerHTML = '<p class="muted">Pick a call, then press Get suggestion.</p>';
   $('ctx').innerHTML = '<p class="muted">Weather and map data load with the suggestion.</p>'; $('reference').innerHTML = ''; $('second-out').innerHTML = '';
   $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
-  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('log').innerHTML = ''; $('dock').innerHTML = '<p class="muted">Runs after approval: carousel, lift, tag, scale, token, release.</p>';
+  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('log').innerHTML = ''; $('dock').innerHTML = '<p class="muted">Runs after approval: carousel, lift, tag, scale, signature, then up to the drone.</p>';
+  $('fly').hidden = true; $('fly-out').innerHTML = '';
   enable(false); $('approve').disabled = true; $('reject').disabled = true;
   $('nfc-note').textContent = 'Scanning opens once a module is ready.';
   log('Ready.');
 }
 
 function pickCall(i) {
+  hangUp();
   document.querySelectorAll('#samples button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
   $('call-text').value = calls[i].text;
   [$('lat').value, $('lon').value] = calls[i].loc ?? SAMPLE_LOC[calls[i].id] ?? ['', ''];
@@ -103,11 +109,13 @@ const aiNote = ({ kind, type, words }, read) => {
 /** A person can always choose the module, whether the AI spoke or not. */
 const chooser = (now) => `<div class="row" role="group" aria-label="Choose the module yourself"><span class="muted small">${now ? 'Not right? Choose yourself:' : 'Choose a module:'}</span>${Object.entries(TYPES).filter(([t]) => t !== now).map(([t, n]) => `<button type="button" data-type="${esc(t)}">${esc(n)}</button>`).join('')}</div>`;
 
+/** A team's own drone may have a lower wind limit than the app's general one, so it is left out when the wind is over it. */
+const canFly = (w) => DRONES.filter((d) => !(d.own && w && Math.max(w.windMs, w.gustMs) > d.maxWindMs));
 const analyse = async (picked) => { const my = ver + 1; try { await suggest(picked); } finally { if (my === ver) ready(); } };
 async function suggest(picked) {
   const text = $('call-text').value, my = ++ver;
   S.mod = null; S.tagOk = false; S.a = null; S.pick = null; S.ai = null; S.done = null; enable(false); $('approve').disabled = true; $('reject').disabled = true;
-  $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('reference').innerHTML = ''; $('second-out').innerHTML = ''; $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
+  $('fly').hidden = true; $('fly-out').innerHTML = ''; $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('reference').innerHTML = ''; $('second-out').innerHTML = ''; $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
   S.incident ??= 'INC-FIELD';
   const web = $('use-web').checked, reading = readCall(text);
   let ctx = null;
@@ -119,11 +127,12 @@ async function suggest(picked) {
   } else $('ctx').innerHTML = '<p class="muted">Live data is off, so weather is not checked. Check wind and rain by hand.</p>';
   const at = place();
   S.shapes = ctx?.terrain?.shapes ?? [];
-  const a = S.a = assess({ text, ctx, chosen: picked, ready: (type) => (S.pick = matchFleet({ type, at }, stock(), DRONES, loadPolicy(), today)).best && { id: S.pick.best.module } });
+  const a = S.a = assess({ text, ctx, chosen: picked, ready: (type) => (S.pick = matchFleet({ type, at }, stock(), canFly(ctx?.weather), loadPolicy(), today)).best && { id: S.pick.best.module } });
   const read = await reading;
   if (my !== ver) return;
   S.ai = compare(a, read, TYPES);
   $('ctx').innerHTML = ctxHtml(ctx, a);
+  for (const d of DRONES) if (!canFly(ctx?.weather).includes(d)) log(`${esc(d.name)} left out: the wind is over its ${d.maxWindMs} m/s limit.`, 'bad');
   for (const e of ctx?.errors ?? []) log(`Live data: ${esc(e)}`, 'bad');
   if (a.abstain) {
     $('ai').innerHTML = `<p><b>The keywords do not settle this one.</b> ${esc(a.reason)} This call is yours to decide: choose a module below, or send the drone with its camera only. Every check still runs.</p>${aiNote(S.ai, read)}${alsoHeard(text)}${chooser(S.ai.type)}`;
@@ -236,6 +245,7 @@ async function approve() {
       ${tok ? `<div class="mono">${esc(tok.msg)}<br>HMAC-SHA256 ${tok.sig.slice(0, 32)}...</div><p class="small muted">Demo signing: this page holds a public demo key, so this proves the steps, not the security. Connect the relay to sign for real.</p>` : '<p class="small muted">Signed and logged by the relay. This page never held the key.</p>'}
       <p class="armed">${esc(e.module)} verified the approval and armed its latch. Ready for the drone pilot.</p>`;
     log(`${esc(e.module)} verified the approval and armed its latch.`);
+    if (tok) fly(e, r);
   } else {
     $('tok').innerHTML = `<p>${pill(false, 'Refused')}${esc(because(reasons))}.</p>`;
     log(`<b>The dock refused:</b> ${esc(because(reasons))}.`, 'bad');
@@ -246,6 +256,55 @@ async function approve() {
     + (r.rail?.a5 ? `<p class="small muted">5 V peak ${r.rail.a5.toFixed(2)} A of ${r.rail.cap5} A, 12 V peak ${r.rail.a12.toFixed(2)} A of ${r.rail.cap12} A.</p>` : '')
     + WARNINGS.map((w) => `<p class="small"><span class="pill bad">Note</span>${esc(w)}</p>`).join('');
   log(r.ok ? `Dock sequence finished in ${(steps.at(-1).tMs / 1000).toFixed(0)} s (simulated).` : `Dock stopped at ${esc(r.blockedAt ?? 'the approval')}.`, r.ok ? '' : 'bad');
+}
+
+/** The last step. It exists only after an approval, and each press is logged with the officer's name. */
+function fly(e, r) {
+  const drone = DRONES.find((d) => d.id === e.drone), swapS = r.steps.at(-1).tMs / 1000, t0 = Date.now();
+  const f = new Flight({ link: linkFor(drone), to: place(), approved: r.ok, drop: () => demoDock(e.drone).drop(e.module, swapS + (Date.now() - t0) / 1000) });
+  const NAME = { arm: 'Arm', send: 'Send', release: 'Release' }, LOG = { arm: 'armed', send: 'sent', release: 'released' }, sent = [];
+  const draw = (why = '') => {
+    $('fly-out').innerHTML = `<p><b>${esc(droneName(e.drone))}</b> through <b>${esc(f.link.name)}</b>. ${esc(f.link.real)}</p>
+      <div class="row">${Object.keys(NAME).map((k) => `<button type="button" data-fly="${k}"${f.next === k ? ' class="primary"' : ' disabled'}>${NAME[k]}</button>`).join('')}</div>
+      ${f.next === 'release' ? '<label class="tick"><input type="checkbox" id="clear"> I can see the drop spot and nobody is under the drone</label>' : ''}
+      ${why ? `<p>${pill(false, 'Stopped')}${esc(why)}.</p>` : ''}
+      ${sent.length ? `<ol class="checks">${sent.map(([k, m]) => `<li><span class="pill ok">${NAME[k]}</span>Would send: <span class="mono inline">${esc(m)}</span></li>`).join('')}</ol>` : ''}
+      ${f.next === null && !f.closed ? '<p>Released. The module opens its own latch, so the drone maker does not need to support it.</p>' : ''}`;
+  };
+  $('fly').hidden = false; draw();
+  $('fly-out').onclick = async (ev) => {
+    const k = ev.target.dataset.fly; if (!k) return;
+    const p = f.press(k, { clear: $('clear')?.checked });
+    if (p.ok) sent.push([k, p.sent]);
+    draw(p.ok ? '' : p.why);
+    log(p.ok ? `${NAME[k]} pressed by ${esc(e.sub)} (simulated).` : `${NAME[k]} stopped: ${esc(p.why)}.`, p.ok ? '' : 'bad');
+    if (p.ok) try { await appendAudit(browserStore(), { ...e, result: LOG[k] }); } catch (err) { log(`That press could not be logged: ${esc(err.message)}.`, 'bad'); }
+  };
+}
+
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+function hangUp() { ringing++; $('phone-out').hidden = true; $('ring').disabled = false; }
+/** Plays a made-up call line by line. The summary grows with each line; at the end the words go through the same steps as any call. */
+async function ring() {
+  const call = PHONE_CALLS[ring.n = ((ring.n ?? -1) + 1) % PHONE_CALLS.length];
+  document.querySelectorAll('#samples button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  hangUp(); const my = ringing;
+  $('ring').disabled = true; $('said').innerHTML = ''; $('summary').innerHTML = ''; $('phone-out').hidden = false;
+  $('call-text').value = ''; [$('lat').value, $('lon').value] = call.loc; reset(); S.incident = call.id; ready();
+  log(`Practice call from ${esc(call.from)}.`);
+  for (const [i, line] of call.lines.entries()) {
+    if (i) await wait(1100);
+    if (my !== ringing) return;
+    const text = call.lines.slice(0, i + 1).join(' ');
+    $('said').insertAdjacentHTML('beforeend', `<li>${esc(line)}</li>`);
+    const read = await readCall(text);
+    if (my !== ringing) return;
+    $('call-text').value = text;
+    $('summary').innerHTML = `<h3>${i + 1 < call.lines.length ? 'Summary so far' : 'Call summary'}</h3><dl class="facts">${summarise(call, text, assess({ text }), read, TYPES).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  }
+  $('ring').disabled = false;
+  log('Call ended. Summary ready. The map position is part of the practice call; check it against the place the caller said.');
+  await analyse();
 }
 
 async function reject() {
@@ -282,6 +341,7 @@ async function second() {
 
 /** New words or a new place make the old suggestion wrong, so it is cleared instead of left standing. */
 function changed(what) {
+  if ($('ring').disabled) hangUp(); // typing over a call that is still playing stops it
   if (S.a || S.done) { const id = S.incident; reset(); S.incident = id; log(`The ${what} changed. Get a new suggestion.`); }
   ready();
 }
@@ -305,6 +365,7 @@ if (!globalThis.crypto?.subtle) {
   $('samples').innerHTML = calls.map((c, i) => `<button type="button" data-i="${i}" aria-pressed="false">${esc(c.id)} ${esc(c.title)}</button>`).join('');
   $('samples').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) pickCall(+b.dataset.i); });
   $('analyse').addEventListener('click', () => analyse());
+  $('ring').addEventListener('click', ring);
   $('ai').addEventListener('click', (e) => { if (e.target.id === 'second') second(); else if (e.target.dataset.type) analyse(e.target.dataset.type); });
   $('call-text').addEventListener('input', () => changed('call'));
   for (const id of ['lat', 'lon']) $(id).addEventListener('input', () => { S.shapes = []; changed('location'); });

@@ -10,7 +10,7 @@ if (!out || !relative(root, out).startsWith('..')) throw new Error('Give a targe
 const inRoot = (d) => readdirSync(join(root, d)).map((f) => join(root, d, f));
 const REF = /(?:from\s*|import\s*\(?\s*|@import\s*|src=|href=|readFileSync\(new URL\()["']([^"'?#]+)/g;
 const todo = [...inRoot('Module/Police app software'), ...inRoot('modules').filter((f) => f.endsWith('.json')), join(root, 'public/fonts/InterVariable.woff2'),
-  ...['api/second-opinion.js', 'vite.officer.config.js', 'playwright.app.config.js', 'vercel.json', 'LICENSE', '.gitignore', 'tests/officer.test.js', 'tests/field.test.js', 'tests/fleet.test.js', 'tests/audit.test.js'].map((f) => join(root, f))];
+  ...['api/second-opinion.js', 'api/drone-lookup.js', 'docs/PHONE-AND-DRONE-LINKS.md', 'vite.officer.config.js', 'playwright.app.config.js', 'vercel.json', 'LICENSE', '.gitignore', 'tests/officer.test.js', 'tests/field.test.js', 'tests/fleet.test.js', 'tests/audit.test.js'].map((f) => join(root, f))];
 const done = new Set();
 while (todo.length) {
   const f = todo.pop();
