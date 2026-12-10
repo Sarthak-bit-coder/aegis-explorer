@@ -11,6 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "e2e": "playwright test",
+    "modules": "node modules/check.mjs --write",
     "fit": "node scripts/fit-check.mjs",
     "models": "node scripts/models.mjs",
     "models:check": "node scripts/models-check.mjs",

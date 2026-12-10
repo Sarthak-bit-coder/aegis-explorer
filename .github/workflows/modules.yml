@@ -1,0 +1,16 @@
+# Checks shared modules on every pull request and says what to fix.
+name: modules
+on:
+  push: { paths: ['modules/**', 'Module/Police app software/**', '.github/workflows/modules.yml'] }
+  pull_request: { paths: ['modules/**', 'Module/Police app software/**'] }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: node modules/check.mjs
+      - run: node --test tests/modules.test.js tests/registry.test.js

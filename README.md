@@ -18,6 +18,16 @@ This is a bench design. Nothing has flown. Skydio figures are unverified and pri
 
 Run `npx playwright install chromium` once before `npm run e2e`.
 
+## Share a module
+
+Aegis is open. Anyone can design a module and share it, and the dock will check it like any other.
+
+1. Open the Build a module page (`Module/Police app software/build.html`) and edit the example until it passes.
+2. Press Share on GitHub, or copy `modules/template.json.txt` to `modules/<name>.json`.
+3. GitHub checks the pull request, and a team member reviews it.
+
+The list of shared modules is [modules/index.json](modules/index.json), the standard is [Module Spec v1](docs/MODULE-SPEC-v1.md), and the rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Code is MIT and hardware is CERN-OHL-P. A listed module fits on paper. Nobody has built or tested one yet.
+
 ## Deploy
 
 The build is static and uses relative paths, so `dist/` works on GitHub Pages (including project URLs) and on Vercel (build command `npm run build`, output folder `dist`). It needs no network access once built.

@@ -259,3 +259,20 @@ test('officer site: a bad module definition is refused with reasons', async ({ p
   await page.click('#add-module');
   await expect(page.locator('#reg-out')).toContainText('not valid JSON');
 });
+
+test('build page: a passing module can be shared on GitHub, a failing one cannot, and community modules open in the editor', async ({ page }) => {
+  await page.goto(`${URL}build.html`);
+  const share = page.getByRole('link', { name: 'Share on GitHub' });
+  await expect(share).toHaveAttribute('href', /^https:\/\/github\.com\/Sarthak-bit-coder\/aegis-explorer\/new\/master\/modules\?filename=cold-exposure-blanket\.json&value=/);
+  await page.locator('#def').fill('{}');
+  await expect(share).toHaveCount(0);
+  await expect(page.locator('#out')).toContainText('GitHub username');
+  await page.locator('#shared button').first().click();
+  await expect(page.locator('#out')).toContainText('Passes');
+  await expect(page.locator('#def')).toHaveValue(/"HYP"/);
+  for (const w of [1280, 390]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: `test-results/shots/build-${w}.png`, fullPage: true });
+  }
+});

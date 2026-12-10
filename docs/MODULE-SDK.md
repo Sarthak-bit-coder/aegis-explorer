@@ -19,10 +19,13 @@ Copy `modules/example-hypothermia.json`:
 | `modules[]` | One passport per physical cartridge: `id` like `HYP-01`, `expires` `YYYY-MM`, `charge` 0–100. Optional `lot` and `agency` for tracing a recall |
 
 ## 2. Check it
-`npm test` runs `tests/modules.test.js`, which applies the same rules as `registerModule()` in `Module/Police app software/registry.js`. The failure message says which limit you broke.
+`node modules/check.mjs` applies the same rules as `registerModule()` in `Module/Police app software/registry.js`, plus the sharing rules. The failure message says which limit you broke.
 
 ## 3. Try it
 Paste the definition into the Build a module page to see what to fix and which drones can carry it. Then open the officer app (`Module/Police app software/`), plug in your definition, and type an incident that uses your keywords. The AI suggests the module; you still have to sign the approval to release it.
+
+## Share it
+On the Build a module page, press Share on GitHub when the check passes. Or copy `modules/template.json.txt` to `modules/<name>.json` and open a pull request. Sharing also needs `author`, `license` and `contents`, as listed in section 7 of the spec. `node modules/check.mjs` runs the same check on your computer.
 
 ## 4. Build it
 Print the cartridge shell from the Print tab (Wave 0 calibration first). The passport chip, pogo pins and latch are shared with every module, so only the payload insert changes.
