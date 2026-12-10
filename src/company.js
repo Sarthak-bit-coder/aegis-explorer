@@ -1,4 +1,6 @@
 // Behaviour for the company page and the Aegis product page: menu, entrances, counted numbers, the pinned tour and the drone match.
+import { LINKS } from './data/links.js';
+import { LINEUP } from './data/lineup.js';
 import { DRONES, FAMILIES, MODULE_VERSIONS, fits, marginG } from './data/fleet.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -71,4 +73,42 @@ if (match) {
   };
   picks.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.type); });
   show('NAL');
+}
+
+// The officer app is moving to its own site, so its addresses live in one settings file.
+$$('[data-link]').forEach((a) => { a.href = LINKS[a.dataset.link]; });
+
+// Homepage 3D stage. The picture under it is the same view, so the page is complete before the model loads or if it never does.
+const show = $('[data-show]');
+if (show) {
+  const host = $('.show-stage', show), chapters = $$('.ch', show), picks = $('[data-lineup]', show), about = $('[data-about]', show);
+  let stage = null, drone = 'x10';
+  picks.innerHTML = LINEUP.map((d) => `<button type="button" data-drone="${d.id}">${d.name}</button>`).join('');
+  const tell = () => {
+    const d = LINEUP.find((x) => x.id === drone);
+    $$('button', picks).forEach((b) => b.setAttribute('aria-pressed', b.dataset.drone === drone));
+    about.innerHTML = `<p class="verdict ${d.ok}">${d.verdict}</p><p>${d.note}</p><dl><div><dt>Drone weight</dt><dd>${d.massG >= 10000 ? `${(d.massG / 1000).toFixed(1)} kg` : `${d.massG.toLocaleString('en-US')} g`}</dd></div><div><dt>Room for a module</dt><dd>${d.roomG === null ? 'Plenty' : `${d.count ? '' : 'About '}${d.roomG} g`}</dd></div><div><dt>Size</dt><dd>${d.size}</dd></div></dl><a class="more-link" href="${d.src}" target="_blank" rel="noopener noreferrer">Where the numbers come from</a>`;
+  };
+  tell();
+  picks.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; drone = b.dataset.drone; tell(); picks.scrollTo({ left: b.offsetLeft - (picks.clientWidth - b.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' }); stage?.setDrone(drone).catch(() => {}); });
+  $('.turns', show).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) stage?.turn(+b.dataset.turn); });
+
+  /** Which chapter is in the middle of the screen, as a number with a fraction. */
+  const where = () => {
+    const mid = innerHeight / 2, c = chapters.map((x) => { const r = x.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
+    if (mid <= c[0]) return 0;
+    for (let i = 0; i < c.length - 1; i++) if (mid < c[i + 1]) return i + (mid - c[i]) / (c[i + 1] - c[i]);
+    return c.length - 1;
+  };
+  const follow = () => { const p = where(); host.style.setProperty('--dim', Math.max(0, p - 3.25) / .75 * .84); stage?.pose(still ? Math.round(p) : p); };
+  addEventListener('scroll', follow, { passive: true }); addEventListener('resize', follow); follow();
+  const start = async () => {
+    const t = document.createElement('canvas').getContext('webgl2'); if (!t || navigator.connection?.saveData) return;
+    t.getExtension('WEBGL_lose_context')?.loseContext();
+    stage = await (await import('./show/stage.js')).createStage(host, { still });
+    follow(); if (drone !== 'x10') stage.setDrone(drone).catch(() => {});
+    show.classList.add('has-3d'); requestAnimationFrame(() => requestAnimationFrame(() => host.classList.add('live')));
+  };
+  const go = () => start().catch((e) => console.warn('The 3D model did not load, so the picture stays.', e));
+  if (document.readyState === 'complete') go(); else addEventListener('load', go);
 }

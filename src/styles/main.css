@@ -1,45 +1,25 @@
-@font-face {
-  font-family: Inter;
-  src: url('/fonts/InterVariable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
+@import './tokens.css';
 
 :root {
-  /* Crisp & trustworthy: white paper, navy ink, muted gray, and one bold blue accent
-     for what you can click (buttons, links, the active tab). Red means warning, nothing else.
-     Light ratios on --bg: ink 15.9:1, muted 6.6:1, accent-ink 6.7:1; white on accent-btn 6.7:1. */
-  --accent: #1d4ed8;        /* fills, markers, focus rings */
-  --accent-ink: #1d4ed8;    /* accent as text */
-  --accent-btn: #1d4ed8;    /* primary button fill, white label */
-  --accent-btn-hover: #1e40af;
-  --danger: #d92d20;
-  --danger-ink: #b42318;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #eceff3;
-  --ink: #14213d;           /* navy */
-  --muted: #566072;
-  --line: #dde2e9;
-  --control: #8a93a3;       /* 3:1 boundary for inputs */
-  --good: #1a7f3c;
-  --warn: #8a5a00;
-  --stage: #eceff3;
-  --navy: #14213d; --navy-2: #1b2a4a; --navy-3: #24365c; --navy-ink: #f2f4f7; --navy-muted: #aab4c6;
-  --field-color: #566072; --field-alpha: .22;   /* airflow background: gray, never the accent */
-  --navy-accent: #60a5fa;   /* accent on the navy sidebar: 4.6:1 on --navy-3 */
-  --shadow: 0 1px 2px rgb(20 33 61 / .06), 0 4px 16px rgb(20 33 61 / .06);
-  --radius: 6px;
+  /* The homepage look, from tokens.css: near-black and paper, one orange for actions. Red means warning, nothing else. */
+  --accent: #d24a0c; --accent-ink: var(--go-ink); --accent-btn: var(--go); --accent-btn-hover: var(--go-hover); --on-accent: var(--on-go);
+  --danger: #d3213f; --danger-ink: #b3152f;
+  --bg: #fff; --surface: #fff; --surface-2: #eceff3; --ink: #10141d; --muted: var(--slate); --line: #d9dde4; --control: #858e9d;
+  --good: #1a7f3c; --warn: #8a5a00; --stage: #eceff3;
+  --navy: var(--night); --navy-2: var(--night-2); --navy-3: #1f2635; --navy-ink: var(--snow); --navy-muted: var(--fog); --navy-accent: var(--go);
+  --field-color: #555e6e; --field-alpha: .16;
+  --shadow: 0 1px 2px rgb(16 20 29 / .06), 0 4px 16px rgb(16 20 29 / .06);
+  --radius: 14px;
   /* Motion: feedback only. Hover and press, tab change and dialogs, sheet and marker. */
   --dur-fast: 150ms; --dur: 200ms; --dur-slow: 250ms; --ease-out: cubic-bezier(.22, .61, .36, 1);
   --font: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
 :root[data-theme=dark] {
-  --accent: #60a5fa; --accent-ink: #93c5fd; --accent-btn: #2563eb; --accent-btn-hover: #1d4ed8; --danger: #f97066; --danger-ink: #fda29b;
-  --bg: #0c1424; --surface: #121c30; --surface-2: #1a2640; --ink: #f2f4f7; --muted: #9aa5b8; --line: #243149; --control: #5d6b85;
-  --field-color: #9aa5b8; --field-alpha: .14;
-  --good: #4fd07e; --warn: #f0b43c; --stage: #0f182b; --navy: #0f1a30; --navy-2: #17233b; --navy-3: #22314f;
+  --accent: var(--go); --accent-ink: #ff9a6c; --danger: #ff6f80; --danger-ink: #ff9ba6;
+  --bg: var(--night); --surface: var(--night-2); --surface-2: #1c2330; --ink: var(--snow); --muted: var(--fog); --line: var(--night-line); --control: #647087;
+  --field-color: #a7b0c0; --field-alpha: .1;
+  --good: #4fd07e; --warn: #ffc46b; --stage: #10151f;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 4px 16px rgb(0 0 0 / .3); color-scheme: dark;
 }
 
@@ -204,11 +184,11 @@ tfoot td { font-weight: 600; background: var(--surface); }
 .steps button:hover { background: var(--surface); }
 .steps button:focus-visible { outline: 3px solid var(--accent); }
 .steps button[aria-current=true] { background: var(--surface); border-color: var(--line); font-weight: 600; }
-.steps button[aria-current=true] b { background: var(--accent-btn); color: #fff; }
+.steps button[aria-current=true] b { background: var(--accent-btn); color: var(--on-accent); }
 
 /* Overview */
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
-a.btn.primary, button.primary { background: var(--accent-btn); color: #fff; border-color: var(--accent-btn); font-weight: 600; }
+a.btn.primary, button.primary { background: var(--accent-btn); color: var(--on-accent); border-color: var(--accent-btn); font-weight: 600; }
 a.btn.primary:hover, button.primary:hover:not(:disabled) { background: var(--accent-btn-hover); border-color: var(--accent-btn-hover); }
 a.btn:hover { border-color: var(--muted); }
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 40px); align-items: center; }
@@ -330,8 +310,7 @@ mark { background: color-mix(in srgb, var(--ink) 10%, transparent); color: inher
 .palette input::-webkit-search-cancel-button { appearance: none; }
 
 /* ===== AccessForge structure ===== */
-@font-face { font-family: Fraunces; src: url('/fonts/Fraunces.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-:root { --display: Fraunces, Georgia, serif; }
+:root { --display: var(--font); }
 
 /* Display face for page and section headings */
 h1, .section-title, .why-item h2, .limits h2, .foot-notes h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; }
@@ -377,7 +356,7 @@ button, .btn { min-height: 44px; }
 @media (min-width: 1100px) {
   body { padding-left: 248px; }
   .top { position: fixed; inset: 0 auto 0 0; width: 248px; height: auto; z-index: 20; flex-direction: column; align-items: stretch; gap: 6px;
-    padding: 22px 14px 18px; background: var(--navy); border-bottom: 0; border-right: 1px solid #1d2a44; overflow-y: auto; }
+    padding: 22px 14px 18px; background: var(--navy); border-bottom: 0; border-right: 1px solid var(--night-line); overflow-y: auto; }
   .top .brand { color: var(--navy-ink); padding: 0 10px 14px; margin-bottom: 2px; font-size: 19px; border-bottom: 1px solid var(--navy-2); }
   .top .mark { width: 30px; height: 30px; --mark-bg: var(--navy-ink); --mark-fg: var(--navy); }
   .tabs { position: relative; flex: none; flex-direction: column; align-self: auto; overflow: visible; gap: 2px; }
@@ -387,13 +366,13 @@ button, .btn { min-height: 44px; }
   .tab-blurb { display: block; color: var(--navy-muted); font-size: 12px; line-height: 1.35; font-weight: 400; }
   .tabs a:hover { color: #fff; background: color-mix(in srgb, var(--navy-3) 60%, transparent); box-shadow: none; }
   .tabs a[aria-current=page] { color: #fff; box-shadow: none; }
-  .tabs a[aria-current=page] .tab-blurb { color: #c6cfdd; }
+  .tabs a[aria-current=page] .tab-blurb { color: #c9d0dc; }
   .tab-ind { display: block; position: absolute; left: 0; right: 0; top: 0; z-index: 0; border-radius: 8px; background: var(--navy-3);
     box-shadow: inset 3px 0 0 var(--navy-accent); transition: transform var(--dur-slow) var(--ease-out), height var(--dur-slow) var(--ease-out); }
   .side-tools { margin-top: auto; padding-top: 16px; }
-  .search-btn { flex: 1; justify-content: space-between; padding: 0 10px 0 14px; font-size: 13.5px; background: var(--navy-2); color: #c6cfdd; border-color: #26344f; }
-  .search-btn kbd { background: var(--navy); border-color: #33425f; color: var(--navy-muted); }
-  .top .icon-btn { width: 44px; height: 44px; background: var(--navy-2); color: var(--navy-ink); border-color: #26344f; }
+  .search-btn { flex: 1; justify-content: space-between; padding: 0 10px 0 14px; font-size: 13.5px; background: var(--navy-2); color: #c9d0dc; border-color: var(--night-line); }
+  .search-btn kbd { background: var(--navy); border-color: #4a5468; color: var(--navy-muted); }
+  .top .icon-btn { width: 44px; height: 44px; background: var(--navy-2); color: var(--navy-ink); border-color: var(--night-line); }
   .side-tag { display: block; margin: 12px 10px 0; font-size: 12px; color: var(--navy-muted); }
   .top :focus-visible { outline-color: var(--navy-accent); }
   .side, .limits { top: 24px; }
@@ -503,7 +482,6 @@ button.release { border-color: var(--control); }
 @media (max-width: 960px) { .hero-stage { height: 42vh; min-height: 280px; } }
 
 /* Dark theme: the sidebar sits a step lighter than the page, and outline buttons keep a visible edge */
-:root[data-theme=dark] { --navy: #17243d; --navy-2: #1e2d4a; --navy-3: #283b5e; }
 :root[data-theme=dark] a.btn:not(.primary), :root[data-theme=dark] button:not(.primary):not(:disabled) { border-color: var(--control); }
 
 /* ===== Motion: restrained feedback (150-250 ms, ease-out); the reduced-motion block above turns all of it off ===== */
@@ -580,3 +558,9 @@ td .link-btn:hover, td .link-btn:focus-visible { text-decoration: underline; }
 .money-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; margin: 14px 0 20px; align-items: end; }
 .money-in label { display: grid; gap: 6px; font-size: 15px; }
 .money-in input { min-height: 44px; width: 100%; padding: 0 12px; font: inherit; font-variant-numeric: tabular-nums; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+
+/* Homepage shapes: round buttons, tight headings, an orange text selection */
+button:not(.icon-btn, .steps button, .plist button, .search-btn), .btn { border-radius: var(--pill); }
+button.primary, a.btn.primary { min-height: 44px; padding-inline: 20px; }
+h1, h2 { font-weight: 650; letter-spacing: -.035em; }
+::selection { background: var(--go); color: var(--on-go); }
