@@ -27,8 +27,8 @@ test('company: an old link to an explorer tab still opens that tab', async ({ pa
   await expect(page.locator('#view-parts')).toBeVisible();
 });
 
-test('company: menu opens by click, closes with Escape, and works on a phone', async ({ page }) => {
-  await page.goto('./');
+test('aegis: menu opens by click, closes with Escape, and works on a phone', async ({ page }) => {
+  await page.goto('./aegis.html');
   const b = page.getByRole('button', { name: 'Explore', exact: true }), dock = page.locator('.drop').getByRole('link', { name: /^Dock/ });
   await expect(dock).toBeHidden();
   await b.click(); await expect(dock).toBeVisible();

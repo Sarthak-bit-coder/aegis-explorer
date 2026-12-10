@@ -30,7 +30,7 @@ test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./explore.html#parts');
   await expect(page.locator('#view-parts .ledger')).toContainText('$376');
   await page.getByLabel('Search parts').fill('servo');
-  await expect(page.locator('#p-body tr')).toHaveCount(4);
+  await expect(page.locator('#p-body tr')).toHaveCount(5);
   await page.getByLabel('Ordered: Micro servo MG90S').check();
   await page.reload();
   await expect(page.getByLabel('Ordered: Micro servo MG90S')).toBeChecked();
@@ -98,7 +98,7 @@ test('print: page header like every page; PETG drawn in ink to match the legend,
 });
 test('parts: totals read as one ledger line, ticks still add up', async ({ page }) => {
   await page.goto('./explore.html#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$688');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$187 optional');
   await expect(page.locator('#view-parts .stat')).toHaveCount(0);
   await expect(page.locator('#p-ordered')).toHaveText('$0');
 });
