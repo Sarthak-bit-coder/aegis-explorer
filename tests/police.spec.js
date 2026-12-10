@@ -153,6 +153,10 @@ test('officer site: when the AI is silent or wrong, a person chooses the module 
   await page.click('#ai [data-type="COM"]');
   await expect(page.locator('#ai')).toContainText('your choice');
   await expect(page.locator('#ai')).toContainText('had no suggestion');
+  await expect(page.locator('#sim-ok')).toBeDisabled(); // no communications module is both charged and light enough for this drone
+  await expect(page.locator('#approve')).toBeDisabled();
+  await page.click('#ai [data-type="NAL"]');
+  await expect(page.locator('#mod')).toContainText('NAL-');
   await expect(page.locator('#approve')).toBeDisabled(); // the tag still has to be scanned
   await page.click('#sim-ok'); await page.click('#approve');
   await expect(page.locator('#tok')).toContainText('armed its latch');
