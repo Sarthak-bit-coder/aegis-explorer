@@ -9,28 +9,28 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('buy totals without the two lines replaced by computed hardware: must-have $386, optional $169, all $555', () => {
-  assert.deepEqual(buyTotals(buy), { must: 386, optional: 169, all: 555 });
+test('buy totals without the two lines replaced by computed hardware: must-have $386, optional $202, all $588', () => {
+  assert.deepEqual(buyTotals(buy), { must: 386, optional: 202, all: 588 });
   assert.deepEqual(buy.filter((b) => b.supersededBy).map((b) => b.id), ['m3-kit', 'inserts']);
 });
 
 test('computed hardware adds $100 (estimated pack prices): must-have $486 is OVER the $400 cap, flagged on the Parts tab', () => {
   const hw = schedule().reduce((n, r) => n + r.cost, 0), t = buyTotals(buy);
   assert.equal(hw, 100);
-  assert.deepEqual({ must: t.must + hw, all: t.all + hw }, { must: 486, all: 655 });
+  assert.deepEqual({ must: t.must + hw, all: t.all + hw }, { must: 486, all: 688 });
 });
 
-test('print grams as listed: PLA 1,300 g, PETG 602 g', () => {
-  assert.deepEqual(gramsByMaterial(prints), { PLA: 1300, PETG: 602 });
+test('print grams as listed: PLA 1,300 g, PETG 688 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 1300, PETG: 688 });
 });
 
-test('print grams with waste factor: PLA 2,040 g, PETG 1,072 g', () => {
-  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2040, PETG: 1072 });
+test('print grams with waste factor: PLA 2,040 g, PETG 1,225 g', () => {
+  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2040, PETG: 1225 });
 });
 
 test('line counts match the brief', () => {
-  assert.equal(buy.length, 41);
-  assert.equal(prints.length, 27);
+  assert.equal(buy.length, 43);
+  assert.equal(prints.length, 29);
 });
 
 test('every meshId points to a known mesh; ids are unique', () => {

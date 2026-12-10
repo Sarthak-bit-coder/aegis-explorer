@@ -27,6 +27,8 @@ export const P = {
   // Strap-on drone bracket. A new drone = a new `drones` entry: strapZ is the strap position fore and aft of centre.
   bracket: { width: 88, length: 124, t: 2.4, strap: [26, 3.4], drones: { x10: { strapZ: 45, legsG: 22 }, m4td: { strapZ: 45, legsG: 18 } }, // 4TD legs are shorter: it only carries light pouches
     strapsG: 14, padsG: 4 }, // two 25 mm hook-and-loop straps, foam pads; legsG = four carbon-tube leg extenders. Estimates
+  // Enclosure around the base (mm): 6 mm plywood side and back panels, a 3 mm clear acrylic front door on a left-edge hinge.
+  enclosure: { panelT: 6, doorT: 3, doorGap: 1.5, handle: { len: 90, w: 14, standoff: 14 }, openMax: 1.75 }, // openMax: door swing in radians (100 degrees)
   adapter: { length: 180, width: 80, t: 8, railLength: 100 },
   cartridge: {
     l: 130, w: 70, h: 60, fillet: 6, targetMassG: 250,

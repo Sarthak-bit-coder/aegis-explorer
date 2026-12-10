@@ -25,6 +25,10 @@ This is a bench design. Nothing has been printed, weighed or flown. Drone limits
 | `npm run models` | Rebuild the viewer models in Blender after a geometry change |
 | `npm run render` | Render the product pictures in `public/img` with Blender |
 | `npm run fit` | Fit and clearance sweep: steps the dock through the swap and lists parts whose bounding boxes overlap |
+| `npm run models` | Build every part from its code model, refine it in Blender (needs Blender 4.2+), write `public/models/*.glb` and one STL per part in `stl/` |
+| `npm run models:check` | Check each Blender model loads from file and sits within 0.5 mm of its code model |
+| `npm run renders` | One Blender (Cycles) studio image per part into `public/renders/` |
+| `npm run audit` / `endurance` / `speed` | Part audit, 300-cycle swap endurance run, load-time and frame-rate measurements |
 
 Run `npx playwright install chromium` once before `npm run e2e`.
 
@@ -53,8 +57,13 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 
 ## Notes
 
+- **STL files.** Every part has an STL (millimetres, in each part's own coordinates) in `stl/`. The site serves them: each part's detail panel has a Download STL link, and the Parts tab has a zip of all of them. Printed parts hold only the printed plastic with their screw and insert holes cut; bought parts hold the whole model. Each file's header and `stl/OWNERSHIP.txt` carry the notice from `scripts/ownership.json` (placeholder wording; edit before sharing).
+- **Renders.** `npm run renders` writes one studio render per part to `public/renders/` (JPEG); the part's detail panel shows it. Rerun it after `npm run models`.
+- **Enclosure.** Optional finish: two 6 mm plywood side panels, a back panel and a clear acrylic front door on printed hinges, with magnet catches. The Dock tab has an Open door control. Its parts are in the Optional tier, so the must-have total stays at $486.
+- **Sidebar.** On wide screens the sidebar collapses (button by the logo, or the `[` key) and the page takes the full width. The choice is remembered.
+
 - `tests/sim.test.js` runs the bench checks on the parts list: cartridge weight, 5 V and 12 V power budget, lift and arm torque, and filament. Its spec numbers and sources are in `src/data/specs.js` (checked 2026-11-30).
 - Must-have parts come to $486 with the computed hardware lines (estimated pack prices), over the team's first $400 cap. The working budget is about $506, which adds a second PETG spool (about $20) for both drone brackets; the old M3 kit lines were $24, so check whether a mixed kit covers several sizes. The dock runs on an ESP32 DevKitC; the team laptop runs the dispatcher app.
 
-- Print grams are slicer weights, copied into `src/data/prints.json` by `node scripts/sync-grams.mjs` after `node scripts/slicer-test.mjs`. The Print tab adds a team waste estimate from `src/params.js`, which is not measured. One PETG spool covers the dock and cartridges with waste (965 g); printing both drone brackets takes it to 1,072 g, which needs a second spool.
+- Print grams are slicer weights, copied into `src/data/prints.json` by `node scripts/sync-grams.mjs` after `node scripts/slicer-test.mjs`. The Print tab adds a team waste estimate from `src/params.js`, which is not measured. One PETG spool covers the dock and cartridges with waste (965 g); printing both drone brackets takes it to 1,072 g, which needs a second spool. The optional enclosure hinges and handle make it 1,225 g, still within two spools. Their grams are estimates: they have no print-ready model or slicer weight yet, so they are not on the print plates.
 - Vite is pinned to version 6, because Vite 8's native binary was blocked by Windows Application Control on the team laptop.

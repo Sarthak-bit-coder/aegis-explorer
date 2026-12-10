@@ -323,6 +323,62 @@
       ]
     },
     {
+      "id": "enclosure-panels",
+      "scene": "dock",
+      "group": "enclosure",
+      "name": "Plywood enclosure panels",
+      "does": "Two side panels and a back panel of 6 mm birch plywood around the base. They keep hands and dust out of the lift and carousel and give the dock a finished look. The right panel carries two steel catches for the door magnets.",
+      "goesIn": "Dock",
+      "mountsTo": "Base",
+      "explode": [
+        0,
+        0,
+        -160
+      ]
+    },
+    {
+      "id": "door-hinges",
+      "scene": "dock",
+      "group": "enclosure",
+      "name": "Door hinges (fixed halves)",
+      "does": "Two printed barrel hinges screwed to the left panel's front edge, with a steel pin each. The door-side halves are in the door fittings.",
+      "goesIn": "Dock",
+      "mountsTo": "Left enclosure panel",
+      "explode": [
+        -120,
+        0,
+        60
+      ]
+    },
+    {
+      "id": "front-door",
+      "scene": "dock",
+      "group": "enclosure",
+      "name": "Clear front door",
+      "does": "A 3 mm clear acrylic door, hinged on the left, that opens to reach the lift and carousel. Two neodymium magnets on the free edge hold it shut against the steel catches.",
+      "goesIn": "Dock",
+      "mountsTo": "Door hinges",
+      "explode": [
+        0,
+        0,
+        200
+      ]
+    },
+    {
+      "id": "door-fittings",
+      "scene": "dock",
+      "group": "enclosure",
+      "name": "Door handle and hinge halves",
+      "does": "Printed parts that ride on the door: the door-side hinge knuckles and leaves, and a vertical bar handle on the free edge.",
+      "goesIn": "Dock",
+      "mountsTo": "Clear front door",
+      "explode": [
+        0,
+        0,
+        260
+      ]
+    },
+    {
       "id": "deck",
       "scene": "dock",
       "group": "frame",
@@ -969,21 +1025,6 @@
       "optional": true
     },
     {
-      "id": "opt-acrylic",
-      "scene": "dock",
-      "group": "optional",
-      "name": "Clear acrylic panels (optional)",
-      "does": "Optional side panels that keep hands and dust out of the lift and carousel.",
-      "goesIn": "Dock frame",
-      "mountsTo": "Deck posts",
-      "explode": [
-        0,
-        0,
-        0
-      ],
-      "optional": true
-    },
-    {
       "id": "fifth-module",
       "scene": "dock",
       "group": "optional",
@@ -1561,6 +1602,49 @@
       ]
     },
     {
+      "subsystem": "Enclosure",
+      "store": "Home Depot",
+      "tier": "Optional",
+      "buyWhen": "Week 3",
+      "notes": "Home Depot lists a 1/4 in x 2 ft x 4 ft PureBond birch panel at $20.89 (checked 2026-12-07). Cut two 360 x 420 mm sides and one 600 x 360 mm back; the sheet covers them. Ask the store to cut it.",
+      "id": "plywood-panels",
+      "name": "Birch plywood 1/4 in, 2 x 4 ft (enclosure panels)",
+      "qty": 1,
+      "unitCost": 21,
+      "meshIds": [
+        "enclosure-panels"
+      ]
+    },
+    {
+      "subsystem": "Enclosure",
+      "store": "Amazon or Home Depot",
+      "tier": "Optional",
+      "buyWhen": "Week 3",
+      "notes": "Price unverified: the closest listings were a 12 x 24 in 3/16 in sheet at $19.79 on Home Depot and a 12 x 24 in 1/8 in sheet at about $21.55 on eBay (checked 2026-12-07); the door needs 597 x 357 mm, so a larger sheet. Kept the old $30 acrylic estimate.",
+      "id": "acrylic-door",
+      "name": "Clear acrylic sheet 3 mm, about 18 x 24 in (front door)",
+      "qty": 1,
+      "unitCost": 30,
+      "meshIds": [
+        "front-door"
+      ]
+    },
+    {
+      "subsystem": "Enclosure",
+      "store": "Amazon",
+      "tier": "Optional",
+      "buyWhen": "Week 3",
+      "notes": "A 20 pack of disc magnets is about $12.49 on Walmart (checked 2026-12-07); size varies by listing, so check 10 x 3 mm. Use 4: two on the door, two behind the steel catch washers on the right panel.",
+      "id": "door-magnets",
+      "name": "Neodymium disc magnets 10 x 3 mm, 20 pack, and steel washers",
+      "qty": 1,
+      "unitCost": 12,
+      "meshIds": [
+        "front-door",
+        "enclosure-panels"
+      ]
+    },
+    {
       "id": "m3-kit",
       "name": "M3 screw and nut kit",
       "subsystem": "Frame and hardware",
@@ -1606,20 +1690,6 @@
       ]
     },
     {
-      "id": "acrylic",
-      "name": "Clear acrylic panels",
-      "subsystem": "Frame and hardware",
-      "store": "Home Depot",
-      "qty": 1,
-      "unitCost": 30,
-      "tier": "Optional",
-      "buyWhen": "After CAD",
-      "notes": "",
-      "meshIds": [
-        "opt-acrylic"
-      ]
-    },
-    {
       "id": "pla",
       "name": "PLA filament, 4 x 1 kg pack",
       "subsystem": "Printed material",
@@ -1642,7 +1712,7 @@
       "unitCost": 20,
       "tier": "Must-have",
       "buyWhen": "Week 1",
-      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). The dock and cartridges need 965 g with the waste estimate, so one spool just covers them. Printing both drone brackets too takes it to 1,072 g, which needs a second spool (about $20).",
+      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). The dock and cartridges need 965 g with the waste estimate, so one spool just covers them. Printing both drone brackets too takes it to 1,072 g, which needs a second spool (about $20). The optional enclosure fittings make it 1,225 g, still within two spools.",
       "meshIds": [
         "bench-filament"
       ]

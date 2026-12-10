@@ -15,7 +15,9 @@ const LABELS = new Set(['deck', 'funnel', 'centering-arms', 'lift-carriage', 'le
 const BUILD = ['base', 'corner-brackets', 'deck-posts', 'carousel-motor-bracket', 'carousel-motor', 'turntable-bearing', 'carousel-disc', 'slot-cups',
   'lift-motor-bracket', 'lift-motor', 'rod-holders', 'smooth-rods', 'lead-screw', 'limit-switches', 'lift-carriage', 'load-cell-mount', 'load-cell',
   'controller-tray', 'controller', 'driver-boards', 'buck', 'psu', 'deck', 'funnel', 'nfc-mount', 'nfc-reader', 'release-pin-holder', 'release-pin',
-  'arm-servos', 'centering-arms', 'wiring', 'cable-clips', 'cartridge-spares', 'drone-mock', 'adapter-plate', 'cartridge-unit'];
+  'arm-servos', 'centering-arms', 'wiring', 'cable-clips', 'cartridge-spares', 'drone-mock', 'adapter-plate', 'cartridge-unit',
+  'enclosure-panels', 'door-hinges', 'front-door', 'door-fittings'];
+const DOOR = ['front-door', 'door-fittings'];
 
 const SPIN = ['carousel-disc', 'slot-cups', 'cartridge-spares', 'fifth-module'];
 const LIFT = ['lift-carriage', 'load-cell', 'load-cell-mount'];
@@ -23,12 +25,13 @@ const LIFT = ['lift-carriage', 'load-cell', 'load-cell-mount'];
 /** Mechanism controls: values ease toward targets every frame. */
 function mechanisms(ia, el, v) {
   const L = layout(P), maxLift = L.seatY - L.discTop, step = (2 * Math.PI) / P.carousel.slots;
-  const cur = { arms: 0, lift: 0, turn: 0, pin: 0 }, goal = { ...cur };
+  const cur = { arms: 0, lift: 0, turn: 0, pin: 0, door: 0 }, goal = { ...cur };
   el.innerHTML = `<div class="card mech"><h2>Operate the dock</h2>
     <div class="mech-rows">
       <div class="mech-row"><label for="m-arms">Centering arms</label><div class="ctl"><span class="small muted">Closed</span><input id="m-arms" type="range" min="0" max="100" value="0" data-m="arms" aria-label="Arms: closed to open"><span class="small muted">Open</span></div><span></span></div>
       <div class="mech-row"><label for="m-lift">Lift height</label><div class="ctl"><input id="m-lift" type="range" min="0" max="${Math.round(maxLift)}" value="0" data-m="lift" aria-label="Lift height in millimetres"></div><output data-lift-out>0 mm</output></div>
       <div class="mech-row"><span>Carousel</span><div class="ctl"><button type="button" data-turn="-1" aria-label="Turn carousel back one slot">${icon('chevron-left')}Slot</button><button type="button" data-turn="1" aria-label="Turn carousel forward one slot">Slot${icon('chevron-right')}</button></div><output data-slot-out>Slot 0 under lift</output></div>
+      <div class="mech-row"><span>Front door</span><div class="ctl"><button type="button" data-door aria-pressed="false">Open door</button></div><output data-door-out>Door closed</output></div>
       <div class="mech-row"><span>Release pin</span><div class="ctl"><button type="button" data-pin>Press the catch</button></div><span></span></div>
     </div>
     <p class="small muted" style="margin:8px 0 0">Moves the parts in place. The full sequence with cartridges is on the <a href="#swap">Swap</a> tab.</p></div>`;
@@ -46,6 +49,12 @@ function mechanisms(ia, el, v) {
       goal.turn = slot * step; // always 0 to 288° from home: it reverses rather than winding the charge loop
       slotOut.textContent = `Slot ${slot} under lift`;
     }
+    const door = e.target.closest('[data-door]');
+    if (door) {
+      goal.door = goal.door ? 0 : 1;
+      door.setAttribute('aria-pressed', String(!!goal.door)); door.textContent = goal.door ? 'Close door' : 'Open door';
+      el.querySelector('[data-door-out]').textContent = goal.door ? 'Door open' : 'Door closed';
+    }
     if (e.target.closest('[data-pin]')) {
       goal.pin = 1;
       clearTimeout(pinTimer);
@@ -60,9 +69,11 @@ function mechanisms(ia, el, v) {
     for (const id of LIFT) ia.parts.get(id).offset.y = cur.lift;
     for (const id of SPIN) if (ia.parts.has(id)) ia.parts.get(id).object.rotation.y = cur.turn;
     ia.parts.get('release-pin').offset.x = PIN_TRAVEL * cur.pin;
+    for (const id of DOOR) if (ia.parts.has(id)) ia.parts.get(id).object.rotation.y = -P.enclosure.openMax * cur.door; // swings outward (+z) about the hinge axis
   });
   return () => {
-    Object.assign(goal, { arms: 0, lift: 0, pin: 0, turn: 0 });
+    Object.assign(goal, { arms: 0, lift: 0, pin: 0, turn: 0, door: 0 });
+    const db = el.querySelector('[data-door]'); db.setAttribute('aria-pressed', 'false'); db.textContent = 'Open door'; el.querySelector('[data-door-out]').textContent = 'Door closed';
     slot = 0; slotOut.textContent = 'Slot 0 under lift';
     el.querySelectorAll('input[type=range]').forEach((i) => (i.value = 0));
     el.querySelector('[data-lift-out]').textContent = '0 mm';
@@ -89,7 +100,7 @@ export function mount(root, arg) {
     intro: 'Select a part to see what it does, where it goes and what it costs. Optional parts start hidden; open Show or hide part groups below to show them.',
     viewer: { size: 700, target: [80, 240, 0], floorY: 0 },
     groups: [['frame', 'Frame'], ['carousel', 'Carousel'], ['lift', 'Lift'], ['arms', 'Arms'], ['sensors', 'Sensors'], ['electronics', 'Electronics'],
-      ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['optional', 'Optional'], ['x10', 'X10 drone']],
+      ['drone', 'Drone mock'], ['adapter', 'Adapter'], ['cartridges', 'Cartridges'], ['bench', 'Workbench'], ['enclosure', 'Enclosure'], ['optional', 'Optional'], ['x10', 'X10 drone']],
     hiddenGroups: ['optional', 'x10', 'bench'], // the workbench stays one click away so the dock leads
     noChip: ['x10'],
     extra: [{ label: 'X10 drone + bracket', on: (on, ia) => swapDrone(root, ia, on) }],

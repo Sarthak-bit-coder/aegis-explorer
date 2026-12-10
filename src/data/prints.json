@@ -302,6 +302,34 @@
     ]
   },
   {
+    "id": "p-door-hinges",
+    "name": "Door hinges, fixed halves (enclosure, optional)",
+    "goesIn": "Dock",
+    "qty": 2,
+    "material": "PETG",
+    "grams": 14,
+    "longest": 44,
+    "wave": 2,
+    "optional": true,
+    "meshIds": [
+      "door-hinges"
+    ]
+  },
+  {
+    "id": "p-door-fittings",
+    "name": "Door handle and hinge halves (enclosure, optional)",
+    "goesIn": "Dock",
+    "qty": 1,
+    "material": "PETG",
+    "grams": 58,
+    "longest": 90,
+    "wave": 2,
+    "optional": true,
+    "meshIds": [
+      "door-fittings"
+    ]
+  },
+  {
     "id": "p-pi-tray",
     "name": "Controller and driver board tray",
     "goesIn": "Dock",
