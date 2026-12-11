@@ -148,3 +148,18 @@ test('security headers: the pages run under the live site\'s content policy with
   for (const p of [APPROVE, FLEET, ...['build', 'signin', 'signup', 'report'].map((n) => `${APPROVE}${n}.html`)]) { await page.goto(p); await page.waitForTimeout(400); }
   expect(blocked).toEqual([]);
 });
+
+test('upload: a random drone and a spec sheet join the fleet by themselves, with a warning until a person checks them', async ({ page }) => {
+  await page.goto(FLEET); await page.click('#up-random'); await expect(page.locator('#up-out')).toContainText('is in the fleet'); await expect(page.locator('#drones')).toContainText('test drone');
+  await page.setInputFiles('#up-file', { name: 'm30.txt', mimeType: 'text/plain', buffer: Buffer.from('Patrol One\nWeight 3770 g\nMax Takeoff Weight 4369 g\nMax Horizontal Speed 23 m/s\nMax Wind Resistance 12 m/s\nMax Hover Time 36 min') });
+  await expect(page.locator('#up-out')).toContainText('Patrol One'); await expect(page.locator('#grid')).toContainText('WARN');
+  await page.locator('#own-list li', { hasText: 'Patrol One' }).getByText('I checked its figures').click(); await expect(page.locator('#own-list li', { hasText: 'Patrol One' })).not.toContainText('Not checked');
+  await page.setInputFiles('#up-file', { name: 'half.txt', mimeType: 'text/plain', buffer: Buffer.from('Half Sheet\nWeight 3 kg') }); await expect(page.locator('#up-out')).toContainText('Not added yet'); await expect(page.locator('#own-massG')).toHaveValue('3000');
+  await page.setInputFiles('#up-file', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') }); await expect(page.locator('#up-out')).toContainText('cannot read photos');
+});
+
+test('upload: a PDF spec sheet is read inside the page', async ({ page, browser }) => {
+  const maker = await browser.newPage(); await maker.setContent('<h1>Harbour Two</h1><table><tr><td>Weight</td><td>2.9 kg</td></tr><tr><td>Max takeoff weight</td><td>4.1 kg</td></tr><tr><td>Max speed</td><td>72 km/h</td></tr><tr><td>Hover time</td><td>40 min</td></tr><tr><td>Wind resistance</td><td>12 m/s</td></tr></table>'); const pdf = await maker.pdf(); await maker.close();
+  const out = []; page.on('request', (r) => { if (r.method() === 'POST') out.push(r.url()); });
+  await page.goto(FLEET); await page.setInputFiles('#up-file', { name: 'harbour.pdf', mimeType: 'application/pdf', buffer: pdf }); await expect(page.locator('#up-out')).toContainText('Harbour Two is in the fleet', { timeout: 20000 }); expect(out).toEqual([]);
+});
