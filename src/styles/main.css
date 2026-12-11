@@ -439,6 +439,7 @@ button.release { border-color: var(--control); }
 
 /* Readable 3D hint: a small chip instead of bare muted text on the model */
 .hint { background: var(--surface); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); font-size: 12.5px; }
+@media (max-width: 640px) { .stage .quality { top: 66px; bottom: auto; left: 20px; right: auto; } }
 .pal-snip { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 /* Parts on phones: keep the columns that matter */
 @media (max-width: 760px) {
