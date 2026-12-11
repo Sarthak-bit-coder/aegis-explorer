@@ -17,7 +17,7 @@ const PAGES = [
 export function mount(root) {
   root.innerHTML = `${head('The officer app', 'The app suggests, plain rules check, and a person decides.')}
     <div class="notice-line" data-officer><p><b>This is our officer app. It does not open from this website.</b></p>
-      <p><b>Police and first responders:</b> ${LINKS.officerSite ? `go to <b>${LINKS.officerSite}</b>. You need an approved account to get in.` : 'it is moving to its own private website, and you will need an approved account to get in. The address will be here when it is ready.'}</p>
+      <p><b>Police and first responders:</b> go to <b>${LINKS.officerSite.replace('https://', '')}</b>. Only people with an invitation can sign in.</p>
       <p><b>Everyone else:</b> you can read its code on GitHub, at ${ext(LINKS.officerRepo, LINKS.officerRepo.replace('https://', ''))}.</p></div>
     <h2 class="section-title">What it looks like</h2>
     <div class="app-links">${PAGES.map(([p, h, t]) => `<div class="app-link"><span class="app-shot">${picture(`app-${p}`, `Screen of the ${h} page`, 1280, 800)}</span><strong>${h}</strong><span>${t}</span></div>`).join('')}</div>
