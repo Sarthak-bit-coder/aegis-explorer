@@ -184,6 +184,19 @@ void test_swap_happy_path_skips_expired() {
   TEST_ASSERT_EQUAL_STRING("w11", stepWire(r.steps[6]));
   TEST_ASSERT_TRUE(hw.latched); TEST_ASSERT_FALSE(hw.pushed); TEST_ASSERT_FALSE(hw.jammed); TEST_ASSERT_EQUAL(0, hw.mm); TEST_ASSERT_EQUAL(0, hw.atTurn);
 }
+void test_lite_module_is_swapped_without_arming_but_keeps_every_other_check() {
+  const Passport lite{"NAL-02", 74, "2027-09", 0, false, true};
+  TEST_ASSERT_TRUE(checkPassport(lite, M4TD, "2026-11-23", Policy()).verdict == Verdict::go);
+  FakeHw hw; hw.tagId = "NAL-02"; hw.passportG = 74; hw.cartAccepts = false;  // nothing on board to answer
+  Dock* d = makeDock(hw); d->slots[1] = Slot{true, lite, "NAL"};
+  SwapResult r = swap(hw, "abababababababa1", X10, "NAL", d);
+  TEST_ASSERT_TRUE(r.ok); TEST_ASSERT_EQUAL(7, r.nSteps); TEST_ASSERT_TRUE(hw.latched);
+  hw.latched = false;  // the drone flew off with it, and a fresh cup is in the slot
+  CODE_EQ(Code::token_replayed, swap(hw, "abababababababa1", X10, "NAL", d).reason);
+  FakeHw h; h.tagId = "NAL-02"; h.passportG = 74; h.extraG = 30;
+  Dock* e = makeDock(h); e->slots[1] = Slot{true, lite, "NAL"};
+  CODE_EQ(Code::weigh, swap(h, "abababababababa2", X10, "NAL", e).reason); TEST_ASSERT_EQUAL(0, h.pushes);
+}
 void test_swap_refusals_never_move_the_finger() {
   FakeHw a; a.tagId = "NAL-02"; a.jamLift = true;
   SwapResult r = swap(a, "bbbbbbbbbbbbbbbb"); CODE_EQ(Code::jam, r.reason); TEST_ASSERT_EQUAL_STRING("lift", stepName(r.blockedAt));
@@ -356,6 +369,7 @@ int main() {
   RUN_TEST(test_swap_uses_the_tag_height_set_for_this_dock);
   RUN_TEST(test_unload_brings_the_module_down);
   RUN_TEST(test_motion_numbers_match_the_cad);
+  RUN_TEST(test_lite_module_is_swapped_without_arming_but_keeps_every_other_check);
   RUN_TEST(test_swap_refusals_never_move_the_finger);
   RUN_TEST(test_swap_missing_and_overweight);
   RUN_TEST(test_swap_replay_across_two_swaps);

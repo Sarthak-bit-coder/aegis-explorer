@@ -383,8 +383,8 @@ test('motion: titles are static text, rise once and then stay still', async ({ p
   await expect.poll(() => page.evaluate(() => document.getAnimations() // scroll-linked ones are never 'finished', so only count those on the clock
     .filter((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.target?.matches?.('#view-overview h1, #view-overview h1 *')).length)).toBe(0);
 });
-test('motion: reduced motion stops every animation, pseudo-elements included', async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
+test('motion: reduced motion stops every animation, pseudo-elements included', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL });
   const page = await ctx.newPage();
   await page.goto('./explore.html#parts');
   await expect(page.locator('#view-parts h1')).toBeVisible();
@@ -460,8 +460,8 @@ test('scroll: claim cards slide in and build numbers count up to their real valu
     await expect(b.locator('[aria-hidden]')).toHaveText(real);
   }
 });
-test('scroll: reduced motion shows every card at once, nothing hidden', async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
+test('scroll: reduced motion shows every card at once, nothing hidden', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL });
   const page = await ctx.newPage();
   await page.goto('./explore.html#overview');
   await expect(page.locator('#view-overview h1')).toBeVisible();
@@ -500,8 +500,8 @@ test('top bar: quick clicks end on the last page picked', async ({ page }) => {
   await expect(page.locator('.view:not([hidden])')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
-test('top bar: phones get one button, and nothing runs off the side', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, baseURL: 'http://localhost:4173/' });
+test('top bar: phones get one button, and nothing runs off the side', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, baseURL });
   const page = await ctx.newPage();
   await page.goto('./explore.html#overview');
   await expect(page.locator('.links')).toBeHidden();

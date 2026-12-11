@@ -42,7 +42,7 @@ What each part must do, how it is checked, and what is still missing. "Tested" n
 | R2 | Writes the request to the log before anything moves. No log, no release | Tested: `dock-sim.test.js` |
 | R3 | Refuses other websites, wrong codes, oversized and malformed requests, and floods | Tested: `dock-sim.test.js` |
 | R4 | Will not start on a weak key or an edited log | Tested: `dock-sim.test.js` |
-| R5 | Talks to a real dock over a secure WebSocket | **Missing.** Drives simulated docks only |
+| R5 | Talks to a real dock over a secure WebSocket | **Built, not run on hardware.** The relay takes a dock that shows its own code, and a stand-in dock passes the tests. The first dock has no carousel motor: a person turns it when asked |
 
 ## 5. Dock simulator (`dock-sim.js`)
 | # | Requirement | Status |

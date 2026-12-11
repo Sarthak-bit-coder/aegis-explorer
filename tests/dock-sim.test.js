@@ -10,6 +10,7 @@ import { SimDock } from '../Module/Police app software/dock-sim.js';
 import { DRONES, stock } from '../Module/Police app software/catalog.js';
 import { memoryStore, verifyAudit } from '../Module/Police app software/audit.js';
 import { createRelay, fileStore } from '../firmware/relay/relay.mjs';
+import WebSocket from 'ws';
 
 const KEY = 'bench-key-for-tests', T = 1796000100; // 2026-11-30
 const codes = JSON.parse(readFileSync(new URL('../firmware/reason-codes.json', import.meta.url))).codes;
@@ -57,12 +58,12 @@ test('cartridge: closed by default, times its own window, one release, closes on
 test('dock: a good approval runs all seven steps and opens the latch once', async () => {
   const d = dock(), r = await approve(d);
   assert.equal(r.ok, true); assert.equal(d.latchOpens, 1); assert.equal(d.state, 'idle');
-  assert.deepEqual(r.steps.map((s) => s.name), ['carousel', 'lift', 'endstop', 'nfc', 'weigh', 'token', 'release']);
+  assert.deepEqual(r.steps.map((s) => s.name), ['carousel', 'lift', 'nfc', 'weigh', 'token', 'endstop', 'release']);
 });
 
 test('dock: each fault stops at its step with a known code, and the latch stays shut', async () => {
   const cases = [
-    [{ jam: 'carousel' }, 'carousel', 'jam'], [{ jam: 'lift' }, 'lift', 'jam'], [{ jam: 'release' }, 'release', 'jam'],
+    [{ jam: 'carousel' }, 'carousel', 'jam'], [{ jam: 'lift' }, 'lift', 'jam'], [{ jam: 'endstop' }, 'endstop', 'jam'], [{ jam: 'release' }, 'release', 'jam'],
     [{ brownout: 'lift' }, 'lift', 'brownout'], [{ brownout: 'release' }, 'release', 'brownout'], [{ moving: true }, 'carousel', 'overlap'],
     [{ tag: 'wrong' }, 'nfc', 'tag'], [{ extraG: 16 }, 'weigh', 'weigh'], [{ extraG: -16 }, 'weigh', 'weigh'],
     [{ noClock: true }, 'pick', 'clock_unknown'], [{ cartridgeSilent: true }, 'token', 'link_lost'], [{ cartBattMv: 3400 }, 'token', 'charge'],
@@ -173,4 +174,58 @@ test('relay: refuses to start on a weak key or an edited log', async () => {
   assert.equal((await fileStore(file)).get().length, 2);
   writeFileSync(file, readFileSync(file, 'utf8').replace('badge-4471', 'badge-0001'));
   await assert.rejects(fileStore(file), /was changed at entry 1/);
+});
+
+test('cartridge: after the slow lift there is still time to fly 1.5 km and drop', async () => {
+  const d = dock(), r = await approve(d), ms = (n) => r.steps.find((s) => s.name === n).tMs / 1000;
+  const there = ms('release') + 1500 / DRONES[0].speedMs + 30; // the swap, the flight and 30 s over the scene
+  assert.ok(ms('release') - ms('token') > 50, 'the window is already running while the lift moves');
+  assert.equal(d.drop('NAL-02', there), true);
+});
+
+// ---- a real dock on the relay: a stand-in that speaks the firmware's messages over a real socket ----
+const CODE = 'dock-code-long-enough';
+const dial = (port, code = CODE) => new Promise((ok, no) => { const w = new WebSocket(`ws://127.0.0.1:${port}/dock`, { headers: code ? { authorization: `Bearer ${code}` } : {} }); w.on('open', () => ok(w)); w.on('error', no); });
+const until = async (f) => { for (let i = 0; i < 100; i++) { if (await f()) return; await new Promise((r) => setTimeout(r, 20)); } assert.fail('waited too long'); };
+
+test('real dock: an approval reaches it signed, the page can follow the move, and its answer is logged', async () => withRelay(async ({ call, server, store, docks }) => {
+  let r = (await (await call('/approve', { body: want })).json()).result;
+  assert.equal(r.code, 'link_lost'); assert.equal(r.real, true); // nothing is connected, so nothing is sent
+  const ws = await dial(server.address().port), got = [];
+  await until(() => docks[0].online);
+  ws.on('message', (x) => got.push(JSON.parse(x)));
+  const asked = call('/approve', { body: want });
+  await until(() => got.length);
+  assert.equal(got[0].type, 'approval'); assert.equal(JSON.parse(got[0].msg).module, 'NAL-02'); assert.match(got[0].sig, /^[0-9a-f]{64}$/);
+  assert.equal((await (await call('/approve', { body: { ...want, incident: 'INC-2' } })).json()).result.code, 'overlap');
+  const send = (m) => ws.send(JSON.stringify({ v: 1, dock: 'dock-01', seq: 1, ...m }));
+  send({ type: 'status', state: 'swapping', step: 'carousel' });
+  await until(async () => (await (await call('/state')).json()).docks[0].status.step === 'carousel');
+  send({ type: 'release_result', incident: 'INC-OTHER', ok: true, reasons: [], steps: [] }); // an answer about another call is not this one's
+  send({ type: 'release_result', incident: want.incident, ok: true, blockedAt: null, reasons: [], steps: [{ name: 'carousel', wire: 'w6' }] });
+  r = (await (await asked).json()).result;
+  assert.equal(r.ok, true); assert.equal(r.steps.length, 1); assert.equal(store.get().at(-1).result, 'approved');
+  ws.terminate();
+}, { wired: new Map([['dock-01', CODE]]) }));
+
+test('real dock: one that vanishes during a swap is an error, never a success or a refusal', async () => withRelay(async ({ call, server, store, docks }) => {
+  const ws = await dial(server.address().port); await until(() => docks[0].online);
+  ws.on('message', () => ws.terminate());
+  const err = console.error; console.error = () => {};
+  try { assert.equal((await call('/approve', { body: want })).status, 500); } finally { console.error = err; }
+  assert.deepEqual(store.get().map((e) => e.result), ['requested']); // the log says what is known
+}, { wired: new Map([['dock-01', CODE]]) }));
+
+test('real dock: no code, a wrong code or a short one cannot connect', async () => withRelay(async ({ server, docks }) => {
+  for (const c of [null, 'a-wrong-code-of-length', 'short']) await assert.rejects(dial(server.address().port, c), /401/);
+  assert.equal(docks[0].online, false);
+  assert.throws(() => createRelay({ key: 'ab'.repeat(32), officers: new Map([['a', 'b']]), wired: new Map([['dock-01', 'short']]) }), /16 characters/);
+}, { wired: new Map([['dock-01', CODE]]) }));
+
+test('Lite module: the dock loads it without arming, still checks the approval, and it can never drop by itself', async () => {
+  const d = dock(1), want = { module: 'NAL-12', drone: 'M4TD-1' }, r = await approve(d, want);
+  assert.equal(r.ok, true); assert.match(r.steps.find((s) => s.name === 'token').detail, /nothing to arm/); assert.equal(d.drop('NAL-12', 100), false);
+  const silent = dock(1); silent.faults.cartridgeSilent = true; assert.equal((await approve(silent, want)).ok, true);
+  const heavy = dock(1); heavy.faults.extraG = 40; assert.deepEqual((await approve(heavy, want)).reasons, ['weigh']);
+  assert.equal((await approve(dock(1), want, 'wrong-key')).code, 'token_forged');
 });

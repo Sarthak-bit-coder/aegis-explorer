@@ -11,7 +11,10 @@ export const SLOT_DEG = 360 / P.carousel.slots;
 export const MAX_DEG = (P.carousel.slots - 1) * SLOT_DEG; // 288: the charge-rail loop never winds more than this from home
 export const CHARGE_PCT_PER_MIN = (S.cupCharge.perCupA / (S.cartBattery.mAh / 1000)) * 100 / 60; // 400 mA into 400 mAh
 // The src/data/wiring.js link that carries each step, so this code and the Wiring tab cannot drift apart (tests check it).
-export const STEP_WIRES = { carousel: 'w6', lift: 'w5', endstop: 'w9', nfc: 'r1', weigh: 'w8', token: 'r2', release: 'w11' };
+export const STEP_WIRES = { carousel: 'w6', lift: 'w5', nfc: 'r1', weigh: 'w8', token: 'r2', endstop: 'w9', release: 'w11' };
+// Seconds at the firmware's lift speed, 209 mm in about 34 s (firmware/src/main.cpp): 82 mm to the tag reader, 127 mm on to the top, then
+// all the way down before the dock reports the swap as done. Worked out, not timed on hardware.
+export const LIFT_SECS = { lift: 14, endstop: 21, release: 35 };
 // Notes the design already carries; they do not block a launch but a person should read them.
 export const WARNINGS = S.cartBattery.vMax < S.latchServo.vMin
   ? [`Latch servo ${S.latchServo.model} needs ${S.latchServo.vMin} V but the cartridge cell gives ${S.cartBattery.vMin} to ${S.cartBattery.vMax} V, so it runs from a boost converter: set that to 5.0 V before connecting it.`] : [];
@@ -21,7 +24,7 @@ export const nominal = () => ({
 });
 // 5 V draw per phase.
 export const phases = (c) => ({ releasing: c.rel + c.ctl + c.cups, charging: c.ctl + c.cups });
-const PHASE = { release: 'releasing' }; // every other step runs in the charging phase
+const PHASE = { endstop: 'releasing', release: 'releasing' }; // every other step runs in the charging phase
 
 /**
  * type: module type to fetch. idleMin: minutes the cups have been charging. Faults for testing:
@@ -60,7 +63,7 @@ export async function runDock({ type, idleMin = 0, tag = 'right', extraG = 0, sc
   if (overlap) busy.add('lift');
   const seq = (name, secs, detail) => step(name, secs, detail) ? null : stop(violations.some((v) => v.includes('still moving')) ? 'sequence' : 'power', violations.at(-1));
   let r = seq('carousel', 4 + deg / 45, `to slot ${slot} (${deg}° from home)`)
-    ?? seq('lift', 6, 'up to the carriage') ?? seq('endstop', 0.2, 'top stop closed');
+    ?? seq('lift', LIFT_SECS.lift, 'up to the tag reader, below the drone');
   if (r) return r;
 
   const text = tag === 'right' ? tagText(chosen.id) : tag === 'wrong' ? tagText(MODULES.find((m) => m.id !== chosen.id).id) : '';
@@ -78,6 +81,7 @@ export async function runDock({ type, idleMin = 0, tag = 'right', extraG = 0, sc
   if ((r = seq('token', 1, v.reason))) return r;
   if (!v.ok) return stop('token', v.reason);
 
-  r = seq('release', 1, 'latch slide pushed back');
+  r = seq('endstop', LIFT_SECS.endstop, 'slide held open, lift up to the top stop')
+    ?? seq('release', LIFT_SECS.release, 'slide let go, lift down, scale reads empty: the latch holds');
   return r ?? out({ ok: true, reason: 'released', chosen });
 }

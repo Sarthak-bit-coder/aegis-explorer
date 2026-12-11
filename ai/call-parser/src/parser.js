@@ -18,7 +18,7 @@ const LEX = {
     ['weapon', /knife|gun|shoot|shot|armed|machete|weapon/], ['fire', /fire|smoke|flame|wildfire/], ['traffic', /highway|traffic|road|crash|i-\d+|interstate/],
     ['water', /water|river|lake|current|surf|waves|ice|flood|harbor|bay|ocean|pond|quarry/], ['weather', /dark|storm|snow|lightning|fog|cold|freezing/],
     ['gas', /\bgas (leak|smell)|smell gas|gas in/], ['electrical', /power line|sparking|wire/], ['animal', /\bdog\b|bear|snake/],
-    ['terrain', /cliff|ledge|steep|ridge|canyon|cave|mine|peak|summit|mountain|rocks/], ['needles or drugs', /needle|syringe|fentanyl|heroin/],
+    ['terrain', /cliff|ledge|steep|ridge|canyon|cave|(?:the|a|old|collapsed) mine\b|peak|summit|mountain|rocks/], ['needles or drugs', /needle|syringe|fentanyl|heroin/],
   ],
   callTypes: [
     ['shooting', /\bshot\b|shooting|gunfire|shots fired/], ['stabbing or assault', /stab|slash|attack|machete/],
@@ -61,7 +61,8 @@ function classify(text) {
 /** threshold: how sure the model must be before it names a module hint; below it, hint is null and the officer decides. */
 export function parseCall(text, { threshold = 0.85 } = {}) {
   const raw = String(text ?? '').slice(0, 2000), low = raw.toLowerCase(), norm = ' ' + normalise(raw).join(' ') + ' ';
-  const tags = (list) => list.filter(([, re]) => re.test(low)).map(([name]) => name);
+  // Every pattern must start at a word start, so "police" is not "ice" and "causing" is not "using".
+  const tags = (list) => list.filter(([, re]) => new RegExp('\\b(?:' + re.source + ')', re.flags).test(low)).map(([name]) => name);
   const probs = classify(raw), [top, p] = probs[0];
   const keywordsFound = Object.fromEntries(Object.entries(MODULE_KEYWORDS).map(([m, ks]) => [m, ks.filter((k) => norm.includes(' ' + k + ' ') || norm.includes(' ' + k))]).filter(([, v]) => v.length));
   return {

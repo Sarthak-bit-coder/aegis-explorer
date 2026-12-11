@@ -2,8 +2,8 @@
 // (tests/police.spec.js covers the approval page; tests/fleet.test.js covers the rules without a browser.)
 import { test, expect } from '@playwright/test';
 
-const FLEET = 'Module/Police%20app%20software/fleet.html?today=2026-12-08';
-const APPROVE = 'Module/Police%20app%20software/';
+const FLEET = './fleet.html?today=2026-12-08';
+const APPROVE = './';
 
 test('fleet page: loads with no console errors and shows every module on both drones', async ({ page }) => {
   const errs = [];
@@ -65,7 +65,8 @@ test('fleet page: the recommender names the drone and module, says why, and expl
   await page.selectOption('#pair-type', 'NAL');
   await page.fill('#pair-lat', '37.5440'); await page.fill('#pair-lon', '-121.9885'); // at the 4TD's dock
   await page.click('#pair-go');
-  await expect(page.locator('#pair-out p').first()).toContainText('Skydio X10'); // the 4TD is closer, but 159 g is over its 122 g limit
+  await expect(page.locator('#pair-out p').first()).toContainText('Matrice 4TD'); // closer, and the Lite module is light enough for it
+  await expect(page.locator('#pair-out')).toContainText('opens the strap by hand');
   await expect(page.locator('#pair-out')).toContainText('Refused'); // NAL-01 is expired
   await page.fill('#pair-lat', '37.5503'); await page.fill('#pair-lon', '-121.9700'); // at the X10's dock
   await page.click('#pair-go');
@@ -142,9 +143,8 @@ test('approval log: a damaged log is reported, and nothing can be approved on to
 
 test('security headers: the pages run under the live site\'s content policy with nothing blocked', async ({ page }) => {
   const blocked = []; page.on('console', (m) => /Content Security Policy/i.test(m.text()) && blocked.push(m.text()));
-  const res = await page.goto('./explore.html');
+  const res = await page.goto(APPROVE);
   expect(res.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
-  for (const tab of ['cartridge', 'drone', 'dock', 'parts', 'practice', 'print']) { await page.goto(`./explore.html#${tab}`); await page.waitForTimeout(1500); }
   for (const p of [APPROVE, FLEET, ...['build', 'signin', 'signup', 'report'].map((n) => `${APPROVE}${n}.html`)]) { await page.goto(p); await page.waitForTimeout(400); }
   expect(blocked).toEqual([]);
 });

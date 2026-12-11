@@ -1,7 +1,7 @@
 // Browser run of the officer app's newer parts: roles, reports, the chain, the map, the call AI and the registry. All web sources are mocked.
 import { test, expect } from '@playwright/test';
 
-const APP = 'Module/Police%20app%20software/';
+const APP = './';
 const calm = { current: { interval: 900, time: '2026-12-07T10:00', temperature_2m: 12, wind_speed_10m: 3, wind_gusts_10m: 5, precipitation: 0 } };
 const PAGES = ['index', 'fleet', 'build', 'signin', 'signup', 'report'];
 test.beforeEach(async ({ page }) => {
@@ -89,4 +89,56 @@ for (const width of [1366, 360]) test(`every page fits a ${width} px screen in b
     await expect(page.locator('.side .btn')).toBeVisible();
   }
   expect(errs).toEqual([]);
+});
+
+test('a practice phone call becomes a summary, and the same checks and approval follow', async ({ page }) => {
+  await page.goto(APP); await page.click('#ring');
+  await expect(page.locator('#summary')).toContainText('Call summary', { timeout: 15000 });
+  await expect(page.locator('#summary')).toContainText('1420 Oak Street'); await expect(page.locator('#summary')).toContainText('Overdose response');
+  await expect(page.locator('#said li')).toHaveCount(4); await expect(page.locator('#chain li').first()).toContainText('TEL-5001');
+  await expect(page.locator('#mod')).toContainText('NAL-02', { timeout: 15000 }); await expect(page.locator('#approve')).toBeDisabled(); await expect(page.locator('#fly')).toBeHidden();
+  await page.locator('#samples [data-i="1"]').click(); await expect(page.locator('#phone-out')).toBeHidden();
+});
+
+test('another call picked while the phone call plays is not overwritten', async ({ page }) => {
+  await page.goto(APP); await page.click('#ring'); await expect(page.locator('#said li')).toHaveCount(2);
+  await page.locator('#samples [data-i="2"]').click(); const text = await page.inputValue('#call-text');
+  await page.waitForTimeout(3000); expect(await page.inputValue('#call-text')).toBe(text); await expect(page.locator('#ring')).toBeEnabled();
+});
+
+test('an officer adds a drone, and it is recommended, approved, armed, sent and released with a record', async ({ page }) => {
+  await page.goto(`${APP}fleet.html`);
+  await page.fill('#own-name', 'matrice 350'); await page.click('#own-find'); await expect(page.locator('#own-found')).toContainText('Our list');
+  await page.locator('#own button[type=submit]').click(); await expect(page.locator('#own-out')).toContainText('tick the box');
+  await page.check('#own-ok'); await page.locator('#own button[type=submit]').click(); await expect(page.locator('#own-out')).toContainText('834 g of room');
+  await expect(page.locator('#drones')).toContainText('DJI Matrice 350 RTK');
+  await page.goto(APP); await page.locator('#samples [data-i="1"]').click(); await page.click('#analyse');
+  await expect(page.locator('#mod .lead')).toContainText('DJI Matrice 350 RTK'); await expect(page.locator('#mod .lead')).toContainText('FLT-01');
+  await page.fill('#officer', 'badge-1'); await page.click('#sim-ok'); await page.click('#approve');
+  await expect(page.locator('#fly')).toContainText('nothing is sent'); await expect(page.locator('[data-fly=release]')).toBeDisabled();
+  await page.click('[data-fly=arm]'); await page.click('[data-fly=send]'); await expect(page.locator('#fly')).toContainText("Fly to 37.");
+  await page.click('[data-fly=release]'); await expect(page.locator('#fly')).toContainText('tick the box');
+  await page.check('#clear'); await page.click('[data-fly=release]'); await expect(page.locator('#fly')).toContainText('Released.');
+  await page.goto(`${APP}fleet.html`); for (const w of ['ARMED', 'SENT', 'RELEASED']) await expect(page.locator('#audit')).toContainText(w);
+  await page.click('#audit-verify'); await expect(page.locator('#audit-out')).toContainText('Unchanged');
+  await page.locator('[data-drop]').click(); await expect(page.locator('#drones')).not.toContainText('350');
+});
+
+test('the carousel waits until a person approves, then turns to the chosen module', async ({ page }) => {
+  await page.goto(APP); await page.click('#analyse');
+  await expect(page.locator('#turn-say')).toContainText('only after a person approves'); await expect(page.locator('.cup.on')).toContainText('NAL-02');
+  const turn = () => page.locator('.carousel').evaluate((e) => e.style.getPropertyValue('--turn')); expect(await turn()).toBe('0deg');
+  const slot = Number((await page.locator('.cup.on .n').textContent()).slice(5));
+  await page.fill('#officer', 'badge-1'); await page.click('#sim-ok'); expect(await turn()).toBe('0deg'); await page.click('#approve');
+  await expect(page.locator('#turn-say')).toContainText(`turned to slot ${slot}`); await expect(page.locator('#turn-say')).toContainText('simulated'); expect(await turn()).toBe(`${-slot * 72}deg`);
+  await page.locator('#samples [data-i="2"]').click(); await expect(page.locator('#turn')).toBeHidden();
+});
+
+test('a Lite module on the closer drone: nothing is armed, and a person opens it after landing', async ({ page }) => {
+  await page.goto(APP); await page.fill('#lat', '37.5440'); await page.fill('#lon', '-121.9885'); await page.click('#analyse');
+  await expect(page.locator('#mod .lead')).toContainText('Matrice 4TD'); await expect(page.locator('#mod')).toContainText('opened by hand after landing');
+  await page.fill('#officer', 'badge-1'); await page.click('#sim-ok'); await page.click('#approve');
+  await expect(page.locator('#tok .armed')).toContainText('nothing is armed'); await expect(page.locator('#tok')).not.toContainText('armed its latch'); await expect(page.locator('#dock')).toContainText('nothing to arm');
+  await page.click('[data-fly=arm]'); await page.click('[data-fly=send]'); await page.click('[data-fly=release]'); await expect(page.locator('#fly')).toContainText('has landed');
+  await page.check('#clear'); await page.click('[data-fly=release]'); await expect(page.locator('#fly')).toContainText('cannot drop anything in the air');
 });

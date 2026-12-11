@@ -19,7 +19,7 @@ test('dock: an overdose launch runs every step in order and releases', async () 
   const r = await runDock({ type: 'NAL' });
   assert.equal(r.ok, true);
   assert.equal(r.chosen.id, 'NAL-02'); // NAL-01 is expired
-  assert.deepEqual(r.steps.map((s) => s.name), ['pick', 'carousel', 'lift', 'endstop', 'nfc', 'weigh', 'token', 'release']);
+  assert.deepEqual(r.steps.map((s) => s.name), ['pick', 'carousel', 'lift', 'nfc', 'weigh', 'token', 'endstop', 'release']);
   assert.ok(r.rail.a5 <= r.rail.cap5 && r.rail.a12 <= r.rail.cap12);
   console.log(`  dock: NAL-02 released after ${r.steps.at(-1).t.toFixed(0)} s, 5 V peak ${r.rail.a5.toFixed(2)} A of ${r.rail.cap5}, 12 V peak ${r.rail.a12.toFixed(2)} A of ${r.rail.cap12}`);
 });
