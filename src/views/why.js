@@ -15,7 +15,7 @@ const LIMITS = [
   'The printable parts come from our own CAD, in millimetres. Nothing has been printed yet.',
   'Bought-part sizes (servos, bearing, load cell, boards) are typical or guessed values, not measured. The Parts page says which.',
   'The slicer accepts every file (Anycubic Slicer Next 2.0.0.7), but no print has confirmed a clearance, hole size or weight. Print the fit test pieces first.',
-  'Every gram counts. On paper a Skydio X10 can lift our module with seven of the eight kits. The tightest has 31 g to spare. A Matrice 4TD cannot lift any of them.',
+  'Every gram counts. On paper a Skydio X10 can lift our module with seven of the eight kits. The tightest has 38 g to spare. A Matrice 4TD cannot lift any of them.',
 ];
 
 export function mount(root) {

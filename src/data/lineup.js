@@ -12,7 +12,7 @@ export const LINEUP = [
   { id: 'x10', name: 'Skydio X10', size: '790 × 650 × 145 mm with propellers', massG: X10.massG, roomG: X10.cartridgeMaxG, count: ours(X10), verdict: `Carries ${ours(X10)} of ${MODULE_VERSIONS.length} modules`, ok: 'yes',
     note: `The drone our demo is built around. Our mount uses ${X10.bracketG} g of what it may carry, so full flotation, the heaviest module, stays in the dock.`, src: X10.src },
   { id: 'm4td', name: 'DJI Matrice 4TD', size: '378 × 416 × 213 mm without propellers', massG: M4TD.massG, roomG: M4TD.cartridgeMaxG, count: ours(M4TD), verdict: 'Not supported yet', ok: 'no',
-    note: `The mount leaves it ${M4TD.cartridgeMaxG} g, and ${least}, so it is ${emptyG - M4TD.cartridgeMaxG} g over before anything goes in the pouch. DJI has not confirmed the limit we worked out.`, src: M4TD.src },
+    note: `The mount leaves it ${M4TD.cartridgeMaxG} g, and ${least}, so there is nothing left for the contents. DJI has not confirmed the limit we worked out.`, src: M4TD.src },
   { id: 'm4t', name: 'DJI Matrice 4T', size: '307 × 388 × 150 mm without propellers', massG: 1219, roomG: Math.max(0, guess(200)), count: 0, verdict: 'Our module is too heavy for it', ok: 'no',
     note: tooSmall(200), src: 'https://enterprise.dji.com/matrice-4-series/specs' },
   { id: 'anafi', name: 'Parrot ANAFI USA', size: '282 × 373 × 82 mm unfolded', massG: 500, roomG: Math.max(0, guess(144)), count: 0, verdict: 'Our module is too heavy for it', ok: 'no',

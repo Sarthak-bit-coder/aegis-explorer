@@ -18,8 +18,8 @@ test('every deferred line says why', () => {
   for (const b of buy.filter((x) => x.tier === 'Later')) assert.match(b.notes, /Deferred|Cut/, b.id);
 });
 
-test('print grams as listed: PLA 726 g, PETG 846 g', () => {
-  assert.deepEqual(gramsByMaterial(prints), { PLA: 726, PETG: 846 });
+test('print grams as listed: PLA 726 g, PETG 820 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 726, PETG: 820 });
 });
 
 test('line counts match the brief', () => {

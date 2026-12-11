@@ -28,9 +28,10 @@ test('what fits: X10 takes everything but the full flotation kit; the 4TD takes 
 
 test('the module and other drones match the table in cad/DRONE-FIT.md', () => {
   const doc = readFileSync(new URL('../cad/DRONE-FIT.md', import.meta.url), 'utf8');
-  assert.match(doc, new RegExp(`Module:[^|]*\\| about ${emptyG} `));
+  assert.match(doc, new RegExp(`Module, empty pouch included\\*\\* \\| \\*\\*${emptyG}\\*\\*`));
   for (const d of CARRY) {
-    const row = doc.split('\n').find((l) => l.startsWith('|') && l.includes(d.src)), cell = (g) => (g < 0 ? `${-g} g over` : g < 600 ? `**${g} g**` : 'everything');
+    const row = doc.split('\n').find((l) => l.startsWith('|') && l.includes(`](${d.src})) |`)), cell = (g) => (g < 0 ? `| ${-g} g over |` : g === 0 ? '| 0 g left' : `| ${g.toLocaleString('en-US')} g |`);
     assert.ok(row && row.includes(cell(d.roomG)), `${d.name}: ${row}`);
+    if (d.police) assert.ok(row.includes(d.police[1]), d.name);
   }
 });

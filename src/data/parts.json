@@ -2002,7 +2002,7 @@
       "unitCost": 20,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Must be a full 1 kg spool. The prints need 846 g and the test piece 29 g. The spare 125 g covers one failed lift carriage, the biggest PETG part.",
+      "notes": "Must be a full 1 kg spool. The prints need 824 g with the test piece, without the optional Matrice 4TD saddle. The spare 176 g covers one failed lift carriage, the biggest PETG part.",
       "url": "https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm",
       "search": true,
       "meshIds": [
