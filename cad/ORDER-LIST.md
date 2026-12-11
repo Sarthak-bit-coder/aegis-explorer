@@ -7,7 +7,7 @@ Everything for one dock, two identical modules (electronics for one) and the Sky
 | Buy now | **$395** |
 | Use from home or borrow (if you had to buy it all: $97) | $0 |
 | Later, not needed for the demo | $49 |
-| Tools, borrow first (if you had to buy every needed one: about $201) | $0 |
+| Tools, borrow first (if you had to buy every needed one: about $209) | $0 |
 
 - Prices are estimates before tax and shipping. A "product" link goes to one listing. A "search" link opens a search, so check the size in the note before buying.
 - Order the first group first. Measure those four parts with calipers before printing the parts that hold them.
@@ -162,6 +162,7 @@ Borrow these first. The price is what each costs if you have to buy it.
 | Tape measure and square | Mark the boards | 10 | needed |
 | Hobby knife | Clean up prints | 5 | needed |
 | Sandpaper, 120 and 220 grit, or a deburring tool | Clean hole edges, sand the tube ends wet | 6 | needed |
+| Wrenches: 5.5, 7 and 8 mm, or one small adjustable wrench | M3, M4 and M5 nuts | 8 | needed |
 | Small pliers and tweezers | Hold nuts and small wires | 10 | needed |
 | Safety glasses, dust mask and gloves | Drilling, and carbon tube dust | 12 | needed |
 | Heat-shrink tube and electrical tape | Cover every soldered joint | 8 | needed |

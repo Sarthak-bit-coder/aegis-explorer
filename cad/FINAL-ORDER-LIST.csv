@@ -1,7 +1,7 @@
 ﻿SUMMARY,Cost (est. USD),What it covers
 Order now,$395,"39 items, before tax and shipping"
 From home or borrowed,$0,about $97 if you had to buy it all
-"Tools, borrowed",$0,about $201 if you had to buy every needed one
+"Tools, borrowed",$0,about $209 if you had to buy every needed one
 Later,$64,"charging in the dock, front and back panels, two spares"
 
 No.,When,Borrow or buy,Group,Item,Quantity to buy,Est. price USD (whole line),Link,Link type,What it is for,Check before you order,Done
@@ -69,18 +69,19 @@ No.,When,Borrow or buy,Group,Item,Quantity to buy,Est. price USD (whole line),Li
 62,TOOLS: BORROW FIRST,Borrow,Tools,Tape measure and square,1,10,https://www.amazon.com/s?k=Tape+measure+and+square,search,Mark the boards,,
 63,TOOLS: BORROW FIRST,Borrow,Tools,Hobby knife,1,5,https://www.amazon.com/s?k=Hobby+knife,search,Clean up prints,,
 64,TOOLS: BORROW FIRST,Borrow,Tools,"Sandpaper, 120 and 220 grit, or a deburring tool",1,6,https://www.amazon.com/s?k=Sandpaper,search,"Clean hole edges, sand the tube ends wet",,
-65,TOOLS: BORROW FIRST,Borrow,Tools,Small pliers and tweezers,1,10,https://www.amazon.com/s?k=Small+pliers+and+tweezers,search,Hold nuts and small wires,,
-66,TOOLS: BORROW FIRST,Borrow,Tools,"Safety glasses, dust mask and gloves",1,12,https://www.amazon.com/s?k=Safety+glasses,search,"Drilling, and carbon tube dust",,
-67,TOOLS: BORROW FIRST,Borrow,Tools,Heat-shrink tube and electrical tape,1,8,https://www.amazon.com/s?k=Heat-shrink+tube+and+electrical+tape,search,Cover every soldered joint,,
-68,TOOLS: BORROW FIRST,Borrow,Tools,Crimping tool for JST and Dupont plugs,1,22,https://www.amazon.com/s?k=Crimping+tool+for+JST+and+Dupont+plugs,search,Only if you make your own plugs. The wires on this list come with plugs attached,Optional,
-69,TOOLS: BORROW FIRST,Borrow,Tools,"Clamps, two",1,10,https://www.amazon.com/s?k=Clamps,search,Hold boards while drilling,Optional,
-70,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Electronics,"Low-force spring pogo pins, 2 mm body or less, about 35 g",4,8,https://www.digikey.com/en/products/filter/contacts-spring-loaded-pogo-pins-and-pressure/311,search,"Charge contacts, 2 per cup. 10 for all five cups","Only for charging in the dock. For the demo, charge the module by USB-C with a person watching. Two ordinary 180 g test pins push harder than a module weighs and would lift it. Check the force before you buy",
-71,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Electronics,"M3 ring terminals, small",1,5,https://www.amazon.com/s?k=M3+ring+terminal+22-16+AWG,search,Wires to the charge contacts,Only for charging in the dock,
-72,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Fasteners,M3 x 8 brass button or pan head screws,1,6,https://www.amazon.com/s?k=M3x8+brass+button+head+screws,search,Charge contacts under each module,"Only for charging in the dock. Brass, so the charge wire makes good contact",
-73,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Frame,"Second 1/4 in plywood, 2 x 2 ft",1,10,https://www.homedepot.com/s/1%2F4%20in%20plywood%202x2,search,"Back panel, 380 x 350 mm. Only a cover, it holds nothing up",Cardboard or foam board also works,
-74,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Frame,"Clear acrylic 3 mm, 380 x 350 mm",1,20,https://www.amazon.com/s?k=clear+acrylic+sheet+1%2F8+inch+16x16,search,Front window (optional for the demo),Optional front window. Buy 16 x 16 in and cut it down,
-75,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Spares,Spare ESP32 DevKitC-32E,1,8,https://www.digikey.com/en/products/result?keywords=ESP32-DEVKITC-32E,search,"If one board fails, the dock stops","Optional, but it saves a week of shipping",
-76,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Spares,Spare TMC2209 driver,1,7,https://www.amazon.com/s?k=BIGTREETECH+TMC2209+V1.3,search,"If the driver fails, the lift stops",Optional,
+65,TOOLS: BORROW FIRST,Borrow,Tools,"Wrenches: 5.5, 7 and 8 mm, or one small adjustable wrench",1,8,https://www.amazon.com/s?k=Wrenches,search,"M3, M4 and M5 nuts",,
+66,TOOLS: BORROW FIRST,Borrow,Tools,Small pliers and tweezers,1,10,https://www.amazon.com/s?k=Small+pliers+and+tweezers,search,Hold nuts and small wires,,
+67,TOOLS: BORROW FIRST,Borrow,Tools,"Safety glasses, dust mask and gloves",1,12,https://www.amazon.com/s?k=Safety+glasses,search,"Drilling, and carbon tube dust",,
+68,TOOLS: BORROW FIRST,Borrow,Tools,Heat-shrink tube and electrical tape,1,8,https://www.amazon.com/s?k=Heat-shrink+tube+and+electrical+tape,search,Cover every soldered joint,,
+69,TOOLS: BORROW FIRST,Borrow,Tools,Crimping tool for JST and Dupont plugs,1,22,https://www.amazon.com/s?k=Crimping+tool+for+JST+and+Dupont+plugs,search,Only if you make your own plugs. The wires on this list come with plugs attached,Optional,
+70,TOOLS: BORROW FIRST,Borrow,Tools,"Clamps, two",1,10,https://www.amazon.com/s?k=Clamps,search,Hold boards while drilling,Optional,
+71,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Electronics,"Low-force spring pogo pins, 2 mm body or less, about 35 g",4,8,https://www.digikey.com/en/products/filter/contacts-spring-loaded-pogo-pins-and-pressure/311,search,"Charge contacts, 2 per cup. 10 for all five cups","Only for charging in the dock. For the demo, charge the module by USB-C with a person watching. Two ordinary 180 g test pins push harder than a module weighs and would lift it. Check the force before you buy",
+72,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Electronics,"M3 ring terminals, small",1,5,https://www.amazon.com/s?k=M3+ring+terminal+22-16+AWG,search,Wires to the charge contacts,Only for charging in the dock,
+73,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Fasteners,M3 x 8 brass button or pan head screws,1,6,https://www.amazon.com/s?k=M3x8+brass+button+head+screws,search,Charge contacts under each module,"Only for charging in the dock. Brass, so the charge wire makes good contact",
+74,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Frame,"Second 1/4 in plywood, 2 x 2 ft",1,10,https://www.homedepot.com/s/1%2F4%20in%20plywood%202x2,search,"Back panel, 380 x 350 mm. Only a cover, it holds nothing up",Cardboard or foam board also works,
+75,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Frame,"Clear acrylic 3 mm, 380 x 350 mm",1,20,https://www.amazon.com/s?k=clear+acrylic+sheet+1%2F8+inch+16x16,search,Front window (optional for the demo),Optional front window. Buy 16 x 16 in and cut it down,
+76,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Spares,Spare ESP32 DevKitC-32E,1,8,https://www.digikey.com/en/products/result?keywords=ESP32-DEVKITC-32E,search,"If one board fails, the dock stops","Optional, but it saves a week of shipping",
+77,OPTIONAL OR LATER: NOT NEEDED FOR THE DEMO,Later,Spares,Spare TMC2209 driver,1,7,https://www.amazon.com/s?k=BIGTREETECH+TMC2209+V1.3,search,"If the driver fails, the lift stops",Optional,
 ,PRINT (do not buy),Print,Printed parts,Corner bracket,8,0,file corner-bracket.stl,file,"PETG, 12 g each",,
 ,PRINT (do not buy),Print,Printed parts,"End-stop post, bottom",1,0,file end-stop-post-bottom.stl,file,"PETG, 6 g each",,
 ,PRINT (do not buy),Print,Printed parts,Lift motor bracket,1,0,file lift-motor-bracket.stl,file,"PETG, 30 g each",,
