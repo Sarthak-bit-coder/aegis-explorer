@@ -14,7 +14,7 @@ python -m venv .venv
 .venv/Scripts/python printset.py   # STL files, then Anycubic Slicer
 .venv/Scripts/python export.py     # STEP, GLB, DXF
 .venv/Scripts/python site_glb.py   # website files (needs build/homes.json, the site's part positions)
-.venv/Scripts/python docs.py       # order and print lists
+.venv/Scripts/python docs.py       # part lists, and FINAL-ORDER-LIST.csv
 .venv/Scripts/python fits.py       # drone table
 ```
 
