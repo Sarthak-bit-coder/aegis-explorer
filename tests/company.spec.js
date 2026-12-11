@@ -109,7 +109,7 @@ test('officer app: the option shows a message, and no page of this site opens th
   await page.goto('./');
   await page.locator('nav').getByRole('link', { name: 'Officer app' }).first().click();
   const note = page.locator('#view-app [data-officer]');
-  await expect(note).toContainText('It does not open from this website'); await expect(note.getByRole('link')).toHaveAttribute('href', /aegis-field-approval$/);
+  await expect(note).toContainText('It does not open from this website'); await expect(note).toContainText('aegis-field-approval.vercel.app'); await expect(note.getByRole('link')).toHaveAttribute('href', /aegis-field-approval$/);
   for (const u of ['./', './aegis.html', './explore.html#app', './explore.html#open', './explore.html#practice']) {
     await page.goto(u); await page.waitForTimeout(800);
     expect(await page.locator('a[href*="Police"]').count(), u).toBe(0);
