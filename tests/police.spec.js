@@ -141,7 +141,7 @@ test('build page: checks a definition as you type and says what is wrong', async
   const box = page.locator('textarea').first(), start = await box.inputValue();
   await expect(page.locator('#out')).toContainText('Passes');
   await box.fill(start.replace(/"payloadG":\s*\d+/, '"payloadG": 250'));
-  await expect(page.locator('main')).toContainText('the strongest drone can carry');
+  await expect(page.locator('main')).toContainText('Too heavy');
   expect(errs).toEqual([]);
 });
 
@@ -152,8 +152,7 @@ test('officer site: when the AI is silent or wrong, a person chooses the module 
   await page.click('#ai [data-type="COM"]');
   await expect(page.locator('#ai')).toContainText('your choice');
   await expect(page.locator('#ai')).toContainText('had no suggestion');
-  await expect(page.locator('#sim-ok')).toBeDisabled(); // no communications module is both charged and light enough for this drone
-  await expect(page.locator('#approve')).toBeDisabled();
+  await expect(page.locator('#mod')).toContainText('COM-11'); // the bigger drone carries the standard kit, and COM-01 is low on charge
   await page.click('#ai [data-type="NAL"]');
   await expect(page.locator('#mod')).toContainText('NAL-');
   await expect(page.locator('#approve')).toBeDisabled(); // the tag still has to be scanned
