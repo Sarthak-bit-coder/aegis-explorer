@@ -1168,14 +1168,14 @@
   "buy": [
     {
       "id": "nema-lift",
-      "name": "NEMA 17 stepper with built-in 300 mm T8 screw, 8 mm lead, brass nut",
+      "name": "NEMA 17 stepper with built-in 300 mm T8 screw, 8 mm lead, brass nut, with its cable",
       "subsystem": "Order first (checks the fit)",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 30,
       "tier": "Must-have",
       "buyWhen": "First",
-      "notes": "Raises the lift. Pick the 300 mm option. The body must be 40 mm tall or less. Olimex SM-300L is the same thing (20 EUR).",
+      "notes": "Raises the lift. Pick the 300 mm option. The body must be 40 mm tall or less. Backup: Olimex SM-300L, 20 EUR, in stock on Dec 10 but it ships from Bulgaria.",
       "url": "https://www.amazon.com/Usongshine-Nema17-Stepper-17HS4401-Printer/dp/B089G4HZT8",
       "meshIds": [
         "lift-motor"
@@ -1221,7 +1221,7 @@
       "unitCost": 10,
       "tier": "Must-have",
       "buyWhen": "First",
-      "notes": "Weighs each module and feels it latch. It must be the 80 mm long one with 2 M4 and 2 M5 holes. A 55 mm cell will not fit. If the listing has no size, buy Adafruit 4540 plus an HX711.",
+      "notes": "Weighs each module and feels it latch. It must be the 80 mm long one with 2 M4 and 2 M5 holes. A 55 mm cell will not fit. If the listing does not say 80 mm, pick one that does. Adafruit 4540 is the right size but was out of stock on Dec 10.",
       "url": "https://www.walmart.com/ip/8157615391",
       "meshIds": [
         "load-cell"
@@ -1252,7 +1252,7 @@
       "unitCost": 5,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Controller inside each module. 22.5 x 18 mm size.",
+      "notes": "Controller inside the Full module. 22.5 x 18 mm size.",
       "url": "https://www.amazon.com/s?k=ESP32-C3+super+mini+development+board",
       "search": true,
       "meshIds": [
@@ -1284,7 +1284,7 @@
       "unitCost": 3.33,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "1 release finger, 2 pouch latches.",
+      "notes": "1 release finger, 1 pouch latch, 1 spare.",
       "url": "https://www.amazon.com/s?k=MG90S+metal+gear+micro+servo+3+pack",
       "search": true,
       "meshIds": [
@@ -1310,16 +1310,15 @@
     },
     {
       "id": "ntag424",
-      "name": "NTAG 424 DNA tags, 25 mm or smaller stickers, 10",
+      "name": "NTAG 424 DNA tags, 24 mm, adhesive, 10",
       "subsystem": "Electronics",
       "store": "GoToTags",
       "qty": 1,
       "unitCost": 13,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Signed ID on each module.",
-      "url": "https://gototags.com/search?q=ntag+424+dna",
-      "search": true,
+      "notes": "Signed ID on each module. 10 is the smallest order. Must say NTAG 424 DNA: NTAG213 and NTAG215 will not work for the signed ID.",
+      "url": "https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/",
       "meshIds": [
         "cart-nfc-tag"
       ]
@@ -1333,7 +1332,7 @@
       "unitCost": 8,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Powers each module. 37 x 27 x 5 mm.",
+      "notes": "Powers the Full module. 37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round.",
       "url": "https://www.sparkfun.com/products/13851",
       "meshIds": [
         "cart-lipo"
@@ -1348,11 +1347,60 @@
       "unitCost": 3,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Charges the cell in the cup. Swap the current resistor for 3 k so it charges at 400 mA.",
+      "notes": "Charges the cell. It ships set to about 1 A, too fast for a 400 mAh cell: change its small current resistor to 3 k before the first charge.",
       "url": "https://www.amazon.com/s?k=TP4056+USB-C+charger+module+with+protection",
       "search": true,
       "meshIds": [
         "cart-charger"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "5 V boost converter board, small (MT3608 type)",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Turns the cell into 5 V for the latch servo. Set it to 5.0 V with a meter before you connect the servo.",
+      "url": "https://www.amazon.com/s?k=MT3608+boost+converter+module",
+      "search": true,
+      "meshIds": [
+        "cart-servo"
+      ]
+    },
+    {
+      "id": "lipo-bag",
+      "name": "LiPo-safe charging bag, small",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Charge and store the cell in it, on a hard surface with a person watching.",
+      "url": "https://www.amazon.com/s?k=small+lipo+safe+bag",
+      "search": true,
+      "meshIds": [
+        "cart-lipo"
+      ]
+    },
+    {
+      "id": "capacitors",
+      "name": "Electrolytic capacitor assortment, with 100 uF 35 V and 470 uF 16 V",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "One across the motor driver 12 V pins, one across the servo 5 V. Without the 35 V one, the motor driver can be damaged.",
+      "url": "https://www.amazon.com/s?k=electrolytic+capacitor+assortment+kit+35V",
+      "search": true,
+      "meshIds": [
+        "driver-boards",
+        "cart-servo"
       ]
     },
     {
@@ -1364,7 +1412,7 @@
       "unitCost": 6,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "2 lift end stops, 2 pouch sensors. 12.8 x 5.8 mm body, holes 6.5 mm apart.",
+      "notes": "2 lift end stops, 1 pouch sensor, 7 spares. 12.8 x 5.8 mm body, holes 6.5 mm apart.",
       "url": "https://www.amazon.com/s?k=micro+limit+switch+KW12+lever+10+pack",
       "search": true,
       "meshIds": [
@@ -1381,7 +1429,7 @@
       "unitCost": 6,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Ready and armed lights. Must include 3 k and 220 ohm resistors.",
+      "notes": "Ready and armed lights. Needs these resistors: 220 ohm, 3 k, 3.3 k, 6.8 k, 10 k and 33 k.",
       "url": "https://www.amazon.com/s?k=3mm+LED+resistor+kit",
       "search": true,
       "meshIds": [
@@ -1473,14 +1521,13 @@
       "id": "buck",
       "name": "12 V to 5 V buck converter, 10 A",
       "subsystem": "Power and wiring",
-      "store": "Amazon",
+      "store": "Walmart",
       "qty": 1,
       "unitCost": 10,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Makes 5 V. Board up to 62 x 44 mm.",
-      "url": "https://www.amazon.com/s?k=12V+to+5V+10A+buck+converter+module",
-      "search": true,
+      "notes": "Makes 5 V. Any 10 A one is fine if the case is 62 x 44 mm or smaller.",
+      "url": "https://www.walmart.com/ip/3542631473",
       "meshIds": [
         "buck"
       ]
@@ -1520,6 +1567,22 @@
       ]
     },
     {
+      "id": "cable-4",
+      "name": "4-wire cable, 24 to 26 AWG, stranded, 5 m",
+      "subsystem": "Power and wiring",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 9,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Long signal runs: the scale board on the moving lift, tag reader, top switch and release servo. Jumper wires are too short. It must be stranded, because the lift cable bends.",
+      "url": "https://www.amazon.com/s?k=4+conductor+24+AWG+stranded+cable+5m",
+      "search": true,
+      "meshIds": [
+        "wiring"
+      ]
+    },
+    {
       "id": "zip-ties",
       "name": "Small zip ties, 2.5 mm",
       "subsystem": "Power and wiring",
@@ -1545,7 +1608,7 @@
       "unitCost": 15,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Needs 25 x 8, 24 x 10, 13 x 12, 12 x 16, 4 x 20, 1 x 30 and 59 nuts. The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts.",
+      "notes": "Needs 21 x 8, 24 x 10, 13 x 12, 12 x 16, 4 x 20, 1 x 30 and 57 nuts. The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts.",
       "url": "https://www.amazon.com/s?k=M3+socket+head+cap+screw+kit+8+10+12+16+20+30mm+nuts",
       "search": true,
       "meshIds": [
@@ -1587,18 +1650,19 @@
     },
     {
       "id": "inserts",
-      "name": "M3 brass heat-set inserts, 5.7 mm long, 100",
+      "name": "M3 brass heat-set inserts, 5.7 mm long, for a 4.0 mm hole, 50 or more",
       "subsystem": "Fasteners",
-      "store": "Prusa",
+      "store": "Amazon",
       "qty": 1,
       "unitCost": 11,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Threads in the printed parts. Now required, was optional. Fits a 4.0 mm hole. ruthex M3 x 5.7 is the same size.",
-      "url": "https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/",
+      "notes": "Threads in the printed parts. Size RX-M3x5.7. Prusa sells the same size, but lists 4 to 7 business days before it ships.",
+      "url": "https://www.amazon.com/s?k=M3+x+5.7+heat+set+insert+4.0mm+hole+ruthex",
       "meshIds": [
         "bench-inserts"
-      ]
+      ],
+      "search": true
     },
     {
       "id": "m3-brass",
@@ -1618,19 +1682,34 @@
     },
     {
       "id": "m4-kit",
-      "name": "M4 x 35 (8), M4 x 16 (2), 8 M4 nuts",
+      "name": "M4 screw kit with nuts, with at least two 16 mm screws and eight nuts",
       "subsystem": "Fasteners",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 10,
+      "unitCost": 9,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Bearing blocks and load cell. New on the list.",
-      "url": "https://www.amazon.com/s?k=M4+socket+head+cap+screw+kit+16mm+35mm+nuts",
+      "notes": "Load cell, and nuts for the bearing block screws.",
+      "url": "https://www.amazon.com/s?k=M4+socket+head+cap+screw+assortment+kit+with+nuts",
       "search": true,
       "meshIds": [
-        "lift-carriage",
-        "load-cell-mount"
+        "load-cell-mount",
+        "lift-carriage"
+      ]
+    },
+    {
+      "id": "m4-35",
+      "name": "M4 x 35 mm socket cap screws, 8 or more",
+      "subsystem": "Fasteners",
+      "store": "Zoro",
+      "qty": 1,
+      "unitCost": 7,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Bearing blocks. Most M4 kits stop at 30 mm, so buy this length on its own. Pack of 50.",
+      "url": "https://www.zoro.com/zoro-select-m4-070-socket-head-cap-screw-socket-plain-18-8-stainless-steel-35-mm-length-50-pk-m510500400035/i/G5346451/",
+      "meshIds": [
+        "lift-carriage"
       ]
     },
     {
@@ -1821,14 +1900,14 @@
     },
     {
       "id": "straps",
-      "name": "25 mm hook-and-loop strap, 2 pieces of 600 mm",
+      "name": "25 mm hook-and-loop strap, 600 mm long, pack of 3 or more",
       "subsystem": "Drone mount",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 9,
-      "tier": "Later",
-      "buyWhen": "After the flight demo",
-      "notes": "Deferred: we have no drone to strap to yet. The mount and its latch work in the dock without them.",
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Two hold the mount on the drone. One closes the Lite module.",
       "url": "https://www.amazon.com/s?k=1+inch+hook+and+loop+cinch+strap+24+inch",
       "search": true,
       "meshIds": [
@@ -1863,7 +1942,7 @@
       "unitCost": 5,
       "tier": "Later",
       "buyWhen": "Borrow",
-      "notes": "Cut: use strong cord from home.",
+      "notes": "Cut: use strong cord from home. It makes the loop on the pouch and the tie for the Lite module.",
       "url": "https://www.amazon.com/s?k=1+inch+nylon+webbing",
       "search": true,
       "meshIds": [
@@ -1895,7 +1974,7 @@
       "unitCost": 20,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Slicer says 671 g (all three saddles, two modules).",
+      "notes": "Slicer says 549 g (one Full module, one Lite module, all three saddles).",
       "url": "https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm",
       "search": true,
       "meshIds": [
@@ -1936,14 +2015,14 @@
     },
     {
       "id": "solder",
-      "name": "Soldering iron, solder, calipers, hex keys 2 to 4 mm, 2.5 mm and 4 mm drill bits",
+      "name": "Tools: soldering iron, wire stripper, side cutters, multimeter, calipers, hex keys 2 to 4 mm, screwdrivers, drill and bits, saw, square, knife, sandpaper, pliers, safety glasses and dust mask, heat-shrink",
       "subsystem": "Glue and tools",
       "store": "Borrow",
       "qty": 1,
       "unitCost": 0,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Tools. Borrow. The iron also sets the inserts.",
+      "notes": "Borrow. Buying every one would cost about $201. The iron also sets the inserts. You only need a crimping tool if you make your own plugs: the wires on this list come with plugs on.",
       "meshIds": [
         "bench-solder",
         "bench-calipers"
@@ -1979,14 +2058,14 @@
     },
     {
       "id": "module-2",
-      "name": "Electronics for module two (board, cell, charger)",
+      "name": "Electronics for a second Full module (board, cell, charger, 5 V converter)",
       "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 16,
+      "unitCost": 22,
       "tier": "Later",
       "buyWhen": "After the flight demo",
-      "notes": "Deferred: in the demo, module two is a dummy with a real tag and the right weight. It plays the used module.",
+      "notes": "Deferred: the second module is a Lite one, which needs no electronics.",
       "meshIds": [
         "cart-esp32",
         "cart-lipo"
@@ -2001,10 +2080,74 @@
       "unitCost": 17.5,
       "tier": "Later",
       "buyWhen": "After the flight demo",
-      "notes": "Deferred: one working module and one dummy are enough to show a swap.",
+      "notes": "Deferred: one Full and one Lite module are enough to show a swap.",
       "meshIds": [
         "cart-esp32",
         "cart-lipo"
+      ]
+    },
+    {
+      "id": "usb-charger",
+      "name": "USB-C cable and a 5 V USB wall charger, 1 A or more",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 12,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: a phone charger is fine. It charges the module.",
+      "url": "https://www.amazon.com/s?k=USB-C+cable+and+5V+wall+charger",
+      "search": true,
+      "meshIds": [
+        "cart-charger"
+      ]
+    },
+    {
+      "id": "usb-data",
+      "name": "Micro-USB data cable",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 5,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: borrow one that carries data. It loads the firmware on the dock ESP32.",
+      "url": "https://www.amazon.com/s?k=micro+USB+data+cable",
+      "search": true,
+      "meshIds": [
+        "controller"
+      ]
+    },
+    {
+      "id": "pouch-bag",
+      "name": "Small zip pouch, about 92 x 58 x 23 mm",
+      "subsystem": "Pouch contents",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use one from home. It holds the contents in the Full module. Sew or tie the cord loop to it.",
+      "url": "https://www.amazon.com/s?k=small+zipper+pouch+4x3+inch",
+      "search": true,
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
+      "id": "practice-load",
+      "name": "Practice payload: gauze roll, or sealed bags of rice",
+      "subsystem": "Pouch contents",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 5,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use some from home. Dummy contents only. Make one of 70 to 80 g and one that is too heavy.",
+      "url": "https://www.amazon.com/s?k=gauze+roll",
+      "search": true,
+      "meshIds": [
+        "pouch"
       ]
     },
     {
@@ -2059,7 +2202,7 @@
       "unitCost": 0,
       "tier": "Must-have",
       "buyWhen": "After CAD",
-      "notes": "Bench only. No drone here can carry a flotation module today.",
+      "notes": "Bench only. The X10 cannot carry the full flotation kit.",
       "meshIds": [
         "payload-flotation"
       ]

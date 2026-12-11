@@ -3,7 +3,7 @@ from math import cos, sin, radians, degrees, atan2, hypot
 from .core import *
 UP, DN = (0, 0, 1), (0, 0, -1)
 L, W, TUB, H, CR = 130, 70, 57.5, 60, 40
-WALL, FLOOR = 1.2, 1.6
+WALL, FLOOR = .9, 1.2              # two print lines; thin because every gram comes off the payload
 COL = [(sx * 58, sy * 28) for sx in (1, -1) for sy in (1, -1)]
 SX, STUD = -10, 30                       # latch servo shaft x, stud x
 BOSS, HEADZ = 66.5, 76.9                 # stud boss top, underside of the stud head
@@ -13,7 +13,7 @@ def rbox(l, w, z0, z1, r): return Pos(0, 0, z0) * extrude(RectangleRounded(l, w,
 
 def module(m, payload=True):
     G = 'cart'
-    t = rbox(L, W, 0, TUB, 6) - rbox(L - 2 * WALL, W - 2 * WALL, FLOOR, TUB + 1, 4.8)
+    t = rbox(L, W, 0, TUB, 6) - rbox(L - 2 * WALL, W - 2 * WALL, FLOOR, TUB + 1, 5.1)
     env = rbox(L, W, 0, TUB, 6)
     for x, y in COL:
         sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
@@ -38,16 +38,18 @@ def module(m, payload=True):
     # pouch switch on a rib, lever through the floor
     t += B(-46, -32, -14, -9, 1, 10); t -= B(-46, -32, -20.5, -14.5, -1, 3)
     for x in (-42.25, -35.75): t -= Cy(x, -15, -9.8, 6.5, 1.7); m.screw('pan', 'M2', 10, (x, -20, 6.5), (0, 1, 0), ['mod-switch', 'mod-tub'], ['mod-tub'], group=G)
-    t -= Cy(-8, W / 2 - WALL - 1, W / 2 - WALL + .4, 35, 26)       # seat for the NFC sticker
+    t -= Cy(-8, W / 2 - WALL - 1, W / 2 - WALL + .2, 35, 26)       # seat for the NFC sticker
     for y in (-12, 0, 12): t -= Cx(-L / 2 - 1, -L / 2 + 3, y, 42, 3.2)
     for s in (1, -1):
-        t -= Cz(60.4, s * 12, -1, 3, 3.4); m.screw('button-brass', 'M3', 8, (60.4, s * 12, 0), UP, ['mod-tub'], [], nut=1.6, group=G, note='charge contact')
+        t -= Cz(60.4, s * 12, -1, 3, 3.4); m.screw('button-brass', 'M3', 8, (60.4, s * 12, 0), UP, ['mod-tub'], [], nut=FLOOR, group=G, note='charge contact')
     t -= B(-40, 40, -W / 2 - .1, -W / 2 + .25, 20, 48)              # label recess
     m.add('mod-tub', 'Module tub', 'print', t, G, 'PETG', rot=(0, 0, 0), step=11)
     # lid with the two steel studs
-    l = rbox(L, W, TUB, H, 6)
+    l = rbox(L, W, TUB, TUB + 1.4, 6)
+    for x, y in COL: l += Cz(x, y, TUB, H, 9) & rbox(L, W, TUB, H, 6)
     for s in (1, -1): l += Cz(s * STUD, 0, TUB, BOSS, 18)
-    l += B(-STUD, STUD, -1.5, 1.5, H - .1, BOSS - 1) + B(-1.5, 1.5, -24, 24, H - .1, H + 3)
+    l += B(-STUD, STUD, -1.5, 1.5, TUB + 1, BOSS - 1)
+    for s in (1, -1): l += B(s * STUD - 1.2, s * STUD + 1.2, -30, 30, TUB + 1, H + 2)
     for s in (1, -1):
         l = cut(l, Cz(s * STUD, 0, TUB - 1, BOSS + 1, 5.3), hexz(s * STUD, 0, TUB - 1, TUB + 4.2, 8.15))
         m.screw('stud', 'M5', 20, (s * STUD, 0, HEADZ), DN, ['mod-lid'], [], group=G, note='two nuts: one trapped under the lid, one on top')
@@ -92,6 +94,43 @@ def module(m, payload=True):
         p = B(-46, 46, -29, 29, -37, -14) + B(.4, 1.4, -2.8, 2.8, -14.5, -.4) + B(7, 8, -2.8, 2.8, -14.5, -.4) + B(.4, 8, -2.8, 2.8, -1.4, -.4)
         m.add('mod-pouch', 'Payload pouch with a webbing loop', 'buy', p, G, 'RED', buy='pouch', step=11); m.touch('mod-pouch', 'mod-latch', 'loop')
 
+def basket(m, G='alt-lite', pid='lite-basket'):
+    """Lite module: one open printed basket under the same lid. No servo, battery or board; a person opens the strap. Same cup, lift, tag and latch fit."""
+    t = None
+    def add(x):
+        nonlocal t
+        t = x if t is None else t + x
+    env = rbox(L, W, 0, TUB, 6); shell = env - rbox(L - 2.4, W - 2.4, -1, TUB + 1, 4.8)
+    for s in (1, -1):
+        e = B(s * 50.5, s * 52.1, -35, 35, -CR, -CR + 8) + poly_y([(s * 50.5, -CR), (s * 55, -CR), (s * 55, -CR + 2), (s * 52, -CR + 5)], -35, 35)
+        add(e - poly_x([(-4.4, -CR - .1), (4.4, -CR - .1), (2.7, -CR + 2), (-2.7, -CR + 2)], *sorted((s * 50, s * 56))))
+        for q in (1, -1):
+            add(B(*sorted((s * 50.5, s * 52.1)), *sorted((q * 26, q * 35)), -CR, 2)); add(B(*sorted((s * 46, s * 59)), *sorted((q * 33.6, q * 35)), -CR, .1))
+            # the rounded end starts at the side wall and climbs at 45 degrees
+            add((shell & B(*sorted((s * 46, s * 66)), *sorted((q * 24, q * 36)), 0, TUB)) - poly_x([(q * 20, -1), (q * 35, -1), (q * 34.9, 0), (q * 20, 14.9)], *sorted((s * 59.5, s * 70))))
+            # 45 degree webs carry the corner column out from the lower wall to the housing corner
+            add(poly_y([(s * 51, -14), (s * 64.5, 0), (s * 64.5, 8), (s * 51, 8)], *sorted((q * 33.6, q * 35))) & B(-65, 65, -35, 35, -20, 10))
+            x, y = s * 58, q * 28
+            add(B(*sorted((x - s * 4.5, s * L / 2)), *sorted((y - q * 4.5, q * W / 2)), TUB - 12, TUB) & env)
+            add(loft([Pos(s * 62, q * 32, TUB - 22) * Rectangle(3, 3), Pos(x + s * 1.25, y + q * 1.25, TUB - 12) * Rectangle(11.5, 11.5)]) & env)
+            # side chevrons, half each
+            add(poly_y([(s * 52, -24), (s * 52, -17), (0, 35), (0, 28)], *sorted((q * 33.8, q * 35))))
+    for y in (-20, 20): add(B(-51, 51, y - 4, y + 4, -CR, -CR + 1.2))
+    add(Cy(-8, W / 2 - 1.2, W / 2, 35, 28))
+    for s in (1, -1):
+        for q in (1, -1): t = cut(t, Cz(s * 58, q * 28, TUB - INSERT_L - .5, TUB + 1, INSERT_D))
+    m.add(pid, 'Lite module basket', 'print', t, G, 'PETG', rot=(0, 0, 0), step=11)
+
+def lite(m):
+    """The Lite module in place of the full one, used by the checks."""
+    module(m)
+    lid = m.parts['mod-lid']
+    for k in [k for k, p in m.parts.items() if p.group == 'cart' and k != 'mod-lid']: del m.parts[k]
+    m.contact = [c for c in m.contact if c[0] in m.parts and c[1] in m.parts]
+    m.fix = [f for f in m.fix if f.group != 'cart' or 'mod-lid' in f.joins]
+    basket(m, 'cart', 'mod-tub')
+    m.add('mod-tag', 'NTAG 424 DNA sticker, 25 mm', 'buy', Cy(-8, W / 2 - 1.5, W / 2 - 1.2, 35, 25), 'cart', 'PCB', buy='ntag', step=11); m.touch('mod-tag', 'mod-tub', 'glue')
+
 def about(x, ang): return Pos(x, 0, 0) * Rot(0, 0, ang)
 
 # ---------------------------------------------------------------- drone mount
@@ -100,16 +139,20 @@ SOCK = (48, 52)
 def mount(m):
     """Latch core: carries the spring slide, four legs and (on top) the drone saddle, which also closes it. Same frame as the module."""
     G, z0 = 'drone', MOUNT
-    c = B(-62, 62, -20, 20, z0, z0 + 16) - B(-59, 62.5, -12.3, 12.3, z0 + 4, z0 + 17)
-    c += B(59, 62, -12.4, 12.4, z0, z0 + 4)
-    for s in (1, -1):                                  # lighten the side blocks, keep four insert posts
-        c -= B(-22, 22, s * 14.5, s * 18, z0 + 2, z0 + 17)
+    c = B(-62, 62, -14.5, 14.5, z0, z0 + 16) - B(-59, 62.5, -12.3, 12.3, z0 + 4, z0 + 17)
+    c = cut(c, B(-19, 19, -8, 8, z0 - 1, z0 + 5), B(42, 56, -7, 7, z0 - 1, z0 + 5), B(-24, 24, -20, 20, z0 + 11.5, z0 + 17))
+    for x in (32, -32):
+        for y in (16.2, -16.2): c += Cz(x, y, z0, z0 + 16, 8.4) - B(-62, 62, -12.3, 12.3, z0 + 4, z0 + 17)
     top = z0 + 13
     for sx in (1, -1):
         for sy in (1, -1):
-            c += B(sx * (SOCK[1] - 10), sx * (SOCK[1] + 10), sy * 12.4, sy * (SOCK[0] + 11), z0, z0 + 16) - B(sx * (SOCK[1] - 6), sx * (SOCK[1] + 6), sy * 22, sy * 34, z0 + 2, z0 + 17)
             p0, p1 = Vector(sx * SOCK[1], sy * SOCK[0], top), Vector(sx * FOOT, sy * FOOT, -35)
             d = (p1 - p0).normalized(); pl = Plane(origin=p0, z_dir=d)
+            # leg socket on a narrow U-shaped arm
+            for xr in (46.6, 57.4): c += B(*sorted((sx * (xr - .9), sx * (xr + .9))), *sorted((sy * 12.4, sy * 50)), z0, z0 + 16)
+            c += B(*sorted((sx * 46, sx * 58)), *sorted((sy * 12.4, sy * 48)), z0, z0 + 1.4)
+            at = lambda z: p0 + d * ((z - p0.Z) / d.Z)
+            c += loft([Pos(*at(z)) * RegularPolygon(6.6, 8, major_radius=False, rotation=22.5) for z in (z0, z0 + 16)])
             c -= pl * Pos(0, 0, 20) * Cylinder(3.15, 40)
             k = f'{"+" if sx > 0 else "-"}{"+" if sy > 0 else "-"}'
             ln = (p1 - p0).length
@@ -126,7 +169,7 @@ def mount(m):
     for q in (1, -1):
         hx = q * STUD + 5
         s = cut(s, Cz(hx, 0, z1 - 1, z1 + 7, 9.4), Pos(hx, 0, z1 + 2.3 - .001) * Cone(9.3, 4.7, 4.6), slotz(hx - 3, 0, z1 - 1, z1 + 7, 5.6, 11.8))
-    s = cut(s, Cx(-51, -46, 0, z1 + 3, 5.8))
+    s = cut(s, Cx(-51, -46, 0, z1 + 3, 5.8), B(-17, 21, -8, 8, z1 - 1, z1 + 7), B(44, 60, -7, 7, z1 - 1, z1 + 7))
     m.add('latch-slide', 'Latch slide', 'print', s, 'slide', 'PETG', rot=(180, 0, 0), step=12); m.touch('latch-slide', 'latch-core', 'slide')
     m.add('latch-spring', 'Compression spring 5 x 15 (assortment)', 'buy', cut(Cx(-58.9, -46.1, 0, z1 + 3, 5), Cx(-60, -45, 0, z1 + 3, 3.8)), G, 'METAL', buy='springs', step=12); m.touch('latch-spring', 'latch-core', 'press'); m.touch('latch-spring', 'latch-slide', 'press')
     # fixed drone-side joint pattern: 64 x 32.4, four M3
@@ -136,7 +179,9 @@ def saddle(m, kind, main=True):
     sp = {'x10': (124, 100, (45,), 43), 'm4td': (124, 112, (40,), 49), 'any': (150, 120, (20, 52), 53)}[kind]
     l, w, ys, off = sp
     p = Pos(0, 0, z) * extrude(RectangleRounded(l, w, 6), 3)
-    for q in (1, -1): p += B(-44, 44, q * 8.4, q * 11.8, z - 5.6, z + .1)
+    for q in (1, -1):
+        for r in (1, -1): p += B(*sorted((r * 26, r * 44)), *sorted((q * 8.4, q * 11.8)), z - 5.6, z + .1)
+    for x in (-46, -15.5, 15.5, 46): p -= B(x - 12, x + 12, -7.5, 7.5, z - 1, z + 4)        # lightening windows over the slide
     for q in (1, -1):
         for y in ys:
             for r in (1, -1): p -= B(r * y - 13, r * y + 13, q * off - 1.8, q * off + 1.8, z - 1, z + 4)

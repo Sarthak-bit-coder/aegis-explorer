@@ -37,7 +37,7 @@ export const CARTRIDGE = [
   { id: 'c1', from: 'cart-pogo-pads', to: 'cart-charger', net: '5V', what: '5 V in while the cartridge sits in a cup', pins: 'Contact screws to TP4056 IN+ / IN-; swap the 1.2 k program resistor for 3 k (400 mA charge)' },
   { id: 'c2', from: 'cart-charger', to: 'cart-lipo', net: 'BAT', what: 'Charges the cell', pins: 'TP4056 B+ / B- to LiPo JST' },
   { id: 'c3', from: 'cart-charger', to: 'cart-esp32', net: 'BAT', what: 'Battery power to the board', pins: 'TP4056 OUT+ / OUT- to ESP32-C3 5V pin (on-board 3.3 V regulator) / GND' },
-  { id: 'c4', from: 'cart-esp32', to: 'cart-servo', net: 'PWM', what: 'Latch servo lead', pins: 'GPIO4 signal; battery + and GND' },
+  { id: 'c4', from: 'cart-esp32', to: 'cart-servo', net: 'PWM', what: 'Latch servo lead', pins: 'GPIO4 signal; 5 V and GND from a small boost converter fed by TP4056 OUT+ / OUT-' },
   { id: 'c5', from: 'cart-esp32', to: 'cart-leds', net: 'IO', what: 'Red (armed) and green (ready) LEDs, each with a resistor', pins: 'GPIO6 red, GPIO7 green' },
   { id: 'c6', from: 'cart-switch', to: 'cart-esp32', net: 'SENSE', what: 'Pouch switch', pins: 'GPIO5 (internal pull-up), GND' },
 ];
@@ -51,12 +51,12 @@ export const POWER_PATH = [
   ['cart-pogo-pads', 'Contacts to charger', 'The two screws feed the TP4056 charger board inside the module (IN+ and IN-).'],
   ['cart-charger', 'Charger to battery', 'The TP4056 charges the cell at 400 mA (3 kΩ program resistor) and stops when it is full.'],
   ['cart-lipo', 'The battery', 'The 400 mAh LiPo is taped to the floor of the module. Undo the four lid screws to change it.'],
-  ['cart-esp32', 'Battery to the module\'s brain', 'The charger\'s protected output powers the ESP32-C3 and the latch servo, so the module works on its own once it leaves the cup.'],
+  ['cart-esp32', 'Battery to the module\'s brain', 'The charger\'s protected output powers the ESP32-C3, and a small boost converter turns it into 5 V for the latch servo, so the module works on its own once it leaves the cup.'],
 ];
 
 export const NOTES = [
   'Pin numbers are a proposed map. Confirm every pin on the bench before soldering.',
-  'The MG90S is commonly listed for 4.8 to 6 V. A 1S LiPo gives 3.7 to 4.2 V, so check the latch servo\'s torque on the bench (or add a small boost converter).',
+  'The MG90S is commonly listed for 4.8 to 6 V. A 1S LiPo gives 3.3 to 4.2 V, so a boost converter makes 5 V for the latch servo. Set it to 5.0 V with a meter before you connect the servo.',
   'The HX711 rides on the lift carriage, so its cable needs a service loop or drag chain.',
   'Grounds are shared: power jack, buck, ESP32 and drivers all meet at one ground point.',
   'Power budget: the firmware moves one mechanism at a time, so the 5 V rail peaks near 3 A.',

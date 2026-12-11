@@ -1,6 +1,6 @@
 # Print list
 
-37 different parts, 73 pieces, about **82 hours** and **1019 g PLA + 671 g PETG** by the Anycubic Slicer's own estimate (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard).
+38 different parts, 71 pieces, about **78 hours** and **1019 g PLA + 549 g PETG** by the Anycubic Slicer's own estimate (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard).
 
 - The STL files in `out/stl` are already turned the right way up. Do not rotate them.
 - Supports: only the two parts marked "yes" (tree supports, 40 degrees).
@@ -37,13 +37,14 @@
 | panel-foot-6-mm.stl | 2 | PETG | 40 x 10 x 28 | no | 5 | 25m 35s | 10 | default |
 | panel-turn-button-3-mm.stl | 2 | PETG | 31 x 14 x 8 | no | 2 | 7m 20s | 10 | default |
 | panel-turn-button-6-mm.stl | 2 | PETG | 31 x 14 x 11 | no | 2 | 9m 30s | 10 | default |
-| module-lid.stl | 2 | PETG | 130 x 70 x 9 | no | 27 | 1h 12m 12s | 11 | strong |
-| module-tub.stl | 2 | PETG | 130 x 70 x 57.5 | no | 53 | 2h 0m 58s | 11 | default |
-| pouch-frame.stl | 2 | PETG | 126 x 70 x 40 | yes | 25 | 1h 9m 11s | 11 | default |
-| pouch-latch-arm.stl | 2 | PETG | 23.5 x 26 x 5 | no | 1 | 4m 55s | 11 | default |
-| drone-mount-latch-core.stl | 1 | PETG | 124 x 118 x 16 | no | 70 | 3h 18m 56s | 12 | strong |
-| latch-slide.stl | 1 | PETG | 116 x 24 x 6 | no | 13 | 37m 4s | 12 | strong |
+| lite-module-basket.stl | 1 | PETG | 130 x 70 x 97.5 | no | 25 | 1h 44m 51s | 11 | default |
+| module-lid.stl | 2 | PETG | 130 x 70 x 9 | no | 21 | 47m 39s | 11 | strong |
+| module-tub.stl | 1 | PETG | 130 x 70 x 57.5 | no | 43 | 1h 51m 17s | 11 | default |
+| pouch-frame.stl | 1 | PETG | 126 x 70 x 40 | yes | 25 | 1h 9m 11s | 11 | default |
+| pouch-latch-arm.stl | 1 | PETG | 23.5 x 26 x 5 | no | 1 | 4m 55s | 11 | default |
+| drone-mount-latch-core.stl | 1 | PETG | 129 x 121.9 x 16 | no | 40 | 1h 48m 5s | 12 | strong |
+| latch-slide.stl | 1 | PETG | 116 x 24 x 6 | no | 10 | 28m 4s | 12 | strong |
 | mount-foot.stl | 4 | PETG | 14 x 14 x 20 | no | 1 | 11m 49s | 12 | default |
-| saddle-dji-matrice-4td.stl | 1 | PETG | 124 x 112 x 8.6 | no | 30 | 1h 13m 53s | 12 | default |
-| saddle-skydio-x10.stl | 1 | PETG | 124 x 100 x 8.6 | no | 27 | 1h 6m 6s | 12 | default |
-| saddle-universal.stl | 1 | PETG | 150 x 120 x 8.6 | no | 38 | 1h 36m 32s | 12 | default |
+| saddle-dji-matrice-4td.stl | 1 | PETG | 124 x 112 x 8.6 | no | 26 | 1h 8m 1s | 12 | default |
+| saddle-skydio-x10.stl | 1 | PETG | 124 x 100 x 8.6 | no | 23 | 1h 0m 2s | 12 | default |
+| saddle-universal.stl | 1 | PETG | 150 x 120 x 8.6 | no | 34 | 1h 30m 4s | 12 | default |

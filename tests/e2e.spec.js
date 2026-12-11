@@ -28,9 +28,9 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./explore.html#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$397.99');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$441.99');
   await page.getByLabel('Search parts').fill('servo');
-  await expect(page.locator('#p-body tr')).toHaveCount(5);
+  await expect(page.locator('#p-body tr')).toHaveCount(8);
   await page.getByLabel('Ordered: MG90S micro servo').check();
   await page.reload();
   await expect(page.getByLabel('Ordered: MG90S micro servo')).toBeChecked();
@@ -81,14 +81,14 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 test('print: grams of each plastic', async ({ page }) => {
   await page.goto('./explore.html#print');
   await expect(page.locator('#view-print .ledger')).toContainText('1,019 g');
-  await expect(page.locator('#view-print .ledger')).toContainText('671 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('549 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
 });
 test('print: page header like every page, and every print offers its STL', async ({ page }) => {
   await page.goto('./explore.html#print');
   await expect(page.locator('#view-print .view-head h1')).toHaveText('Print');
   const links = page.locator('#view-print a[href$=".stl"]');
-  await expect(links).toHaveCount(37);
+  await expect(links).toHaveCount(38);
   for (const h of await links.evaluateAll((as) => as.map((a) => a.href))) expect((await page.request.get(h)).ok(), h).toBe(true);
 });
 test('parts: totals read as one ledger line, ticks still add up', async ({ page }) => {
@@ -336,7 +336,7 @@ test('dock: the drone mount can be selected under the X10', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#drone');
   const view = page.locator('#view-drone');
-  await expect(view.locator('[data-weight]')).toContainText('244 g');
+  await expect(view.locator('[data-weight]')).toContainText('230 g');
   await page.waitForTimeout(1500);
   await view.locator('canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/drone.png' });
@@ -357,8 +357,8 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#overview');
   const build = page.locator('[data-build]');
-  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$398');
-  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,690 g');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$442');
+  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,568 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
   await expect(page.locator('#view-parts')).toBeVisible();
@@ -573,5 +573,5 @@ test('downloads: a part offers its STL and the zip holds every print file', asyn
   const bytes = await z.body();
   expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK');
   const names = [...bytes.toString('latin1').matchAll(/PK\x01\x02[\s\S]{42}([\w.-]+?\.stl)/g)].map((m) => m[1]); // the zip's own list of files
-  expect(new Set(names).size).toBe(37);
+  expect(new Set(names).size).toBe(38);
 });

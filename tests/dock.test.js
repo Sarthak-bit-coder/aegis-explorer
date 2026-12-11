@@ -58,9 +58,10 @@ test('dock: wrong or blank tag, heavy module, forged token and overlapping motio
   assert.match(o.violations[0], /carousel started while lift still moving/);
 });
 
-test('dock: flotation is over the X10 limit with our mount on, so it never leaves its cup', async () => {
+test('dock: light flotation is just under the X10 limit; a heavier one is stopped at the scale', async () => {
   const r = await runDock({ type: 'FLT' });
-  assert.equal(r.blockedAt, 'pick'); assert.equal(r.steps.length, 1);
+  assert.equal(r.ok, true);
+  assert.equal((await runDock({ type: 'FLT', extraG: 60 })).blockedAt, 'weigh');
 });
 
 test('dock: scale noise inside the rating still passes', async () => {

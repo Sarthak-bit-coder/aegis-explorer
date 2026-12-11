@@ -17,7 +17,7 @@
 
 // Drones this dock serves. The mass limit lives here, never in a message. Both figures are published, unverified by us.
 struct DroneCfg { const char* id; int limitG; };
-static const DroneCfg DRONES[] = {{"X10-1", 233}, {"M4TD-1", 85}};
+static const DroneCfg DRONES[] = {{"X10-1", 271}, {"M4TD-1", 122}};
 
 // Cartridges this dock knows, one per slot: tag UID, that tag's own AES key, and the passport. Replace with your own.
 // lite: true for a Lite module (tag only, no battery, board or latch). The dock then checks tag, weight, date and approval, and arms nothing.

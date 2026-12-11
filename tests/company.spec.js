@@ -49,7 +49,7 @@ test('aegis: the match follows the same weights as the rest of the site', async 
   const out = page.locator('.fit article'); await page.getByRole('button', { name: 'Overdose response' }).click();
   await expect(out.nth(0)).toContainText('Standard module fits'); await expect(out.nth(1)).toContainText('Refused');
   await page.getByRole('button', { name: 'Flotation' }).click();
-  await expect(out.nth(0)).toContainText('Refused'); await expect(out.nth(1)).toContainText('Refused');
+  await expect(out.nth(0)).toContainText('Light module fits'); await expect(out.nth(1)).toContainText('Refused');
 });
 
 /** Scrolls so that chapter n of the 3D stage is in the middle of the screen. */
@@ -85,7 +85,7 @@ test('home 3D: without WebGL the picture stays and the drone facts still work', 
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
   await page.goto('./'); await page.waitForTimeout(1500);
   await expect(page.locator('.show-stage canvas')).toHaveCount(0); await expect(page.locator('.show-stage img')).toBeVisible(); await expect(page.locator('.turns')).toBeHidden();
-  await page.getByRole('button', { name: 'Parrot ANAFI USA' }).click(); await expect(page.locator('[data-about]')).toContainText('No module is light enough');
+  await page.getByRole('button', { name: 'Parrot ANAFI USA' }).click(); await expect(page.locator('[data-about]')).toContainText('No Full module is light enough');
 });
 
 test('home: the officer section has exactly two buttons and both open', async ({ page, request }) => {

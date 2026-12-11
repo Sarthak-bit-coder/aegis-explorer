@@ -12,7 +12,7 @@ Copy `modules/example-hypothermia.json`:
 | `name` | What it is, 3+ characters |
 | `keywords` | 2+ lowercase words the dispatcher might say; none may belong to another module |
 | `research` | One honest line: why this helps and what is unverified |
-| `payloadG` | Payload grams, 1–300. Shell, electronics and payload together must stay under 233 g, the most the Skydio X10 can carry after our drone mount. The DJI Matrice 4TD has room for 85 g, which is less than an empty module. The Build a module page works out your total |
+| `payloadG` | Payload grams, 1–300. Shell, electronics and payload together must stay under 271 g, the most the Skydio X10 can carry after our drone mount. The DJI Matrice 4TD has room for 122 g, which is less than an empty module. The Build a module page works out your total |
 | `kit` | Optional, `light` or `standard`. A label for people, never a check |
 | `reference` | Optional public article title |
 | `replaces` | The carousel has 5 slots; name the passport your module swaps out |
