@@ -18,7 +18,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 ## Week 1: order, print and call people (school week)
 
 **Thu Dec 10**
-- [ ] Check what you already own against the order list: leftover PLA, an old Ethernet patch cable, foam tape, screws and tools.
+- [ ] Check what you already own against the order list: an old Ethernet patch cable, foam tape, screws and tools.
 - [ ] People: ask the police drone unit for a visit, and for a parked Skydio X10 to test the fit. Ask for Dec 28 to 30 or Jan 2 to 3. This is the slowest item in the plan, so start today.
 
 **Fri Dec 11**
@@ -28,14 +28,14 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 **Sat Dec 12**
 - [ ] Order everything else in the "Order now" part. Pick sellers that deliver by Dec 18.
-- [ ] If you have no filament, buy PLA and PETG today so printing can start this weekend.
+- [ ] Buy one 1 kg spool of PLA and one of PETG today, so printing can start this weekend.
 - [ ] Buy the plywood, dowel, turntable and wood screws at a local store.
-- [ ] Print the test pieces: 1 corner bracket and 1 module lid, about 1.5 hours. Test a screw, an insert and an M5 nut when you have them.
-- [ ] If the test pieces fit, print the other 7 corner brackets, about 5 hours.
+- [ ] Print the tolerance test piece in PETG, about 1 h 20 min. Follow `TOLERANCES.md` and set the slicer once. Then print 1 corner bracket and 1 module lid.
+- [ ] If those fit, print the other 7 corner brackets in PETG, about 5 hours.
 
 **Sun Dec 13**
 - [ ] Finish any orders.
-- [ ] Print the module parts: tub, pouch frame, Lite basket, latch arm and second lid, about 6 hours.
+- [ ] Print the module parts: 2 tubs, 2 pouch frames, 1 latch arm and the second lid, about 6.5 hours.
 - [ ] Story: write a first draft of the brief, even a rough one.
 
 **Mon Dec 14**
@@ -94,15 +94,15 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 **Sun Dec 27**
 - [ ] Step 9: corner guides, release servo and finger.
-- [ ] Step 11: build the Lite module first, because it has no electronics. Then start the Full module.
+- [ ] Step 11: build the second module first, because it has no electronics yet. Then start module 1, which gets them.
 - [ ] Swap the charger board's small resistor to 3 k **before** the first battery charge. Charge in the LiPo bag with someone watching.
 
 ## Week 3: test, fix and fit a real drone (winter break)
 
 **Mon Dec 28**
-- [ ] Bench test 3: the lift raises the Lite module into the empty mount and it latches.
+- [ ] Bench test 3: the lift raises the second module into the empty mount and it latches.
 - [ ] Bench test 4: pull down on the latched module by hand with about 1 kg. It must hold. Do it 10 times.
-- [ ] Finish the Full module. Set its servo booster to 5.0 V before you connect the servo.
+- [ ] Finish module 1. Set its servo booster to 5.0 V before you connect the servo.
 
 **Tue Dec 29**
 - [ ] Bench test 5: the dock reads the tag and weighs the module. Write down the scale error.
@@ -149,6 +149,13 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 **Thu Jan 7**
 - [ ] Spare day only. The portal closes at 9:59 pm California time.
 
+## Watch the printer
+
+- **First layer:** stay for it on every print. If a corner lifts, stop and clean the bed.
+- **Every 1 to 2 hours:** look at it, or use the printer's app and camera. Do not leave it running in an empty house.
+- **After each print:** weigh the part. If it is more than 10 % off the grams in `PRINT-LIST.md`, something went wrong.
+- **After each new spool:** print the test piece again.
+
 ## The drone demo
 
 1. **The plan is a parked drone.** Strap the mount to the belly, set the drone on the dock, and let the lift latch a module under it. This shows the whole swap with no flying.
@@ -161,7 +168,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 Drop things in this order:
 
 1. Panels, front window and charging in the dock.
-2. The Full module's servo and lights. Show the approval step on the bench instead.
+2. Module 1's servo and lights. Show the approval step on the bench instead.
 3. The carousel. Load modules onto the lift by hand.
 
 Never drop these: the lift latching a module, the weight and tag check, the refusal log, and the interviews. If the lift is not moving by Dec 29, turn the screw by hand on camera and say so.

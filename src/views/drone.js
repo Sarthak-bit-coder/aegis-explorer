@@ -4,7 +4,7 @@ import { DRONES as FLEET, VERSIONS, MODULE_VERSIONS, marginG } from '../data/fle
 import { MODULES } from '../parts/_cartridge.js';
 import { createExplorer } from './explorer.js';
 
-let ex;
+let ex, showDroneOf = () => {};
 
 const TYPES = MODULES.map(([id]) => id.slice(0, 3)); // BLD, NAL, COM, FLT
 const DROP = 92;                             // mm the module is lowered when the latch lets go
@@ -13,6 +13,7 @@ const FOLD = 1.15;                          // radians each arm swings in when f
 const DRONES = {
   x10: { X: P.x10, name: 'Skydio X10-class', groups: ['drone'] },
   m4td: { X: P.m4td, name: 'DJI Matrice 4TD (not supported yet)', groups: ['m4td'] },
+  any: { name: 'Any other drone', groups: ['any'] }, // the universal saddle on its own: no drone is drawn and no limit is known
 };
 
 function controls(ia, el, v) {
@@ -24,13 +25,17 @@ function controls(ia, el, v) {
     <div class="mech-grid one">
       <div class="row" role="group" aria-label="Drone"><span>Drone</span>${Object.entries(DRONES).map(([k, d]) => `<button type="button" data-drone="${k}" aria-pressed="${k === 'x10'}">${d.name}</button>`).join('')}</div>
       <div class="row" role="group" aria-label="Module"><span>Module</span>${MODULES.map(([, name, col], i) => `<button type="button" class="pick" data-mod="${i}" aria-pressed="${i === 0}"><span class="swatch" style="background:#${col.toString(16).padStart(6, '0')}"></span>${name}</button>`).join('')}</div>
-      <div class="row" role="group" aria-label="Module version"><span>Version</span>${Object.entries(VERSIONS).map(([k, v]) => `<button type="button" data-ver="${k}" aria-pressed="${k === 'S'}">${v.name}</button>`).join('')}</div>
+      <div class="row" role="group" aria-label="Kit in the module"><span>Kit</span>${Object.entries(VERSIONS).map(([k, v]) => `<button type="button" data-ver="${k}" aria-pressed="${k === 'S'}">${v.name}</button>`).join('')}</div>
       <div class="row"><span>Latch</span><button type="button" data-latch class="primary">Release module</button><output data-latch-out>Latched: slide shut under the studs</output></div>
       <div class="row"><span>Arms</span><button type="button" data-fold aria-pressed="false">Fold arms</button><button type="button" data-spin aria-pressed="false">Spin propellers</button></div>
     </div></div>
     <div class="card mech"><h2>Weight check</h2><div data-weight></div></div>`;
 
   const weight = () => {
+    if (drone === 'any') {
+      el.querySelector('[data-weight]').innerHTML = `<p>The universal saddle straps or bolts to a drone we have not drawn, so there is no limit to check here. Find the drone's payload limit and take off the weight of the mount first. <a href="#modules">See what other drones could carry</a></p>`;
+      return;
+    }
     const d = FLEET.find((f) => f.id === drone), { name } = DRONES[drone], m = MODULE_VERSIONS.find((v) => v.type === TYPES[module] && v.version === version);
     const cap = d.cartridgeMaxG + d.bracketG, load = goal.drop === 0 ? m.massG : 0, used = d.bracketG + load, left = cap - used, over = left < 0;
     const scale = Math.max(used, cap) * 1.04, at = (g) => `${((g / scale) * 100).toFixed(1)}%`; // the limit is a marker, so "over" is measured
@@ -48,7 +53,7 @@ function controls(ia, el, v) {
       </div>
       <div class="finding">
         <p><b>${over ? `${-left} g over. The dock refuses this pair.` : `${left} g to spare.`}</b> A module may weigh up to ${d.cartridgeMaxG} g on this drone.
-          It can carry ${others.length} of the ${MODULE_VERSIONS.length} versions${others.length < 3 ? `: ${others.map((v) => v.name.toLowerCase()).join(', ')}` : ''}. <a href="#modules">See all of them</a></p>
+          It can carry ${others.length} of the ${MODULE_VERSIONS.length} kits${others.length < 3 ? `: ${others.map((v) => v.name.toLowerCase()).join(', ')}` : ''}. <a href="#modules">See all of them</a></p>
         <p class="small muted">${d.status}. Nothing has been weighed or flown.</p>
       </div>`;
   };
@@ -107,6 +112,7 @@ function controls(ia, el, v) {
   });
 
   setModule(0); setLatched(true); setDrone('x10');
+  showDroneOf = (id) => { const k = Object.keys(DRONES).find((x) => DRONES[x].groups.includes(ia.parts.get(id)?.group)); if (k && k !== drone) setDrone(k); };
   return () => { setDrone('x10'); setModule(0); setLatched(true); setFold(false); spin = false; press('[data-spin]', () => false); };
 }
 
@@ -115,18 +121,19 @@ export function mount(root, arg) {
   ex = createExplorer(root, {
     scene: 'drone',
     title: 'Drone and mount',
-    lead: 'Our demo drone is the Skydio X10. The DJI Matrice 4TD has its own saddle, but it is not supported yet: a Full module is too heavy for it. The mount stands on its own four legs and holds the latch. Only the saddle on top changes: four screws swap the one for the Skydio X10 (790 × 650 × 145 mm, 2.16 kg at its heaviest) for the one for DJI\'s Matrice 4TD (377.7 × 416.2 × 212.5 mm without propellers, 1.85 kg). The weight check below says which modules each drone can carry. The drone shapes are approximate, and no mount has been printed or flown.',
+    lead: 'Our demo drone is the Skydio X10. The DJI Matrice 4TD has its own saddle, but it is not supported yet: our module is too heavy for it. The mount stands on its own four legs and holds the latch. Only the saddle on top changes: four screws swap the one for the Skydio X10 (790 × 650 × 145 mm, 2.16 kg at its heaviest) for the one for DJI\'s Matrice 4TD (377.7 × 416.2 × 212.5 mm without propellers, 1.85 kg). The weight check below says which modules each drone can carry. The drone shapes are approximate, and no mount has been printed or flown.',
     intro: 'Select a part to see what it does. Switch the drone, pick a module, latch and release it, and check the weight below.',
     viewer: { size: 600, target: [0, 110, 0], floorY: -100 },
-    groups: [['drone', 'Skydio X10'], ['bracket', 'Drone mount'], ['module', 'Module'], ['m4td', 'Matrice 4TD']],
-    hiddenGroups: ['m4td'],
-    noChip: ['m4td'],
+    groups: [['drone', 'Skydio X10'], ['bracket', 'Drone mount'], ['module', 'Module'], ['m4td', 'Matrice 4TD'], ['any', 'Any other drone']],
+    hiddenGroups: ['m4td', 'any'],
+    noChip: ['m4td', 'any'],
     dims: [
       [[-P.x10.width / 2, 0, P.x10.length / 2 + 30], [P.x10.width / 2, 0, P.x10.length / 2 + 30], `${P.x10.width} mm (published)`, [0, 0, 1]],
       [[P.x10.width / 2 + 30, 0, -P.x10.length / 2], [P.x10.width / 2 + 30, 0, P.x10.length / 2], `${P.x10.length} mm (published)`, [1, 0, 0]],
     ],
     ready: (ia, el, v) => { reset = controls(ia, el, v); },
     onReset: () => reset(),
+    onSelect: (id) => id && showDroneOf(id), // a part of another drone, picked from the list, brings that drone in
   });
   ex.ready.then(() => arg && ex.select(arg));
 }

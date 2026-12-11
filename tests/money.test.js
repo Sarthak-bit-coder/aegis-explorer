@@ -4,7 +4,7 @@ import { ASSUME, benchTotal, dockParts, moduleParts, model } from '../src/data/m
 import { MODULE_VERSIONS, balancePoint } from '../src/data/fleet.js';
 
 test('money: the dock, two modules and the stand-ins add back up to the parts list', () => {
-  assert.ok(Math.abs(dockParts() + 2 * moduleParts() + 15 + 7 + 8 + 12 + 5 + 6 + 5 - (benchTotal() + 230)) < 0.01);
+  assert.ok(Math.abs(dockParts() + 2 * moduleParts() + 15 + 7 + 8 + 12 + 5 + 6 + 5 - (benchTotal() + 217)) < 0.01);
   assert.equal(benchTotal(), 394.99);
   assert.ok(moduleParts() > 20 && moduleParts() < 40, String(moduleParts()));
 });

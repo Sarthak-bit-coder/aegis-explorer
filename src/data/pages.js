@@ -4,7 +4,7 @@ import { LINKS } from './links.js';
 // Overview has no menu entry: the Aegis homepage took its place. Its address still works, for old links.
 export const PAGES = [
   ['Explore', [['overview', 'Overview', 'What it is, in 2 minutes'], ['dock', 'Dock', 'Pull the bench dock apart'], ['drone', 'Drone', 'Skydio X10 and our mount'],
-    ['cartridge', 'Cartridge', 'Inside one smart cartridge'], ['modules', 'Modules', 'Light and standard, and what fits'], ['swap', 'Swap', 'Eight steps from landing to ready']]],
+    ['cartridge', 'Cartridge', 'Inside one smart cartridge'], ['modules', 'Modules', 'One module, eight kits, and what fits'], ['swap', 'Swap', 'Eight steps from landing to ready']]],
   ['Build', [['parts', 'Parts', 'Every buy line and printed part'], ['print', 'Print', 'Print files, cutting files and build order'], ['wiring', 'Wiring', 'Every connection, pin by pin'], ['engineering', 'Engineering', 'Weight, balance and drop tests']]],
   ['Use', [['app', 'Officer app', 'Where it lives, and what it does'], ['practice', 'Practice run', 'Approve a drop, try a forged token'], ['safety', 'Safety', 'What fails, and what stops it']]],
   ['The case', [['why', 'Why Aegis', 'How it differs, and its limits'], ['prior', 'What exists', 'Next to BRINC and Motorola'], ['limits', 'Limits and roadmap', 'Not proven yet, and next steps'],
