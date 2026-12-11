@@ -23,9 +23,9 @@ function drawGrid() {
   $('sum').innerHTML = drones.map((d, i) => { const own = rows.filter((r) => home(r, d)); return `<p><b>${own.filter((r) => r.cells[i].verdict !== 'blocked').length} of ${own.length}</b>modules ready for the ${esc(d.name)}</p>`; }).join('');
   $('grid').innerHTML = `<caption class="muted small">Module passports against each drone's cartridge limit</caption>
     <thead><tr><th scope="col">Module</th><th scope="col">Expiry</th><th scope="col">Charge</th>${drones.map((d) => `<th scope="col">${esc(d.name)}<br><span class="muted small">room for ${Math.max(0, d.limitG)} g after a ${d.bracketG} g mount; ${esc(d.src)}</span></th>`).join('')}</tr></thead>
-    <tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.module.id)}<br><span class="muted small">${esc(TYPES[r.module.type] ?? r.module.type)}, ${esc(r.module.kit)} kit, ${r.module.grams} g<br>in ${esc(r.module.dock)}, lot ${esc(r.module.lot)}</span></th>
+    <tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.module.id)}<br><span class="muted small">${esc(TYPES[r.module.type] ?? r.module.type)}, ${esc(r.module.kit)} kit${r.module.lite ? ', Lite' : ''}, ${r.module.grams} g<br>in ${esc(r.module.dock)}, lot ${esc(r.module.lot)}</span></th>
       <td>${esc(r.module.expires)}<br><span class="muted small">${r.days >= 0 ? `${r.days} days left` : `expired ${-r.days} days ago`}</span></td>
-      <td>${r.module.charge} %<br><span class="muted small">${r.rechargeMin ? `full in ${r.rechargeMin} min` : 'full'}</span></td>
+      <td>${r.module.lite ? 'No battery' : `${r.module.charge} %`}<br><span class="muted small">${r.module.lite ? 'opened by hand' : r.rechargeMin ? `full in ${r.rechargeMin} min` : 'full'}</span></td>
       ${r.cells.map((c, i) => `<td>${pill(c.verdict)}${home(r, drones[i]) ? '' : '<span class="muted small">if moved</span>'}${c.checks.filter((k) => !k.ok).map((k) => `<br><span class="small">${esc(k.code)}: ${esc(k.detail)}</span>`).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
@@ -43,7 +43,7 @@ function recommend() {
   const name = (id) => DRONES.find((d) => d.id === id)?.name ?? id;
   const bar = (label, v) => `<li><span>${label}</span><meter min="0" max="1" value="${v.toFixed(3)}" aria-label="${label}"></meter><span class="muted small">${Math.round(v * 100)}</span></li>`;
   const facts = (p) => `${place ? `${p.km.toFixed(1)} km, about ${p.toSceneS < 90 ? `${Math.round(p.toSceneS)} s` : `${(p.toSceneS / 60).toFixed(1)} min`} of flight. ` : ''}Can stay about ${p.stayMin.toFixed(0)} min. ${p.spareG} g to spare.`;
-  const line = (p) => `${pill(p.verdict)}<b>${esc(name(p.drone))}</b> with <b>${esc(p.module)}</b> (${esc(p.kit)} kit, ${p.grams} g)${p.reasons.length ? `. Warning: ${esc(p.reasons.join(', '))}` : ''}`;
+  const line = (p) => `${pill(p.verdict)}<b>${esc(name(p.drone))}</b> with <b>${esc(p.module)}</b> (${esc(p.kit)} kit${p.lite ? ', Lite' : ''}, ${p.grams} g)${p.reasons.length ? `. Warning: ${esc(p.reasons.join(', '))}` : ''}`;
   $('pair-out').innerHTML = (m.best ? `<p class="lead">${line(m.best)}</p><p>${esc(m.why)}</p><p class="muted small">${facts(m.best)}</p>
       <ul class="meters">${bar('Time to scene', m.best.parts.time)}${bar('Kit contents', m.best.parts.kit)}${bar('Weight margin', m.best.parts.margin)}${bar('Time on scene', m.best.parts.stay)}</ul>
       <p class="muted small">100 is the best option available for that measure. Times ignore wind and launch, and use the makers' lab figures.</p>` : '<p><span class="pill bad">NONE</span>No drone and module of this type can launch right now.</p>')

@@ -159,7 +159,7 @@ test('officer site: when the AI is silent or wrong, a person chooses the module 
   await expect(page.locator('#mod')).toContainText('NAL-');
   await expect(page.locator('#approve')).toBeDisabled(); // the tag still has to be scanned
   await page.click('#sim-ok'); await page.click('#approve');
-  await expect(page.locator('#tok')).toContainText('armed its latch');
+  await expect(page.locator('#tok')).toContainText('Ready for the drone pilot');
   await page.locator('#samples [data-i="0"]').click(); await page.click('#analyse');
   await page.click('#ai [data-type="BLD"]');
   await expect(page.locator('#ai')).toContainText('suggested Overdose response');

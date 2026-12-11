@@ -20,9 +20,10 @@ struct DroneCfg { const char* id; int limitG; };
 static const DroneCfg DRONES[] = {{"X10-1", 233}, {"M4TD-1", 85}};
 
 // Cartridges this dock knows, one per slot: tag UID, that tag's own AES key, and the passport. Replace with your own.
-struct Enrolled { const char* module; uint8_t uid[7]; uint8_t tagKey[16]; int grams; const char* expires; };
+// lite: true for a Lite module (tag only, no battery, board or latch). The dock then checks tag, weight, date and approval, and arms nothing.
+struct Enrolled { const char* module; uint8_t uid[7]; uint8_t tagKey[16]; int grams; const char* expires; bool lite; };
 static const Enrolled ENROLLED[] = {
-  {"NAL-02", {0x04, 0, 0, 0, 0, 0, 0}, {0}, 140, "2027-09"},
+  {"NAL-02", {0x04, 0, 0, 0, 0, 0, 0}, {0}, 140, "2027-09", false},
 };
 
 // 1: a person turns the carousel and presses Enter in the serial monitor. 0: the stepper turns it, one to one.

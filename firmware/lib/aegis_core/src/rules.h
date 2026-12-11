@@ -30,6 +30,7 @@ struct Passport {
   const char* expires;  // "YYYY-MM", valid through the end of that month
   int charge;           // percent
   bool seated;          // seat switch closed
+  bool lite = false;    // no battery, board or latch: nothing to charge or arm, a person opens it. From this dock's own list, never from a message
 };
 
 struct Drone { const char* id; int limitG; };

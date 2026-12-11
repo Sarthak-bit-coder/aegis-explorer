@@ -65,7 +65,8 @@ test('fleet page: the recommender names the drone and module, says why, and expl
   await page.selectOption('#pair-type', 'NAL');
   await page.fill('#pair-lat', '37.5440'); await page.fill('#pair-lon', '-121.9885'); // at the 4TD's dock
   await page.click('#pair-go');
-  await expect(page.locator('#pair-out p').first()).toContainText('Skydio X10'); // the 4TD is closer, but 173 g is over its 85 g limit
+  await expect(page.locator('#pair-out p').first()).toContainText('Matrice 4TD'); // closer, and the Lite module is light enough for it
+  await expect(page.locator('#pair-out')).toContainText('opens the strap by hand');
   await expect(page.locator('#pair-out')).toContainText('Refused'); // NAL-01 is expired
   await page.fill('#pair-lat', '37.5503'); await page.fill('#pair-lon', '-121.9700'); // at the X10's dock
   await page.click('#pair-go');

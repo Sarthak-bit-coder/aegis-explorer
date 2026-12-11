@@ -92,6 +92,8 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
 
 `verdict` is `go`, `warn` or `blocked`. `reasons` lists the codes behind a `warn` or `blocked`.
 
+A **Lite** module has a tag but no battery, board or latch. Its passport has `lite: true`, `charge: null` and `seated: false`, and those two checks pass because there is nothing to check. The dock still checks mass, date, tag, weight and the signed approval, but arms nothing: the drone lands and a person opens the strap. The dock takes `lite` from its own list, never from a message.
+
 A refusal on mass for the 4TD:
 ```json
 {

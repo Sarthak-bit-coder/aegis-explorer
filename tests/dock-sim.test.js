@@ -221,3 +221,11 @@ test('real dock: no code, a wrong code or a short one cannot connect', async () 
   assert.equal(docks[0].online, false);
   assert.throws(() => createRelay({ key: 'ab'.repeat(32), officers: new Map([['a', 'b']]), wired: new Map([['dock-01', 'short']]) }), /16 characters/);
 }, { wired: new Map([['dock-01', CODE]]) }));
+
+test('Lite module: the dock loads it without arming, still checks the approval, and it can never drop by itself', async () => {
+  const d = dock(1), want = { module: 'NAL-12', drone: 'M4TD-1' }, r = await approve(d, want);
+  assert.equal(r.ok, true); assert.match(r.steps.find((s) => s.name === 'token').detail, /nothing to arm/); assert.equal(d.drop('NAL-12', 100), false);
+  const silent = dock(1); silent.faults.cartridgeSilent = true; assert.equal((await approve(silent, want)).ok, true);
+  const heavy = dock(1); heavy.faults.extraG = 40; assert.deepEqual((await approve(heavy, want)).reasons, ['weigh']);
+  assert.equal((await approve(dock(1), want, 'wrong-key')).code, 'token_forged');
+});

@@ -4,8 +4,8 @@ import { DRONES } from './catalog.js';
 import { LINKS } from './drone-link.js';
 
 const KEY = 'aegis.drones.v1';
-/** Our mount, when we have not designed a saddle for that drone. The heavier of our two estimates. */
-export const MOUNT_G = Math.max(...DRONES.map((d) => d.bracketG));
+/** Our mount with the universal saddle, from the slicer and estimates (cad/DRONE-FIT.md). Never weighed. */
+export const MOUNT_G = 126;
 
 // What we read on the makers' own pages in December 2026. null: the maker's page did not say, so a person must fill it in.
 const K = (name, massG, mtowG, payloadG, speedMs, hoverMin, maxWindMs, size, link, url, note = '') => ({ name, massG, mtowG, payloadG, speedMs, hoverMin, maxWindMs, size, link, url, note });

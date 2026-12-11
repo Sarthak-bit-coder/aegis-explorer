@@ -182,3 +182,9 @@ test('flight buttons: only after an approval, only in order, and release needs a
   assert.match(late.press('release', { clear: true }).why, /time ran out/); assert.equal(late.next, null);
   assert.equal(linkFor({ id: 'X10-1' }), 'skydio'); assert.equal(linkFor({ id: 'OWN-1', link: 'parrot' }), 'parrot');
 });
+
+test('flying a Lite module: no drop in the air, only a landed hand-over after the tick', () => {
+  const f = new Flight({ link: 'dji', to: { lat: 37.5, lon: -121.9 }, approved: true, lite: true, drop: () => assert.fail('a Lite module has no latch') });
+  f.press('arm'); f.press('send');
+  assert.match(f.press('release').why, /landed/); assert.match(f.press('release', { clear: true }).sent, /^Nothing/); assert.equal(f.next, null);
+});

@@ -110,7 +110,7 @@ test('an officer adds a drone, and it is recommended, approved, armed, sent and 
   await page.goto(`${APP}fleet.html`);
   await page.fill('#own-name', 'matrice 350'); await page.click('#own-find'); await expect(page.locator('#own-found')).toContainText('Our list');
   await page.locator('#own button[type=submit]').click(); await expect(page.locator('#own-out')).toContainText('tick the box');
-  await page.check('#own-ok'); await page.locator('#own button[type=submit]').click(); await expect(page.locator('#own-out')).toContainText('805 g of room');
+  await page.check('#own-ok'); await page.locator('#own button[type=submit]').click(); await expect(page.locator('#own-out')).toContainText('834 g of room');
   await expect(page.locator('#drones')).toContainText('DJI Matrice 350 RTK');
   await page.goto(APP); await page.locator('#samples [data-i="1"]').click(); await page.click('#analyse');
   await expect(page.locator('#mod .lead')).toContainText('DJI Matrice 350 RTK'); await expect(page.locator('#mod .lead')).toContainText('FLT-01');
@@ -132,4 +132,13 @@ test('the carousel waits until a person approves, then turns to the chosen modul
   await page.fill('#officer', 'badge-1'); await page.click('#sim-ok'); expect(await turn()).toBe('0deg'); await page.click('#approve');
   await expect(page.locator('#turn-say')).toContainText(`turned to slot ${slot}`); await expect(page.locator('#turn-say')).toContainText('simulated'); expect(await turn()).toBe(`${-slot * 72}deg`);
   await page.locator('#samples [data-i="2"]').click(); await expect(page.locator('#turn')).toBeHidden();
+});
+
+test('a Lite module on the closer drone: nothing is armed, and a person opens it after landing', async ({ page }) => {
+  await page.goto(APP); await page.fill('#lat', '37.5440'); await page.fill('#lon', '-121.9885'); await page.click('#analyse');
+  await expect(page.locator('#mod .lead')).toContainText('Matrice 4TD'); await expect(page.locator('#mod')).toContainText('opened by hand after landing');
+  await page.fill('#officer', 'badge-1'); await page.click('#sim-ok'); await page.click('#approve');
+  await expect(page.locator('#tok .armed')).toContainText('nothing is armed'); await expect(page.locator('#tok')).not.toContainText('armed its latch'); await expect(page.locator('#dock')).toContainText('nothing to arm');
+  await page.click('[data-fly=arm]'); await page.click('[data-fly=send]'); await page.click('[data-fly=release]'); await expect(page.locator('#fly')).toContainText('has landed');
+  await page.check('#clear'); await page.click('[data-fly=release]'); await expect(page.locator('#fly')).toContainText('cannot drop anything in the air');
 });

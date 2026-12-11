@@ -21,9 +21,11 @@ GateResult checkPassport(const Passport& p, const Drone& d, const char* today, c
   if (p.grams >= d.limitG) apply(Code::mass, Rule::block);  // logic.js: ok when grams < limit
   // A passport is valid through the end of its month: compare "YYYY-MM" with today's first 7 characters.
   if (strncmp(p.expires, today, 7) < 0) apply(Code::expiry, pol.expiry);
-  if (p.charge < pol.warnCharge) apply(Code::charge, Rule::block);
-  else if (p.charge < pol.minCharge) apply(Code::charge, pol.charge);
-  if (!p.seated) apply(Code::seat, Rule::block);
+  if (!p.lite) {  // a Lite module has no battery and no seat switch: its tag and weight are still checked on the lift
+    if (p.charge < pol.warnCharge) apply(Code::charge, Rule::block);
+    else if (p.charge < pol.minCharge) apply(Code::charge, pol.charge);
+    if (!p.seated) apply(Code::seat, Rule::block);
+  }
 
   r.verdict = blocked ? Verdict::blocked : warned ? Verdict::warn : Verdict::go;
   return r;
