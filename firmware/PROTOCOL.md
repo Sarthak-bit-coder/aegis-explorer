@@ -28,10 +28,10 @@ Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, th
 ## Drone limits (data, not code)
 | Drone | Cartridge limit | Source |
 |---|---|---|
-| `X10-1` Skydio X10 | 271 g | 385 g attachment limit minus a 114 g drone mount, not tested |
-| `M4TD-1` DJI Matrice 4TD | 122 g | 240 g published takeoff margin minus a 118 g drone mount, not tested |
+| `X10-1` Skydio X10 | 199 g | 385 g attachment limit, 20 % kept back, minus a 109 g drone mount, not tested |
+| `M350-1` DJI Matrice 350 RTK | 2039 g | 2700 g payload limit, 20 % kept back, minus a 121 g drone mount, not tested |
 
-The mount counts: latch, saddle, legs, straps and pads come out first, and the limit above is what is left for the cartridge. The smaller of two figures binds: the published takeoff margin (590 g for the X10) and the maker's attachment limit (385 g). The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
+The mount counts: latch, saddle, legs, straps and pads come out, with 20 % of the limit kept back, and the figure above is what is left for the cartridge. The smaller of two figures binds: the published takeoff margin (590 g for the X10) and the maker's attachment limit (385 g). The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
 
 A light or standard **kit** is a label for people. It is never a check: the passport's grams and the load cell decide.
 
@@ -76,10 +76,10 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "v": 1, "type": "passport", "dock": "dock-01", "seq": 119,
   "slot": 0, "module": "NAL-01", "moduleType": "NAL",
   "drone": "X10-1",
-  "grams": 159, "expires": "2027-08", "charge": 88, "seated": true,
+  "grams": 134, "expires": "2027-08", "charge": 88, "seated": true,
   "kit": "light", "lot": "DEMO-NAL-01", "agency": "Example PD",
   "checks": [
-    { "code": "mass", "ok": true, "detail": "159 g under 271 g" },
+    { "code": "mass", "ok": true, "detail": "134 g under 199 g" },
     { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
     { "code": "charge", "ok": true, "detail": "88 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
@@ -92,17 +92,15 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
 
 `verdict` is `go`, `warn` or `blocked`. `reasons` lists the codes behind a `warn` or `blocked`.
 
-A **Lite** module has a tag but no battery, board or latch. Its passport has `lite: true`, `charge: null` and `seated: false`, and those two checks pass because there is nothing to check. The dock still checks mass, date, tag, weight and the signed approval, but arms nothing: the drone lands and a person opens the strap. The dock takes `lite` from its own list, never from a message.
-
-A refusal on mass for the 4TD:
+A refusal on mass for the X10:
 ```json
 {
   "v": 1, "type": "passport", "dock": "dock-01", "seq": 131,
   "slot": 1, "module": "FLT-01", "moduleType": "FLT",
-  "drone": "M4TD-1",
-  "grams": 263, "expires": "2029-06", "charge": 95, "seated": true,
+  "drone": "X10-1",
+  "grams": 238, "expires": "2029-06", "charge": 95, "seated": true,
   "checks": [
-    { "code": "mass", "ok": false, "detail": "263 g over 122 g (DJI Matrice 4TD, published takeoff margin, not tested by us)" },
+    { "code": "mass", "ok": false, "detail": "238 g over 199 g (Skydio X10, published attachment limit, not tested by us)" },
     { "code": "expiry", "ok": true, "detail": "expires 2029-06" },
     { "code": "charge", "ok": true, "detail": "95 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }

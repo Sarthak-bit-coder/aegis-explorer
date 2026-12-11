@@ -94,7 +94,7 @@ SwapResult Dock::run(const SwapRequest& req, const Clock& clk) {
   Clock at = clk; at.now += hw_.elapsedS();
   r.approval = verifyApproval(req.msg, req.sig, key_, keyLen_, e, at, nonces);
   if (!r.approval.ok()) return putBack(Step::token, r.approval.code);
-  if (!p.lite && !hw_.sendApproval(req.msg, req.sig)) return putBack(Step::token, Code::link_lost);
+  if (!hw_.sendApproval(req.msg, req.sig)) return putBack(Step::token, Code::link_lost);
   log(Step::token);
 
   if ((c = ready()) != Code::none) return putBack(Step::endstop, c);

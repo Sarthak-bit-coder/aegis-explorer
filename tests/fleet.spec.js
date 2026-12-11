@@ -12,7 +12,7 @@ test('fleet page: loads with no console errors and shows every module on both dr
   await page.goto(FLEET);
   await expect(page.locator('#grid tbody tr')).toHaveCount(10);
   await expect(page.locator('#grid thead')).toContainText('Skydio X10');
-  await expect(page.locator('#grid thead')).toContainText('DJI Matrice 4TD');
+  await expect(page.locator('#grid thead')).toContainText('DJI Matrice 350 RTK');
   await expect(page.locator('#today')).toContainText('2026-12-08');
   expect(errs).toEqual([]);
 });
@@ -24,9 +24,9 @@ test('fleet page: verdicts are words as well as colours, with the reason', async
   await expect(row('NAL-01')).toContainText('BLOCKED');
   await expect(row('NAL-01')).toContainText('expiry');
   await expect(row('COM-01')).toContainText('charge');
-  await expect(row('FLT-01').locator('td').nth(3)).toContainText('mass'); // columns: expiry, charge, X10, 4TD
-  await expect(row('FLT-01').locator('td').nth(3)).toContainText('BLOCKED'); // over the 4TD limit
-  await expect(row('FLT-01').locator('td').nth(2)).toContainText('GO'); // 263 g is just under the X10's 271 g
+  await expect(row('FLT-01').locator('td').nth(2)).toContainText('mass'); // columns: expiry, charge, X10, M350
+  await expect(row('FLT-01').locator('td').nth(2)).toContainText('BLOCKED');
+  await expect(row('FLT-01').locator('td').nth(3)).toContainText('GO');
 });
 
 test('fleet page: alerts list the expired and the low-charge module', async ({ page }) => {
@@ -61,12 +61,11 @@ test('fleet page: the recommender names the drone and module, says why, and expl
   await page.goto(FLEET);
   await page.selectOption('#pair-type', 'FLT');
   await page.click('#pair-go');
-  await expect(page.locator('#pair-out')).toContainText('Skydio X10'); // only the X10 can lift flotation
+  await expect(page.locator('#pair-out')).toContainText('Matrice 350'); // only the bigger drone can lift flotation
   await page.selectOption('#pair-type', 'NAL');
-  await page.fill('#pair-lat', '37.5440'); await page.fill('#pair-lon', '-121.9885'); // at the 4TD's dock
+  await page.fill('#pair-lat', '37.5440'); await page.fill('#pair-lon', '-121.9885'); // at the M350's dock
   await page.click('#pair-go');
-  await expect(page.locator('#pair-out p').first()).toContainText('Matrice 4TD'); // closer, and the Lite module is light enough for it
-  await expect(page.locator('#pair-out')).toContainText('opens the strap by hand');
+  await expect(page.locator('#pair-out p').first()).toContainText('Matrice 350');
   await expect(page.locator('#pair-out')).toContainText('Refused'); // NAL-01 is expired
   await page.fill('#pair-lat', '37.5503'); await page.fill('#pair-lon', '-121.9700'); // at the X10's dock
   await page.click('#pair-go');
