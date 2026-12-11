@@ -34,7 +34,7 @@ L = [
 ('Power and wiring', '12 V to 5 V buck converter, 10 A', 1, 1, 'Makes 5 V', 'https://www.walmart.com/ip/3542631473', 'product', 10, 'Any 10 A one is fine if the case is 62 x 44 mm or smaller'),
 ('Power and wiring', 'Jumper wires and JST plugs with the wires already attached', 1, 1, 'Signal wiring', A('dupont jumper wires JST connector kit'), 'search', 12, ''),
 ('Power and wiring', '22 AWG silicone wire, red and black, 5 m each', 1, 1, '12 V, 5 V and charge wiring', A('22 AWG silicone wire red black'), 'search', 9, ''),
-('Power and wiring', '4-wire cable, 24 to 26 AWG, stranded, 5 m', 1, 1, 'Long signal runs: scale board on the moving lift, tag reader, top switch and release servo', A('4 conductor 24 AWG stranded cable 5m'), 'search', 9, 'Jumper wires are too short for these. Must be stranded, because the lift cable bends'),
+('Power and wiring', 'Old Ethernet patch cable, 3 m or longer', 1, 1, 'Cut it up for the long signal runs: scale board on the moving lift, tag reader, top switch and release servo signal', A('ethernet patch cable stranded 10 ft'), 'search', 6, 'Must be a flexible patch cable, which has stranded wires. Stiff wall cable breaks when it bends. Signals only: use the 22 AWG wire for all power'),
 ('Power and wiring', 'Small zip ties, 2.5 mm', 1, 12, 'Hold boards and cables', A('2.5mm zip ties 100 pack'), 'search', 4, 'New on the list'),
 ('Fasteners', 'M3 socket cap screws with nuts, kit with 8, 10, 12, 16, 20 and 30 mm', 1, 1, f"Needs {C['screws']['cap M3 x 8']} x 8, {C['screws']['cap M3 x 10']} x 10, {C['screws']['cap M3 x 12']} x 12, {C['screws']['cap M3 x 16']} x 16, {C['screws']['cap M3 x 20']} x 20, {C['screws']['cap M3 x 30']} x 30 and {C['nuts']['M3']} nuts", A('M3 socket head cap screw kit 8 10 12 16 20 30mm nuts'), 'search', 15, 'The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts.'),
 ('Fasteners', 'M3 flat head screws, 8 and 16 mm', 1, 1, f"{C['screws']['flat M3 x 16']} x 16 through the deck, {C['screws']['flat M3 x 8']} x 8 for the saddle", A('M3 flat head countersunk screw assortment'), 'search', 9, 'New on the list'),
@@ -49,7 +49,8 @@ L = [
 ('Fasteners', 'No. 6 x 1-1/4 in pan head wood screws', 1, C['screws']['wood #6 x 32'], 'Carousel stand, back panel buttons', A('#6 x 1-1/4 pan head wood screws'), 'search', 6, 'New on the list'),
 ('Fasteners', 'Compression spring assortment', 1, 2, '5 x 15 mm soft one for the latch, 7 x 12 to 15 mm for the carousel index', A('compression spring assortment kit'), 'search', 8, 'The latch spring should push about 3 N (300 g)'),
 ('Frame', '3/4 in plywood, 2 x 4 ft', 1, 1, 'Base, 600 x 420 mm', 'https://www.homedepot.com/s/3%2F4%20in%20plywood%202x4', 'search', 25, 'Ask the store to cut it'),
-('Frame', '1/4 in plywood, 2 x 4 ft', 1, 1, 'Deck 420 x 420 and back panel 380 x 350', 'https://www.homedepot.com/s/1%2F4%20in%20birch%20plywood%202x4', 'search', 21, 'One sheet makes both'),
+('Frame', '1/4 in plywood, 2 x 2 ft', 1, 1, 'Deck, 420 x 420 mm', 'https://www.homedepot.com/p/Columbia-Forest-Products-1-4-in-x-2-ft-x-2-ft-PureBond-Poplar-Plywood-Project-Panel-Free-Custom-Cut-Available-2908/204853843', 'product', 10, 'Any flat 1/4 in plywood works'),
+('Frame', 'Second 1/4 in plywood, 2 x 2 ft', 1, 1, 'Back panel, 380 x 350 mm. Only a cover, it holds nothing up', 'https://www.homedepot.com/s/1%2F4%20in%20plywood%202x2', 'search', 10, 'Cardboard or foam board also works'),
 ('Frame', '3/4 in square dowel, 48 in', 2, 4, 'Four deck posts, 360 mm each', 'https://www.homedepot.com/s/3%2F4%20square%20dowel%2048', 'search', 8, 'New on the list. Three posts fit in one 48 in length, so buy 2'),
 ('Frame', 'Stick-on rubber feet, 10 mm tall, 6 or more', 1, 6, 'Lift the base so the carousel screws underneath do not touch the table', A('adhesive rubber feet 10mm tall'), 'search', 5, 'New on the list'),
 ('Frame', 'Clear acrylic 3 mm, 380 x 350 mm', 1, 1, 'Front window (optional for the demo)', A('clear acrylic sheet 1/8 inch 16x16'), 'search', 20, 'Buy 16 x 16 in and cut it down'),
@@ -57,7 +58,8 @@ L = [
 ('Drone mount', '25 mm hook-and-loop strap, 600 mm long, pack of 3 or more', 1, 3, 'Two hold the mount on the drone. One closes the Lite module', A('1 inch hook and loop cinch strap 24 inch'), 'search', 9, 'New on the list'),
 ('Drone mount', 'Foam tape, 2 mm double sided, and 6 mm foam pad', 1, 1, 'Boards in the module, pads under the drone', A('double sided foam tape 2mm'), 'search', 8, 'New on the list'),
 ('Drone mount', '1 in (25 mm) webbing or cord, 0.5 m', 1, 2, 'Loop on the pouch, and a short tie for the Lite module', A('1 inch nylon webbing'), 'search', 5, ''),
-('Printing', 'PLA, 1 kg', math.ceil(g['PLA'] * 1.1 / 1000), 1, f"Slicer says {g['PLA']:.0f} g", A('PLA filament 1kg 1.75mm'), 'search', 13 * math.ceil(g['PLA'] * 1.1 / 1000), ''),
+('Printing', 'PLA, 1 kg', 1, 1, f"Slicer says {g['PLA']:.0f} g in total. Leftover PLA covers the rest", A('PLA filament 1kg 1.75mm'), 'search', 13, 'Buy a second spool only if nobody has leftover PLA'),
+('Printing', 'Leftover PLA, any color, about 150 g', 1, 1, 'Tops up the one new spool, and covers a failed print', A('PLA filament 1kg 1.75mm'), 'search', 13, 'Use it for the corner brackets and charge posts'),
 ('Printing', 'PETG, 1 kg', math.ceil(g['PETG'] * 1.1 / 1000), 1, f"Slicer says {g['PETG']:.0f} g (one full module, one Lite, all three saddles)", A('PETG filament 1kg 1.75mm'), 'search', 20 * math.ceil(g['PETG'] * 1.1 / 1000), ''),
 ('Glue and tools', '5-minute epoxy, and medium threadlocker', 1, 1, 'Mount legs and feet. Threadlocker on the M5 stud nuts', A('5 minute epoxy'), 'search', 10, 'New on the list'),
 ('Payload', 'Practice payload: gauze roll, or sealed bags of rice', 1, 1, 'Test weights for the modules. Dummy contents only', A('gauze roll'), 'search', 5, 'Make one of 70 to 80 g and one that is too heavy'),
@@ -83,8 +85,8 @@ T = [  # tool, why, price if you have to buy it, needed or handy
 ('3D printer, 0.4 mm nozzle. The carousel disc needs a bed of 382 mm or more (Kobra 3 Max)', 'Prints all the parts', 0, 'needed'),
 ('Clamps, two', 'Hold boards while drilling', 10, 'handy'),
 ]
-LATER = {'Low-force': 'only for charging in the dock. For the demo, charge the module by USB-C with a person watching', 'M3 ring': 'only for charging in the dock', 'M3 x 8 brass': 'only for charging in the dock', 'Clear acrylic': 'optional front window'}
-HOME = {'Practice payload': '', 'USB-C cable': '', 'Micro-USB': '', 'Small zip pouch': '', '12 V 5 A': 'must be 12 V, 5 A and UL marked', 'Small zip ties': '', 'Stick-on': 'scrap blocks at least 10 mm tall also work', '1 in (25 mm) webbing': 'strong cord also works', '5-minute': '', 'Digital scale': 'a school science lab has one'}
+LATER = {'Second 1/4 in': '', 'Low-force': 'only for charging in the dock. For the demo, charge the module by USB-C with a person watching', 'M3 ring': 'only for charging in the dock', 'M3 x 8 brass': 'only for charging in the dock', 'Clear acrylic': 'optional front window'}
+HOME = {'Old Ethernet': '', 'Leftover PLA': '', 'Foam tape': 'no foam pad? Use craft foam', 'No. 6 x 1-1/4': 'about 10 screws, No. 6 only', 'Practice payload': '', 'USB-C cable': '', 'Micro-USB': '', 'Small zip pouch': '', '12 V 5 A': 'must be 12 V, 5 A and UL marked', 'Small zip ties': '', 'Stick-on': 'scrap blocks at least 10 mm tall also work', '1 in (25 mm) webbing': 'strong cord also works', '5-minute': '', 'Digital scale': 'a school science lab has one'}
 def tier(r):
     for k in LATER:
         if r[1].startswith(k): return 'later'
