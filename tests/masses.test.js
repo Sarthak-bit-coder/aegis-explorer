@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CARRY, DRONES, LITE, MODULE_VERSIONS, emptyG, FAMILIES, fitTable, marginG } from '../src/data/fleet.js';
+import { CARRY, DRONES, MODULE_VERSIONS, emptyG, FAMILIES, fitTable, marginG } from '../src/data/fleet.js';
 import { kitMassG } from '../Module/Police app software/catalog.js';
 
 const drone = (id) => DRONES.find((d) => d.id === id), mod = (id) => MODULE_VERSIONS.find((m) => m.id === id);
@@ -19,18 +19,18 @@ test('eight versions in four families; a standard version weighs what the office
   for (const t of ['BLD', 'NAL', 'COM', 'FLT']) assert.ok(mod(`${t}-L`).massG < mod(`${t}-S`).massG, t);
 });
 
-test('what fits: X10 takes everything but the full flotation kit; the 4TD takes no Full module', () => {
+test('what fits: X10 takes everything but the full flotation kit; the 4TD takes none', () => {
   const on = (d) => fitTable().filter((m) => m.fits[d].ok).map((m) => m.id);
   assert.deepEqual(on('x10'), ['BLD-L', 'BLD-S', 'NAL-L', 'NAL-S', 'COM-L', 'COM-S', 'FLT-L']);
   assert.deepEqual(on('m4td'), []);
   console.log('  fleet:', fitTable().map((m) => `${m.id} ${m.massG} g (X10 ${m.fits.x10.marginG}, 4TD ${marginG(drone('m4td'), m)})`).join('; '));
 });
 
-test('Lite and Full modules and other drones match the table in cad/DRONE-FIT.md', () => {
+test('the module and other drones match the table in cad/DRONE-FIT.md', () => {
   const doc = readFileSync(new URL('../cad/DRONE-FIT.md', import.meta.url), 'utf8');
-  assert.match(doc, new RegExp(`Full module[^|]*\\| about ${emptyG} `)); assert.match(doc, new RegExp(`Lite module[^|]*\\| about ${LITE.emptyG} `));
+  assert.match(doc, new RegExp(`Module:[^|]*\\| about ${emptyG} `));
   for (const d of CARRY) {
     const row = doc.split('\n').find((l) => l.startsWith('|') && l.includes(d.src)), cell = (g) => (g < 0 ? `${-g} g over` : g < 600 ? `**${g} g**` : 'everything');
-    assert.ok(row && row.includes(cell(d.fullG)) && row.includes(cell(d.liteG)), `${d.name}: ${row}`);
+    assert.ok(row && row.includes(cell(d.roomG)), `${d.name}: ${row}`);
   }
 });

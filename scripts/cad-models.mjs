@@ -110,7 +110,6 @@ const PRINTS = {
   'carousel-cup': ['p-cups', 'Dock', 'slot-cups'], 'carousel-disc': ['p-disc', 'Dock', 'carousel-disc'], 'charge-post': ['p-charge-post', 'Dock', 'slot-cups'], 'cable-clip': ['p-clips', 'Dock', 'cable-clips'], 'electronics-tray': ['p-elec-tray', 'Dock', 'controller-tray'], 'landing-corner-guide': ['p-guides', 'Dock', 'funnel'],
   'release-finger': ['p-finger', 'Dock', 'release-pin'], 'release-servo-post': ['p-release-post', 'Dock', 'release-pin-holder'], 'panel-foot-3-mm': ['p-foot-3', 'Dock', 'front-door'], 'panel-foot-6-mm': ['p-foot-6', 'Dock', 'enclosure-panels'], 'panel-turn-button-3-mm': ['p-button-3', 'Dock', 'front-door'], 'panel-turn-button-6-mm': ['p-button-6', 'Dock', 'enclosure-panels'],
   'module-lid': ['p-lid', 'Cartridge', 'cart-shell-upper'], 'module-tub': ['p-tub', 'Cartridge', 'cart-shell-lower'], 'pouch-frame': ['p-cradle', 'Cartridge', 'cart-cradle'], 'pouch-latch-arm': ['p-hook', 'Cartridge', 'cart-hook'],
-  'lite-module-basket': ['p-lite-basket', 'Cartridge', ''],
   'drone-mount-latch-core': ['p-mount-core', 'Drone', 'adapter-plate drone-plate'], 'latch-slide': ['p-latch-slide', 'Drone', 'latch-slide drone-slide'], 'mount-foot': ['p-mount-foot', 'Drone', 'adapter-plate drone-plate'],
   'saddle-skydio-x10': ['p-saddle-x10', 'Drone', 'drone-saddle x10-saddle'], 'saddle-dji-matrice-4td': ['p-saddle-m4td', 'Drone', 'm4td-saddle'], 'saddle-universal': ['p-saddle-any', 'Drone', 'any-saddle'],
 };

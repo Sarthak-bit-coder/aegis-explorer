@@ -51,7 +51,7 @@ export function mount(root) {
     <p class="ledger"><span><b>${money(t.must)}</b> must-have, before tax and shipping</span><span><b>${money(t.later)}</b> cut or later</span><span><b>${money(t.optional)}</b> optional</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
     <p class="notice-line"><b>Budget: ${money(CAP)} at most for parts.</b> ${over > 0 ? `The must-have list is ${money(over)} over that, before tax and shipping.` : `The must-have list is ${money(-over)} under that. Tax and shipping come on top and will likely take it over.`} It counts on borrowing some items, listed below. <b>Conrad fee, separate:</b> $499 for each team that reaches the Innovation Stage, with financial aid available.</p>
     <h2 class="section-title">Cut or moved to later</h2>
-    <p>The must-have list is for one real flight demo: one dock, one Full module, one Lite module and the drone mount. The drone itself is not in this budget. These lines stay in the design, but we do not buy them now.</p>
+    <p>The must-have list is for one real flight demo: one dock, two modules (the second gets its electronics later) and the drone mount. The drone itself is not in this budget. These lines stay in the design, but we do not buy them now.</p>
     <div class="table-wrap"><table><caption class="sr-only">Lines cut or moved to later</caption><thead><tr><th scope="col">Line</th><th scope="col" class="num">Saves</th><th scope="col">Why</th></tr></thead>
       <tbody>${data.buy.filter((b) => b.tier === 'Later').map((b) => `<tr><td>${b.name}</td><td class="num">${money(lineCost(b))}</td><td>${b.notes.match(/(?:Deferred|Cut)[^]*$/)[0]}</td></tr>`).join('')}</tbody></table></div>
     <h2 class="section-title" id="weights">Weights: measured or estimated</h2>

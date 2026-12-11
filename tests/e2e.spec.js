@@ -80,8 +80,8 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 
 test('print: grams of each plastic', async ({ page }) => {
   await page.goto('./explore.html#print');
-  await expect(page.locator('#view-print .ledger')).toContainText('1,019 g');
-  await expect(page.locator('#view-print .ledger')).toContainText('549 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('726 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('846 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
 });
 test('print: page header like every page, and every print offers its STL', async ({ page }) => {

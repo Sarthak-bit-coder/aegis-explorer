@@ -187,7 +187,7 @@
       "scene": "cartridge",
       "group": "payload",
       "name": "Pouch frame",
-      "does": "Open frame under the tub that keeps the pouch square until release. Standard and light modules use the same frame.",
+      "does": "Open frame under the tub that keeps the pouch square until release.",
       "goesIn": "Cartridge",
       "mountsTo": "Module tub (4 cap M3 x 8 screws)",
       "explode": [
@@ -1266,7 +1266,7 @@
       "unitCost": 5,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Controller inside the Full module. 22.5 x 18 mm size.",
+      "notes": "Controller inside the module. 22.5 x 18 mm size.",
       "url": "https://www.amazon.com/s?k=ESP32-C3+super+mini+development+board",
       "search": true,
       "meshIds": [
@@ -1346,7 +1346,7 @@
       "unitCost": 8,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Powers the Full module. 37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round.",
+      "notes": "Powers the module. 37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round.",
       "url": "https://www.sparkfun.com/products/13851",
       "meshIds": [
         "cart-lipo"
@@ -1935,7 +1935,7 @@
       "unitCost": 9,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Two hold the mount on the drone. One closes the Lite module.",
+      "notes": "Two hold the mount on the drone. One is spare.",
       "url": "https://www.amazon.com/s?k=1+inch+hook+and+loop+cinch+strap+24+inch",
       "search": true,
       "meshIds": [
@@ -1970,7 +1970,7 @@
       "unitCost": 5,
       "tier": "Later",
       "buyWhen": "Borrow",
-      "notes": "Cut: use strong cord from home. It makes the loop on the pouch and the tie for the Lite module.",
+      "notes": "Cut: use strong cord from home. It makes the loop on the pouch and a tie that holds the pouch in the second module until it gets a servo.",
       "url": "https://www.amazon.com/s?k=1+inch+nylon+webbing",
       "search": true,
       "meshIds": [
@@ -1986,23 +1986,7 @@
       "unitCost": 13,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Slicer says 1019 g in total, so leftover PLA covers the rest. Buy a second spool if nobody has any, or if the carousel disc (223 g) fails: there is only about 130 g to spare.",
-      "url": "https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm",
-      "search": true,
-      "meshIds": [
-        "bench-filament"
-      ]
-    },
-    {
-      "id": "pla-spare",
-      "name": "Leftover PLA, any color, about 150 g",
-      "subsystem": "Printing",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 13,
-      "tier": "Later",
-      "buyWhen": "Borrow",
-      "notes": "Cut: use a part spool from home. It tops up the new spool and covers a failed print. Use it for the corner brackets and charge posts.",
+      "notes": "Must be a full 1 kg spool. The prints need 726 g. The spare 274 g covers one failed carousel disc, the biggest PLA part.",
       "url": "https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm",
       "search": true,
       "meshIds": [
@@ -2018,7 +2002,7 @@
       "unitCost": 20,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Slicer says 549 g (one Full module, one Lite module, all three saddles).",
+      "notes": "Must be a full 1 kg spool. The prints need 846 g and the test piece 29 g. The spare 125 g covers one failed lift carriage, the biggest PETG part.",
       "url": "https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm",
       "search": true,
       "meshIds": [
@@ -2102,14 +2086,14 @@
     },
     {
       "id": "module-2",
-      "name": "Electronics for a second Full module (board, cell, charger, 5 V converter)",
+      "name": "Electronics for the second module (board, cell, charger, 5 V converter)",
       "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 22,
       "tier": "Later",
       "buyWhen": "After the flight demo",
-      "notes": "Deferred: the second module is a Lite one, which needs no electronics.",
+      "notes": "Deferred: the second module shows the swap without them.",
       "meshIds": [
         "cart-esp32",
         "cart-lipo"
@@ -2124,7 +2108,7 @@
       "unitCost": 17.5,
       "tier": "Later",
       "buyWhen": "After the flight demo",
-      "notes": "Deferred: one Full and one Lite module are enough to show a swap.",
+      "notes": "Deferred: two modules are enough to show a swap.",
       "meshIds": [
         "cart-esp32",
         "cart-lipo"
@@ -2167,11 +2151,11 @@
       "name": "Small zip pouch, about 92 x 58 x 23 mm",
       "subsystem": "Pouch contents",
       "store": "Amazon",
-      "qty": 1,
-      "unitCost": 6,
+      "qty": 2,
+      "unitCost": 3,
       "tier": "Later",
       "buyWhen": "Borrow",
-      "notes": "Cut: use one from home. It holds the contents in the Full module. Sew or tie the cord loop to it.",
+      "notes": "Cut: use one from home. It holds the contents in the module, one for each. Sew or tie the cord loop to it.",
       "url": "https://www.amazon.com/s?k=small+zipper+pouch+4x3+inch",
       "search": true,
       "meshIds": [

@@ -23,16 +23,13 @@ export const DRONES = [
   drone('m4td', 'DJI Matrice 4TD', P.m4td, { speedMs: 15, hoverMin: 47, binds: "DJI's max takeoff weight", src: 'https://enterprise.dji.com/dock-3/specs', status: 'Published by DJI: 1,850 g, 2,090 g max takeoff. DJI is restricted for many US agencies' }),
 ];
 
-/** The printed box, frame, latch and electronics are the same in every module. Light and standard differ only in the contents. */
+/** There is one module design. A light and a standard kit differ only in what is in the pouch. */
 export const electronicsG = Object.values(SPECS.cartElectronicsG).reduce((a, b) => a + b, 0);
 /** Grams read from a real scale, by the ids on the Parts page. Empty until the team weighs something. */
 export const WEIGHED = {};
 export const commonG = SHELL.reduce((s, id) => s + grams(id), 0);
 /** An empty module: estimated, not weighed. */
 export const emptyG = Math.round(commonG + electronicsG);
-/** The Lite module: one open basket under the same lid, with a tag and a strap. No servo, battery or board. Screws, tag and strap are estimates. */
-export const LITE = { shellG: Math.round(grams('p-lite-basket') + grams('p-lid')), otherG: 22 };
-LITE.emptyG = Math.round(grams('p-lite-basket') + grams('p-lid') + LITE.otherG);
 export const VERSIONS = { L: { name: 'Light' }, S: { name: 'Standard' } };
 
 // Standard payload grams come from specs.js (the dock and the passports use those). Light ones are estimates of lighter bench items.
@@ -68,7 +65,7 @@ export const CARRY = [
   other('Freefly Astro', 1500, 'stated by Freefly', 'https://freeflysystems.com/knowledge-base/what-is-the-maximum-payload-capacity-of-astro'),
   other('DJI Matrice 350 RTK', 2700, 'stated by DJI', 'https://enterprise-insights.dji.com/blog/dji-matrice-400-vs.-m350-rtk-detailed-upgrade-overview'),
   other('DJI Matrice 400', 6000, 'stated by DJI', 'https://enterprise.dji.com/matrice-400/specs'),
-].map((d) => { const room = d.limitG - withSaddle(d.saddle); return { ...d, fullG: room - emptyG, liteG: room - LITE.emptyG }; }); // grams left for the contents
+].map((d) => ({ ...d, roomG: d.limitG - withSaddle(d.saddle) - emptyG })); // grams left for the contents
 
 /** Balance point of the module itself: mm below the centre of its shell. The shell, latch and electronics count as centred in the shell;
  *  the frame and contents sit in the middle of the pouch. Arithmetic, not a measurement. */

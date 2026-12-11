@@ -1,6 +1,6 @@
 // The financial model behind the Money page. Parts costs come from parts.json; everything in ASSUME is a guess to be tested in interviews.
 import data from './parts.json' with { type: 'json' };
-import { buyTotals } from './totals.js';
+import { buyTotals, lineCost } from './totals.js';
 import { commonG } from './fleet.js';
 
 const line = (id) => { const b = data.buy.find((x) => x.id === id); if (!b) throw new Error(`no buy line ${id}`); return b.unitCost; };
@@ -13,7 +13,7 @@ const NOT_DOCK = ['tourniquet', 'scale', 'lipo-bag', 'usb-charger', 'usb-data', 
 export const benchTotal = () => buyTotals(data.buy).must;
 export const CAP = 400, CONRAD_FEE = 499; // our parts budget, and the fee per team in the Conrad rules for the Innovation Stage
 /** One complete dock: the demo list plus the deferred lines, without two modules, the practice items, the scale and the charging extras. */
-export const dockParts = () => benchTotal() + buyTotals(data.buy).later - BENCH_MODULES * moduleParts() - NOT_DOCK.reduce((s, id) => s + line(id), 0);
+export const dockParts = () => benchTotal() + buyTotals(data.buy).later - BENCH_MODULES * moduleParts() - data.buy.filter((b) => NOT_DOCK.includes(b.id)).reduce((s, b) => s + lineCost(b), 0);
 
 export const ASSUME = { docks: 2, modules: 8, dockPrice: 3000, modulePrice: 180, plan: 900, fills: 2, fillCost: 40, fillMarkup: 0.25, dockHours: 12, moduleHours: 1, wage: 30 };
 

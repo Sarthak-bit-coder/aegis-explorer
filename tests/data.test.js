@@ -11,20 +11,20 @@ const prints = load('prints.json');
 
 test('flight demo list: $394.99 of must-have lines, under the $400 parts cap', () => {
   const t = buyTotals(buy); for (const k in t) t[k] = +t[k].toFixed(2);
-  assert.deepEqual(t, { must: 394.99, later: 230, optional: 99, all: 723.99 });
+  assert.deepEqual(t, { must: 394.99, later: 217, optional: 99, all: 710.99 });
 });
 
 test('every deferred line says why', () => {
   for (const b of buy.filter((x) => x.tier === 'Later')) assert.match(b.notes, /Deferred|Cut/, b.id);
 });
 
-test('print grams as listed: PLA 1,019 g, PETG 549 g', () => {
-  assert.deepEqual(gramsByMaterial(prints), { PLA: 1019, PETG: 549 });
+test('print grams as listed: PLA 726 g, PETG 846 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 726, PETG: 846 });
 });
 
 test('line counts match the brief', () => {
-  assert.equal(buy.length, 72);
-  assert.equal(prints.length, 38);
+  assert.equal(buy.length, 71);
+  assert.equal(prints.length, 37);
 });
 
 test('every meshId points to a known mesh; ids are unique', () => {

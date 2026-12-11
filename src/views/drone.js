@@ -25,7 +25,7 @@ function controls(ia, el, v) {
     <div class="mech-grid one">
       <div class="row" role="group" aria-label="Drone"><span>Drone</span>${Object.entries(DRONES).map(([k, d]) => `<button type="button" data-drone="${k}" aria-pressed="${k === 'x10'}">${d.name}</button>`).join('')}</div>
       <div class="row" role="group" aria-label="Module"><span>Module</span>${MODULES.map(([, name, col], i) => `<button type="button" class="pick" data-mod="${i}" aria-pressed="${i === 0}"><span class="swatch" style="background:#${col.toString(16).padStart(6, '0')}"></span>${name}</button>`).join('')}</div>
-      <div class="row" role="group" aria-label="Module version"><span>Version</span>${Object.entries(VERSIONS).map(([k, v]) => `<button type="button" data-ver="${k}" aria-pressed="${k === 'S'}">${v.name}</button>`).join('')}</div>
+      <div class="row" role="group" aria-label="Kit in the module"><span>Kit</span>${Object.entries(VERSIONS).map(([k, v]) => `<button type="button" data-ver="${k}" aria-pressed="${k === 'S'}">${v.name}</button>`).join('')}</div>
       <div class="row"><span>Latch</span><button type="button" data-latch class="primary">Release module</button><output data-latch-out>Latched: slide shut under the studs</output></div>
       <div class="row"><span>Arms</span><button type="button" data-fold aria-pressed="false">Fold arms</button><button type="button" data-spin aria-pressed="false">Spin propellers</button></div>
     </div></div>
@@ -53,7 +53,7 @@ function controls(ia, el, v) {
       </div>
       <div class="finding">
         <p><b>${over ? `${-left} g over. The dock refuses this pair.` : `${left} g to spare.`}</b> A module may weigh up to ${d.cartridgeMaxG} g on this drone.
-          It can carry ${others.length} of the ${MODULE_VERSIONS.length} versions${others.length < 3 ? `: ${others.map((v) => v.name.toLowerCase()).join(', ')}` : ''}. <a href="#modules">See all of them</a></p>
+          It can carry ${others.length} of the ${MODULE_VERSIONS.length} kits${others.length < 3 ? `: ${others.map((v) => v.name.toLowerCase()).join(', ')}` : ''}. <a href="#modules">See all of them</a></p>
         <p class="small muted">${d.status}. Nothing has been weighed or flown.</p>
       </div>`;
   };
@@ -121,7 +121,7 @@ export function mount(root, arg) {
   ex = createExplorer(root, {
     scene: 'drone',
     title: 'Drone and mount',
-    lead: 'Our demo drone is the Skydio X10. The DJI Matrice 4TD has its own saddle, but it is not supported yet: a Full module is too heavy for it. The mount stands on its own four legs and holds the latch. Only the saddle on top changes: four screws swap the one for the Skydio X10 (790 × 650 × 145 mm, 2.16 kg at its heaviest) for the one for DJI\'s Matrice 4TD (377.7 × 416.2 × 212.5 mm without propellers, 1.85 kg). The weight check below says which modules each drone can carry. The drone shapes are approximate, and no mount has been printed or flown.',
+    lead: 'Our demo drone is the Skydio X10. The DJI Matrice 4TD has its own saddle, but it is not supported yet: our module is too heavy for it. The mount stands on its own four legs and holds the latch. Only the saddle on top changes: four screws swap the one for the Skydio X10 (790 × 650 × 145 mm, 2.16 kg at its heaviest) for the one for DJI\'s Matrice 4TD (377.7 × 416.2 × 212.5 mm without propellers, 1.85 kg). The weight check below says which modules each drone can carry. The drone shapes are approximate, and no mount has been printed or flown.',
     intro: 'Select a part to see what it does. Switch the drone, pick a module, latch and release it, and check the weight below.',
     viewer: { size: 600, target: [0, 110, 0], floorY: -100 },
     groups: [['drone', 'Skydio X10'], ['bracket', 'Drone mount'], ['module', 'Module'], ['m4td', 'Matrice 4TD'], ['any', 'Any other drone']],
