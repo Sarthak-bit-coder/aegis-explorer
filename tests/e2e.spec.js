@@ -88,7 +88,7 @@ test('print: page header like every page, and every print offers its STL', async
   await page.goto('./explore.html#print');
   await expect(page.locator('#view-print .view-head h1')).toHaveText('Print');
   const links = page.locator('#view-print a[href$=".stl"]');
-  await expect(links).toHaveCount(37);
+  await expect(links).toHaveCount(39); // 37 parts and the two test pieces
   for (const h of await links.evaluateAll((as) => as.map((a) => a.href))) expect((await page.request.get(h)).ok(), h).toBe(true);
 });
 test('parts: totals read as one ledger line, ticks still add up', async ({ page }) => {
