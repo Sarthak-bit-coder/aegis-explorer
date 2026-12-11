@@ -148,6 +148,18 @@ T = {
   ('{w} twisted {x} ankle on the hiking trail, we can walk out slowly', 'minor injury', ['sprain'], ['terrain'], []),
   ('{w} has been vomiting blood', 'gi bleed', ['internal bleeding'], [], []),
   ('the elevator is stuck between floors with people inside at {p}', 'entrapment', [], [], []),
+  ('{w} is having a bad trip but is talking and breathing fine', 'intoxication', [], [], []),
+  ('{w} has a small nosebleed that is slowing down', 'minor', [], [], []),
+  ('{w} broke {x} arm falling off the swings', 'fracture', ['possible fracture'], [], []),
+  ('water is leaking through my ceiling', 'property', [], [], []),
+  ('{w} is stuck in an elevator but is fine and talking', 'entrapment', [], [], []),
+  ('someone was robbed at gunpoint at {p}, nobody is hurt', 'robbery', [], ['weapon'], []),
+  ('{w} swallowed a coin and is breathing fine', 'ingestion', [], [], []),
+  ('there was a chemical leak at the plant and workers are coughing', 'hazmat', [], ['gas'], []),
+  ('{w} slipped on the ice and hurt {x} back', 'fall', [], ['weather'], []),
+  ('{w} has a very high fever and a rash', 'sick person', [], [], []),
+  ('{w} is having contractions every two minutes', 'childbirth', [], [], []),
+  ('the kids are throwing rocks at cars from the overpass', 'disturbance', [], ['traffic'], []),
  ],
  'NONE_END': [],
 }
@@ -214,6 +226,34 @@ SLOT = {
  'wild': ['in the woods', 'on the mountain', 'in the desert', 'in a canyon', 'on the glacier', 'in a cave', 'on the trail', 'off the trail', 'in the backcountry', 'in the swamp', 'in the fog', 'on an island'],
  'nocomm': ['there is no signal', 'my phone is almost dead', 'the radio is not working', 'we have no reception', 'the call keeps cutting out', 'we have no way to call', 'there is no cell service', 'my battery is at 2 percent', 'the satellite messenger died'],
 }
+# Wider vocabulary from public sources: DEA drug slang and opioid names, EMS chief-complaint wording, water-rescue and
+# search-and-rescue terms. Added as plain word lists, not copied from any test call.
+SLOT['drug'] += ['oxycodone', 'hydrocodone', 'vicodin', 'dilaudid', 'hydromorphone', 'tramadol', 'codeine', 'suboxone', 'm30s', 'perc 30s',
+  'china white', 'smack', 'black tar', 'tranq', 'xylazine dope', 'fent', 'h', 'boy', 'his pain medication', 'her pain pills', 'tablets',
+  'patches', 'lean', 'a baggie of powder', 'opiates', 'opioids', 'something laced', 'carfentanil', 'nitazenes', 'kratom and pills']
+SLOT['took'] += ['overdid', 'od\'d on', 'took too much', 'mixed', 'chewed', 'crushed and snorted', 'smoked foil with', 'did a bump of']
+SLOT['unresp'] += ['unrousable', 'fading', 'going in and out', 'eyes rolled back', 'not reacting', 'out of it and limp', 'can not be woken']
+SLOT['breath'] += ['taking shallow breaths', 'breathing weird', 'making a gurgling snore', 'breathing maybe twice a minute', 'turning blue']
+SLOT['room'] += ['motel room', 'train station', 'club bathroom', 'parked car', 'shelter', 'stairway', 'public restroom', 'sidewalk']
+SLOT['tool'] += ['razor', 'mandoline', 'snowblower', 'wood splitter', 'jigsaw', 'band saw', 'scythe', 'hedge trimmer', 'broken plate', 'can lid']
+SLOT['weap'] += ['shank', 'razor blade', 'pistol', 'rifle', 'pocket knife', 'switchblade']
+SLOT['open'] += ['spraying blood', 'dripping fast', 'pulsing', 'wide open', 'hanging by skin', 'cut deep', 'covered in blood']
+SLOT['bleedv'] += ['bleeding through the bandage', 'bleeding out', 'dripping everywhere', 'bleeding from the mouth', 'leaving a pool of blood']
+SLOT['water'] += ['whitewater', 'spillway', 'gravel pit', 'quarry', 'breakwater', 'marsh', 'bayou', 'inlet', 'lagoon', 'storm drain channel', 'surf zone', 'ice on the pond', 'swollen creek']
+SLOT['struggle'] += ['panicking in the water', 'floating and waving weakly', 'holding onto a buoy', 'clinging to a rock', 'coughing up water', 'not wearing a life jacket', 'being carried downstream']
+SLOT['fellin'] += ['got washed into', 'was knocked off the rocks into', 'crashed a jet ski in', 'got thrown into', 'went through the ice into']
+SLOT['wild'] += ['in the dunes', 'in the cavern', 'in the gorge', 'at the top of a tower', 'on a stopped ski lift', 'in the storm drains', 'out on the snowmobile trail', 'in the wilderness', 'on the far side of the river', 'in the marsh', 'in a slot canyon']
+SLOT['lostv'] += ['overdue', 'missing', 'separated', 'marooned', 'stuck', 'pinned in', 'wandering']
+SLOT['nocomm'] += ['the phone goes straight to voicemail', 'the radio failed', 'we lost comms', 'texts are not going through', 'his beacon is going off but nobody answers', 'she sent an SOS and then nothing', 'the landline is dead', 'the walkie talkies died', 'there is no service down here', 'we have not heard from them in hours', 'nobody has a phone']
+COMP['COM'][0].extend(['{w} has dementia and wandered off {wild}', 'the {team} {lostv} {wild}', '{w} never came back from {trip}'])
+COMP['COM'][1].extend(['and {nocomm}', 'it is getting dark and {nocomm}'])
+SLOT['team'] = ['search team', 'rafting group', 'scout troop', 'climbing party', 'rescue crew', 'hunting party', 'fire crew']
+SLOT['trip'] = ['a hike', 'the backcountry', 'a fishing trip', 'exploring the caves', 'a snowmobile ride', 'a solo backpacking trip']
+COMP['NAL'][0].extend(['{w} {took} {drug} and', 'possible overdose, {w}', 'found {w} in the {room} with {para}'])
+SLOT['para'] = ['a needle', 'a burnt spoon', 'foil and a straw', 'a syringe', 'a baggie', 'drug paraphernalia', 'a pill bottle', 'a tourniquet on the arm']
+COMP['BLD'][0].extend(['{w} was {assault} in the {room}', '{w} got hit by a {veh}', '{w} cut {x} {part} on a {tool}'])
+COMP['FLT'][0].extend(['someone saw {w} fall into the {water}', '{w} got caught in the {water}'])
+
 def comp(m):
     a, o, ct, inj = COMP[m]
     t = pick(a) + ' ' + pick(o) if rng.random() < 0.6 else pick(o)[0:0] + pick(a) + ', ' + pick(o).removeprefix('and ')

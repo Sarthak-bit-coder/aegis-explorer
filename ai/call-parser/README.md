@@ -8,7 +8,7 @@ Reads a **made-up** 911 call transcript and returns structured fields. It never 
 |---|---|---|---|---|
 | App engine today | 30 | 0 | 50 | 20 of 20 |
 | Plain keyword rule | 36 | 1 | 43 | 15 of 20 |
-| **Trained local classifier (threshold 0.85)** | **39** (37 before the 100 hand-written calls) | **0** | **43** | **20 of 20** |
+| **Trained local classifier (threshold 0.85)** | **41** (37 at first, 39 after the hand-written calls) | **0** | **43** | **20 of 20** |
 | Same, threshold 0.6 | 53 | 1 | 26 | 20 of 20 |
 | **Classifier + Ollama qwen2.5:3b** (team laptop, CPU, ~2.9 s per call) | **65** | **0** | **15** | 19 of 20 (offered a bleeding kit for a broken ankle) |
 | Gemini pass | not measured | | | |
@@ -55,3 +55,14 @@ parseCall("uh my son took a bunch of pills and is not breathing, we are at 1420 
 Recommendation: ship the local classifier as the default (instant, offline), and add Ollama as the optional second pass. Use Gemini only for quick experiments on synthetic calls.
 
 To measure the LLM pass: install Ollama, `ollama pull qwen2.5:3b`, then `node ai/call-parser/bench/eval-llm.mjs ollama`.
+
+## Wider vocabulary (Dec 10)
+A fresh blind set, `data/blind100.json` (64 need a module, 34 need none), was written and committed **before** this change and never trained on. Then the generator got wider word lists from public sources (DEA drug slang and opioid names, EMS complaint wording, water rescue and search-and-rescue terms) and more look-alike calls that need no module. 9,000 synthetic calls now.
+
+| Test set | Before | After |
+|---|---|---|
+| blind100 | 26 of 64, 1 wrong, quiet 34 of 34 | **34 of 64, 0 wrong**, quiet 34 of 34 |
+| emergency-test (30) | 9 of 21, 0 wrong | 11 of 21, 0 wrong |
+| holdout (100) | 39 of 80, 0 wrong | 41 of 80, 0 wrong |
+
+Real 911 transcripts are not public for privacy reasons, so this is still all synthetic.
