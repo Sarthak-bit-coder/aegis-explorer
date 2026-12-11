@@ -150,7 +150,7 @@ test('kits: every purpose has a light and a standard kit, and the light one is l
   assert.deepEqual(Object.keys(KITS).sort(), ['BLD', 'COM', 'FLT', 'NAL']);
   for (const [t, k] of Object.entries(KITS)) {
     assert.ok(kitMassG(t, 'light') < kitMassG(t, 'standard'), t);
-    assert.ok(kitMassG(t, 'light') < maxLimitG, t);
+    assert.ok(kitMassG(t, 'light') < Math.max(...DRONES.map((d) => d.limitG)), t);
     assert.ok(k.light.lacks, `${t}: the light kit must say what it leaves out`);
   }
 });
@@ -195,7 +195,7 @@ test('recommender: says what the choice gains and what it gives up', () => { // 
   const two = [item('BLD-11', 'dock-02', 'standard', 205), item('BLD-01', 'dock-01', 'light', 162)], at = (d) => matchFleet({ type: 'BLD', at: drone(d).at }, two, DRONES, DEFAULT_POLICY, TODAY);
   const nearLight = at('X10-1'), nearFull = at('M350-1');
   assert.equal(nearLight.best.module, 'BLD-01');
-  assert.match(nearLight.why, /no tourniquet/); assert.match(nearLight.why, /sooner/); assert.match(nearLight.why, /but brings less/);
+  assert.match(nearLight.why, /no tourniquet/); assert.match(nearLight.why, /sooner/); assert.match(nearLight.why, /brings less than/);
   assert.equal(nearFull.best.module, 'BLD-11'); assert.match(nearFull.why, /fuller kit/);
 });
 
