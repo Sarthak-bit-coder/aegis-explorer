@@ -9,22 +9,22 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('flight demo list: $397.99 of must-have lines, under the $400 parts cap', () => {
+test('flight demo list: $441.99 of must-have lines, $41.99 over the $400 parts cap', () => {
   const t = buyTotals(buy); for (const k in t) t[k] = +t[k].toFixed(2);
-  assert.deepEqual(t, { must: 397.99, later: 162, optional: 99, all: 658.99 });
+  assert.deepEqual(t, { must: 441.99, later: 187, optional: 99, all: 727.99 });
 });
 
 test('every deferred line says why', () => {
   for (const b of buy.filter((x) => x.tier === 'Later')) assert.match(b.notes, /Deferred|Cut/, b.id);
 });
 
-test('print grams as listed: PLA 1,019 g, PETG 671 g', () => {
-  assert.deepEqual(gramsByMaterial(prints), { PLA: 1019, PETG: 671 });
+test('print grams as listed: PLA 1,019 g, PETG 549 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 1019, PETG: 549 });
 });
 
 test('line counts match the brief', () => {
-  assert.equal(buy.length, 61);
-  assert.equal(prints.length, 37);
+  assert.equal(buy.length, 70);
+  assert.equal(prints.length, 38);
 });
 
 test('every meshId points to a known mesh; ids are unique', () => {

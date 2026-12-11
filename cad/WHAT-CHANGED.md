@@ -26,15 +26,12 @@ Lift: rods and screw 300, platform top 180 at rest and 389 at the top, measured 
 - The carousel motor is drawn for later. The hub has a bore and grub screw hole for it.
 - The latch works in the model at a 1.5 mm pull. Its real strength is unknown.
 
-## Weight, worked out and not weighed
+## Second pass: lighter parts (10 December)
 
-Printed grams are from the slicer; the rest are estimates.
+- Module walls are 0.9 mm (were 1.2), the floor is 1.2 mm (was 1.6), and the lid is a thin plate with ribs.
+- The latch core is now a channel with four open arms instead of solid blocks. The slide and the saddles have windows.
+- New Lite module: one printed basket under the same lid, with no servo, battery or board.
+- Outside sizes, the latch, the tag height and every dock part are unchanged, so nothing in the dock or the firmware has to move.
+- The first build is now one Full module and one Lite module.
 
-| | Grams |
-|---|---|
-| Module without a payload (print 106, electronics about 34, screws and nuts about 27) | about 167 |
-| Drone mount with the X10 saddle (print 116, legs 14, straps 14, pads and screws 8) | about 152 |
-| Left for the payload on a Skydio X10 (385 g attachment limit) | about 66 |
-| On a DJI Matrice 4TD (240 g margin, saddle 3 g heavier) | **about 82 over, even with an empty module** |
-
-So the 4TD saddle fits the dock for a parked demo, but the 4TD could not carry this module. The steel studs, the tall tub and the mount with its legs are where weight can come off.
+Weights and drones are in `DRONE-FIT.md`.

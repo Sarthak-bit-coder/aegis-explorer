@@ -26,7 +26,7 @@ test('fleet page: verdicts are words as well as colours, with the reason', async
   await expect(row('COM-01')).toContainText('charge');
   await expect(row('FLT-01').locator('td').nth(3)).toContainText('mass'); // columns: expiry, charge, X10, 4TD
   await expect(row('FLT-01').locator('td').nth(3)).toContainText('BLOCKED'); // over the 4TD limit
-  await expect(row('FLT-01').locator('td').nth(2)).toContainText('BLOCKED'); // 277 g is over the X10's 233 g too
+  await expect(row('FLT-01').locator('td').nth(2)).toContainText('GO'); // 263 g is just under the X10's 271 g
 });
 
 test('fleet page: alerts list the expired and the low-charge module', async ({ page }) => {
@@ -61,11 +61,11 @@ test('fleet page: the recommender names the drone and module, says why, and expl
   await page.goto(FLEET);
   await page.selectOption('#pair-type', 'FLT');
   await page.click('#pair-go');
-  await expect(page.locator('#pair-out')).toContainText('No drone and module of this type can launch'); // flotation is too heavy for both
+  await expect(page.locator('#pair-out')).toContainText('Skydio X10'); // only the X10 can lift flotation
   await page.selectOption('#pair-type', 'NAL');
   await page.fill('#pair-lat', '37.5440'); await page.fill('#pair-lon', '-121.9885'); // at the 4TD's dock
   await page.click('#pair-go');
-  await expect(page.locator('#pair-out p').first()).toContainText('Skydio X10'); // the 4TD is closer, but 173 g is over its 85 g limit
+  await expect(page.locator('#pair-out p').first()).toContainText('Skydio X10'); // the 4TD is closer, but 159 g is over its 122 g limit
   await expect(page.locator('#pair-out')).toContainText('Refused'); // NAL-01 is expired
   await page.fill('#pair-lat', '37.5503'); await page.fill('#pair-lon', '-121.9700'); // at the X10's dock
   await page.click('#pair-go');
@@ -78,8 +78,8 @@ test('fleet page: the recommender names the drone and module, says why, and expl
 
 test('fleet page: drones and kits are compared in tables, with sources', async ({ page }) => {
   await page.goto(FLEET);
-  await expect(page.locator('#drones')).toContainText('233 g');
-  await expect(page.locator('#drones')).toContainText('85 g');
+  await expect(page.locator('#drones')).toContainText('271 g');
+  await expect(page.locator('#drones')).toContainText('122 g');
   await expect(page.locator('#drones a')).toHaveCount(2);
   await expect(page.locator('#kits tbody tr')).toHaveCount(8);
   await expect(page.locator('#kits')).toContainText('no tourniquet');

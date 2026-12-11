@@ -28,6 +28,9 @@ for sid, sel in MAP.items():
         ms.append(trimesh.Trimesh(np.stack([v[:, 0], v[:, 2] + up, -v[:, 1]], 1) - h, np.array(f)))
     trimesh.util.concatenate(ms).export(O / f'{sid}.glb'); used |= {p.id for p in ps}
     b = trimesh.util.concatenate(ms).bounds + h; rows.append([sid, 'new id, home 0 0 0' if sid not in homes else 'replaces the site part', 'cartridge' if cart else 'dock', ' '.join(f'{x:g}' for x in h), ' '.join(f'{x:.1f}' for x in b.flatten()), ' '.join(p.id for p in ps)])
+S = [m.parts['lite-basket'].solid, m.parts['mod-lid'].solid] + [fix_solid(f) for f in m.fix if f.kind == 'stud']; ms = []
+for q in S: v, f = q.tessellate(.15, .3); v = np.array([tuple(k) for k in v]); ms.append(trimesh.Trimesh(np.stack([v[:, 0], v[:, 2] - 30, -v[:, 1]], 1), np.array(f)))
+t = trimesh.util.concatenate(ms); t.export(O / 'module-lite.glb'); rows.append(['module-lite', 'new: the Lite module, whole', 'cartridge', '0 0 0', ' '.join(f'{x:.1f}' for x in t.bounds.flatten()), 'lite-basket mod-lid studs'])
 rows += [[k, 'remove or hide: ' + v, '', '', '', ''] for k, v in GONE.items()]
 with open(O / 'id-map.csv', 'w', newline='') as f: w = csv.writer(f); w.writerow(['site id', 'what to do', 'frame', 'home subtracted (mm)', 'bounds in that frame (mm)', 'CAD parts inside']); w.writerows(rows)
 print(len(MAP), 'files; CAD parts in no file:', [p.id for p in m.parts.values() if p.id not in used and not p.group.startswith('alt')])

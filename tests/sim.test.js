@@ -18,11 +18,11 @@ const shellG = ['p-tub', 'p-lid', 'p-cradle', 'p-hook'].reduce((s, id) => s + pr
 const elecG = Object.values(S.cartElectronicsG).reduce((a, b) => a + b, 0);
 const loaded = (type) => Math.round(shellG + elecG + S.lightG[type]);
 
-test('weight: every light module but flotation is under what the X10 may carry with our mount on', () => {
+test('weight: every light module is under what the X10 may carry with our mount on', () => {
   for (const type of Object.keys(S.payloadG)) {
     const m = loaded(type);
     log(`${type} cartridge ${m} g (shell ${shellG} g + electronics ${elecG.toFixed(0)} g + payload ${S.lightG[type]} g), limit ${MASS_LIMIT_G} g`);
-    assert.equal(m < MASS_LIMIT_G, type !== 'FLT', `${type} is ${m} g`);
+    assert.ok(m < MASS_LIMIT_G, `${type} is ${m} g`);
   }
 });
 

@@ -115,7 +115,7 @@ export function mount(root, arg) {
   ex = createExplorer(root, {
     scene: 'drone',
     title: 'Drone and mount',
-    lead: 'Our demo drone is the Skydio X10. The DJI Matrice 4TD has its own saddle, but it is not supported until we make a lighter module. The mount stands on its own four legs and holds the latch. Only the saddle on top changes: four screws swap the one for the Skydio X10 (790 × 650 × 145 mm, 2.16 kg at its heaviest) for the one for DJI\'s Matrice 4TD (377.7 × 416.2 × 212.5 mm without propellers, 1.85 kg). The weight check below says which modules each drone can carry. The drone shapes are approximate, and no mount has been printed or flown.',
+    lead: 'Our demo drone is the Skydio X10. The DJI Matrice 4TD has its own saddle, but it is not supported yet: a Full module is too heavy for it. The mount stands on its own four legs and holds the latch. Only the saddle on top changes: four screws swap the one for the Skydio X10 (790 × 650 × 145 mm, 2.16 kg at its heaviest) for the one for DJI\'s Matrice 4TD (377.7 × 416.2 × 212.5 mm without propellers, 1.85 kg). The weight check below says which modules each drone can carry. The drone shapes are approximate, and no mount has been printed or flown.',
     intro: 'Select a part to see what it does. Switch the drone, pick a module, latch and release it, and check the weight below.',
     viewer: { size: 600, target: [0, 110, 0], floorY: -100 },
     groups: [['drone', 'Skydio X10'], ['bracket', 'Drone mount'], ['module', 'Module'], ['m4td', 'Matrice 4TD']],

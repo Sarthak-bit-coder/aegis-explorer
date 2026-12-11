@@ -14,7 +14,7 @@ export const CHARGE_PCT_PER_MIN = (S.cupCharge.perCupA / (S.cartBattery.mAh / 10
 export const STEP_WIRES = { carousel: 'w6', lift: 'w5', endstop: 'w9', nfc: 'r1', weigh: 'w8', token: 'r2', release: 'w11' };
 // Notes the design already carries; they do not block a launch but a person should read them.
 export const WARNINGS = S.cartBattery.vMax < S.latchServo.vMin
-  ? [`Latch servo ${S.latchServo.model} needs ${S.latchServo.vMin} V but the cartridge cell gives ${S.cartBattery.vMin} to ${S.cartBattery.vMax} V: check torque on the bench or add a boost converter.`] : [];
+  ? [`Latch servo ${S.latchServo.model} needs ${S.latchServo.vMin} V but the cartridge cell gives ${S.cartBattery.vMin} to ${S.cartBattery.vMax} V, so it runs from a boost converter: set that to 5.0 V before connecting it.`] : [];
 
 export const nominal = () => ({
   rel: S.releaseServo.stallA, ctl: S.controller.peakA, cups: S.cupCharge.perCupA * S.cupCharge.cups,

@@ -56,14 +56,13 @@ test('officer site: overdose call picks NAL-02, wrong tag blocks approval, right
   await expect(page.locator('#dock')).toContainText('MG90S needs 4.8 V'); // known power note is shown
 });
 
-test('officer site: swimmer call picks flotation, the map backs it, and the weight check refuses it', async ({ page }) => {
+test('officer site: swimmer call picks flotation, the map backs it, and the X10 can lift it', async ({ page }) => {
   await mock(page);
   await go(page, 1);
   await expect(page.locator('#ai')).toContainText('Flotation');
   await expect(page.locator('#ai')).toContainText('supports flotation');
   await expect(page.locator('#mod')).toContainText('FLT-01');
-  await expect(page.locator('#sim-ok')).toBeDisabled(); // 277 g is over every drone's limit
-  await expect(page.locator('#approve')).toBeDisabled();
+  await expect(page.locator('#sim-ok')).toBeEnabled(); // 263 g is just under the X10's limit
 });
 
 test('officer site: unclear call abstains and nothing can be approved', async ({ page }) => {

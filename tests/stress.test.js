@@ -16,7 +16,7 @@ const SHOCK = 3;                                  // landing or jolt, in g
 // because the bond between layers is the weak direction. Plywood about 30 MPa across the face.
 const ALLOW = { PLA: 20, PETG: 18, plywood: 30 }; // MPa
 const Z = (b, h) => (b * h * h) / 6;              // section modulus of a b x h rectangle bent across h, mm^3
-const heaviest = 0.389;                           // kg, the full flotation module (tests/masses.test.js)
+const heaviest = 0.375;                           // kg, the full flotation module (tests/masses.test.js)
 const lightest = 0.167;                           // kg, an empty module
 
 function check(name, sigma, mat) {

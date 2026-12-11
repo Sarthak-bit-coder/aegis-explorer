@@ -598,7 +598,8 @@
    "time": "24m 43s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "panel-button-front0",
@@ -648,7 +649,8 @@
    "time": "25m 35s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "panel-button-back0",
@@ -679,26 +681,27 @@
   "id": "mod-tub",
   "name": "Module tub",
   "file": "module-tub.stl",
-  "qty": 2,
+  "qty": 1,
   "mat": "PETG",
   "size": [
    130.0,
    70.0,
    57.5
   ],
-  "overhang": 122,
+  "overhang": 120,
   "foot": 8776,
   "support": false,
-  "vol": 49838,
+  "vol": 41002,
   "step": 11,
   "slice": {
    "layers": 287,
    "z": 57.4,
-   "grams": 53.17,
-   "time": "2h 0m 58s",
+   "grams": 42.84,
+   "time": "1h 51m 17s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "mod-lid",
@@ -714,13 +717,13 @@
   "overhang": 71,
   "foot": 8918,
   "support": false,
-  "vol": 26294,
+  "vol": 17518,
   "step": 11,
   "slice": {
    "layers": 45,
    "z": 9.0,
-   "grams": 26.86,
-   "time": "1h 12m 12s",
+   "grams": 20.94,
+   "time": "47m 39s",
    "support": false,
    "warn": []
   },
@@ -730,7 +733,7 @@
   "id": "mod-frame",
   "name": "Pouch frame",
   "file": "pouch-frame.stl",
-  "qty": 2,
+  "qty": 1,
   "mat": "PETG",
   "size": [
    126.0,
@@ -749,13 +752,14 @@
    "time": "1h 9m 11s",
    "support": true,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "mod-latch",
   "name": "Pouch latch arm",
   "file": "pouch-latch-arm.stl",
-  "qty": 2,
+  "qty": 1,
   "mat": "PETG",
   "size": [
    23.5,
@@ -774,7 +778,8 @@
    "time": "4m 55s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "foot++",
@@ -799,7 +804,8 @@
    "time": "11m 49s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "latch-core",
@@ -808,20 +814,20 @@
   "qty": 1,
   "mat": "PETG",
   "size": [
-   124.0,
-   118.0,
+   129.0,
+   121.9,
    16.0
   ],
   "overhang": 124,
-  "foot": 7573,
+  "foot": 4728,
   "support": false,
-  "vol": 78011,
+  "vol": 35439,
   "step": 12,
   "slice": {
    "layers": 80,
    "z": 16.0,
-   "grams": 70.48,
-   "time": "3h 18m 56s",
+   "grams": 39.9,
+   "time": "1h 48m 5s",
    "support": false,
    "warn": []
   },
@@ -839,15 +845,15 @@
    6.0
   ],
   "overhang": 16,
-  "foot": 2602,
+  "foot": 1770,
   "support": false,
-  "vol": 14794,
+  "vol": 9806,
   "step": 12,
   "slice": {
    "layers": 30,
    "z": 6.0,
-   "grams": 12.59,
-   "time": "37m 4s",
+   "grams": 10.17,
+   "time": "28m 4s",
    "support": false,
    "warn": []
   },
@@ -865,18 +871,19 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 10413,
+  "foot": 8973,
   "support": false,
-  "vol": 34789,
+  "vol": 28489,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 27.12,
-   "time": "1h 6m 6s",
+   "grams": 22.93,
+   "time": "1h 0m 2s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "saddle-m4td",
@@ -890,18 +897,19 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 11901,
+  "foot": 10461,
   "support": false,
-  "vol": 39253,
+  "vol": 32953,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 30.46,
-   "time": "1h 13m 53s",
+   "grams": 26.27,
+   "time": "1h 8m 1s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "saddle-any",
@@ -915,17 +923,44 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 15163,
+  "foot": 13723,
   "support": false,
-  "vol": 49037,
+  "vol": 42737,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 38.48,
-   "time": "1h 36m 32s",
+   "grams": 34.3,
+   "time": "1h 30m 4s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
+ },
+ {
+  "id": "lite-basket",
+  "name": "Lite module basket",
+  "file": "lite-module-basket.stl",
+  "qty": 1,
+  "mat": "PETG",
+  "size": [
+   130.0,
+   70.0,
+   97.5
+  ],
+  "overhang": 88,
+  "foot": 2216,
+  "support": false,
+  "vol": 25291,
+  "step": 11,
+  "slice": {
+   "layers": 487,
+   "z": 97.4,
+   "grams": 24.87,
+   "time": "1h 44m 51s",
+   "support": false,
+   "warn": []
+  },
+  "strong": false
  }
 ]

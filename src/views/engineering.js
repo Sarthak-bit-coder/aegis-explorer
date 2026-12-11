@@ -37,7 +37,7 @@ const BUILT = [
   ['Limits first', 'The makers\' published weights set how much a cartridge may weigh. That number drives everything else.'],
   ['One file of sizes', 'Every length lives in one file. The CAD, the print files and the fit checks all read it.'],
   ['Real CAD', 'Each part is a solid CAD model with its screw holes, bolts and nuts. The 3D view shows the same parts you print.'],
-  ['Sliced, not guessed', 'Anycubic Slicer Next slices every part. Its grams replaced our guesses, and they showed that the drone mount is our biggest weight problem.'],
+  ['Sliced, not guessed', 'Anycubic Slicer Next slices every part. Its grams replaced our guesses, and they showed that the drone mount was our biggest weight problem, so we made it lighter.'],
   ['Checked by tests', 'Automatic tests compare weights, fits, screws and wiring, and fail when two pages disagree.'],
 ];
 
@@ -48,7 +48,7 @@ export function mount(root) {
   }));
   const heavy = MODULE_VERSIONS.filter((m) => DRONES.some((d) => fits(d, m))).sort((a, b) => b.massG - a.massG)[0];
   root.innerHTML = `${head('Engineering', 'How much a drone can carry, what that does to its balance, how we will test a drop, and how the design was made.')}
-    ${section('The weight budget decides everything', `<div class="two">${DRONES.map(budget).join('')}</div><div class="prose"><p>Every cartridge starts with ${Math.round(commonG)} g of printed shell, frame and latch and ${Math.round(electronicsG)} g of electronics and screws, before the contents. The mount under the drone takes the biggest share. Losing weight there would let more modules fly.</p><p>The Matrice 4TD cannot carry any module today: the lightest one is ${Math.min(...MODULE_VERSIONS.map((m) => m.massG)) - DRONES[1].cartridgeMaxG} g over its limit.</p></div>`)}
+    ${section('The weight budget decides everything', `<div class="two">${DRONES.map(budget).join('')}</div><div class="prose"><p>Every cartridge starts with ${Math.round(commonG)} g of printed shell, frame and latch and ${Math.round(electronicsG)} g of electronics and screws, before the contents. The mount under the drone takes the biggest share. Thinner walls and an open mount took 14 g off the module and 38 g off the mount in December, so more modules fit.</p><p>The Matrice 4TD cannot carry a Full module today: the lightest one is ${Math.min(...MODULE_VERSIONS.map((m) => m.massG)) - DRONES[1].cartridgeMaxG} g over its limit.</p></div>`)}
     <div class="split tall">${picture('exploded', 'The cartridge pulled apart: lid with two steel studs on top, then the electronics, the housing, the hook, the pouch frame and the pouch', 1050, 1400)}
       <div>${section('What it does to the balance', `<p>A load under a drone pulls its centre of gravity down. If the load sits off centre, it pulls sideways too. The last column is the shift if the cartridge sits 5 mm off centre.</p>${table(['Drone and module', 'Loaded', 'Down', 'Sideways'], loads, 'Centre of gravity shift for each pair that fits')}
       <p class="small muted">Arithmetic, not a measurement. It assumes the drone's own centre of gravity is at half its height, which we have not found published. A real check hangs the drone from two points and marks where the lines cross.</p>`)}</div></div>
