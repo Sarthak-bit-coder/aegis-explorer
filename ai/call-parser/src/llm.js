@@ -16,6 +16,8 @@ Examples:
 "my dad has chest pain" -> {"callType":"medical","injuries":["chest pain"],"hazards":[],"location":null,"module":"NONE","sure":true}`;
 
 async function ollama(text, { model = 'qwen2.5:3b', url = 'http://localhost:11434', fetchImpl = fetch } = {}) {
+  // Call text must not leave this machine: only a loopback Ollama is allowed.
+  if (!/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(url)) throw new Error('ollama url must be local');
   const r = await fetchImpl(`${url}/api/chat`, { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ model, stream: false, format: 'json', options: { temperature: 0 },
       messages: [{ role: 'system', content: PROMPT }, { role: 'user', content: JSON.stringify(text) }] }) });
