@@ -692,16 +692,16 @@
    70.0,
    57.5
   ],
-  "overhang": 104,
-  "foot": 7416,
+  "overhang": 107,
+  "foot": 6808,
   "support": false,
-  "vol": 27258,
+  "vol": 25607,
   "step": 11,
   "slice": {
    "layers": 287,
    "z": 57.4,
-   "grams": 26.46,
-   "time": "1h 36m 1s",
+   "grams": 24.51,
+   "time": "1h 32m 45s",
    "support": false,
    "warn": []
   },
@@ -719,15 +719,15 @@
    9.0
   ],
   "overhang": 71,
-  "foot": 7354,
+  "foot": 5386,
   "support": false,
-  "vol": 15328,
+  "vol": 12573,
   "step": 11,
   "slice": {
    "layers": 45,
    "z": 9.0,
-   "grams": 18.3,
-   "time": "43m 51s",
+   "grams": 14.86,
+   "time": "37m 40s",
    "support": false,
    "warn": []
   },
@@ -744,16 +744,16 @@
    70.0,
    40.0
   ],
-  "overhang": 306,
+  "overhang": 301,
   "foot": 2037,
   "support": true,
-  "vol": 17453,
+  "vol": 13124,
   "step": 11,
   "slice": {
    "layers": 200,
    "z": 40.0,
-   "grams": 20.44,
-   "time": "1h 4m 22s",
+   "grams": 16.65,
+   "time": "58m 17s",
    "support": true,
    "warn": []
   },
@@ -822,16 +822,16 @@
    121.9,
    16.0
   ],
-  "overhang": 124,
+  "overhang": 412,
   "foot": 4728,
   "support": false,
-  "vol": 35439,
+  "vol": 32054,
   "step": 12,
   "slice": {
    "layers": 80,
    "z": 16.0,
-   "grams": 39.9,
-   "time": "1h 48m 5s",
+   "grams": 35.79,
+   "time": "1h 42m 28s",
    "support": false,
    "warn": []
   },
@@ -875,15 +875,15 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 8973,
+  "foot": 8133,
   "support": false,
-  "vol": 28489,
+  "vol": 25969,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 22.93,
-   "time": "1h 0m 2s",
+   "grams": 21.47,
+   "time": "57m 36s",
    "support": false,
    "warn": []
   },
@@ -901,15 +901,15 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 10461,
+  "foot": 9621,
   "support": false,
-  "vol": 32953,
+  "vol": 30433,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 26.27,
-   "time": "1h 8m 1s",
+   "grams": 24.81,
+   "time": "1h 5m 24s",
    "support": false,
    "warn": []
   },
@@ -927,15 +927,15 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 13723,
+  "foot": 13363,
   "support": false,
-  "vol": 42737,
+  "vol": 41657,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 34.3,
-   "time": "1h 30m 4s",
+   "grams": 33.76,
+   "time": "1h 29m 44s",
    "support": false,
    "warn": []
   },

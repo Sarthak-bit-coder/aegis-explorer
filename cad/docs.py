@@ -63,7 +63,7 @@ L = [
 ('Drone mount', 'Foam tape, 2 mm double sided, and 6 mm foam pad', 1, 1, 'Boards in the module, pads under the drone', A('double sided foam tape 2mm'), 'search', 8, 'New on the list'),
 ('Drone mount', '1 in (25 mm) webbing or cord, 0.5 m', 1, 2, 'Loop on the pouch, and a tie that holds the pouch in the second module until it gets a servo', A('1 inch nylon webbing'), 'search', 5, ''),
 ('Printing', 'PLA, 1 kg', 1, 1, f"Needs {g['PLA']:.0f} g. The spare {1000 - g['PLA']:.0f} g covers one failed carousel disc, the biggest PLA part", A('PLA filament 1kg 1.75mm'), 'search', 13, 'Must be a full 1 kg spool'),
-('Printing', 'PETG, 1 kg', 1, 1, f"Needs {need:.0f} g, test piece included. The spare {1000 - need:.0f} g covers one failed lift carriage, the biggest PETG part", A('PETG filament 1kg 1.75mm'), 'search', 20, 'Must be a full 1 kg spool'),
+('Printing', 'PETG, 1 kg', 1, 1, f"Needs {need:.0f} g: the parts plus the {TEST:.0f} g test piece, without the optional Matrice 4TD saddle. The spare {1000 - need:.0f} g covers one failed lift carriage, the biggest PETG part", A('PETG filament 1kg 1.75mm'), 'search', 20, 'Must be a full 1 kg spool'),
 ('Glue and tools', '5-minute epoxy, and medium threadlocker', 1, 1, 'Mount legs and feet. Threadlocker on the M5 stud nuts', A('5 minute epoxy'), 'search', 10, 'New on the list'),
 ('Payload', 'Practice payload: gauze roll, or sealed bags of rice', 1, 1, 'Test weights for the modules. Dummy contents only', A('gauze roll'), 'search', 5, 'Make one of 70 to 80 g and one that is too heavy'),
 ('Glue and tools', 'Digital scale, 600 g x 0.1 g', 1, 1, 'Weigh the modules', 'https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550', 'product', 7, ''),

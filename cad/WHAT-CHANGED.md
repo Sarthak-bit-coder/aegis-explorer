@@ -17,7 +17,7 @@ The old pictures looked right, but these things could not have worked once built
 
 ## One module (Dec 10)
 
-- The Full and Lite modules are gone. There is **one module**, with the servo latch, battery, tag and lights. It weighs about 130 g empty by estimate. The Full one was 153 g and the Lite one 68 g.
+- The Full and Lite modules are gone. There is **one module**, with the servo latch, battery, tag and lights. `DRONE-FIT.md` lists the weight of every item inside it.
 - Its walls are now four corner posts, and the floor, lid and pouch frame have openings. Its boards are exposed, so keep it out of rain.
 - The outside size, studs, cup fit, lift fit and tag spot did not move. The two lights moved to the corner posts.
 - The first build is two of these. The second gets its electronics later.

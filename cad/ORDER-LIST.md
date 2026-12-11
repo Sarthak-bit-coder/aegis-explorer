@@ -92,7 +92,7 @@ Everything for one dock, two identical modules (electronics for one) and the Sky
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
 | PLA, 1 kg | 1 | Needs 726 g. The spare 274 g covers one failed carousel disc, the biggest PLA part | 13 | [search](https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm) | Must be a full 1 kg spool |
-| PETG, 1 kg | 1 | Needs 848 g, test piece included. The spare 152 g covers one failed lift carriage, the biggest PETG part | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) | Must be a full 1 kg spool |
+| PETG, 1 kg | 1 | Needs 824 g: the parts plus the 29 g test piece, without the optional Matrice 4TD saddle. The spare 176 g covers one failed lift carriage, the biggest PETG part | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) | Must be a full 1 kg spool |
 
 ## 2. Use from home or borrow
 
@@ -202,16 +202,16 @@ Borrow these first. The price is what each costs if you have to buy it.
 | Panel foot, 6 mm | 2 | PETG | 5 | 25m 35s |
 | Panel turn button, 3 mm | 2 | PETG | 2 | 7m 20s |
 | Panel turn button, 6 mm | 2 | PETG | 2 | 9m 30s |
-| Module lid | 2 | PETG | 18 | 43m 51s |
-| Module tub | 2 | PETG | 26 | 1h 36m 1s |
-| Pouch frame | 2 | PETG | 20 | 1h 4m 22s |
+| Module lid | 2 | PETG | 15 | 37m 40s |
+| Module tub | 2 | PETG | 25 | 1h 32m 45s |
+| Pouch frame | 2 | PETG | 17 | 58m 17s |
 | Pouch latch arm | 1 | PETG | 1 | 4m 55s |
-| Drone mount latch core | 1 | PETG | 40 | 1h 48m 5s |
+| Drone mount latch core | 1 | PETG | 36 | 1h 42m 28s |
 | Latch slide | 1 | PETG | 10 | 28m 4s |
 | Mount foot | 4 | PETG | 1 | 11m 49s |
-| Saddle, DJI Matrice 4TD (only if you use that drone) | 1 | PETG | 26 | 1h 8m 1s |
-| Saddle, Skydio X10 | 1 | PETG | 23 | 1h 0m 2s |
-| Saddle, universal (only if you use that drone) | 1 | PETG | 34 | 1h 30m 4s |
+| Saddle, DJI Matrice 4TD (only if you use that drone) | 1 | PETG | 25 | 1h 5m 24s |
+| Saddle, Skydio X10 | 1 | PETG | 21 | 57m 36s |
+| Saddle, universal (only if you use that drone) | 1 | PETG | 34 | 1h 29m 44s |
 
 ## 5. Spares worth having
 

@@ -17,7 +17,7 @@ def module(m, payload=True):
     # open body: floor with a 5 mm rim, four corner walls that carry the lid, and one round patch for the tag
     t = shell & B(-66, 66, -36, 36, -1, 5)
     for x in (1, -1):
-        for y in (1, -1): t += shell & B(*sorted((x * 50, x * 66)), *sorted((y * 22, y * 36)), 0, TUB)
+        for y in (1, -1): t += shell & B(*sorted((x * 53, x * 66)), *sorted((y * 24, y * 36)), 0, TUB)
     for k in (1, -1): t += poly_y([(-8 + k * 28, 0), (-8 + k * 20, 0), (-8, 20), (-8, 28)], W / 2 - 1.2, W / 2)
     t += Cy(-8, W / 2 - 1.2, W / 2, 35, 28) + poly_y([(-17.9, 25.1), (-8, 15.2), (1.9, 25.1)], W / 2 - 1.2, W / 2)
     for x, y in COL:
@@ -46,6 +46,7 @@ def module(m, payload=True):
     t -= Cy(-8, W / 2 - WALL - 1, W / 2 - WALL + .2, 35, 26)       # seat for the NFC sticker
     for y in (-27, 27): t -= Cx(-L / 2 - 1, -L / 2 + 3, y, 28, 3.2)
     for y in (1, -1): t -= B(-26, 8, *sorted((y * 10, y * 30)), -1, FLOOR + 1)      # lightening holes between the nests
+    t -= B(-62, -54, -20, 20, -1, FLOOR + 1); t -= B(50.5, 56.5, -24, 24, -1, FLOOR + 1)
     for s in (1, -1):
         t -= Cz(60.4, s * 12, -1, 3, 3.4); m.screw('button-brass', 'M3', 8, (60.4, s * 12, 0), UP, ['mod-tub'], [], nut=FLOOR, group=G, note='charge contact')
     m.add('mod-tub', 'Module tub', 'print', t, G, 'PETG', rot=(0, 0, 0), step=11)
@@ -60,7 +61,8 @@ def module(m, payload=True):
         m.screw('stud', 'M5', 20, (s * STUD, 0, HEADZ), DN, ['mod-lid'], [], group=G, note='two nuts: one trapped under the lid, one on top')
     for x, y in COL: l -= Cz(x, y, TUB - 1, H + 1, 3.4)
     for a in (1, -1):
-        for b in (1, -1): l -= B(*sorted((a * 3, a * 20)), *sorted((b * 5, b * 28)), TUB - 1, TUB + 2)      # lightening windows
+        for b in (1, -1): l -= B(*sorted((a * 3, a * 20)), *sorted((b * 5, b * 31)), TUB - 1, TUB + 2)      # lightening windows
+        l -= B(*sorted((a * 41, a * 62)), -21, 21, TUB - 1, TUB + 2)
     m.add('mod-lid', 'Module lid', 'print', l, G, 'PETG', rot=(0, 0, 0), step=11)
     # pouch frame: top ring, two end walls, corner walls that stand on the cup ledges
     f = B(-63, 63, -35, 35, -3, 0) - B(-50.5, 50.5, -29, 29, -4, 1)
@@ -71,8 +73,8 @@ def module(m, payload=True):
         e -= B(*sorted((s * 49, s * 56)), -25, 25, -CR + 8, 1)
         e -= poly_x([(-4.4, -CR - .1), (4.4, -CR - .1), (2.7, -CR + 2), (-2.7, -CR + 2)], *sorted((s * 50, s * 56)))     # locating notch for the lift platform
         f += e
-        for q in (1, -1): f += B(s * 40, s * 63, q * 33.4, q * 35, -CR, 0)
-    for q in (1, -1): f += B(-2.5, 5.5, q * 3.5, q * 35, -9.6, 0)
+        for q in (1, -1): f += B(s * 50, s * 63, q * 33.4, q * 35, -CR, 0)
+    for q in (1, -1): f += B(-2.5, 5.5, q * 3.5, q * 14, -9.6, 0) + B(-2.5, 5.5, q * 13, q * 35, -4, 0)
     f = cut(f, Cz(SX, 0, -6.1, 1, 34.8))
     for x, y in COL: f = cut(f, Cz(x, y, -4, 1, 3.4))
     m.add('mod-frame', 'Pouch frame', 'print', f, G, 'PETG', rot=(180, 0, 0), support=True, step=11)
@@ -111,7 +113,7 @@ def mount(m):
     """Latch core: carries the spring slide, four legs and (on top) the drone saddle, which also closes it. Same frame as the module."""
     G, z0 = 'drone', MOUNT
     c = B(-62, 62, -14.5, 14.5, z0, z0 + 16) - B(-59, 62.5, -12.3, 12.3, z0 + 4, z0 + 17)
-    c = cut(c, B(-19, 19, -8, 8, z0 - 1, z0 + 5), B(42, 56, -7, 7, z0 - 1, z0 + 5), B(-24, 24, -20, 20, z0 + 11.5, z0 + 17))
+    c = cut(c, B(-19, 19, -8, 8, z0 - 1, z0 + 5), B(42, 56, -7, 7, z0 - 1, z0 + 5), B(-24, 24, -20, 20, z0 + 11.5, z0 + 17), B(-24, 24, -20, 20, z0 + 10.6, z0 + 12), B(-22, 22, 11, 20, z0 + 6, z0 + 12), B(-22, 22, -20, -11, z0 + 6, z0 + 12))
     for x in (32, -32):
         for y in (16.2, -16.2): c += Cz(x, y, z0, z0 + 16, 8.4) - B(-62, 62, -12.3, 12.3, z0 + 4, z0 + 17)
     top = z0 + 13
@@ -121,6 +123,7 @@ def mount(m):
             d = (p1 - p0).normalized(); pl = Plane(origin=p0, z_dir=d)
             # leg socket on a narrow U-shaped arm
             for xr in (46.6, 57.4): c += B(*sorted((sx * (xr - .9), sx * (xr + .9))), *sorted((sy * 12.4, sy * 50)), z0, z0 + 16)
+            c -= B(*sorted((sx * 44, sx * 60)), *sorted((sy * 19, sy * 39)), z0 + 4, z0 + 12)      # windows in the arm walls
             c += B(*sorted((sx * 46, sx * 58)), *sorted((sy * 12.4, sy * 48)), z0, z0 + 1.4)
             at = lambda z: p0 + d * ((z - p0.Z) / d.Z)
             c += loft([Pos(*at(z)) * RegularPolygon(6.6, 8, major_radius=False, rotation=22.5) for z in (z0, z0 + 16)])
@@ -159,6 +162,8 @@ def saddle(m, kind, main=True):
         for x in (0,): p -= B(-26, 26, q * 22, q * 36, z - 1, z + 4)
         if kind == 'any':
             for r in (1, -1): p -= slotz(r * 52, q * 32, z - 1, z + 4, 4.4, 28, 90)
+        for x1, x2 in ((38, 47) if kind == 'any' else (38, 59),):
+            for r in (1, -1): p -= B(*sorted((r * x1, r * x2)), *sorted((q * 13.5, q * 23.5)), z - 1, z + 4)
     pid = f'saddle-{kind}'
     for sx in (1, -1):
         for q in (1, -1):
