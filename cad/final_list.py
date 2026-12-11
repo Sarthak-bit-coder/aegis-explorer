@@ -11,7 +11,7 @@ num, data = 0, {}
 for k, _, _ in SECT:
     data[k] = []
     for r in rows(k): num += 1; data[k].append((num, r))
-summ = [('Order now', f'${tot}', f"{len(data['buy'])} items, before tax and shipping"), ('From home or borrowed', '$0', f'about ${home} if you had to buy it all'), ('Tools, borrowed', '$0', f'about ${tools} if you had to buy every needed one'), ('Later', f'${later + 15}', 'charging in the dock, front window and two spares')]
+summ = [('Order now', f'${tot}', f"{len(data['buy'])} items, before tax and shipping"), ('From home or borrowed', '$0', f'about ${home} if you had to buy it all'), ('Tools, borrowed', '$0', f'about ${tools} if you had to buy every needed one'), ('Later', f'${later + 15}', 'charging in the dock, front and back panels, two spares')]
 with open('FINAL-ORDER-LIST.csv', 'w', newline='', encoding='utf-8-sig') as f:
     w = csv.writer(f); w.writerow(['SUMMARY', 'Cost (est. USD)', 'What it covers']); w.writerows(summ); w.writerow([])
     w.writerow(['No.', 'When', 'Borrow or buy', 'Group', 'Item', 'Quantity to buy', 'Est. price USD (whole line)', 'Link', 'Link type', 'What it is for', 'Check before you order', 'Done'])

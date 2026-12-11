@@ -4,9 +4,9 @@ Everything for one dock, one full module, one Lite module and the Skydio X10 mou
 
 | | Estimated cost |
 |---|---|
-| Buy now | **$442** |
-| Use from home or borrow (if you had to buy it all: $77) | $0 |
-| Later, not needed for the demo | $39 |
+| Buy now | **$395** |
+| Use from home or borrow (if you had to buy it all: $110) | $0 |
+| Later, not needed for the demo | $49 |
 | Tools, borrow first (if you had to buy every needed one: about $201) | $0 |
 
 - Prices are estimates before tax and shipping. A "product" link goes to one listing. A "search" link opens a search, so check the size in the note before buying.
@@ -56,7 +56,6 @@ Everything for one dock, one full module, one Lite module and the Skydio X10 mou
 | 12 V to 5 V buck converter, 10 A | 1 | Makes 5 V | 10 | [product](https://www.walmart.com/ip/3542631473) | Any 10 A one is fine if the case is 62 x 44 mm or smaller |
 | Jumper wires and JST plugs with the wires already attached | 1 | Signal wiring | 12 | [search](https://www.amazon.com/s?k=dupont+jumper+wires+JST+connector+kit) |  |
 | 22 AWG silicone wire, red and black, 5 m each | 1 | 12 V, 5 V and charge wiring | 9 | [search](https://www.amazon.com/s?k=22+AWG+silicone+wire+red+black) |  |
-| 4-wire cable, 24 to 26 AWG, stranded, 5 m | 1 | Long signal runs: scale board on the moving lift, tag reader, top switch and release servo | 9 | [search](https://www.amazon.com/s?k=4+conductor+24+AWG+stranded+cable+5m) | Jumper wires are too short for these. Must be stranded, because the lift cable bends |
 
 ### Fasteners
 
@@ -71,7 +70,6 @@ Everything for one dock, one full module, one Lite module and the Skydio X10 mou
 | M5 x 20 (4), M5 x 16 (2), 8 M5 nuts, steel | 1 | The latch studs on each module, and the load cell | 10 | [search](https://www.amazon.com/s?k=M5+socket+head+cap+screw+kit+16mm+20mm+nuts) | The M5 x 20 must be a socket cap head: the latch grips under it |
 | M2 self-tapping screws, 8, 10 and 12 mm | 1 | Switches and servos | 7 | [search](https://www.amazon.com/s?k=M2+self+tapping+screw+assortment+pan+head+8+10+12mm) |  |
 | No. 6 x 3/4 in pan head wood screws | 1 | Everything on the plywood base and posts | 7 | [search](https://www.amazon.com/s?k=%236+x+3%2F4+pan+head+wood+screws+100) |  |
-| No. 6 x 1-1/4 in pan head wood screws | 1 | Carousel stand, back panel buttons | 6 | [search](https://www.amazon.com/s?k=%236+x+1-1%2F4+pan+head+wood+screws) |  |
 | Compression spring assortment | 1 | 5 x 15 mm soft one for the latch, 7 x 12 to 15 mm for the carousel index | 8 | [search](https://www.amazon.com/s?k=compression+spring+assortment+kit) | The latch spring should push about 3 N (300 g) |
 
 ### Frame
@@ -79,7 +77,7 @@ Everything for one dock, one full module, one Lite module and the Skydio X10 mou
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
 | 3/4 in plywood, 2 x 4 ft | 1 | Base, 600 x 420 mm | 25 | [search](https://www.homedepot.com/s/3%2F4%20in%20plywood%202x4) | Ask the store to cut it |
-| 1/4 in plywood, 2 x 4 ft | 1 | Deck 420 x 420 and back panel 380 x 350 | 21 | [search](https://www.homedepot.com/s/1%2F4%20in%20birch%20plywood%202x4) | One sheet makes both |
+| 1/4 in plywood, 2 x 2 ft | 1 | Deck, 420 x 420 mm | 10 | [product](https://www.homedepot.com/p/Columbia-Forest-Products-1-4-in-x-2-ft-x-2-ft-PureBond-Poplar-Plywood-Project-Panel-Free-Custom-Cut-Available-2908/204853843) | Any flat 1/4 in plywood works |
 | 3/4 in square dowel, 48 in | 2 | Four deck posts, 360 mm each | 8 | [search](https://www.homedepot.com/s/3%2F4%20square%20dowel%2048) | Three posts fit in one 48 in length, so buy 2 |
 
 ### Drone mount
@@ -88,13 +86,12 @@ Everything for one dock, one full module, one Lite module and the Skydio X10 mou
 |---|---|---|---|---|---|
 | 6 mm OD x 4 mm ID carbon tube, 500 mm | 2 | Four mount legs, 137 mm each | 11 | [search](https://www.amazon.com/s?k=carbon+fiber+tube+6mm+OD+4mm+ID+500mm) | Three legs per tube |
 | 25 mm hook-and-loop strap, 600 mm long, pack of 3 or more | 1 | Two hold the mount on the drone. One closes the Lite module | 9 | [search](https://www.amazon.com/s?k=1+inch+hook+and+loop+cinch+strap+24+inch) |  |
-| Foam tape, 2 mm double sided, and 6 mm foam pad | 1 | Boards in the module, pads under the drone | 8 | [search](https://www.amazon.com/s?k=double+sided+foam+tape+2mm) |  |
 
 ### Printing
 
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
-| PLA, 1 kg | 2 | Slicer says 1019 g | 26 | [search](https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm) |  |
+| PLA, 1 kg | 1 | Slicer says 1019 g in total. Leftover PLA covers the rest | 13 | [search](https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm) | Buy a second spool only if nobody has leftover PLA |
 | PETG, 1 kg | 1 | Slicer says 549 g (one full module, one Lite, all three saddles) | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) |  |
 
 ## 2. Use from home or borrow
@@ -118,7 +115,14 @@ Everything for one dock, one full module, one Lite module and the Skydio X10 mou
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
 | 12 V 5 A power adapter, 5.5 x 2.1 mm plug | 1 | Powers the dock | 18 | [search](https://www.amazon.com/s?k=12V+5A+power+supply+adapter+5.5x2.1mm+UL+listed) | Must be 12 V, 5 A and UL marked. Buy a UL listed one |
+| Old Ethernet patch cable, 3 m or longer | 1 | Cut it up for the long signal runs: scale board on the moving lift, tag reader, top switch and release servo signal | 6 | [search](https://www.amazon.com/s?k=ethernet+patch+cable+stranded+10+ft) | Must be a flexible patch cable, which has stranded wires. Stiff wall cable breaks when it bends. Signals only: use the 22 AWG wire for all power |
 | Small zip ties, 2.5 mm | 1 | Hold boards and cables | 4 | [search](https://www.amazon.com/s?k=2.5mm+zip+ties+100+pack) |  |
+
+### Fasteners
+
+| Item | Buy | What it is for | Est. $ | Link | Note |
+|---|---|---|---|---|---|
+| No. 6 x 1-1/4 in pan head wood screws | 1 | Carousel stand, back panel buttons | 6 | [search](https://www.amazon.com/s?k=%236+x+1-1%2F4+pan+head+wood+screws) | About 10 screws, No. 6 only |
 
 ### Frame
 
@@ -130,7 +134,14 @@ Everything for one dock, one full module, one Lite module and the Skydio X10 mou
 
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
+| Foam tape, 2 mm double sided, and 6 mm foam pad | 1 | Boards in the module, pads under the drone | 8 | [search](https://www.amazon.com/s?k=double+sided+foam+tape+2mm) | No foam pad? Use craft foam |
 | 1 in (25 mm) webbing or cord, 0.5 m | 1 | Loop on the pouch, and a short tie for the Lite module | 5 | [search](https://www.amazon.com/s?k=1+inch+nylon+webbing) | Strong cord also works |
+
+### Printing
+
+| Item | Buy | What it is for | Est. $ | Link | Note |
+|---|---|---|---|---|---|
+| Leftover PLA, any color, about 150 g | 1 | Tops up the one new spool, and covers a failed print | 13 | [search](https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm) | Use it for the corner brackets and charge posts |
 
 ### Glue and tools
 
@@ -233,4 +244,5 @@ Borrow these first. The price is what each costs if you have to buy it.
 
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
+| Second 1/4 in plywood, 2 x 2 ft | 1 | Back panel, 380 x 350 mm. Only a cover, it holds nothing up | 10 | [search](https://www.homedepot.com/s/1%2F4%20in%20plywood%202x2) | Cardboard or foam board also works |
 | Clear acrylic 3 mm, 380 x 350 mm | 1 | Front window (optional for the demo) | 20 | [search](https://www.amazon.com/s?k=clear+acrylic+sheet+1%2F8+inch+16x16) | Optional front window. Buy 16 x 16 in and cut it down |
