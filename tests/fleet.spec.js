@@ -78,8 +78,8 @@ test('fleet page: the recommender names the drone and module, says why, and expl
 
 test('fleet page: drones and kits are compared in tables, with sources', async ({ page }) => {
   await page.goto(FLEET);
-  await expect(page.locator('#drones')).toContainText('271 g');
-  await expect(page.locator('#drones')).toContainText('122 g');
+  await expect(page.locator('#drones')).toContainText('199 g');
+  await expect(page.locator('#drones')).toContainText('2039 g');
   await expect(page.locator('#drones a')).toHaveCount(2);
   await expect(page.locator('#kits tbody tr')).toHaveCount(8);
   await expect(page.locator('#kits')).toContainText('no tourniquet');

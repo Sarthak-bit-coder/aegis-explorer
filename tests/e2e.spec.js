@@ -342,7 +342,7 @@ test('dock: the drone mount can be selected under the X10', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#drone');
   const view = page.locator('#view-drone');
-  await expect(view.locator('[data-weight]')).toContainText('228 g');
+  await expect(view.locator('[data-weight]')).toContainText('205 g');
   await page.waitForTimeout(1500);
   await view.locator('canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/drone.png' });
