@@ -8,7 +8,7 @@ Use the plain words first and the term second. Each term links to a source that 
 | Drone dock | A box the drone lives in, launches from and returns to | Ours also swaps and checks modules | [DJI Dock 3](https://enterprise.dji.com/dock-3/specs) |
 | Automated payload swap | A station that changes what a drone carries | Known. BRINC does it for its own drone | [BRINC Guardian Station](https://brincdrones.com/guardian-station/) |
 | BVLOS | Flying beyond where the pilot can see | Why a dock needs its own checks | [Skydio](https://www.skydio.com/blog/bvlos-introducing-multi-drone-operations) |
-| Maximum takeoff weight | The heaviest a drone may be when it lifts off | Sets the 174 g limit on the Matrice 4TD | [DJI specs](https://enterprise.dji.com/dock-3/specs) |
+| Maximum takeoff weight | The heaviest a drone may be when it lifts off | Limits what a drone such as the Matrice 30T can carry | [DJI specs](https://enterprise.dji.com/dock-3/specs) |
 | Open payload standard | Published rules so different makers' parts fit | The idea behind Module Spec v1 | [Picatinny CLIK](https://ac.devcom.army.mil/picatinny-clik/), [sUPI](https://github.com/DEVCOM-Armaments-Center/sUPI_V3.X) |
 | Secure NFC tag | A tag that proves it is not a copy | The module passport (NTAG 424 DNA) | [GoToTags](https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/) |
 | Release authorization | Permission that must exist before a drone lets go | Known idea. Ours is tied to the passport | [Disclosure](https://www.tdcommons.org/cgi/viewcontent.cgi?article=14446&context=dpubs_series) |

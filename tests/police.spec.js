@@ -93,7 +93,7 @@ test('officer site: names the drone to send and why, and that drone is the one a
   const lead = page.locator('#mod .lead');
   await expect(lead).toContainText('Send the');
   await expect(page.locator('#mod')).toContainText('What matters here');
-  const id = (await lead.textContent()).includes('Matrice') ? 'M4TD-1' : 'X10-1';
+  const id = (await lead.textContent()).includes('Matrice') ? 'M350-1' : 'X10-1';
   await page.click('#sim-ok');
   await page.click('#approve');
   await expect(page.locator('#tok .mono')).toContainText(`"drone":"${id}"`);

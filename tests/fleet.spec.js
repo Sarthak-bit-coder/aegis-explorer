@@ -12,7 +12,7 @@ test('fleet page: loads with no console errors and shows every module on both dr
   await page.goto(FLEET);
   await expect(page.locator('#grid tbody tr')).toHaveCount(10);
   await expect(page.locator('#grid thead')).toContainText('Skydio X10');
-  await expect(page.locator('#grid thead')).toContainText('DJI Matrice 4TD');
+  await expect(page.locator('#grid thead')).toContainText('DJI Matrice 350 RTK');
   await expect(page.locator('#today')).toContainText('2026-12-08');
   expect(errs).toEqual([]);
 });
@@ -24,9 +24,9 @@ test('fleet page: verdicts are words as well as colours, with the reason', async
   await expect(row('NAL-01')).toContainText('BLOCKED');
   await expect(row('NAL-01')).toContainText('expiry');
   await expect(row('COM-01')).toContainText('charge');
-  await expect(row('FLT-01').locator('td').nth(3)).toContainText('mass'); // columns: expiry, charge, X10, 4TD
-  await expect(row('FLT-01').locator('td').nth(3)).toContainText('BLOCKED'); // over the 4TD limit
-  await expect(row('FLT-01').locator('td').nth(2)).toContainText('GO'); // 263 g is just under the X10's 271 g
+  await expect(row('FLT-01').locator('td').nth(2)).toContainText('mass'); // columns: expiry, charge, X10, M350
+  await expect(row('FLT-01').locator('td').nth(2)).toContainText('BLOCKED');
+  await expect(row('FLT-01').locator('td').nth(3)).toContainText('GO');
 });
 
 test('fleet page: alerts list the expired and the low-charge module', async ({ page }) => {
@@ -61,12 +61,11 @@ test('fleet page: the recommender names the drone and module, says why, and expl
   await page.goto(FLEET);
   await page.selectOption('#pair-type', 'FLT');
   await page.click('#pair-go');
-  await expect(page.locator('#pair-out')).toContainText('Skydio X10'); // only the X10 can lift flotation
+  await expect(page.locator('#pair-out')).toContainText('Matrice 350'); // only the bigger drone can lift flotation
   await page.selectOption('#pair-type', 'NAL');
-  await page.fill('#pair-lat', '37.5440'); await page.fill('#pair-lon', '-121.9885'); // at the 4TD's dock
+  await page.fill('#pair-lat', '37.5440'); await page.fill('#pair-lon', '-121.9885'); // at the M350's dock
   await page.click('#pair-go');
-  await expect(page.locator('#pair-out p').first()).toContainText('Matrice 4TD'); // closer, and the Lite module is light enough for it
-  await expect(page.locator('#pair-out')).toContainText('opens the strap by hand');
+  await expect(page.locator('#pair-out p').first()).toContainText('Matrice 350');
   await expect(page.locator('#pair-out')).toContainText('Refused'); // NAL-01 is expired
   await page.fill('#pair-lat', '37.5503'); await page.fill('#pair-lon', '-121.9700'); // at the X10's dock
   await page.click('#pair-go');
@@ -147,4 +146,19 @@ test('security headers: the pages run under the live site\'s content policy with
   expect(res.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
   for (const p of [APPROVE, FLEET, ...['build', 'signin', 'signup', 'report'].map((n) => `${APPROVE}${n}.html`)]) { await page.goto(p); await page.waitForTimeout(400); }
   expect(blocked).toEqual([]);
+});
+
+test('upload: a random drone and a spec sheet join the fleet by themselves, with a warning until a person checks them', async ({ page }) => {
+  await page.goto(FLEET); await page.click('#up-random'); await expect(page.locator('#up-out')).toContainText('is in the fleet'); await expect(page.locator('#drones')).toContainText('test drone');
+  await page.setInputFiles('#up-file', { name: 'm30.txt', mimeType: 'text/plain', buffer: Buffer.from('Patrol One\nWeight 3770 g\nMax Takeoff Weight 4369 g\nMax Horizontal Speed 23 m/s\nMax Wind Resistance 12 m/s\nMax Hover Time 36 min') });
+  await expect(page.locator('#up-out')).toContainText('Patrol One'); await expect(page.locator('#grid')).toContainText('WARN');
+  await page.locator('#own-list li', { hasText: 'Patrol One' }).getByText('I checked its figures').click(); await expect(page.locator('#own-list li', { hasText: 'Patrol One' })).not.toContainText('Not checked');
+  await page.setInputFiles('#up-file', { name: 'half.txt', mimeType: 'text/plain', buffer: Buffer.from('Half Sheet\nWeight 3 kg') }); await expect(page.locator('#up-out')).toContainText('Not added yet'); await expect(page.locator('#own-massG')).toHaveValue('3000');
+  await page.setInputFiles('#up-file', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') }); await expect(page.locator('#up-out')).toContainText('cannot read photos');
+});
+
+test('upload: a PDF spec sheet is read inside the page', async ({ page, browser }) => {
+  const maker = await browser.newPage(); await maker.setContent('<h1>Harbour Two</h1><table><tr><td>Weight</td><td>2.9 kg</td></tr><tr><td>Max takeoff weight</td><td>4.1 kg</td></tr><tr><td>Max speed</td><td>72 km/h</td></tr><tr><td>Hover time</td><td>40 min</td></tr><tr><td>Wind resistance</td><td>12 m/s</td></tr></table>'); const pdf = await maker.pdf(); await maker.close();
+  const out = []; page.on('request', (r) => { if (r.method() === 'POST') out.push(r.url()); });
+  await page.goto(FLEET); await page.setInputFiles('#up-file', { name: 'harbour.pdf', mimeType: 'application/pdf', buffer: pdf }); await expect(page.locator('#up-out')).toContainText('Harbour Two is in the fleet', { timeout: 20000 }); expect(out).toEqual([]);
 });

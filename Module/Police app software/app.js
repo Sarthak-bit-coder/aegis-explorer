@@ -21,6 +21,7 @@ import { mapSvg, shapesFor } from './map.js';
 import { compare, readCall } from './call-ai.js';
 import { reports } from './reports.js';
 import { ROLES, user } from './auth.js';
+import { watchBot } from './bot-app.js';
 import { PHONE_CALLS, summarise } from './phone.js';
 import { allDrones } from './my-drones.js';
 import { Flight, LINKS, linkFor } from './drone-link.js';
@@ -29,7 +30,7 @@ import { carouselSvg, turnTo } from './carousel-view.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const because = (codes) => codes.map((c) => reasonList.codes[c]?.text ?? c).join('. ');
-const DRONES = allDrones(); // our two, plus the ones this team added on the fleet page
+let DRONES = allDrones(); // our two, plus the ones this team added on the fleet page
 const droneName = (id) => DRONES.find((d) => d.id === id)?.name ?? id;
 const nfcOk = 'NDEFReader' in globalThis && globalThis.isSecureContext;
 let S, abort, ver = 0, ringing = 0; // S: state for the current call; ver: newest suggestion request, so a slow answer cannot overwrite a newer one
@@ -74,6 +75,18 @@ function reset() {
   enable(false); $('approve').disabled = true; $('reject').disabled = true;
   $('nfc-note').textContent = 'Scanning opens once a module is ready.';
   log('Ready.');
+}
+
+/** The Telegram bot made a drone. Show it, and run its call on its own, unless the officer is in the middle of something. Never approves. */
+function fromBot(x, drone) {
+  DRONES = allDrones();
+  const run = () => { $('bot').querySelector('button')?.remove(); hangUp(); document.querySelectorAll('#samples button').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('call-text').value = x.call.text; $('lat').value = x.form.lat; $('lon').value = x.form.lon; reset(); S.incident = x.call.id; log(`The Telegram bot sent ${esc(drone.name)} and a made-up call.`); analyse(); };
+  $('bot').hidden = false;
+  $('bot').innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14l20 20M34 14 14 34" stroke="currentColor" stroke-width="3"/><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="7"/><circle cx="37" cy="11" r="7"/><circle cx="11" cy="37" r="7"/><circle cx="37" cy="37" r="7"/></g><rect x="18" y="18" width="12" height="12" rx="3" fill="#ff6b2c"/></svg>
+    <div><p class="lead">${x.module ? `I recommend this module: <b>${esc(x.module)}</b>` : 'No module fits this drone'}</p><p class="small">${x.module ? `${esc(x.moduleName)}, ${esc(x.grams)} g. ` : ''}${esc(drone.name)} is made up, sent by your Telegram bot, and has ${Math.max(0, drone.limitG)} g of room. It is in the fleet now.${x.call ? ' The suggestion below compares the whole fleet, so it may pick another drone.' : ''}</p></div>${x.call ? '<button type="button">Open its call</button>' : ''}`;
+  if (!x.call) return ready();
+  $('bot').querySelector('button').addEventListener('click', run);
+  if (!S.a && $('phone-out').hidden) run(); else ready();
 }
 
 function pickCall(i) {
@@ -153,7 +166,7 @@ async function suggest(picked) {
   });
   const { best, alternatives, refused, why } = S.pick, shown = [...(best ? [best] : []), ...alternatives, ...refused];
   const WORD = { go: ['ok', 'Ready'], warn: ['warn', 'Warning'], blocked: ['bad', 'Blocked'] };
-  $('mod').innerHTML = (best ? `<p class="lead">Send the <b>${esc(droneName(best.drone))}</b> with <b>${esc(best.module)}</b></p><p>${esc(why)}</p>${gauge(best.grams, DRONES.find((d) => d.id === best.drone).limitG, droneName(best.drone))}<p class="small muted">${best.grams} g, with ${best.spareG} g to spare. ${best.lite ? 'Lite: no latch or battery, opened by hand after landing. ' : ''}${designFor(a.type, best.kit) ? `<a href="${designFor(a.type, best.kit)}" target="_blank" rel="noopener noreferrer">See this module's open design</a>` : ''}</p>` : '')
+  $('mod').innerHTML = (best ? `<p class="lead">Send the <b>${esc(droneName(best.drone))}</b> with <b>${esc(best.module)}</b></p><p>${esc(why)}</p>${gauge(best.grams, DRONES.find((d) => d.id === best.drone).limitG, droneName(best.drone))}<p class="small muted">${best.grams} g, with ${best.spareG} g to spare. ${designFor(a.type, best.kit) ? `<a href="${designFor(a.type, best.kit)}" target="_blank" rel="noopener noreferrer">See this module's open design</a>` : ''}</p>` : '')
     + fold(shown.map((x) => `<p class="pair"><b>${esc(x.module)}</b> on ${esc(droneName(x.drone))} <span class="pill ${WORD[x.verdict][0]}">${WORD[x.verdict][1]}</span></p>
     <ul class="checks">${x.checks.map((c) => `<li><span class="pill ${c.ok ? 'ok' : c.severity === 'warn' ? 'warn' : 'bad'}">${c.ok ? 'Pass' : c.severity === 'warn' ? 'Warn' : 'Fail'}</span>${esc(c.detail)}</li>`).join('')}${x.reasons.includes('range') ? '<li><span class="pill bad">Fail</span>too far to fly there, stay 10 minutes and return</li>' : ''}</ul>`), best ? 1 : shown.length) + `<p class="small muted">Sample passports, checked as of ${esc(today)} under the rules saved on the fleet page.</p>`;
   for (const x of shown) log(`Dock checked ${esc(x.module)} for ${esc(droneName(x.drone))}: ${x.verdict === 'go' ? 'ready' : x.verdict}.`, x.verdict === 'go' ? '' : 'bad');
@@ -253,7 +266,7 @@ function follow(e, my) {
 
 async function approve() {
   if (!mayApprove) return;
-  const role = $('role').value, e = entry(), my = ver, lite = !!S.mod.lite;
+  const role = $('role').value, e = entry(), my = ver;
   if (!e.sub) { $('tok').innerHTML = `<p>${pill(false, 'Who?')}Enter your officer id first. Every approval is logged with a name.</p>`; $('officer').focus(); return; }
   $('approve').disabled = true; $('reject').disabled = true; enable(false); // one press, one approval
   log(`${esc(role)} approved launch of ${esc(e.module)} on the ${esc(droneName(e.drone))}.`);
@@ -271,11 +284,11 @@ async function approve() {
   const reasons = r.reasons ?? [r.code];
   S.done = r.ok ? 'approved' : 'refused'; ready();
   if (r.ok) {
-    $('tok').innerHTML = `<p>Approved by <b>${esc(e.sub)}</b> (${esc(role)}). One-time approval for ${esc(e.module)} on the ${esc(droneName(e.drone))}, valid 10 minutes.${lite ? '' : ' Once armed, the cartridge closes by itself after 4 minutes.'}</p>
+    $('tok').innerHTML = `<p>Approved by <b>${esc(e.sub)}</b> (${esc(role)}). One-time approval for ${esc(e.module)} on the ${esc(droneName(e.drone))}, valid 10 minutes. Once armed, the cartridge closes by itself after 4 minutes.</p>
       ${tok ? `<div class="mono">${esc(tok.msg)}<br>HMAC-SHA256 ${tok.sig.slice(0, 32)}...</div><p class="small muted">Demo signing: this page holds a public demo key, so this proves the steps, not the security. Connect the relay to sign for real.</p>` : '<p class="small muted">Signed and logged by the relay. This page never held the key.</p>'}
-      <p class="armed">${lite ? `The dock checked the approval. ${esc(e.module)} is a Lite module, so nothing is armed: the drone lands and a person opens the strap.` : `${esc(e.module)} verified the approval and armed its latch.`} Ready for the drone pilot.</p>`;
-    log(lite ? `The dock checked the approval. ${esc(e.module)} has nothing to arm.` : `${esc(e.module)} verified the approval and armed its latch.`);
-    if (tok) fly(e, r, lite);
+      <p class="armed">${esc(e.module)} verified the approval and armed its latch. Ready for the drone pilot.</p>`;
+    log(`${esc(e.module)} verified the approval and armed its latch.`);
+    if (tok) fly(e, r);
   } else {
     $('tok').innerHTML = `<p>${pill(false, 'Refused')}${esc(because(reasons))}.</p>`;
     log(`<b>The dock refused:</b> ${esc(because(reasons))}.`, 'bad');
@@ -287,22 +300,22 @@ async function approve() {
   $('dock').innerHTML = (r.ok ? '' : `<p><span class="pill bad">Stopped</span>${esc(r.blockedAt ?? 'before any movement')}: ${esc(because(reasons))}</p>`)
     + `<ol class="checks steps">${steps.map((x, i) => `<li style="--i:${i}"><span class="pill ok">${Number.isFinite(x.tMs) ? `${(x.tMs / 1000).toFixed(0)} s` : 'Done'}</span><b>${esc(x.name)}</b> ${esc(x.detail ?? '')} ${x.wire ? `<span class="muted">wire ${esc(x.wire)}</span>` : ''}</li>`).join('')}</ol>`
     + (r.rail?.a5 ? `<p class="small muted">5 V peak ${r.rail.a5.toFixed(2)} A of ${r.rail.cap5} A, 12 V peak ${r.rail.a12.toFixed(2)} A of ${r.rail.cap12} A.</p>` : '')
-    + (lite ? [] : WARNINGS).map((w) => `<p class="small"><span class="pill bad">Note</span>${esc(w)}</p>`).join('');
+    + WARNINGS.map((w) => `<p class="small"><span class="pill bad">Note</span>${esc(w)}</p>`).join('');
   log(r.ok ? `Dock sequence finished${Number.isFinite(steps.at(-1)?.tMs) ? ` in ${(steps.at(-1).tMs / 1000).toFixed(0)} s` : ''} (${where}).` : `Dock stopped at ${esc(r.blockedAt ?? 'the approval')}.`, r.ok ? '' : 'bad');
 }
 
 /** The last step. It exists only after an approval, and each press is logged with the officer's name. */
-function fly(e, r, lite) {
+function fly(e, r) {
   const drone = DRONES.find((d) => d.id === e.drone), swapS = r.steps.at(-1).tMs / 1000, t0 = Date.now();
-  const f = new Flight({ link: linkFor(drone), to: place(), approved: r.ok, lite, drop: () => demoDock(e.drone).drop(e.module, swapS + (Date.now() - t0) / 1000) });
-  const NAME = { arm: 'Arm', send: 'Send', release: lite ? 'Opened by hand' : 'Release' }, LOG = { arm: 'armed', send: 'sent', release: 'released' }, sent = [];
+  const f = new Flight({ link: linkFor(drone), to: place(), approved: r.ok, drop: () => demoDock(e.drone).drop(e.module, swapS + (Date.now() - t0) / 1000) });
+  const NAME = { arm: 'Arm', send: 'Send', release: 'Release' }, LOG = { arm: 'armed', send: 'sent', release: 'released' }, sent = [];
   const draw = (why = '') => {
     $('fly-out').innerHTML = `<p><b>${esc(droneName(e.drone))}</b> through <b>${esc(f.link.name)}</b>. ${esc(f.link.real)}</p>
       <div class="row">${Object.keys(NAME).map((k) => `<button type="button" data-fly="${k}"${f.next === k ? ' class="primary"' : ' disabled'}>${NAME[k]}</button>`).join('')}</div>
-      ${f.next === 'release' ? `<label class="tick"><input type="checkbox" id="clear"> ${lite ? 'The drone has landed and its propellers have stopped' : 'I can see the drop spot and nobody is under the drone'}</label>` : ''}
+      ${f.next === 'release' ? `<label class="tick"><input type="checkbox" id="clear"> I can see the drop spot and nobody is under the drone</label>` : ''}
       ${why ? `<p>${pill(false, 'Stopped')}${esc(why)}.</p>` : ''}
       ${sent.length ? `<ol class="checks">${sent.map(([k, m]) => `<li><span class="pill ok">${NAME[k]}</span>Would send: <span class="mono inline">${esc(m)}</span></li>`).join('')}</ol>` : ''}
-      ${f.next === null && !f.closed ? `<p>${lite ? 'Opened by hand. A Lite module cannot drop anything in the air.' : 'Released. The module opens its own latch, so the drone maker does not need to support it.'}</p>` : ''}`;
+      ${f.next === null && !f.closed ? `<p>Released. The module opens its own latch, so the drone maker does not need to support it.</p>` : ''}`;
   };
   $('fly').hidden = false; draw();
   $('fly-out').onclick = async (ev) => {
@@ -415,6 +428,7 @@ if (!globalThis.crypto?.subtle) {
   $('officer').addEventListener('input', () => { sessionStorage.setItem('aegis.officer', $('officer').value); ready(); });
   if (me) { $('officer').disabled = true; $('role').disabled = true; if (mayApprove && me.role !== 'admin') $('role').value = ROLES[me.role].name; else $('role').innerHTML = `<option>${esc(ROLES[me.role].name)}</option>`; }
   $('hint').innerHTML = me ? `<p>Signed in as <b>${esc(me.name)}</b>, ${esc(ROLES[me.role].name.toLowerCase())}. ${esc(ROLES[me.role].can)}.</p>` : '<p><b>Preview.</b> Play the officer with made-up calls. <a href="./signin.html">Sign in</a> or <a href="./signup.html">sign up</a> to see what each role can do.</p>';
+  watchBot(fromBot);
   $('approve').addEventListener('click', approve);
   $('reject').addEventListener('click', reject);
   $('restart').addEventListener('click', () => pickCall(Math.max(0, calls.findIndex((c) => c.id === S.incident))));

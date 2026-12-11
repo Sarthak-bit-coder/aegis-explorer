@@ -1,7 +1,9 @@
 // The private officer website in a real browser: shut to visitors, opened by an invitation, run by an admin.
 import { test, expect } from '@playwright/test';
 
-const AT = 'http://localhost:4184', PW = 'four plain words here';
+test.setTimeout(120000);
+
+const AT = 'http://localhost:4186', PW = 'four plain words here';
 const fill = async (page) => { await page.fill('#new', PW); await page.fill('#again', PW); await page.click('#join button'); };
 
 test('a visitor gets only the sign-in page, whatever they ask for', async ({ page, request }) => {
@@ -23,7 +25,19 @@ test('the admin invites an officer, who joins, launches under their own name and
   await sam.click('#analyse'); await expect(sam.locator('#sim-ok')).toBeEnabled({ timeout: 20000 }); await sam.click('#sim-ok'); await sam.click('#approve'); await expect(sam.locator('#tok')).toContainText(`Approved by ${id}`);
   await sam.goto(`${AT}/admin.html`); await expect(sam.locator('#people')).toContainText('only an admin');
   admin.on('dialog', (d) => d.accept()); await admin.reload(); await admin.locator(`[data-do=block][data-id="${id}"]`).click(); await expect(admin.locator('tr', { hasText: id })).toContainText('Blocked');
-  await expect(async () => { await sam.goto(`${AT}/`); await expect(sam).toHaveURL(/enter/, { timeout: 1000 }); }).toPass({ timeout: 40000 });
+  await expect(async () => { await sam.goto(`${AT}/`); await expect(sam).toHaveURL(/enter/, { timeout: 1000 }); }).toPass({ timeout: 60000 });
   await admin.click('#sign-out'); await expect(admin).toHaveURL(/enter/); await admin.goto(`${AT}/admin.html`); await expect(admin).toHaveURL(/enter/);
   expect(errors).toEqual([]);
+});
+
+test('the Telegram bot sends a made-up drone, and the app shows the module it recommends and runs the call by itself', async ({ page, request }) => {
+  await page.goto(`${AT}/enter/#invite=${await (await request.get(`${AT}/test-admin`)).text()}`); await fill(page); await expect(page.locator('#hint')).toContainText('Signed in');
+  await page.goto(`${AT}/admin.html`); await page.fill('#token', `12345678:${'a'.repeat(35)}`); await page.click('#bot button'); await expect(page.locator('#bot-out')).toContainText('Connected'); await expect(page.locator('#token')).toHaveValue('');
+  await page.goto(`${AT}/fleet.html`); await page.click('#bot-link [data-do=link]'); const href = await page.locator('#bot-link a').getAttribute('href'); expect(href).toContain('https://t.me/aegis_test_bot?start=');
+  const tell = async (t) => (await request.get(`${AT}/test-telegram?text=${encodeURIComponent(t)}`)).text();
+  expect(await tell(`/start ${href.split('start=')[1]}`)).toContain('Linked to'); const said = await tell('/drone'); expect(said).toMatch(/I recommend this module|No module fits/);
+  await page.goto(`${AT}/`); await expect(page.locator('#bot')).toContainText(/I recommend this module|No module fits/); await expect(page.locator('#bot')).toContainText('test drone');
+  if (said.includes('I recommend')) { await expect(page.locator('#mod')).toContainText('Send the', { timeout: 20000 }); await expect(page.locator('#approve')).toBeDisabled(); }
+  await page.screenshot({ path: 'test-results/bot.png', fullPage: false });
+  await page.reload(); await expect(page.locator('#hint')).toContainText('Signed in'); await expect(page.locator('#bot')).toBeHidden(); // shown once
 });

@@ -40,8 +40,8 @@ test('protocol: a passport verdict follows its checks', () => {
   }
 });
 
-test('protocol: the M4TD example is refused on mass', () => {
-  const p = blocks.find((b) => b.type === 'passport' && b.drone === 'M4TD-1');
+test('protocol: the overweight example is refused on mass', () => {
+  const p = blocks.find((b) => b.type === 'passport' && b.module === 'FLT-01');
   assert.ok(p && p.verdict === 'blocked' && p.reasons.includes('mass'));
 });
 

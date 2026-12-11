@@ -10,7 +10,7 @@ if (!out || !relative(root, out).startsWith('..')) throw new Error('Give a targe
 const inRoot = (d) => readdirSync(join(root, d)).map((f) => join(root, d, f));
 const REF = /(?:from\s*|import\s*\(?\s*|@import\s*|src=|href=|readFileSync\(new URL\()["']([^"'?#]+)/g;
 const todo = [...inRoot('Module/Police app software'), ...inRoot('Module/Police app software/server'), ...inRoot('Module/Police app software/enter'), ...inRoot('modules').filter((f) => f.endsWith('.json')), join(root, 'public/fonts/InterVariable.woff2'),
-  ...['api/second-opinion.js', 'api/drone-lookup.js', 'docs/PHONE-AND-DRONE-LINKS.md', 'vite.officer.config.js', 'playwright.app.config.js', 'vercel.json', 'LICENSE', '.gitignore', 'tests/officer.test.js', 'tests/field.test.js', 'tests/fleet.test.js', 'tests/audit.test.js', 'tests/private.test.js'].map((f) => join(root, f))];
+  ...['api/second-opinion.js', 'api/drone-lookup.js', 'docs/PHONE-AND-DRONE-LINKS.md', 'vite.officer.config.js', 'playwright.app.config.js', 'vercel.json', 'LICENSE', '.gitignore', 'tests/officer.test.js', 'tests/field.test.js', 'tests/fleet.test.js', 'tests/audit.test.js', 'tests/private.test.js', 'tests/upload-bot.test.js'].map((f) => join(root, f))];
 const done = new Set();
 while (todo.length) {
   const f = todo.pop();
@@ -26,7 +26,7 @@ const own = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const save = (f, s) => writeFileSync(join(out, f), s);
 save('package.json', `${JSON.stringify({ name: 'aegis-field-approval', version: '1.0.0', private: true, type: 'module', license: 'MIT',
   scripts: { dev: 'vite -c vite.officer.config.js --mode demo', build: 'vite build -c vite.officer.config.js', demo: 'vite build -c vite.officer.config.js --mode demo && vite preview -c vite.officer.config.js --mode demo', test: 'node --test tests/*.test.js' },
-  dependencies: { '@vercel/blob': '^2.9.0', '@vercel/functions': '^4.0.0' }, devDependencies: { vite: own.devDependencies.vite } }, null, 2)}\n`);
+  dependencies: { '@vercel/blob': '^2.9.0', '@vercel/functions': '^4.0.0' }, devDependencies: { vite: own.devDependencies.vite, 'pdfjs-dist': own.dependencies['pdfjs-dist'] } }, null, 2)}\n`);
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 save('vercel.json', `${JSON.stringify({ buildCommand: 'npm run build', outputDirectory: 'dist-officer', framework: null, proxy: { entrypoint: 'gate.js' }, ...vercel }, null, 2)}\n`);
 save('gate.js', `// Runs on the server before every request, page or file. Signed-out visitors get the sign-in page and nothing else.
@@ -42,6 +42,17 @@ import { hosted } from '../Module/Police app software/server/hosted.js';
 
 const answer = (request) => hosted().account(request);
 export const GET = answer, POST = answer;
+`);
+save('api/bot.js', `// The officer app's side of the Telegram bot: link a chat, and fetch the drones it made.
+import { bot } from '../Module/Police app software/server/hosted.js';
+
+const answer = (request) => bot().app(request);
+export const GET = answer, POST = answer;
+`);
+save('api/telegram.js', `// Telegram calls this. The bot checks Telegram's secret header first.
+import { bot } from '../Module/Police app software/server/hosted.js';
+
+export const POST = (request) => bot().webhook(request);
 `);
 save('README.md', `# Aegis Field Approval
 
