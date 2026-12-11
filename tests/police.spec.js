@@ -1,7 +1,7 @@
 // Browser run of the officer approval site. Every web source is mocked, so the tests need no network and no model key.
 import { test, expect } from '@playwright/test';
 
-const URL = 'Module/Police%20app%20software/';
+const URL = './';
 const calm = { current: { interval: 900, time: '2026-12-07T10:00', temperature_2m: 12, wind_speed_10m: 3, wind_gusts_10m: 5, precipitation: 0 } };
 const windy = { current: { ...calm.current, wind_speed_10m: 15, wind_gusts_10m: 19 } };
 const elements = { elements: [{ tags: { natural: 'water' }, center: { lat: 37.5561, lon: -121.964 } }, { tags: { leisure: 'park' }, center: { lat: 37.556, lon: -121.9641 } }] };

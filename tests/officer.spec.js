@@ -1,7 +1,7 @@
 // Browser run of the officer app's newer parts: roles, reports, the chain, the map, the call AI and the registry. All web sources are mocked.
 import { test, expect } from '@playwright/test';
 
-const APP = 'Module/Police%20app%20software/';
+const APP = './';
 const calm = { current: { interval: 900, time: '2026-12-07T10:00', temperature_2m: 12, wind_speed_10m: 3, wind_gusts_10m: 5, precipitation: 0 } };
 const PAGES = ['index', 'fleet', 'build', 'signin', 'signup', 'report'];
 test.beforeEach(async ({ page }) => {
