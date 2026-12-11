@@ -29,6 +29,6 @@ for k, t, b in SECT:
         if r[0] != last and k in ('buy',): H_.append(f'<tr class="g"><td colspan="9">{e(r[0])}</tr>')
         last = r[0]; H_.append(f'<tr><td><span class="b"></span><td>{n}<td>{e(r[1])}<td>{r[2]}<td>{r[7]}<td>{b}<td><a href="{e(r[5])}">{r[6]}</a><td>{e(r[4])}<td>{e(why(r))}</tr>')
     H_.append('</table>')
-H_.append(f"<h2>PRINT: {sum(r['qty'] for r in P)} pieces, do not buy</h2><p>The filament above covers these: {g['PLA']:.0f} g PLA and {g['PETG']:.0f} g PETG.</p><table><thead><tr><th style='width:40%'>Part<th style='width:8%'>Pieces<th style='width:10%'>Material<th style='width:10%'>g each<th>Note</tr></thead>")
+H_.append(f"<h2>PRINT: {sum(r['qty'] for r in P)} pieces, do not buy</h2><p>One spool of each covers these: {g['PLA']:.0f} g PLA, and {need:.0f} g PETG without the optional Matrice 4TD saddle.</p><table><thead><tr><th style='width:40%'>Part<th style='width:8%'>Pieces<th style='width:10%'>Material<th style='width:10%'>g each<th>Note</tr></thead>")
 H_ += [f"<tr><td>{e(r['name'])}<td>{r['qty']}<td>{r['mat']}<td>{r['slice']['grams']:.0f}<td>{'Optional, only for that drone' if r['id'] in ('saddle-m4td', 'saddle-any') else ''}</tr>" for r in sorted(P, key=lambda r: (r['step'], r['name']))]
 open('build/FINAL-ORDER-LIST.html', 'w', encoding='utf-8').write('\n'.join(H_) + '</table></html>')

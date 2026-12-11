@@ -15,6 +15,15 @@ The old pictures looked right, but these things could not have worked once built
 | Pouch dropped through a frame with bars across the bottom | It would jam | Open bottom, and an arc latch through a webbing loop |
 | Switches, boards and the release servo had no holders | Floating parts | Each has a printed seat and screws or ties |
 
+## One module (Dec 10)
+
+- The Full and Lite modules are gone. There is **one module**, with the servo latch, battery, tag and lights. It weighs about 130 g empty by estimate. The Full one was 153 g and the Lite one 68 g.
+- Its walls are now four corner posts, and the floor, lid and pouch frame have openings. Its boards are exposed, so keep it out of rain.
+- The outside size, studs, cup fit, lift fit and tag spot did not move. The two lights moved to the corner posts.
+- The first build is two of these. The second gets its electronics later.
+- Corner brackets, corner guides, charge posts and the index post are now PETG, so one spool of each plastic covers the build.
+- Printer tolerances are written down in `TOLERANCES.md`, with a test piece to print first.
+
 ## Size changes the website should copy
 
 Lift: rods and screw 300, platform top 180 at rest and 389 at the top, measured from the floor. Carousel centre x = -137 (was -130). Base board 18 thick (3/4 in plywood), top still at 20. One pouch frame, 40 deep (the 22 mm light frame is gone). Module: tub and lid instead of two halves, stud boss 66.5 above its underside. Posts are 19 mm square.

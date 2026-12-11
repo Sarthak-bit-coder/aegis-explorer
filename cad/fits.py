@@ -2,8 +2,7 @@
 import json
 P = {r['id']: r['slice']['grams'] for r in json.load(open('out/print.json'))}
 lid = P['mod-lid']
-FULL = round(P['mod-tub'] + lid + P['mod-frame'] + P['mod-latch'] + 37 + 27)       # electronics 37 with the boost converter, screws and inserts 27
-LITE = round(P['lite-basket'] + lid + 18 + 1 + 3)                                  # studs, nuts and lid screws 18, tag 1, strap 3
+MOD = round(P['mod-tub'] + lid + P['mod-frame'] + P['mod-latch'] + 37 + 27)       # electronics 37 with the boost converter, screws and inserts 27
 core = P['latch-core'] + P['latch-slide'] + 4 * next(v for k, v in P.items() if k.startswith('foot')) + 14 + 14 + 8   # legs, straps, pads and screws
 MOUNT = {k: round(core + P[f'saddle-{k}']) for k in ('x10', 'm4td', 'any')}
 D = [('DJI Mavic 3T', 130, 'any', 'takeoff limit 1,050 g minus 920 g', 'https://enterprise.dji.com/mavic-3-enterprise/specs'),
@@ -26,23 +25,22 @@ def txt(v):
     if v < 0: return f'no, {-v} g over'
     ok = [n for n, g in PAY if g <= v]
     return f'**{v} g**: ' + ('everything' if len(ok) == len(PAY) else 'up to ' + ok[-1] if ok else 'nothing we carry')  if v < 600 else 'everything'
-o = [f"""# Which drones can carry which module
+o = [f"""# Which drones can carry the module
 
 Printed grams come from the slicer. Electronics, screws, straps and payloads are estimates. **Nothing has been weighed, and nothing has flown.** The limits are the makers' published numbers, or takeoff limit minus drone weight where the maker gives no payload figure.
 
-| Part | Grams, empty | Before this pass |
-|---|---|---|
-| Full module: servo latch, battery, board, lights | about {FULL} | 167 |
-| Lite module: open basket, NFC tag, strap opened by hand | about {LITE} | new |
-| Drone mount, X10 saddle | about {MOUNT['x10']} | 152 |
-| Drone mount, Matrice 4 saddle | about {MOUNT['m4td']} | 155 |
-| Drone mount, universal saddle | about {MOUNT['any']} | 163 |
+| Part | Grams, empty |
+|---|---|
+| Module: servo latch, battery, board, lights | about {MOD} |
+| Drone mount, X10 saddle | about {MOUNT['x10']} |
+| Drone mount, Matrice 4 saddle | about {MOUNT['m4td']} |
+| Drone mount, universal saddle | about {MOUNT['any']} |
 
 ## Grams left for the payload
 
-| Drone | Limit | With the Full module | With the Lite module |
-|---|---|---|---|"""]
-for n, lim, k, how, u in D: o.append(f'| {n} | {lim:,} g ([{how}]({u})) | {txt(left(lim, k, FULL))} | {txt(left(lim, k, LITE))} |')
+| Drone | Limit | Left for the payload |
+|---|---|---|"""]
+for n, lim, k, how, u in D: o.append(f'| {n} | {lim:,} g ([{how}]({u})) | {txt(left(lim, k, MOD))} |')
 c = lambda mod, g: MOUNT['x10'] + mod + g
 o.append(f"""
 "Up to" means that payload and everything lighter than it. Payload estimates: {', '.join(f'{n} {g} g' for n, g in PAY)}.
@@ -52,8 +50,9 @@ o.append(f"""
 | Total carried | What fits |
 |---|---|
 | Under 100 g | Nothing. The mount alone is {MOUNT['x10']} g |
-| Under 250 g | Lite with {', '.join(n for n, g in PAY if c(LITE, g) < 250)} |
-| Under 500 g | Full or Lite with every payload{'' if c(FULL, 222) < 500 else ' except the full float in the Full module'} |
+| Under 250 g | The empty module only ({c(MOD, 0)} g) |
+| Under 300 g | {', '.join(n for n, g in PAY if c(MOD, g) < 300)} |
+| Under 500 g | Every payload, the full float included ({c(MOD, 222)} g) |
 
 ## Which to use for the demo
 
@@ -66,8 +65,9 @@ For a demo where the drone stays parked on the dock, any drone with a flat belly
 ## What to know
 
 - This is weight only. Except for the X10 and Matrice 4 saddles, no belly shape has been modelled, and those two are guesses. Measure the drone before strapping anything on.
-- Carrying the maximum cuts flight time and handling. Stay at least 20 % under the limit for a first flight. On the Matrice 4T and 4TD that leaves the Lite module with almost nothing.
+- Carrying the maximum cuts flight time and handling. Stay at least 20 % under the limit for a first flight. That rules out the Matrice 4T and 4TD.
 - BRINC drones have their own payload dropper, so they are not in the table.
-- The Lite module cannot lock its payload, cannot be armed and has no lights or battery. Someone on the ground opens the strap. It uses the same cup, lift, tag reader and drone latch as the Full module.
-- Too small for either module: Mavic 3T and ANAFI USA. They would need a different, much smaller mount.""")
-open('DRONE-FIT.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n'); print(FULL, LITE, MOUNT)
+- There is one module design. The universal saddle straps it to any drone with a flat belly, so a new drone needs at most a new saddle and never a new module.
+- The module's sides are open to save weight, so its boards are exposed. Do not fly it in rain.
+- Too small: Mavic 3T and ANAFI USA. They would need a different, much smaller mount.""")
+open('DRONE-FIT.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n'); print(MOD, MOUNT)
