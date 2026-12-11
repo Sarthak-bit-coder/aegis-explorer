@@ -88,6 +88,7 @@ async function open([vid, label, load], arg) {
   let s = state.get(vid);
   if (!s) {
     const el = document.createElement('section');
+    document.getElementById('first-h1')?.remove(); // each page brings its own h1
     el.className = 'view';
     el.id = `view-${vid}`;
     el.setAttribute('aria-label', label);

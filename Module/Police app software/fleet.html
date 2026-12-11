@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#080b12">
-  <title>Fleet readiness | Aegis Field Approval</title>
+  <title>Fleet readiness | Aegis Field Approval | Apex Aerodynamics demo</title>
+  <meta name="description" content="Fleet readiness in the Aegis Field Approval demo. Made-up data only: nothing is sent, nothing is real.">
+  <meta property="og:title" content="Fleet readiness | Aegis Field Approval">
+  <meta property="og:description" content="Fleet readiness in the Aegis Field Approval demo. Made-up data only: nothing is sent, nothing is real.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://aegis-explorer.vercel.app/Module/Police%20app%20software/Police app software\fleet.html">
   <link rel="icon" href="../../public/apex.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -27,7 +32,7 @@
     <section class="card" aria-labelledby="h-grid">
       <h2 id="h-grid">What can launch <small id="today"></small></h2>
       <p class="muted small"><b>Go</b> means the module can launch on that drone. <b>Warn</b> means it can, and the officer sees why. <b>Blocked</b> means the dock will refuse it. A module only flies on the drone at its own dock, so the other column shows what would happen if you moved it.</p>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-grid"><table id="grid"></table></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-grid"><table id="grid" aria-labelledby="h-grid"></table></div>
     </section>
 
     <section class="card" aria-labelledby="h-pair">
@@ -47,13 +52,13 @@
 
     <section class="card" aria-labelledby="h-drones">
       <h2 id="h-drones">What each drone is better at</h2>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-drones"><table id="drones"></table></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-drones"><table id="drones" aria-labelledby="h-drones"></table></div>
     </section>
 
     <section class="card" aria-labelledby="h-catalog">
       <h2 id="h-catalog">Drones that can carry the module</h2>
       <p class="muted small">There is one module, about 128 g empty. "Left for contents" is what remains after that, our mount and 20 % of the limit kept back. Weights are estimates until a scale confirms them. "Verify" means the limit did not come from the maker, so check it first. A police record shows a department has or had the drone, not that it would lend it.</p>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-catalog"><table id="catalog"></table></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-catalog"><table id="catalog" aria-labelledby="h-catalog"></table></div>
     </section>
 
     <section class="card" aria-labelledby="h-own">
@@ -87,7 +92,7 @@
     <section class="card" aria-labelledby="h-kits">
       <h2 id="h-kits">Light and standard kits</h2>
       <p class="muted small">Every kit goes in the same module. Only the contents change, so a drone with little room still has something useful to carry. <a href="./build.html">Open the designs</a></p>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-kits"><table id="kits"></table></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-kits"><table id="kits" aria-labelledby="h-kits"></table></div>
     </section>
 
     <section class="card" aria-labelledby="h-rules">
@@ -106,7 +111,7 @@
     <section class="card" aria-labelledby="h-audit">
       <h2 id="h-audit">Approval log</h2>
       <div class="row"><button type="button" id="audit-verify">Check the log is unchanged</button><button type="button" id="audit-csv">Download CSV</button></div>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-audit"><table id="audit"></table></div>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="h-audit"><table id="audit" aria-labelledby="h-audit"></table></div>
       <div id="audit-out" aria-live="polite"></div>
     </section>
   </main>
