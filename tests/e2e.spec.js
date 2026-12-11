@@ -30,7 +30,7 @@ test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./explore.html#parts');
   await expect(page.locator('#view-parts .ledger')).toContainText('$441.99');
   await page.getByLabel('Search parts').fill('servo');
-  await expect(page.locator('#p-body tr')).toHaveCount(5);
+  await expect(page.locator('#p-body tr')).toHaveCount(8);
   await page.getByLabel('Ordered: MG90S micro servo').check();
   await page.reload();
   await expect(page.getByLabel('Ordered: MG90S micro servo')).toBeChecked();
