@@ -26,7 +26,7 @@ const own = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const save = (f, s) => writeFileSync(join(out, f), s);
 save('package.json', `${JSON.stringify({ name: 'aegis-field-approval', version: '1.0.0', private: true, type: 'module', license: 'MIT',
   scripts: { dev: 'vite -c vite.officer.config.js --mode demo', build: 'vite build -c vite.officer.config.js', demo: 'vite build -c vite.officer.config.js --mode demo && vite preview -c vite.officer.config.js --mode demo', test: 'node --test tests/*.test.js' },
-  dependencies: { '@vercel/blob': '^2.9.0', '@vercel/functions': '^4.0.0' }, devDependencies: { vite: own.devDependencies.vite, 'pdfjs-dist': own.devDependencies['pdfjs-dist'] } }, null, 2)}\n`);
+  dependencies: { '@vercel/blob': '^2.9.0', '@vercel/functions': '^4.0.0' }, devDependencies: { vite: own.devDependencies.vite, 'pdfjs-dist': own.dependencies['pdfjs-dist'] } }, null, 2)}\n`);
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
 save('vercel.json', `${JSON.stringify({ buildCommand: 'npm run build', outputDirectory: 'dist-officer', framework: null, proxy: { entrypoint: 'gate.js' }, ...vercel }, null, 2)}\n`);
 save('gate.js', `// Runs on the server before every request, page or file. Signed-out visitors get the sign-in page and nothing else.
