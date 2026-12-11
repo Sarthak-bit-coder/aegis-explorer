@@ -65,6 +65,7 @@ static String inbox;  // one message, handled in loop(): a swap calls ws.loop() 
 static bool linkOk = false;
 static int64_t bootEpoch = 0;
 static bool keyOk = false;
+static bool linkAllowed = false;
 static uint32_t swapT0 = 0;
 
 // Moves take up to half a minute, so keep the link alive and current while they run.
@@ -266,6 +267,9 @@ void setup() {
 #endif
     dock->slots[slot] = Slot{true, p, types[slot]}; slot++;
   }
+  // Never dial out with the placeholders from config.example.h: no certificate to check the relay against, or a code anyone could guess.
+  linkAllowed = strncmp(AEGIS_RELAY_CA, "-----BEGIN CERTIFICATE-----", 27) == 0 && strlen(AEGIS_DOCK_CODE) >= 16 && strncmp(AEGIS_DOCK_CODE, "replace-with", 12) != 0;
+  if (!linkAllowed) Serial.println("config.h: AEGIS_RELAY_CA must be a PEM certificate and AEGIS_DOCK_CODE a real code of 16+ characters. The dock stays offline.");
   WiFi.begin(AEGIS_WIFI_SSID, AEGIS_WIFI_PASS);
   configTime(0, 0, "pool.ntp.org");
   ws.beginSslWithCA(AEGIS_RELAY_HOST, AEGIS_RELAY_PORT, AEGIS_RELAY_PATH, AEGIS_RELAY_CA);  // checks the relay's certificate
@@ -275,7 +279,7 @@ void setup() {
 }
 
 void loop() {
-  ws.loop();
+  if (linkAllowed) ws.loop();
   if (inbox.length()) { String m = inbox; inbox = ""; onMessage(m.c_str()); }
 #ifdef AEGIS_BENCH_NO_CARTRIDGE
   // Bench only. u: take the module off the parked drone, with an empty cup under it. + and -: move the finger one degree.

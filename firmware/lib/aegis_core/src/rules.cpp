@@ -33,7 +33,7 @@ GateResult checkPassport(const Passport& p, const Drone& d, const char* today, c
 
 bool NonceStore::seen(const char* nonce, int64_t now) const {
   for (int i = 0; i < kNonceSlots; i++)
-    if (n_[i][0] && now - t_[i] <= kMaxValiditySec + kSkewSec && strcmp(n_[i], nonce) == 0) return true;
+    if (n_[i][0] && now - t_[i] <= kNonceKeepSec && strcmp(n_[i], nonce) == 0) return true;
   return false;
 }
 void NonceStore::add(const char* nonce, int64_t now) {

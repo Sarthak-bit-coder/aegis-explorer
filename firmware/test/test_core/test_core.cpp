@@ -90,6 +90,13 @@ void test_token_good_then_replayed() {
   TEST_ASSERT_TRUE(a.ok()); TEST_ASSERT_EQUAL_STRING("badge-4471", a.sub); TEST_ASSERT_EQUAL(120, a.win);
   CODE_EQ(Code::token_replayed, verifyApproval(m, s, KEY, KEYLEN, E, clk(T0 + 6), used).code);
 }
+void test_token_replay_late_in_life() {
+  // iat 30 s ahead of the dock is allowed, so the token lives until T0 + 660: the nonce must be remembered that long.
+  char m[256], s[65]; approval(m, sizeof m, "0123456789abcdef", T0 + 30, T0 + 630); sign(m, s);
+  NonceStore used;
+  TEST_ASSERT_TRUE(verifyApproval(m, s, KEY, KEYLEN, E, clk(T0), used).ok());
+  CODE_EQ(Code::token_replayed, verifyApproval(m, s, KEY, KEYLEN, E, clk(T0 + 650), used).code);
+}
 void test_token_forged() {
   char m[256], s[65]; approval(m, sizeof m, "0123456789abcdef", T0, T0 + 600);
   const uint8_t wrong[] = "someone-else"; sign(m, s, wrong, sizeof(wrong) - 1);
@@ -359,6 +366,7 @@ int main() {
   RUN_TEST(test_gate_charge_floor_ignores_agency);
   RUN_TEST(test_gate_seat_blocks);
   RUN_TEST(test_token_good_then_replayed);
+  RUN_TEST(test_token_replay_late_in_life);
   RUN_TEST(test_token_forged);
   RUN_TEST(test_token_expired_with_skew);
   RUN_TEST(test_token_wrong_module_drone_incident_or_window);
