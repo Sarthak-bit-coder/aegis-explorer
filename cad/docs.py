@@ -63,7 +63,7 @@ L = [
 ('Drone mount', 'Foam tape, 2 mm double sided, and 6 mm foam pad', 1, 1, 'Boards in the module, pads under the drone', A('double sided foam tape 2mm'), 'search', 8, 'New on the list'),
 ('Drone mount', '1 in (25 mm) webbing or cord, 0.5 m', 1, 2, 'Loop on the pouch, and a tie that holds the pouch in the second module until it gets a servo', A('1 inch nylon webbing'), 'search', 5, ''),
 ('Printing', 'PLA, 1 kg', 1, 1, f"Needs {g['PLA']:.0f} g. The spare {1000 - g['PLA']:.0f} g covers one failed carousel disc, the biggest PLA part", A('PLA filament 1kg 1.75mm'), 'search', 13, 'Must be a full 1 kg spool'),
-('Printing', 'PETG, 1 kg', 1, 1, f"Needs {need:.0f} g, test piece included. The spare {1000 - need:.0f} g covers one failed lift carriage, the biggest PETG part", A('PETG filament 1kg 1.75mm'), 'search', 20, 'Must be a full 1 kg spool'),
+('Printing', 'PETG, 1 kg', 1, 1, f"Needs {need:.0f} g: the parts plus the {TEST:.0f} g test piece, without the optional Matrice 4TD saddle. The spare {1000 - need:.0f} g covers one failed lift carriage, the biggest PETG part", A('PETG filament 1kg 1.75mm'), 'search', 20, 'Must be a full 1 kg spool'),
 ('Glue and tools', '5-minute epoxy, and medium threadlocker', 1, 1, 'Mount legs and feet. Threadlocker on the M5 stud nuts', A('5 minute epoxy'), 'search', 10, 'New on the list'),
 ('Payload', 'Practice payload: gauze roll, or sealed bags of rice', 1, 1, 'Test weights for the modules. Dummy contents only', A('gauze roll'), 'search', 5, 'Make one of 70 to 80 g and one that is too heavy'),
 ('Glue and tools', 'Digital scale, 600 g x 0.1 g', 1, 1, 'Weigh the modules', 'https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550', 'product', 7, ''),
@@ -81,6 +81,7 @@ T = [  # tool, why, price if you have to buy it, needed or handy
 ('Tape measure and square', 'Mark the boards', 10, 'needed'),
 ('Hobby knife', 'Clean up prints', 5, 'needed'),
 ('Sandpaper, 120 and 220 grit, or a deburring tool', 'Clean hole edges, sand the tube ends wet', 6, 'needed'),
+('Wrenches: 5.5, 7 and 8 mm, or one small adjustable wrench', 'M3, M4 and M5 nuts', 8, 'needed'),
 ('Small pliers and tweezers', 'Hold nuts and small wires', 10, 'needed'),
 ('Safety glasses, dust mask and gloves', 'Drilling, and carbon tube dust', 12, 'needed'),
 ('Heat-shrink tube and electrical tape', 'Cover every soldered joint', 8, 'needed'),
@@ -160,3 +161,31 @@ for r in sorted(P, key=lambda r: (r['step'], r['name'])): s = r['slice']; o.appe
 open('PRINT-LIST.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')
 mod = sum(r['slice']['grams'] for r in P if r['id'].startswith('mod-')); mnt = sum(r['slice']['grams'] * (4 if r['id'].startswith('foot') else 1) for r in P if r['id'] in ('latch-core', 'latch-slide', 'saddle-x10') or r['id'].startswith('foot'))
 print(tot, home, later, tools, g, round(H), 'module printed', mod, 'mount printed', mnt, 'new', len(new))
+
+# every screw, with its tool
+S = {'cap M3': ('Socket cap', '2.5 mm hex key'), 'flat M3': ('Flat head (countersunk)', '2 mm hex key'), 'button M3': ('Button head', '2 mm hex key'), 'button-brass M3': ('Brass button head', '2 mm hex key'), 'cap M4': ('Socket cap', '3 mm hex key'),
+ 'cap M5': ('Socket cap', '4 mm hex key'), 'stud M5': ('Socket cap, used as the latch stud', '4 mm hex key and 8 mm wrench'), 'pan M2': ('Pan head, self-tapping', 'Phillips PH0 or PH1'), 'wood #6': ('Pan head wood screw', 'Phillips PH2')}
+W = {'cap M3 x 8': 'Motors, module lid and pouch frame, charge posts', 'cap M3 x 10': 'Carousel cups, carousel motor (4, later)', 'cap M3 x 12': 'Disc, corner guides', 'cap M3 x 16': 'Lead nut, release post', 'cap M3 x 20': 'Rod clamps', 'cap M3 x 30': 'Index knob', 'flat M3 x 16': 'Under the deck', 'flat M3 x 8': 'Drone saddle', 'button M3 x 12': 'Turntable plates',
+ 'button-brass M3 x 8': 'Charge contacts (later)', 'cap M4 x 35': 'Bearing blocks', 'cap M4 x 16': 'Lift platform', 'cap M5 x 16': 'Load cell', 'stud M5 x 20': 'Module lids', 'pan M2 x 8': 'Servos', 'pan M2 x 10': 'Pouch switch', 'pan M2 x 12': 'End-stop switches', 'pan M2 x 6': 'Servo arms, come with the servos', 'wood #6 x 19': 'Base and posts (3/4 in)', 'wood #6 x 32': 'Carousel stand, back panel (1-1/4 in)'}
+assert set(W) == set(C['screws']), set(W) ^ set(C['screws'])
+o = ['# Every screw, and the tool for it\n\nCounted from the CAD for one dock, two modules and the X10 mount.\n\n| Screw | Head | How many | Tool | Where |\n|---|---|---|---|---|']
+for k in sorted(W, key=lambda k: (k.split()[1], k.split()[0], int(k.split()[3]))): t, s, _, l = k.split(); h, tool = S[f'{t} {s}']; o.append(f"| {'No. 6' if s == '#6' else s} x {l} mm | {h} | {C['screws'][k]} | {tool} | {W[k]} |")
+o.append(f"""
+| Nut or insert | How many | Tool |
+|---|---|---|
+| M3 nut | {C['nuts']['M3']} | 5.5 mm wrench or pliers |
+| M4 nut | {C['nuts']['M4']} | 7 mm wrench |
+| M5 nut | {2 * C['screws']['stud M5 x 20']} | 8 mm wrench |
+| M3 brass insert, 5.7 mm long | {C['inserts']} | Soldering iron, fine cone tip or an M3 insert tip |
+
+## Drill bits
+
+| Bit | For |
+|---|---|
+| 2.5 mm | Pilot holes for No. 6 screws, 15 mm deep |
+| 3.4 mm | M3 holes through the deck |
+| 4 mm | No. 6 holes through the base, under the carousel stand |
+| Countersink | Flat M3 heads, level with the top of the deck |
+
+**To buy or borrow:** hex keys 2, 2.5, 3 and 4 mm; Phillips PH0, PH1 and PH2; wrenches 5.5, 7 and 8 mm; the drill bits above; a soldering iron. Printed holes need no drilling.""")
+open('SCREWS.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')

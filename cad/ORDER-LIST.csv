@@ -52,7 +52,7 @@ buy now,Drone mount,"25 mm hook-and-loop strap, 600 mm long, pack of 3 or more",
 use from home or borrow,Drone mount,"Foam tape, 2 mm double sided, and 6 mm foam pad",1,1,"Boards in the module, pads under the drone",https://www.amazon.com/s?k=double+sided+foam+tape+2mm,search,8,
 use from home or borrow,Drone mount,"1 in (25 mm) webbing or cord, 0.5 m",1,2,"Loop on the pouch, and a tie that holds the pouch in the second module until it gets a servo",https://www.amazon.com/s?k=1+inch+nylon+webbing,search,5,
 buy now,Printing,"PLA, 1 kg",1,1,"Needs 726 g. The spare 274 g covers one failed carousel disc, the biggest PLA part",https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm,search,13,Must be a full 1 kg spool
-buy now,Printing,"PETG, 1 kg",1,1,"Needs 848 g, test piece included. The spare 152 g covers one failed lift carriage, the biggest PETG part",https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm,search,20,Must be a full 1 kg spool
+buy now,Printing,"PETG, 1 kg",1,1,"Needs 824 g: the parts plus the 29 g test piece, without the optional Matrice 4TD saddle. The spare 176 g covers one failed lift carriage, the biggest PETG part",https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm,search,20,Must be a full 1 kg spool
 use from home or borrow,Glue and tools,"5-minute epoxy, and medium threadlocker",1,1,Mount legs and feet. Threadlocker on the M5 stud nuts,https://www.amazon.com/s?k=5+minute+epoxy,search,10,
 use from home or borrow,Payload,"Practice payload: gauze roll, or sealed bags of rice",1,1,Test weights for the modules. Dummy contents only,https://www.amazon.com/s?k=gauze+roll,search,5,Make one of 70 to 80 g and one that is too heavy
 use from home or borrow,Glue and tools,"Digital scale, 600 g x 0.1 g",1,1,Weigh the modules,https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550,product,7,
@@ -68,6 +68,7 @@ borrow first,Tools,Fine saw or jigsaw,1,1,"Dowels, the deck opening and the carb
 borrow first,Tools,Tape measure and square,1,1,Mark the boards,https://www.amazon.com/s?k=Tape+measure+and+square,search,10,
 borrow first,Tools,Hobby knife,1,1,Clean up prints,https://www.amazon.com/s?k=Hobby+knife,search,5,
 borrow first,Tools,"Sandpaper, 120 and 220 grit, or a deburring tool",1,1,"Clean hole edges, sand the tube ends wet",https://www.amazon.com/s?k=Sandpaper%2C+120+and+220+grit%2C+or+a+deburring+tool,search,6,
+borrow first,Tools,"Wrenches: 5.5, 7 and 8 mm, or one small adjustable wrench",1,1,"M3, M4 and M5 nuts",https://www.amazon.com/s?k=Wrenches%3A+5.5%2C+7+and+8+mm%2C+or+one+small+adjustable+wrench,search,8,
 borrow first,Tools,Small pliers and tweezers,1,1,Hold nuts and small wires,https://www.amazon.com/s?k=Small+pliers+and+tweezers,search,10,
 borrow first,Tools,"Safety glasses, dust mask and gloves",1,1,"Drilling, and carbon tube dust",https://www.amazon.com/s?k=Safety+glasses%2C+dust+mask+and+gloves,search,12,
 borrow first,Tools,Heat-shrink tube and electrical tape,1,1,Cover every soldered joint,https://www.amazon.com/s?k=Heat-shrink+tube+and+electrical+tape,search,8,
@@ -101,13 +102,13 @@ print,Printed parts,"Panel foot, 3 mm",2,2,"PETG, 4 g each, 24m 43s",out/stl/pan
 print,Printed parts,"Panel turn button, 3 mm",2,2,"PETG, 2 g each, 7m 20s",out/stl/panel-turn-button-3-mm.stl,file,0,
 print,Printed parts,"Panel foot, 6 mm",2,2,"PETG, 5 g each, 25m 35s",out/stl/panel-foot-6-mm.stl,file,0,
 print,Printed parts,"Panel turn button, 6 mm",2,2,"PETG, 2 g each, 9m 30s",out/stl/panel-turn-button-6-mm.stl,file,0,
-print,Printed parts,Module tub,2,2,"PETG, 26 g each, 1h 36m 1s",out/stl/module-tub.stl,file,0,
-print,Printed parts,Module lid,2,2,"PETG, 18 g each, 43m 51s",out/stl/module-lid.stl,file,0,
-print,Printed parts,Pouch frame,2,2,"PETG, 20 g each, 1h 4m 22s",out/stl/pouch-frame.stl,file,0,
+print,Printed parts,Module tub,2,2,"PETG, 25 g each, 1h 32m 45s",out/stl/module-tub.stl,file,0,
+print,Printed parts,Module lid,2,2,"PETG, 15 g each, 37m 40s",out/stl/module-lid.stl,file,0,
+print,Printed parts,Pouch frame,2,2,"PETG, 17 g each, 58m 17s",out/stl/pouch-frame.stl,file,0,
 print,Printed parts,Pouch latch arm,1,1,"PETG, 1 g each, 4m 55s",out/stl/pouch-latch-arm.stl,file,0,
 print,Printed parts,Mount foot,4,4,"PETG, 1 g each, 11m 49s",out/stl/mount-foot.stl,file,0,
-print,Printed parts,Drone mount latch core,1,1,"PETG, 40 g each, 1h 48m 5s",out/stl/drone-mount-latch-core.stl,file,0,
+print,Printed parts,Drone mount latch core,1,1,"PETG, 36 g each, 1h 42m 28s",out/stl/drone-mount-latch-core.stl,file,0,
 print,Printed parts,Latch slide,1,1,"PETG, 10 g each, 28m 4s",out/stl/latch-slide.stl,file,0,
-print,Printed parts,"Saddle, Skydio X10",1,1,"PETG, 23 g each, 1h 0m 2s",out/stl/saddle-skydio-x10.stl,file,0,
-print,Printed parts,"Saddle, DJI Matrice 4TD",1,1,"PETG, 26 g each, 1h 8m 1s",out/stl/saddle-dji-matrice-4td.stl,file,0,only if you use that drone
-print,Printed parts,"Saddle, universal",1,1,"PETG, 34 g each, 1h 30m 4s",out/stl/saddle-universal.stl,file,0,only if you use that drone
+print,Printed parts,"Saddle, Skydio X10",1,1,"PETG, 21 g each, 57m 36s",out/stl/saddle-skydio-x10.stl,file,0,
+print,Printed parts,"Saddle, DJI Matrice 4TD",1,1,"PETG, 25 g each, 1h 5m 24s",out/stl/saddle-dji-matrice-4td.stl,file,0,only if you use that drone
+print,Printed parts,"Saddle, universal",1,1,"PETG, 34 g each, 1h 29m 44s",out/stl/saddle-universal.stl,file,0,only if you use that drone
