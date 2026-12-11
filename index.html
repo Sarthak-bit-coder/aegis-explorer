@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Apex Aerodynamics: emergency payloads for police drones</title>
   <meta name="description" content="We design payload systems for drones that answer 911 calls. Our first product, Aegis, swaps in the right emergency module and checks it before launch.">
+  <link rel="canonical" href="https://aegis-explorer.vercel.app/">
+  <link rel="icon" href="./favicon.ico" sizes="48x48">
   <meta name="theme-color" content="#080b12">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Apex Aerodynamics">
@@ -47,17 +49,17 @@
       </div></section>
       <section class="ch figures"><div class="wrap"><h2>What the design says so far</h2><p class="lead">These come from drone makers' published limits, slicer weights and simulation. We have not measured a real one yet.</p>
         <dl class="nums">
-          <div data-rise><dt>Module versions</dt><dd><strong data-count="8">8</strong><p>A light and a standard one for each of four emergencies</p></dd></div>
-          <div data-rise style="--d:120ms"><dt>Most a module can weigh</dt><dd><strong><span data-count="271">271</span><small>g</small></strong><p>On a Skydio X10, after our own drone mount</p></dd></div>
+          <div data-rise><dt>Kits that fit one module</dt><dd><strong data-count="8">8</strong><p>From one naloxone spray to a full float, all in the same module</p></dd></div>
+          <div data-rise style="--d:120ms"><dt>Loaded weight, full naloxone kit</dt><dd><strong><span data-count="279">279</span><small>g</small></strong><p>Module, kit and our drone mount on a Skydio X10, estimated</p></dd></div>
           <div data-rise style="--d:240ms"><dt>Bad launches refused</dt><dd><strong><span data-count="30">30</span><small>of 30</small></strong><p>Expired, heavy, low on charge, mismatched, forged or reused, in simulation</p></dd></div>
         </dl></div></section>
     </div>
     <section class="band light"><div class="wrap split">
       <div data-rise><h2>One system, built from four parts</h2><p class="lead">Aegis is our first product. Each part has its own job, and each one can refuse a launch that is not safe.</p><a class="btn line" href="./aegis.html">See how it works <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
       <div class="parts" data-rise style="--d:120ms">
-        <details open><summary><span class="plus" aria-hidden="true"></span><span>Aegis Dock</span><img src="./img/dock-display.webp" alt="" width="1400" height="1400" loading="lazy"></summary><div class="more"><p>The drone lands on top. A carousel and a lift swap the module underneath, and the dock weighs it before launch.</p><a href="./explore.html#dock">Pull the dock apart in 3D</a></div></details>
-        <details><summary><span class="plus" aria-hidden="true"></span><span>Aegis Module</span><img src="./img/cartridge.webp" alt="" width="1400" height="1050" loading="lazy"></summary><div class="more"><p>A self-powered cartridge with its own battery, chip, tag and latch. Two steel studs on top click into the drone mount.</p><a href="./explore.html#cartridge">Look inside a module</a></div></details>
-        <details><summary><span class="plus" aria-hidden="true"></span><span>Officer app</span><img class="cover" src="./img/app-index.webp" alt="" width="1200" height="750" loading="lazy"></summary><div class="more"><p>It reads the call, suggests a module and shows its reasons. One named person approves or rejects.</p><a href="./explore.html#app">See the app</a></div></details>
+        <details open><summary><span class="plus" aria-hidden="true"></span><span>Aegis Dock</span><img src="./img/dock-display.webp" alt="" width="1400" height="1400"></summary><div class="more"><p>The drone lands on top. A carousel and a lift swap the module underneath, and the dock weighs it before launch.</p><a href="./explore.html#dock">Pull the dock apart in 3D</a></div></details>
+        <details><summary><span class="plus" aria-hidden="true"></span><span>Aegis Module</span><img src="./img/cartridge.webp" alt="" width="1400" height="1050"></summary><div class="more"><p>A self-powered cartridge with its own battery, chip, tag and latch. Two steel studs on top click into the drone mount.</p><a href="./explore.html#cartridge">Look inside a module</a></div></details>
+        <details><summary><span class="plus" aria-hidden="true"></span><span>Officer app</span><img class="cover" src="./img/app-index.webp" alt="" width="1200" height="750" loading="lazy"></summary><div class="more"><p>It reads the call, suggests a module and shows its reasons. One named person approves or rejects.</p><a href="./explore.html#app">About the app</a></div></details>
         <details><summary><span class="plus" aria-hidden="true"></span><span>Module Spec</span><img src="./img/versions.webp" alt="" width="1500" height="917" loading="lazy"></summary><div class="more"><p>A free, open draft standard, so other teams can build modules that fit the same dock.</p><a href="./explore.html#open">Read the spec</a></div></details>
       </div>
     </div></section>
@@ -72,8 +74,8 @@
     </div></section>
     <section class="band"><div class="wrap">
       <div class="panels">
-        <article class="panel day" id="officers" data-rise><div class="panel-head"><h3>Officer apps</h3><span>In someone's hand</span></div><img class="shot" src="./img/app-fleet.webp" alt="Fleet page listing each module and whether each drone can carry it" width="1200" height="750" loading="lazy">
-          <p class="officer">Officer apps: click this if you're an officer to use, or click this as a preview to see how it works.</p><div class="btns"><a class="btn" data-link="officerApp" href="./Module/Police app software/signin.html">Open the officer app <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a><a class="btn line" data-link="officerPreview" href="./Module/Police app software/index.html">See a preview <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div></article>
+        <article class="panel day" id="officers" data-rise><div class="panel-head"><h3>Officer app</h3><span>In someone's hand</span></div><img class="shot" src="./img/app-fleet.webp" alt="Fleet page listing each module and whether each drone can carry it" width="1200" height="750" loading="lazy">
+          <p class="officer">This is our officer app. It has its own private website for police and first responders, so it does not open from here.</p><div class="btns"><a class="btn" href="./explore.html#app">Where to find it</a><a class="btn line" data-link="officerRepo" href="https://github.com/Sarthak-bit-coder/aegis-field-approval" target="_blank" rel="noopener noreferrer">See the code on GitHub</a></div></article>
       </div>
     </div></section>
     <section class="band light" id="team" tabindex="-1"><div class="wrap">
@@ -81,7 +83,7 @@
       <ul class="crew">
         <li data-rise><h3>Design and printing</h3><p>Models every part, slices it and checks that it fits.</p><a href="./explore.html#print">See the print plan</a></li>
         <li data-rise style="--d:90ms"><h3>Electronics</h3><p>Chooses the boards, plans each wire and writes the code that runs on them.</p><a href="./explore.html#wiring">See the wiring</a></li>
-        <li data-rise style="--d:180ms"><h3>Officer app</h3><p>Builds the screens an officer uses to approve or reject a drop.</p><a href="./explore.html#app">See the app</a></li>
+        <li data-rise style="--d:180ms"><h3>Officer app</h3><p>Builds the screens an officer uses to approve or reject a drop.</p><a href="./explore.html#app">About the app</a></li>
         <li data-rise style="--d:270ms"><h3>Safety and cost</h3><p>Lists what can fail, what stops it, and what everything costs.</p><a href="./explore.html#safety">See the safety page</a></li>
       </ul>
     </div></section>

@@ -8,7 +8,8 @@ const ACCENT = new THREE.Color(0xe8251a);
  * Explode, drag-to-detach, select, hover, X-ray, edges and group hiding for one viewer.
  * defs: [{ id, name, group, object, explode: [x, y, z] }]; each object sits at its home position.
  */
-export function createInteraction(v, defs, { onSelect = () => {}, draggable = true } = {}) {
+export function createInteraction(v, defs, { onSelect = () => {} } = {}) {
+  let draggable = false; // a drag turns the model; setPull(true) makes it pull the part out instead
   const parts = new Map();
   const host = v.canvas.parentElement;
   const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
@@ -176,6 +177,7 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
     get selected() { return selected; },
     setExplode(t) { explodeTarget = Math.max(0, Math.min(1, t)); },
     get explode() { return explode; },
+    setPull(on) { draggable = on; },
     setXray(on) { xray = on; paint(); },
     setSeeThrough(ids, on) { for (const id of ids) if (parts.has(id)) parts.get(id).see = on; paint(); },
     setEdges(on) {

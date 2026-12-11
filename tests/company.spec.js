@@ -47,9 +47,9 @@ test('company: reduced motion shows everything at once, with final numbers', asy
 test('aegis: the match follows the same weights as the rest of the site', async ({ page }) => {
   await page.goto('./aegis.html');
   const out = page.locator('.fit article'); await page.getByRole('button', { name: 'Overdose response' }).click();
-  await expect(out.nth(0)).toContainText('Standard module fits'); await expect(out.nth(1)).toContainText('Refused');
+  await expect(out.nth(0)).toContainText('Standard kit fits'); await expect(out.nth(1)).toContainText('Refused');
   await page.getByRole('button', { name: 'Flotation' }).click();
-  await expect(out.nth(0)).toContainText('Light module fits'); await expect(out.nth(1)).toContainText('Refused');
+  await expect(out.nth(0)).toContainText('Light kit fits'); await expect(out.nth(1)).toContainText('Refused');
 });
 
 /** Scrolls so that chapter n of the 3D stage is in the middle of the screen. */
@@ -85,7 +85,7 @@ test('home 3D: without WebGL the picture stays and the drone facts still work', 
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
   await page.goto('./'); await page.waitForTimeout(1500);
   await expect(page.locator('.show-stage canvas')).toHaveCount(0); await expect(page.locator('.show-stage img')).toBeVisible(); await expect(page.locator('.turns')).toBeHidden();
-  await page.getByRole('button', { name: 'Parrot ANAFI USA' }).click(); await expect(page.locator('[data-about]')).toContainText('No Full module is light enough');
+  await page.getByRole('button', { name: 'Parrot ANAFI USA' }).click(); await expect(page.locator('[data-about]')).toContainText('Our module is too heavy for it');
 });
 
 test('home: the officer section has exactly two buttons and both open', async ({ page, request }) => {
@@ -103,4 +103,14 @@ test('aegis 3D: the module draws while you scroll, rests when you stop, and foll
   const a = await frames(); await chapter(page, 1); await expect.poll(frames).toBeGreaterThan(a); await expect(c).toHaveAttribute('data-active', '0');
   await chapter(page, 3); await expect(c).toHaveAttribute('data-active', '0');
   const b = await frames(); await page.getByRole('button', { name: 'Flotation' }).click(); await expect.poll(frames).toBeGreaterThan(b);
+});
+
+test('officer app: the option shows a message, and no page of this site opens the app', async ({ page }) => {
+  await page.goto('./explore.html#app'); // the homepage menu changed; the message lives on this page
+  const note = page.locator('#view-app [data-officer]');
+  await expect(note).toContainText('It does not open from this website'); await expect(note).toContainText('aegis-field-approval.vercel.app'); await expect(note.getByRole('link')).toHaveAttribute('href', /aegis-field-approval$/);
+  for (const u of ['./', './aegis.html', './explore.html#app', './explore.html#open', './explore.html#practice']) {
+    await page.goto(u); await page.waitForTimeout(800);
+    expect(await page.locator('a[href*="Police"]').count(), u).toBe(0);
+  }
 });

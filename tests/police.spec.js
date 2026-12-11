@@ -1,7 +1,7 @@
 // Browser run of the officer approval site. Every web source is mocked, so the tests need no network and no model key.
 import { test, expect } from '@playwright/test';
 
-const URL = 'Module/Police%20app%20software/';
+const URL = './';
 const calm = { current: { interval: 900, time: '2026-12-07T10:00', temperature_2m: 12, wind_speed_10m: 3, wind_gusts_10m: 5, precipitation: 0 } };
 const windy = { current: { ...calm.current, wind_speed_10m: 15, wind_gusts_10m: 19 } };
 const elements = { elements: [{ tags: { natural: 'water' }, center: { lat: 37.5561, lon: -121.964 } }, { tags: { leisure: 'park' }, center: { lat: 37.556, lon: -121.9641 } }] };
@@ -93,7 +93,7 @@ test('officer site: names the drone to send and why, and that drone is the one a
   const lead = page.locator('#mod .lead');
   await expect(lead).toContainText('Send the');
   await expect(page.locator('#mod')).toContainText('What matters here');
-  const id = (await lead.textContent()).includes('Matrice') ? 'M4TD-1' : 'X10-1';
+  const id = (await lead.textContent()).includes('Matrice') ? 'M350-1' : 'X10-1';
   await page.click('#sim-ok');
   await page.click('#approve');
   await expect(page.locator('#tok .mono')).toContainText(`"drone":"${id}"`);
@@ -141,7 +141,7 @@ test('build page: checks a definition as you type and says what is wrong', async
   const box = page.locator('textarea').first(), start = await box.inputValue();
   await expect(page.locator('#out')).toContainText('Passes');
   await box.fill(start.replace(/"payloadG":\s*\d+/, '"payloadG": 250'));
-  await expect(page.locator('main')).toContainText('the strongest drone can carry');
+  await expect(page.locator('main')).toContainText('Too heavy');
   expect(errs).toEqual([]);
 });
 
@@ -152,8 +152,7 @@ test('officer site: when the AI is silent or wrong, a person chooses the module 
   await page.click('#ai [data-type="COM"]');
   await expect(page.locator('#ai')).toContainText('your choice');
   await expect(page.locator('#ai')).toContainText('had no suggestion');
-  await expect(page.locator('#sim-ok')).toBeDisabled(); // no communications module is both charged and light enough for this drone
-  await expect(page.locator('#approve')).toBeDisabled();
+  await expect(page.locator('#mod')).toContainText('COM-11'); // the bigger drone carries the standard kit, and COM-01 is low on charge
   await page.click('#ai [data-type="NAL"]');
   await expect(page.locator('#mod')).toContainText('NAL-');
   await expect(page.locator('#approve')).toBeDisabled(); // the tag still has to be scanned

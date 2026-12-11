@@ -4,6 +4,10 @@ from urllib.parse import quote_plus as q
 C = json.load(open('build/count.json')); P = json.load(open('out/print.json'))
 A = lambda s: 'https://www.amazon.com/s?k=' + q(s)
 g = {m: sum(r['slice']['grams'] * r['qty'] for r in P if r['mat'] == m) for m in ('PLA', 'PETG')}
+TEST = sum(v['grams'] for v in json.load(open('build/tolerance_slice.json')).values())
+need = g['PETG'] + TEST - sum(r['slice']['grams'] for r in P if r['id'] == 'saddle-m4td')      # the 4TD saddle is for later
+big = {m: max(r['slice']['grams'] for r in P if r['mat'] == m) for m in g}
+assert g['PLA'] + big['PLA'] < 1000 and need + big['PETG'] < 1000, 'one spool no longer covers a reprint'
 # group, item, quantity to buy, used, purpose, link, kind of link, est price USD, note
 L = [
 ('Order first (checks the fit)', 'NEMA 17 stepper with built-in 300 mm T8 screw, 8 mm lead, brass nut, with its cable', 1, 1, 'Raises the lift', 'https://www.amazon.com/Usongshine-Nema17-Stepper-17HS4401-Printer/dp/B089G4HZT8', 'product', 30, 'Pick the 300 mm option. The body must be 40 mm tall or less. Backup: Olimex SM-300L, 20 EUR and in stock on Dec 10, but it ships from Bulgaria.'),
@@ -11,12 +15,12 @@ L = [
 ('Order first (checks the fit)', '6 in square lazy-susan bearing, 5/16 in thick', 1, 1, 'Lets the carousel turn', 'https://www.homedepot.com/p/Everbilt-6-in-Square-Lazy-Susan-Turntable-with-400-lb-Load-Rating-49548/203661089', 'product', 8, ''),
 ('Order first (checks the fit)', '1 kg bar load cell, 80 x 12.7 x 12.7 mm, with HX711 board', 1, 1, 'Weighs each module and feels it latch', 'https://www.walmart.com/ip/8157615391', 'product', 10, 'It must be the 80 mm long one with 2 M4 and 2 M5 holes. A 55 mm cell will not fit. If the listing does not say 80 mm, pick another one that does. Adafruit 4540 is the right size but was out of stock on Dec 10.'),
 ('Electronics', 'ESP32 DevKitC-32E', 1, 1, 'Dock controller', 'https://www.digikey.com/en/products/result?keywords=ESP32-DEVKITC-32E', 'search', 8, ''),
-('Electronics', 'ESP32-C3 mini board', 1, 1, 'Controller inside the full module', A('ESP32-C3 super mini development board'), 'search', 5, '22.5 x 18 mm size'),
+('Electronics', 'ESP32-C3 mini board', 1, 1, 'Controller inside the module', A('ESP32-C3 super mini development board'), 'search', 5, '22.5 x 18 mm size'),
 ('Electronics', 'TMC2209 stepper driver', 1, 1, 'Drives the lift motor', A('BIGTREETECH TMC2209 V1.3'), 'search', 7, 'Second one only when the carousel gets a motor'),
 ('Electronics', 'MG90S micro servo (one 3 pack)', 3, 2, '1 release finger, 1 pouch latch, 1 spare', A('MG90S metal gear micro servo 3 pack'), 'search', 10, ''),
 ('Electronics', 'PN532 NFC reader', 1, 1, 'Reads the module tag', A('PN532 NFC module V3'), 'search', 10, ''),
 ('Electronics', 'NTAG 424 DNA tags, 24 mm, adhesive', 10, 2, 'Signed ID on each module', 'https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/', 'product', 13, '$1.28 each, and 10 is the smallest order. Must say NTAG 424 DNA. NTAG213 and NTAG215 will not work for the signed ID'),
-('Battery and charging', '1S LiPo 400 mAh with JST plug', 1, 1, 'Powers the full module', 'https://www.sparkfun.com/products/13851', 'product', 8, '37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round'),
+('Battery and charging', '1S LiPo 400 mAh with JST plug', 1, 1, 'Powers the module', 'https://www.sparkfun.com/products/13851', 'product', 8, '37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round'),
 ('Battery and charging', 'TP4056 USB-C charger board with protection', 1, 1, 'Charges the cell', A('TP4056 USB-C charger module with protection'), 'search', 3, 'It ships set to about 1 A, which is too fast for a 400 mAh cell. Change its small current resistor to 3 k before the first charge'),
 ('Electronics', 'Micro limit switch with lever, 10 pack', 1, 3, '2 lift end stops, 1 pouch sensor, 7 spares', A('micro limit switch KW12 lever 10 pack'), 'search', 6, '12.8 x 5.8 mm body, holes 6.5 mm apart'),
 ('Electronics', '3 mm LED and resistor kit', 1, 2, 'Ready and armed lights', A('3mm LED resistor kit'), 'search', 6, 'Needs these resistors: 220 ohm, 3 k, 3.3 k, 6.8 k, 10 k and 33 k'),
@@ -28,13 +32,13 @@ L = [
 ('Battery and charging', 'USB-C cable and a 5 V USB wall charger, 1 A or more', 1, 1, 'Charges the module through the TP4056 board', A('USB-C cable and 5V wall charger'), 'search', 12, 'A phone charger is fine'),
 ('Battery and charging', 'Micro-USB data cable', 1, 1, 'Loads firmware on the dock ESP32', A('micro USB data cable'), 'search', 5, 'It must carry data. The small ESP32-C3 board uses the USB-C cable'),
 ('Electronics', 'Electrolytic capacitor assortment, with 100 uF 35 V and 470 uF 16 V', 1, 2, 'One across the motor driver 12 V pins, one across the servo 5 V', A('electrolytic capacitor assortment kit 35V'), 'search', 6, 'Without the 35 V one, the motor driver can be damaged'),
-('Payload', 'Small zip pouch, about 92 x 58 x 23 mm', 1, 1, 'Holds the payload in the full module', A('small zipper pouch 4x3 inch'), 'search', 6, 'Sew or tie the cord loop to it'),
+('Payload', 'Small zip pouch, about 92 x 58 x 23 mm', 2, 2, 'Holds the payload, one per module', A('small zipper pouch 4x3 inch'), 'search', 6, 'Sew or tie the cord loop to it'),
 ('Power and wiring', '12 V 5 A power adapter, 5.5 x 2.1 mm plug', 1, 1, 'Powers the dock', A('12V 5A power supply adapter 5.5x2.1mm UL listed'), 'search', 18, 'Buy a UL listed one'),
 ('Power and wiring', 'Barrel jack to screw terminal, 5.5 x 2.1 mm', 1, 1, 'Connects the adapter', A('5.5x2.1mm female barrel jack screw terminal'), 'search', 5, 'New on the list'),
 ('Power and wiring', '12 V to 5 V buck converter, 10 A', 1, 1, 'Makes 5 V', 'https://www.walmart.com/ip/3542631473', 'product', 10, 'Any 10 A one is fine if the case is 62 x 44 mm or smaller'),
 ('Power and wiring', 'Jumper wires and JST plugs with the wires already attached', 1, 1, 'Signal wiring', A('dupont jumper wires JST connector kit'), 'search', 12, ''),
 ('Power and wiring', '22 AWG silicone wire, red and black, 5 m each', 1, 1, '12 V, 5 V and charge wiring', A('22 AWG silicone wire red black'), 'search', 9, ''),
-('Power and wiring', '4-wire cable, 24 to 26 AWG, stranded, 5 m', 1, 1, 'Long signal runs: scale board on the moving lift, tag reader, top switch and release servo', A('4 conductor 24 AWG stranded cable 5m'), 'search', 9, 'Jumper wires are too short for these. Must be stranded, because the lift cable bends'),
+('Power and wiring', 'Old Ethernet patch cable, 3 m or longer', 1, 1, 'Cut it up for the long signal runs: scale board on the moving lift, tag reader, top switch and release servo signal', A('ethernet patch cable stranded 10 ft'), 'search', 6, 'Must be a flexible patch cable, which has stranded wires. Stiff wall cable breaks when it bends. Signals only: use the 22 AWG wire for all power'),
 ('Power and wiring', 'Small zip ties, 2.5 mm', 1, 12, 'Hold boards and cables', A('2.5mm zip ties 100 pack'), 'search', 4, 'New on the list'),
 ('Fasteners', 'M3 socket cap screws with nuts, kit with 8, 10, 12, 16, 20 and 30 mm', 1, 1, f"Needs {C['screws']['cap M3 x 8']} x 8, {C['screws']['cap M3 x 10']} x 10, {C['screws']['cap M3 x 12']} x 12, {C['screws']['cap M3 x 16']} x 16, {C['screws']['cap M3 x 20']} x 20, {C['screws']['cap M3 x 30']} x 30 and {C['nuts']['M3']} nuts", A('M3 socket head cap screw kit 8 10 12 16 20 30mm nuts'), 'search', 15, 'The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts.'),
 ('Fasteners', 'M3 flat head screws, 8 and 16 mm', 1, 1, f"{C['screws']['flat M3 x 16']} x 16 through the deck, {C['screws']['flat M3 x 8']} x 8 for the saddle", A('M3 flat head countersunk screw assortment'), 'search', 9, 'New on the list'),
@@ -49,16 +53,17 @@ L = [
 ('Fasteners', 'No. 6 x 1-1/4 in pan head wood screws', 1, C['screws']['wood #6 x 32'], 'Carousel stand, back panel buttons', A('#6 x 1-1/4 pan head wood screws'), 'search', 6, 'New on the list'),
 ('Fasteners', 'Compression spring assortment', 1, 2, '5 x 15 mm soft one for the latch, 7 x 12 to 15 mm for the carousel index', A('compression spring assortment kit'), 'search', 8, 'The latch spring should push about 3 N (300 g)'),
 ('Frame', '3/4 in plywood, 2 x 4 ft', 1, 1, 'Base, 600 x 420 mm', 'https://www.homedepot.com/s/3%2F4%20in%20plywood%202x4', 'search', 25, 'Ask the store to cut it'),
-('Frame', '1/4 in plywood, 2 x 4 ft', 1, 1, 'Deck 420 x 420 and back panel 380 x 350', 'https://www.homedepot.com/s/1%2F4%20in%20birch%20plywood%202x4', 'search', 21, 'One sheet makes both'),
+('Frame', '1/4 in plywood, 2 x 2 ft', 1, 1, 'Deck, 420 x 420 mm', 'https://www.homedepot.com/p/Columbia-Forest-Products-1-4-in-x-2-ft-x-2-ft-PureBond-Poplar-Plywood-Project-Panel-Free-Custom-Cut-Available-2908/204853843', 'product', 10, 'Any flat 1/4 in plywood works'),
+('Frame', 'Second 1/4 in plywood, 2 x 2 ft', 1, 1, 'Back panel, 380 x 350 mm. Only a cover, it holds nothing up', 'https://www.homedepot.com/s/1%2F4%20in%20plywood%202x2', 'search', 10, 'Cardboard or foam board also works'),
 ('Frame', '3/4 in square dowel, 48 in', 2, 4, 'Four deck posts, 360 mm each', 'https://www.homedepot.com/s/3%2F4%20square%20dowel%2048', 'search', 8, 'New on the list. Three posts fit in one 48 in length, so buy 2'),
 ('Frame', 'Stick-on rubber feet, 10 mm tall, 6 or more', 1, 6, 'Lift the base so the carousel screws underneath do not touch the table', A('adhesive rubber feet 10mm tall'), 'search', 5, 'New on the list'),
 ('Frame', 'Clear acrylic 3 mm, 380 x 350 mm', 1, 1, 'Front window (optional for the demo)', A('clear acrylic sheet 1/8 inch 16x16'), 'search', 20, 'Buy 16 x 16 in and cut it down'),
 ('Drone mount', '6 mm OD x 4 mm ID carbon tube, 500 mm', 2, 4, 'Four mount legs, 137 mm each', A('carbon fiber tube 6mm OD 4mm ID 500mm'), 'search', 11, 'New. Three legs per tube'),
-('Drone mount', '25 mm hook-and-loop strap, 600 mm long, pack of 3 or more', 1, 3, 'Two hold the mount on the drone. One closes the Lite module', A('1 inch hook and loop cinch strap 24 inch'), 'search', 9, 'New on the list'),
+('Drone mount', '25 mm hook-and-loop strap, 600 mm long, pack of 3 or more', 1, 3, 'Two hold the mount on the drone. One is spare', A('1 inch hook and loop cinch strap 24 inch'), 'search', 9, 'New on the list'),
 ('Drone mount', 'Foam tape, 2 mm double sided, and 6 mm foam pad', 1, 1, 'Boards in the module, pads under the drone', A('double sided foam tape 2mm'), 'search', 8, 'New on the list'),
-('Drone mount', '1 in (25 mm) webbing or cord, 0.5 m', 1, 2, 'Loop on the pouch, and a short tie for the Lite module', A('1 inch nylon webbing'), 'search', 5, ''),
-('Printing', 'PLA, 1 kg', math.ceil(g['PLA'] * 1.1 / 1000), 1, f"Slicer says {g['PLA']:.0f} g", A('PLA filament 1kg 1.75mm'), 'search', 13 * math.ceil(g['PLA'] * 1.1 / 1000), ''),
-('Printing', 'PETG, 1 kg', math.ceil(g['PETG'] * 1.1 / 1000), 1, f"Slicer says {g['PETG']:.0f} g (one full module, one Lite, all three saddles)", A('PETG filament 1kg 1.75mm'), 'search', 20 * math.ceil(g['PETG'] * 1.1 / 1000), ''),
+('Drone mount', '1 in (25 mm) webbing or cord, 0.5 m', 1, 2, 'Loop on the pouch, and a tie that holds the pouch in the second module until it gets a servo', A('1 inch nylon webbing'), 'search', 5, ''),
+('Printing', 'PLA, 1 kg', 1, 1, f"Needs {g['PLA']:.0f} g. The spare {1000 - g['PLA']:.0f} g covers one failed carousel disc, the biggest PLA part", A('PLA filament 1kg 1.75mm'), 'search', 13, 'Must be a full 1 kg spool'),
+('Printing', 'PETG, 1 kg', 1, 1, f"Needs {need:.0f} g: the parts plus the {TEST:.0f} g test piece, without the optional Matrice 4TD saddle. The spare {1000 - need:.0f} g covers one failed lift carriage, the biggest PETG part", A('PETG filament 1kg 1.75mm'), 'search', 20, 'Must be a full 1 kg spool'),
 ('Glue and tools', '5-minute epoxy, and medium threadlocker', 1, 1, 'Mount legs and feet. Threadlocker on the M5 stud nuts', A('5 minute epoxy'), 'search', 10, 'New on the list'),
 ('Payload', 'Practice payload: gauze roll, or sealed bags of rice', 1, 1, 'Test weights for the modules. Dummy contents only', A('gauze roll'), 'search', 5, 'Make one of 70 to 80 g and one that is too heavy'),
 ('Glue and tools', 'Digital scale, 600 g x 0.1 g', 1, 1, 'Weigh the modules', 'https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550', 'product', 7, ''),
@@ -76,6 +81,7 @@ T = [  # tool, why, price if you have to buy it, needed or handy
 ('Tape measure and square', 'Mark the boards', 10, 'needed'),
 ('Hobby knife', 'Clean up prints', 5, 'needed'),
 ('Sandpaper, 120 and 220 grit, or a deburring tool', 'Clean hole edges, sand the tube ends wet', 6, 'needed'),
+('Wrenches: 5.5, 7 and 8 mm, or one small adjustable wrench', 'M3, M4 and M5 nuts', 8, 'needed'),
 ('Small pliers and tweezers', 'Hold nuts and small wires', 10, 'needed'),
 ('Safety glasses, dust mask and gloves', 'Drilling, and carbon tube dust', 12, 'needed'),
 ('Heat-shrink tube and electrical tape', 'Cover every soldered joint', 8, 'needed'),
@@ -83,8 +89,8 @@ T = [  # tool, why, price if you have to buy it, needed or handy
 ('3D printer, 0.4 mm nozzle. The carousel disc needs a bed of 382 mm or more (Kobra 3 Max)', 'Prints all the parts', 0, 'needed'),
 ('Clamps, two', 'Hold boards while drilling', 10, 'handy'),
 ]
-LATER = {'Low-force': 'only for charging in the dock. For the demo, charge the module by USB-C with a person watching', 'M3 ring': 'only for charging in the dock', 'M3 x 8 brass': 'only for charging in the dock', 'Clear acrylic': 'optional front window'}
-HOME = {'Practice payload': '', 'USB-C cable': '', 'Micro-USB': '', 'Small zip pouch': '', '12 V 5 A': 'must be 12 V, 5 A and UL marked', 'Small zip ties': '', 'Stick-on': 'scrap blocks at least 10 mm tall also work', '1 in (25 mm) webbing': 'strong cord also works', '5-minute': '', 'Digital scale': 'a school science lab has one'}
+LATER = {'Second 1/4 in': '', 'Low-force': 'only for charging in the dock. For the demo, charge the module by USB-C with a person watching', 'M3 ring': 'only for charging in the dock', 'M3 x 8 brass': 'only for charging in the dock', 'Clear acrylic': 'optional front window'}
+HOME = {'Old Ethernet': '', 'Foam tape': 'no foam pad? Use craft foam', 'No. 6 x 1-1/4': 'about 10 screws, No. 6 only', 'Practice payload': '', 'USB-C cable': '', 'Micro-USB': '', 'Small zip pouch': '', '12 V 5 A': 'must be 12 V, 5 A and UL marked', 'Small zip ties': '', 'Stick-on': 'scrap blocks at least 10 mm tall also work', '1 in (25 mm) webbing': 'strong cord also works', '5-minute': '', 'Digital scale': 'a school science lab has one'}
 def tier(r):
     for k in LATER:
         if r[1].startswith(k): return 'later'
@@ -111,7 +117,7 @@ def table(k):
     return out
 o = [f"""# Full parts list
 
-Everything for one dock, one full module, one Lite module and the Skydio X10 mount. Screws and printed parts are counted from the CAD.
+Everything for one dock, two identical modules (electronics for one) and the Skydio X10 mount. Screws and printed parts are counted from the CAD.
 
 | | Estimated cost |
 |---|---|
@@ -141,13 +147,13 @@ def hm(t):
 H = sum(hm(r['slice']['time']) * r['qty'] for r in P)
 o = [f"""# Print list
 
-{len(P)} different parts, {sum(r['qty'] for r in P)} pieces, about **{H:.0f} hours** and **{g['PLA']:.0f} g PLA + {g['PETG']:.0f} g PETG** by the Anycubic Slicer's own estimate (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard).
+{len(P)} different parts, {sum(r['qty'] for r in P)} pieces, about **{H:.0f} hours** and **{g['PLA']:.0f} g PLA + {g['PETG']:.0f} g PETG** by the Anycubic Slicer's own estimate (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard). The test piece is extra.
 
 - The STL files in `out/stl` are already turned the right way up. Do not rotate them.
 - Supports: only the two parts marked "yes" (tree supports, 40 degrees).
 - The carousel disc is 382 mm wide, so it needs the Kobra 3 Max bed (420 mm). It is the only part that does.
 - Settings: slicer default, except the four parts marked "strong": 4 walls and 40 % infill, because they carry the load. Grams and times below already use those settings.
-- Printer tolerance: holes are drawn 0.3 to 0.4 mm over size, inserts 4.0 mm. **Print one corner bracket and one module lid first** and test a screw, an insert and an M5 nut in them.
+- Printer tolerance: holes are drawn 0.3 to 0.4 mm over size, inserts 4.0 mm. **Print `tolerance-test-plate.stl` and `tolerance-test-tongue.stl` in PETG first** (29 g, about 1 h 20 min) and follow `TOLERANCES.md`.
 
 | File | Pieces | Material | Size mm | Supports | g each | Time each | Build step | Settings |
 |---|---|---|---|---|---|---|---|---|"""]
@@ -155,3 +161,31 @@ for r in sorted(P, key=lambda r: (r['step'], r['name'])): s = r['slice']; o.appe
 open('PRINT-LIST.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')
 mod = sum(r['slice']['grams'] for r in P if r['id'].startswith('mod-')); mnt = sum(r['slice']['grams'] * (4 if r['id'].startswith('foot') else 1) for r in P if r['id'] in ('latch-core', 'latch-slide', 'saddle-x10') or r['id'].startswith('foot'))
 print(tot, home, later, tools, g, round(H), 'module printed', mod, 'mount printed', mnt, 'new', len(new))
+
+# every screw, with its tool
+S = {'cap M3': ('Socket cap', '2.5 mm hex key'), 'flat M3': ('Flat head (countersunk)', '2 mm hex key'), 'button M3': ('Button head', '2 mm hex key'), 'button-brass M3': ('Brass button head', '2 mm hex key'), 'cap M4': ('Socket cap', '3 mm hex key'),
+ 'cap M5': ('Socket cap', '4 mm hex key'), 'stud M5': ('Socket cap, used as the latch stud', '4 mm hex key and 8 mm wrench'), 'pan M2': ('Pan head, self-tapping', 'Phillips PH0 or PH1'), 'wood #6': ('Pan head wood screw', 'Phillips PH2')}
+W = {'cap M3 x 8': 'Motors, module lid and pouch frame, charge posts', 'cap M3 x 10': 'Carousel cups, carousel motor (4, later)', 'cap M3 x 12': 'Disc, corner guides', 'cap M3 x 16': 'Lead nut, release post', 'cap M3 x 20': 'Rod clamps', 'cap M3 x 30': 'Index knob', 'flat M3 x 16': 'Under the deck', 'flat M3 x 8': 'Drone saddle', 'button M3 x 12': 'Turntable plates',
+ 'button-brass M3 x 8': 'Charge contacts (later)', 'cap M4 x 35': 'Bearing blocks', 'cap M4 x 16': 'Lift platform', 'cap M5 x 16': 'Load cell', 'stud M5 x 20': 'Module lids', 'pan M2 x 8': 'Servos', 'pan M2 x 10': 'Pouch switch', 'pan M2 x 12': 'End-stop switches', 'pan M2 x 6': 'Servo arms, come with the servos', 'wood #6 x 19': 'Base and posts (3/4 in)', 'wood #6 x 32': 'Carousel stand, back panel (1-1/4 in)'}
+assert set(W) == set(C['screws']), set(W) ^ set(C['screws'])
+o = ['# Every screw, and the tool for it\n\nCounted from the CAD for one dock, two modules and the X10 mount.\n\n| Screw | Head | How many | Tool | Where |\n|---|---|---|---|---|']
+for k in sorted(W, key=lambda k: (k.split()[1], k.split()[0], int(k.split()[3]))): t, s, _, l = k.split(); h, tool = S[f'{t} {s}']; o.append(f"| {'No. 6' if s == '#6' else s} x {l} mm | {h} | {C['screws'][k]} | {tool} | {W[k]} |")
+o.append(f"""
+| Nut or insert | How many | Tool |
+|---|---|---|
+| M3 nut | {C['nuts']['M3']} | 5.5 mm wrench or pliers |
+| M4 nut | {C['nuts']['M4']} | 7 mm wrench |
+| M5 nut | {2 * C['screws']['stud M5 x 20']} | 8 mm wrench |
+| M3 brass insert, 5.7 mm long | {C['inserts']} | Soldering iron, fine cone tip or an M3 insert tip |
+
+## Drill bits
+
+| Bit | For |
+|---|---|
+| 2.5 mm | Pilot holes for No. 6 screws, 15 mm deep |
+| 3.4 mm | M3 holes through the deck |
+| 4 mm | No. 6 holes through the base, under the carousel stand |
+| Countersink | Flat M3 heads, level with the top of the deck |
+
+**To buy or borrow:** hex keys 2, 2.5, 3 and 4 mm; Phillips PH0, PH1 and PH2; wrenches 5.5, 7 and 8 mm; the drill bits above; a soldering iron. Printed holes need no drilling.""")
+open('SCREWS.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')

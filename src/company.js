@@ -65,7 +65,7 @@ if (show) {
       const [L, S] = ['L', 'S'].map((v) => MODULE_VERSIONS.find((m) => m.type === type && m.version === v));
       out.innerHTML = DRONES.map((d) => {
         const m = fits(d, S) ? S : L, ok = fits(d, m);
-        return `<article class="${ok ? 'yes' : 'no'}"><h3>${d.name}</h3><strong>${ok ? `${m.version === 'S' ? 'Standard' : 'Light'} module fits` : 'Refused'}</strong><div class="gauge" aria-hidden="true" style="--limit:${d.cartridgeMaxG / SCALE * 100}%"><i style="width:${m.massG / SCALE * 100}%"></i></div><p>${ok ? `${m.massG} g loaded. This drone's limit is ${d.cartridgeMaxG} g.` : `Even the light module is ${-marginG(d, m)} g too heavy, so the dock keeps it.`}</p></article>`;
+        return `<article class="${ok ? 'yes' : 'no'}"><h3>${d.name}</h3><strong>${ok ? `${m.version === 'S' ? 'Standard' : 'Light'} kit fits` : 'Refused'}</strong><div class="gauge" aria-hidden="true" style="--limit:${d.cartridgeMaxG / SCALE * 100}%"><i style="width:${m.massG / SCALE * 100}%"></i></div><p>${ok ? `${m.massG} g loaded. This drone's limit is ${d.cartridgeMaxG} g.` : `Even the light kit is ${-marginG(d, m)} g too heavy, so the dock keeps it.`}</p></article>`;
       }).join('');
       stage?.setModule(COLOUR[type]);
     };
