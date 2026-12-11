@@ -4,10 +4,10 @@
       "id": "cart-shell-upper",
       "scene": "cartridge",
       "group": "housing",
-      "name": "Housing, upper half",
-      "does": "Top half of the two-part PETG housing. Same outside shape on every module, so any cartridge fits any adapter.",
+      "name": "Module lid",
+      "does": "The lid carries the latch: two steel M5 cap screws, each locked in a nut, with a 6.4 mm gap under the head. The drone mount grips under those heads.",
       "goesIn": "Cartridge",
-      "mountsTo": "Housing, lower half (M3 screws into brass heat-set inserts)",
+      "mountsTo": "Module tub (4 cap M3 x 8 screws into brass inserts)",
       "explode": [
         0,
         70,
@@ -18,10 +18,10 @@
       "id": "cart-shell-lower",
       "scene": "cartridge",
       "group": "housing",
-      "name": "Housing, lower half",
-      "does": "Bottom half of the housing. Carries the electronics tray, the latch servo and the charge pads.",
+      "name": "Module tub",
+      "does": "One printed box that holds every board, the battery and the pouch latch. The same on every module, so any module fits any Aegis mount.",
       "goesIn": "Cartridge",
-      "mountsTo": "Payload pouch cradle",
+      "mountsTo": "Pouch frame below and lid above",
       "explode": [
         0,
         0,
@@ -35,53 +35,11 @@
       "name": "Label sticker",
       "does": "Module type and ID, readable by the officer who picks up the pouch.",
       "goesIn": "Cartridge",
-      "mountsTo": "Housing side",
+      "mountsTo": "Long side of the tub",
       "explode": [
         0,
         0,
         70
-      ]
-    },
-    {
-      "id": "cart-rail-block",
-      "scene": "cartridge",
-      "group": "rail",
-      "name": "Aegis rail block",
-      "does": "The standard dovetail that slides into the adapter plate. The same on every cartridge.",
-      "goesIn": "Cartridge",
-      "mountsTo": "Housing, upper half",
-      "explode": [
-        0,
-        140,
-        0
-      ]
-    },
-    {
-      "id": "cart-catch",
-      "scene": "cartridge",
-      "group": "rail",
-      "name": "Mount catch and spring",
-      "does": "Red spring catch that clicks into the adapter rail. Only the dock's release pin opens it.",
-      "goesIn": "Cartridge",
-      "mountsTo": "Rail block",
-      "explode": [
-        -70,
-        130,
-        0
-      ]
-    },
-    {
-      "id": "cart-tray",
-      "scene": "cartridge",
-      "group": "electronics",
-      "name": "Electronics tray",
-      "does": "Holds the ESP32 and charger board, with two rails that guide the battery sled.",
-      "goesIn": "Cartridge",
-      "mountsTo": "Housing, lower half",
-      "explode": [
-        0,
-        30,
-        -90
       ]
     },
     {
@@ -91,7 +49,7 @@
       "name": "ESP32-C3 microcontroller",
       "does": "Checks its own passport, verifies the signed one-time approval token and drives the latch.",
       "goesIn": "Cartridge",
-      "mountsTo": "Electronics tray",
+      "mountsTo": "Foam tape on the tub floor",
       "explode": [
         -45,
         50,
@@ -99,27 +57,13 @@
       ]
     },
     {
-      "id": "cart-battery-sled",
-      "scene": "cartridge",
-      "group": "electronics",
-      "name": "Slide-out battery sled",
-      "does": "Printed sled that carries the LiPo. Pull its tab and it slides out of the end wall, so the team can swap a cell without opening the housing; its JST plug meets the charger lead at the inner stop.",
-      "goesIn": "Cartridge",
-      "mountsTo": "Electronics tray rails",
-      "explode": [
-        120,
-        10,
-        -60
-      ]
-    },
-    {
       "id": "cart-lipo",
       "scene": "cartridge",
       "group": "electronics",
       "name": "1S LiPo, about 400 mAh",
-      "does": "Powers the cartridge, so the drone needs no payload port. It rides in the battery sled and charges through the pogo pads whenever the cartridge sits in a carousel cup.",
+      "does": "Powers the module, so the drone needs no payload port. It charges through the contacts whenever the module sits in a cup.",
       "goesIn": "Cartridge",
-      "mountsTo": "Battery sled",
+      "mountsTo": "Foam tape on the tub floor",
       "explode": [
         45,
         50,
@@ -131,9 +75,9 @@
       "scene": "cartridge",
       "group": "electronics",
       "name": "TP4056 USB-C charger",
-      "does": "Charges the battery through the pogo pads while the cartridge sits in the carousel.",
+      "does": "Charges the battery through the two contacts while the module sits in the carousel.",
       "goesIn": "Cartridge",
-      "mountsTo": "Electronics tray",
+      "mountsTo": "Foam tape on the tub floor",
       "explode": [
         80,
         20,
@@ -144,10 +88,10 @@
       "id": "cart-switch",
       "scene": "cartridge",
       "group": "electronics",
-      "name": "Seat-sense limit switch",
-      "does": "Confirms the cartridge is seated in the adapter rail before the dock reports ready.",
+      "name": "Pouch switch",
+      "does": "Tells the module that the pouch loop is on the latch. A module with no pouch is not ready to fly.",
       "goesIn": "Cartridge",
-      "mountsTo": "Housing, upper half",
+      "mountsTo": "Tub (2 pan M2 x 10 screws)",
       "explode": [
         70,
         70,
@@ -159,9 +103,9 @@
       "scene": "cartridge",
       "group": "electronics",
       "name": "NFC tag sticker",
-      "does": "The module ID the dock reads at the swap point.",
+      "does": "The module passport the dock reads at the swap point. An NTAG 424 DNA chip signs each read, so a copied tag can be refused.",
       "goesIn": "Cartridge",
-      "mountsTo": "Housing, lower half (inside face)",
+      "mountsTo": "Inside the long side of the tub, facing the dock reader",
       "explode": [
         0,
         -10,
@@ -175,7 +119,7 @@
       "name": "Status LEDs",
       "does": "Red when armed, green when ready.",
       "goesIn": "Cartridge",
-      "mountsTo": "Housing end wall",
+      "mountsTo": "End wall of the tub",
       "explode": [
         90,
         30,
@@ -186,10 +130,10 @@
       "id": "cart-pogo-pads",
       "scene": "cartridge",
       "group": "electronics",
-      "name": "Charge contact pads",
-      "does": "Two pads on the bottom that touch the spring pogo pins in each carousel slot. The cup's spring pins press on them, so the cartridge charges in any slot without a cable.",
+      "name": "Charge contacts",
+      "does": "Two brass screws through the tub floor. Two spring pins in each cup press on them, so a module charges as soon as it is set down.",
       "goesIn": "Cartridge",
-      "mountsTo": "Housing, lower half (bottom)",
+      "mountsTo": "Tub floor, with a ring terminal and nut inside",
       "explode": [
         0,
         -60,
@@ -201,7 +145,7 @@
       "scene": "cartridge",
       "group": "electronics",
       "name": "Cartridge wiring",
-      "does": "Short soldered wires: pogo pads to charger, charger to ESP32, ESP32 to the LEDs and seat switch. See the Wiring tab.",
+      "does": "Short soldered wires: contacts to charger, charger to ESP32, ESP32 to the lights and the pouch switch. See the Wiring page.",
       "goesIn": "Cartridge",
       "mountsTo": "Soldered between the boards",
       "explode": [
@@ -215,9 +159,9 @@
       "scene": "cartridge",
       "group": "latch",
       "name": "MG90S latch servo",
-      "does": "Holds the pouch hook. Opens only when the cartridge is armed and a release command arrives.",
+      "does": "Turns the latch arm that holds the pouch loop. It opens only when the module is armed and a release command arrives.",
       "goesIn": "Cartridge",
-      "mountsTo": "Housing, lower half",
+      "mountsTo": "Tub floor (2 pan M2 x 8 screws)",
       "explode": [
         -90,
         -10,
@@ -228,10 +172,10 @@
       "id": "cart-hook",
       "scene": "cartridge",
       "group": "latch",
-      "name": "Servo latch hook",
-      "does": "Printed hook on the servo horn that holds the pouch loop.",
+      "name": "Pouch latch arm",
+      "does": "Printed arm on the servo. The pouch loop hangs on it until it turns away.",
       "goesIn": "Cartridge",
-      "mountsTo": "Latch servo horn",
+      "mountsTo": "Servo shaft",
       "explode": [
         -100,
         -60,
@@ -242,10 +186,10 @@
       "id": "cart-cradle",
       "scene": "cartridge",
       "group": "payload",
-      "name": "Payload pouch cradle",
-      "does": "Open frame under the housing that keeps the pouch square until release.",
+      "name": "Pouch frame",
+      "does": "Open frame under the tub that keeps the pouch square until release. Standard and light modules use the same frame.",
       "goesIn": "Cartridge",
-      "mountsTo": "Housing, lower half",
+      "mountsTo": "Module tub (4 cap M3 x 8 screws)",
       "explode": [
         0,
         -90,
@@ -271,7 +215,7 @@
       "scene": "dock",
       "group": "frame",
       "name": "Plywood base",
-      "does": "600 x 420 x 20 mm base that carries everything.",
+      "does": "600 x 420 mm, 3/4 in plywood. It carries everything, and rubber feet keep its screw heads off the table.",
       "goesIn": "Dock",
       "mountsTo": "Bench",
       "explode": [
@@ -285,9 +229,9 @@
       "scene": "dock",
       "group": "frame",
       "name": "Corner brackets",
-      "does": "Eight printed brackets that square the deck posts to the base and deck.",
+      "does": "Eight printed brackets that hold the four posts to the base and the deck.",
       "goesIn": "Dock frame",
-      "mountsTo": "Base and deck posts",
+      "mountsTo": "Base, posts and deck (screws in every bracket)",
       "explode": [
         0,
         -70,
@@ -312,10 +256,10 @@
       "id": "enclosure-panels",
       "scene": "dock",
       "group": "enclosure",
-      "name": "Plywood enclosure panels",
-      "does": "Two side panels and a back panel of 6 mm birch plywood around the base. They keep hands and dust out of the lift and carousel and give the dock a finished look. The right panel carries two steel catches for the door magnets.",
+      "name": "Back panel",
+      "does": "1/4 in plywood back, held by printed feet and turn buttons. It lifts out without tools.",
       "goesIn": "Dock",
-      "mountsTo": "Base",
+      "mountsTo": "Base edge and back posts",
       "explode": [
         0,
         0,
@@ -323,27 +267,13 @@
       ]
     },
     {
-      "id": "door-hinges",
-      "scene": "dock",
-      "group": "enclosure",
-      "name": "Door hinges (fixed halves)",
-      "does": "Two printed barrel hinges screwed to the left panel's front edge, with a steel pin each. The door-side halves are in the door fittings.",
-      "goesIn": "Dock",
-      "mountsTo": "Left enclosure panel",
-      "explode": [
-        -120,
-        0,
-        60
-      ]
-    },
-    {
       "id": "front-door",
       "scene": "dock",
       "group": "enclosure",
-      "name": "Clear front door",
-      "does": "A 3 mm clear acrylic door, hinged on the left, that opens to reach the lift and carousel. Two neodymium magnets on the free edge hold it shut against the steel catches.",
+      "name": "Front window",
+      "does": "Clear 3 mm acrylic, so people can watch the lift and stay out of it. Turn two buttons and it lifts out. Optional for the first build.",
       "goesIn": "Dock",
-      "mountsTo": "Door hinges",
+      "mountsTo": "Base edge and front posts",
       "explode": [
         0,
         0,
@@ -351,25 +281,11 @@
       ]
     },
     {
-      "id": "door-fittings",
-      "scene": "dock",
-      "group": "enclosure",
-      "name": "Door handle and hinge halves",
-      "does": "Printed parts that ride on the door: the door-side hinge knuckles and leaves, and a vertical bar handle on the free edge.",
-      "goesIn": "Dock",
-      "mountsTo": "Clear front door",
-      "explode": [
-        0,
-        0,
-        260
-      ]
-    },
-    {
       "id": "deck",
       "scene": "dock",
       "group": "frame",
       "name": "Landing deck",
-      "does": "420 x 420 mm plate with a 150 x 90 mm swap opening over the lift axis.",
+      "does": "420 x 420 mm plywood plate, 1/4 in thick, with a 90 x 150 mm opening over the lift. The drone mount stands on it.",
       "goesIn": "Dock frame",
       "mountsTo": "Deck posts",
       "explode": [
@@ -382,10 +298,10 @@
       "id": "funnel",
       "scene": "dock",
       "group": "frame",
-      "name": "Landing funnel ring",
-      "does": "Sloped printed ring that guides the drone toward the swap opening.",
+      "name": "Landing corner guides",
+      "does": "Four sloped printed corners. They slide the feet of the drone mount into place, so no motor has to centre the drone.",
       "goesIn": "Dock",
-      "mountsTo": "Landing deck",
+      "mountsTo": "Deck (2 cap M3 x 12 screws each, from below)",
       "explode": [
         0,
         300,
@@ -393,41 +309,13 @@
       ]
     },
     {
-      "id": "centering-arms",
-      "scene": "dock",
-      "group": "arms",
-      "name": "Centering arms",
-      "does": "Two 220 mm arms that close and square the drone over the swap point.",
-      "goesIn": "Dock",
-      "mountsTo": "Arm servos",
-      "explode": [
-        0,
-        360,
-        0
-      ]
-    },
-    {
-      "id": "arm-servos",
-      "scene": "dock",
-      "group": "arms",
-      "name": "DS3218 arm servos",
-      "does": "Drive the centering arms.",
-      "goesIn": "Dock",
-      "mountsTo": "Landing deck",
-      "explode": [
-        0,
-        330,
-        0
-      ]
-    },
-    {
       "id": "lift-motor",
       "scene": "dock",
       "group": "lift",
-      "name": "Lift stepper (NEMA 17)",
-      "does": "Turns the lead screw to move cartridges between the carousel and the drone.",
+      "name": "Lift motor with 300 mm screw",
+      "does": "A NEMA 17 stepper whose shaft is the T8 lift screw. One part, so there is no coupler to slip.",
       "goesIn": "Lift",
-      "mountsTo": "Lift motor bracket (on the base, beside the carousel; placeholder position)",
+      "mountsTo": "Lift motor bracket (4 cap M3 x 8 screws)",
       "explode": [
         0,
         -60,
@@ -441,7 +329,7 @@
       "name": "Lift motor bracket",
       "does": "Holds the lift stepper on the base, beside the carousel.",
       "goesIn": "Lift",
-      "mountsTo": "Base",
+      "mountsTo": "Base (4 wood screws)",
       "explode": [
         0,
         -30,
@@ -449,27 +337,13 @@
       ]
     },
     {
-      "id": "lead-screw",
-      "scene": "dock",
-      "group": "lift",
-      "name": "T8 lead screw, 300 mm",
-      "does": "Converts motor turns to 240 mm of lift travel.",
-      "goesIn": "Lift",
-      "mountsTo": "Lift motor coupler",
-      "explode": [
-        0,
-        0,
-        300
-      ]
-    },
-    {
       "id": "smooth-rods",
       "scene": "dock",
       "group": "lift",
-      "name": "8 mm smooth rods with LM8UU",
-      "does": "Two guide rods keep the carriage level as it rises.",
+      "name": "8 mm lift rods",
+      "does": "Two 300 mm steel rods. Four bearing blocks on the carriage slide on them and keep it level.",
       "goesIn": "Lift",
-      "mountsTo": "Lift rod holders",
+      "mountsTo": "Rod clamps, top and bottom",
       "explode": [
         0,
         0,
@@ -480,10 +354,10 @@
       "id": "rod-holders",
       "scene": "dock",
       "group": "lift",
-      "name": "Lift rod holders",
-      "does": "Clamp the smooth rods top and bottom.",
+      "name": "Rod clamps",
+      "does": "Two on the base and two under the deck. Each clamps a rod with one screw.",
       "goesIn": "Lift",
-      "mountsTo": "Base and deck underside",
+      "mountsTo": "Base (wood screws) and deck (flat M3 screws)",
       "explode": [
         0,
         0,
@@ -494,10 +368,10 @@
       "id": "lift-carriage",
       "scene": "dock",
       "group": "lift",
-      "name": "Lift carriage platform",
-      "does": "140 x 80 mm platform that carries a cartridge up into the adapter or down into a slot.",
+      "name": "Lift carriage",
+      "does": "Printed arm with four bearing blocks and the brass nut. It reaches under the deck and carries the load cell and platform through 209 mm of travel.",
       "goesIn": "Lift",
-      "mountsTo": "Lead screw nut and LM8UU bearings",
+      "mountsTo": "Lift rods and screw",
       "explode": [
         0,
         60,
@@ -508,10 +382,10 @@
       "id": "limit-switches",
       "scene": "dock",
       "group": "lift",
-      "name": "Lift limit switches",
-      "does": "Mark the bottom (slot height) and top (deck seat) of lift travel.",
+      "name": "Lift end stops",
+      "does": "Two small switches on printed posts mark the bottom and top of lift travel.",
       "goesIn": "Lift",
-      "mountsTo": "Rod holders",
+      "mountsTo": "Base and deck",
       "explode": [
         0,
         0,
@@ -522,10 +396,10 @@
       "id": "carousel-disc",
       "scene": "dock",
       "group": "carousel",
-      "name": "Carousel disc",
-      "does": "380 mm printed disc with five slot seats on a 130 mm radius.",
+      "name": "Carousel disc and hub",
+      "does": "382 mm printed disc on a hub. A notch in it lets the lift arm pass at the cup in front.",
       "goesIn": "Carousel",
-      "mountsTo": "Turntable bearing",
+      "mountsTo": "Turntable (4 button M3 x 12 screws)",
       "explode": [
         -220,
         50,
@@ -539,7 +413,7 @@
       "name": "6 inch turntable bearing",
       "does": "Lets the disc turn smoothly under load.",
       "goesIn": "Carousel",
-      "mountsTo": "Base",
+      "mountsTo": "Carousel stand below, hub above",
       "explode": [
         -220,
         0,
@@ -551,9 +425,9 @@
       "scene": "dock",
       "group": "carousel",
       "name": "Carousel slot cups",
-      "does": "Five cups that hold waiting cartridges, each with spring pogo charge contacts. A green light on each cup shows when its module is fully charged.",
+      "does": "Five open cups that hold waiting modules. Each has two spring pins that charge the module in it.",
       "goesIn": "Carousel",
-      "mountsTo": "Carousel disc",
+      "mountsTo": "Disc (4 cap M3 x 10 screws each)",
       "explode": [
         -220,
         100,
@@ -565,9 +439,9 @@
       "scene": "dock",
       "group": "carousel",
       "name": "Carousel stepper (NEMA 17)",
-      "does": "Turns the chosen slot under the lift.",
+      "does": "Turns the chosen cup under the lift. Planned for later: in the first build a person pulls the index pin and turns the disc by hand.",
       "goesIn": "Carousel",
-      "mountsTo": "Carousel motor bracket",
+      "mountsTo": "Inside the carousel stand",
       "explode": [
         -220,
         -80,
@@ -578,10 +452,10 @@
       "id": "carousel-motor-bracket",
       "scene": "dock",
       "group": "carousel",
-      "name": "Carousel motor bracket",
-      "does": "Holds the carousel stepper.",
+      "name": "Carousel stand",
+      "does": "Printed stand that holds the turntable at the right height. The motor fits inside it later.",
       "goesIn": "Carousel",
-      "mountsTo": "Base",
+      "mountsTo": "Base (8 wood screws from below)",
       "explode": [
         -220,
         -40,
@@ -589,13 +463,27 @@
       ]
     },
     {
+      "id": "carousel-index",
+      "scene": "dock",
+      "group": "carousel",
+      "name": "Carousel index pin",
+      "does": "A spring pin drops into the disc at each of the five stops. Pull the knob to turn the disc by hand.",
+      "goesIn": "Dock",
+      "mountsTo": "Base (wood screws)",
+      "explode": [
+        0,
+        40,
+        220
+      ]
+    },
+    {
       "id": "release-pin",
       "scene": "dock",
       "group": "sensors",
-      "name": "Release pin servo (MG90S)",
-      "does": "Pushes the cartridge's mount catch open. Only the dock can open the catch.",
+      "name": "Release finger (MG90S servo)",
+      "does": "A small servo arm that pushes the mount's latch slide 5 mm and frees the module. The latch is shut without power, so only the dock can open it.",
       "goesIn": "Dock",
-      "mountsTo": "Release pin holder",
+      "mountsTo": "Release post (2 pan M2 x 8 screws)",
       "explode": [
         0,
         140,
@@ -606,10 +494,10 @@
       "id": "release-pin-holder",
       "scene": "dock",
       "group": "sensors",
-      "name": "Release pin holder",
-      "does": "Holds the release servo beside the swap opening.",
+      "name": "Release post",
+      "does": "Holds the release servo at the height of the latch slide.",
       "goesIn": "Dock",
-      "mountsTo": "Landing funnel, beside the swap opening",
+      "mountsTo": "Deck (4 cap M3 x 16 screws)",
       "explode": [
         0,
         110,
@@ -634,10 +522,10 @@
       "id": "nfc-mount",
       "scene": "dock",
       "group": "sensors",
-      "name": "NFC reader mount",
-      "does": "Holds the reader next to the lift path.",
+      "name": "NFC reader bracket",
+      "does": "Holds the reader under the deck, beside the path of the module.",
       "goesIn": "Dock",
-      "mountsTo": "Landing deck underside",
+      "mountsTo": "Deck (2 flat M3 x 16 screws)",
       "explode": [
         0,
         40,
@@ -649,9 +537,9 @@
       "scene": "dock",
       "group": "sensors",
       "name": "1 kg load cell with HX711",
-      "does": "Weighs each module before the passport check.",
+      "does": "Weighs each module before the passport check. It also feels the module leave the platform, which proves the latch caught.",
       "goesIn": "Dock",
-      "mountsTo": "Load cell mount, under the lift carriage",
+      "mountsTo": "Lift carriage (2 cap M5 x 16 screws)",
       "explode": [
         0,
         20,
@@ -662,10 +550,10 @@
       "id": "load-cell-mount",
       "scene": "dock",
       "group": "sensors",
-      "name": "Load cell mount",
-      "does": "Holds the load cell under the lift carriage platform.",
+      "name": "Lift platform",
+      "does": "Small plate that comes up through the cup and lifts the module. It touches nothing but the load cell, so the dock can weigh what stands on it.",
       "goesIn": "Dock",
-      "mountsTo": "Lift carriage",
+      "mountsTo": "Load cell (2 cap M4 x 16 screws)",
       "explode": [
         0,
         0,
@@ -676,10 +564,10 @@
       "id": "controller",
       "scene": "dock",
       "group": "electronics",
-      "name": "ESP32 DevKitC dock controller",
+      "name": "ESP32 dock controller on perfboard",
       "does": "Runs the readiness check, drives the lift, carousel and servos, and sends approval tokens to the cartridge. The team laptop runs the dispatcher app and talks to it over Wi-Fi.",
       "goesIn": "Dock",
-      "mountsTo": "Controller and driver tray",
+      "mountsTo": "Electronics tray (zip ties)",
       "explode": [
         300,
         60,
@@ -691,9 +579,9 @@
       "scene": "dock",
       "group": "electronics",
       "name": "TMC2209 stepper drivers",
-      "does": "Drive the lift and carousel steppers quietly.",
+      "does": "Drive the steppers quietly. The first build needs only the lift's driver.",
       "goesIn": "Dock",
-      "mountsTo": "Controller and driver tray",
+      "mountsTo": "Sockets on the perfboard",
       "explode": [
         300,
         90,
@@ -704,10 +592,10 @@
       "id": "controller-tray",
       "scene": "dock",
       "group": "electronics",
-      "name": "Controller and driver tray",
-      "does": "Printed tray that holds the controller boards.",
+      "name": "Electronics tray",
+      "does": "Printed tray for the perfboard, the power jack and the 5 V converter.",
       "goesIn": "Dock",
-      "mountsTo": "Base",
+      "mountsTo": "Base (4 wood screws)",
       "explode": [
         260,
         0,
@@ -718,10 +606,10 @@
       "id": "psu",
       "scene": "dock",
       "group": "electronics",
-      "name": "12 V 5 A supply",
-      "does": "Powers the steppers and servos.",
+      "name": "12 V 5 A adapter",
+      "does": "An ordinary wall adapter. It stays outside the dock, so no mains wire goes inside.",
       "goesIn": "Dock",
-      "mountsTo": "Base",
+      "mountsTo": "Stands beside the dock and plugs into the power jack",
       "explode": [
         300,
         0,
@@ -735,7 +623,7 @@
       "name": "5 V buck converter",
       "does": "Steps 12 V down to 5 V for the logic boards.",
       "goesIn": "Dock",
-      "mountsTo": "Base",
+      "mountsTo": "Electronics tray (zip ties)",
       "explode": [
         300,
         30,
@@ -743,11 +631,25 @@
       ]
     },
     {
+      "id": "power-jack",
+      "scene": "dock",
+      "group": "electronics",
+      "name": "Power jack",
+      "does": "The adapter plugs in here. Unplug it before you touch any wire.",
+      "goesIn": "Dock",
+      "mountsTo": "Electronics tray (zip tie)",
+      "explode": [
+        300,
+        20,
+        100
+      ]
+    },
+    {
       "id": "wiring",
       "scene": "dock",
       "group": "electronics",
       "name": "Wiring harness",
-      "does": "Every power and signal wire in the dock, colour-coded by signal. The Wiring tab shows the full map with proposed pins.",
+      "does": "Every power and signal wire in the dock, colour-coded by signal. The Wiring page shows the full map with proposed pins.",
       "goesIn": "Dock",
       "mountsTo": "Cable clips",
       "explode": [
@@ -761,9 +663,9 @@
       "scene": "dock",
       "group": "electronics",
       "name": "Cable clips",
-      "does": "Twenty printed clips that keep the wire runs tidy.",
+      "does": "Six printed clips that keep the wire runs away from the lift and the carousel.",
       "goesIn": "Dock",
-      "mountsTo": "Base and posts",
+      "mountsTo": "Base (wood screws)",
       "explode": [
         200,
         10,
@@ -771,30 +673,58 @@
       ]
     },
     {
-      "id": "drone-mock",
+      "id": "adapter-plate",
       "scene": "dock",
-      "group": "drone",
-      "name": "Drone mock (Skydio X10 placeholder)",
-      "does": "300 x 300 mm plate weighted with steel washers. X10-style hole pattern is a placeholder. Nothing flies.",
-      "goesIn": "Dock",
-      "mountsTo": "Landing deck (sits on it)",
+      "group": "adapter",
+      "name": "Drone mount with legs",
+      "does": "Holds the latch and stands on its own four legs. It stays the same for every drone, so every drone sits at the same height over the dock.",
+      "goesIn": "Drone",
+      "mountsTo": "Saddle above (4 flat M3 x 8 screws)",
       "explode": [
         0,
-        620,
+        450,
         0
       ]
     },
     {
-      "id": "adapter-plate",
+      "id": "latch-slide",
       "scene": "dock",
       "group": "adapter",
-      "name": "Adapter plate (X10 placeholder)",
-      "does": "Cheap printed plate per drone model. Bolts to the drone and carries the standard Aegis rail.",
+      "name": "Latch slide",
+      "does": "A spring pushes this slide under the heads of the two studs on the module. It can only let go when the dock's release finger pushes it back 5 mm.",
       "goesIn": "Drone",
-      "mountsTo": "Drone mock",
+      "mountsTo": "Slot in the mount, held in by the saddle",
       "explode": [
         0,
-        500,
+        510,
+        0
+      ]
+    },
+    {
+      "id": "drone-saddle",
+      "scene": "dock",
+      "group": "adapter",
+      "name": "Saddle for the Skydio X10",
+      "does": "The only part that changes with the drone. Undo four screws, fit another saddle, and the mount fits another drone.",
+      "goesIn": "Drone",
+      "mountsTo": "Drone mount (4 flat M3 x 8 screws)",
+      "explode": [
+        0,
+        570,
+        0
+      ]
+    },
+    {
+      "id": "x10-straps",
+      "scene": "dock",
+      "group": "x10",
+      "name": "Drone straps",
+      "does": "Two 25 mm hook-and-loop straps hold the saddle against the belly. Nothing is screwed to the drone.",
+      "goesIn": "Drone",
+      "mountsTo": "Slots in the saddle, round the drone",
+      "explode": [
+        0,
+        800,
         0
       ]
     },
@@ -802,13 +732,13 @@
       "id": "cartridge-unit",
       "scene": "dock",
       "group": "cartridges",
-      "name": "Smart cartridge (loaded)",
-      "does": "The cartridge under the drone, held in the adapter rail by its spring catch. Open the Cartridge tab to see inside.",
+      "name": "Module (loaded)",
+      "does": "The module under the drone. Its two steel studs hang in the latch slide. Open the Module page to see inside.",
       "goesIn": "Adapter rail or carousel slot",
-      "mountsTo": "Adapter rail (dovetail)",
+      "mountsTo": "Drone mount latch",
       "explode": [
         0,
-        400,
+        360,
         0
       ]
     },
@@ -816,8 +746,8 @@
       "id": "cartridge-spares",
       "scene": "dock",
       "group": "cartridges",
-      "name": "Smart cartridges (charging)",
-      "does": "Three more cartridges wait in the carousel cups, charging through the pogo contacts. One cup stays empty for the used cartridge.",
+      "name": "Modules (charging)",
+      "does": "Three more modules wait in the carousel cups and charge through their contacts. One cup stays empty for the used module.",
       "goesIn": "Carousel slot cups",
       "mountsTo": "Slot cups (pogo contacts)",
       "explode": [
@@ -873,7 +803,7 @@
       "scene": "dock",
       "group": "bench",
       "name": "Digital scale, 0.1 g",
-      "does": "Weigh each loaded cartridge against the 250 g target and the 385 g limit (unverified).",
+      "does": "Every weight on this site is an estimate until the part has been on this scale.",
       "goesIn": "Workbench",
       "mountsTo": "Bench (not part of the dock)",
       "explode": [
@@ -915,7 +845,7 @@
       "scene": "dock",
       "group": "bench",
       "name": "M3 screw and nut kit",
-      "does": "Every M3 screw, nut and washer in the dock and cartridges comes from this kit.",
+      "does": "The machine screws and nuts of the dock, the modules and the mount. Check the lengths: the build needs 8 to 30 mm.",
       "goesIn": "Workbench",
       "mountsTo": "Bench (not part of the dock)",
       "explode": [
@@ -929,7 +859,7 @@
       "scene": "dock",
       "group": "bench",
       "name": "Brass heat-set inserts",
-      "does": "Pressed into the printed housings so screws can be undone many times.",
+      "does": "Pressed into the printed parts with a soldering iron, so screws can be undone many times.",
       "goesIn": "Workbench",
       "mountsTo": "Bench (not part of the dock)",
       "explode": [
@@ -943,7 +873,7 @@
       "scene": "dock",
       "group": "bench",
       "name": "Compression spring assortment",
-      "does": "Springs for the mount catch and the pogo contacts.",
+      "does": "One soft spring closes the mount latch and one closes the carousel index pin.",
       "goesIn": "Workbench",
       "mountsTo": "Bench (not part of the dock)",
       "explode": [
@@ -981,21 +911,6 @@
       ]
     },
     {
-      "id": "opt-mgn12",
-      "scene": "dock",
-      "group": "optional",
-      "name": "MGN12 linear rail (optional)",
-      "does": "Optional upgrade: a linear rail and carriage that could replace the smooth rods for a stiffer lift.",
-      "goesIn": "Lift",
-      "mountsTo": "Beside the lift tower",
-      "explode": [
-        0,
-        0,
-        340
-      ],
-      "optional": true
-    },
-    {
       "id": "opt-display",
       "scene": "dock",
       "group": "optional",
@@ -1015,7 +930,7 @@
       "scene": "dock",
       "group": "optional",
       "name": "Fifth module: light and warmth (optional)",
-      "does": "Optional fifth cartridge in carousel slot 4 with a light and a foil warming blanket.",
+      "does": "Optional fifth module in carousel slot 4 with a light and a foil warming blanket.",
       "goesIn": "Carousel slot cups",
       "mountsTo": "Slot 4 cup",
       "explode": [
@@ -1072,7 +987,7 @@
       "scene": "cartridge",
       "group": "contents",
       "name": "Flotation dummy (flotation)",
-      "does": "Flotation module contents: a weighted printed dummy. The real one may exceed the 385 g limit (unverified).",
+      "does": "Flotation module contents: a weighted printed dummy. The real one is too heavy for both drones.",
       "goesIn": "Payload pouch",
       "mountsTo": "Inside the pouch",
       "explode": [
@@ -1100,29 +1015,14 @@
       "scene": "dock",
       "group": "x10",
       "name": "Skydio X10-class drone (approximate)",
-      "does": "Sized to Skydio's published envelope: 790 x 650 x 145 mm unfolded with propellers, 2.11 to 2.14 kg with battery, 2.49 kg maximum takeoff weight. The body shape is a generic stand-in, not Skydio's design, and the real attachment points are not modelled.",
+      "does": "Sized to Skydio's published envelope: 790 x 650 x 145 mm unfolded with propellers, 2.11 to 2.16 kg with battery, 2.75 kg maximum takeoff weight. The body shape is a generic stand-in, not Skydio's design, and the real attachment points are not modelled.",
       "goesIn": "Dock (lands on the funnel)",
-      "mountsTo": "Landing funnel",
+      "mountsTo": "Drone mount",
       "explode": [
         0,
-        640,
+        720,
         0
       ]
-    },
-    {
-      "id": "x10-bracket",
-      "scene": "dock",
-      "group": "x10",
-      "name": "Custom X10 clamp bracket (proposed)",
-      "does": "Printed clamp that wraps the drone body with two padded bands, carries the standard Aegis rail under the belly, and adds leg extenders so the cartridge clears the deck. It does not use Skydio's own mounts. Mass budget: max takeoff 2.49 kg minus 2.14 kg leaves about 350 g for this bracket plus a loaded cartridge.",
-      "goesIn": "Drone",
-      "mountsTo": "Drone body (clamped)",
-      "explode": [
-        0,
-        480,
-        0
-      ],
-      "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
     },
     {
       "scene": "drone",
@@ -1131,13 +1031,12 @@
       "name": "X10-class drone body (approximate)",
       "does": "Fuselage, cameras and short landing legs of a generic drone sized to the Skydio X10 published envelope (790 x 650 x 145 mm unfolded, 2.11 to 2.14 kg with battery). The shape is a guess, not Skydio's design.",
       "goesIn": "Drone",
-      "mountsTo": "Ground or dock funnel",
+      "mountsTo": "Drone mount",
       "explode": [
         0,
         0,
         0
-      ],
-      "sourceNote": "Approximate shape. Only the overall size and mass come from Skydio's published specs."
+      ]
     },
     {
       "scene": "drone",
@@ -1151,68 +1050,63 @@
         0,
         140,
         0
-      ],
-      "sourceNote": "Approximate shape. Real arm hinges and propeller sizes are not modelled."
+      ]
     },
     {
       "scene": "drone",
       "id": "drone-plate",
       "group": "bracket",
-      "name": "Bracket belly plate with Aegis rail (proposed)",
-      "does": "Printed PETG plate pressed to the belly on a rubber pad. Carries the same 100 mm female dovetail rail as the dock adapter plate, so every Aegis cartridge slides in and its catch clicks into the window.",
+      "name": "Drone mount with legs",
+      "does": "One printed latch core on four carbon-tube legs. Every drone uses the same one.",
       "goesIn": "Drone",
-      "mountsTo": "Drone belly (by clamp bands or by the guessed accessory mount)",
-      "explode": [
-        0,
-        -120,
-        0
-      ],
-      "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
-    },
-    {
-      "scene": "drone",
-      "id": "drone-clamps",
-      "group": "clamp",
-      "name": "Clamp bands with cam buckles (option A, proposed)",
-      "does": "Two padded bands wrap the fuselage and pull the plate up with cam buckles. Works without knowing Skydio's mount points.",
-      "goesIn": "Drone",
-      "mountsTo": "Drone fuselage",
-      "explode": [
-        0,
-        200,
-        0
-      ],
-      "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
-    },
-    {
-      "scene": "drone",
-      "id": "drone-mount",
-      "group": "mount",
-      "name": "Accessory-mount interface (option B, guessed)",
-      "does": "Two hook tabs rise into slots assumed to be in the belly, and two thumbscrews pull the plate up. Skydio does not publish its mount geometry, so the tab shape, spacing and screw positions are guesses.",
-      "goesIn": "Drone",
-      "mountsTo": "Assumed accessory slots in the drone belly",
+      "mountsTo": "Saddle above (4 flat M3 x 8 screws)",
       "explode": [
         0,
         -60,
         0
-      ],
-      "sourceNote": "Guessed geometry. Replace with a measured drawing before printing. Proposed part, not yet in the print list or the budget. Weigh it once printed."
+      ]
+    },
+    {
+      "id": "drone-slide",
+      "scene": "drone",
+      "group": "bracket",
+      "name": "Latch slide",
+      "does": "Shut by a spring, so it holds without power. Only the release finger on the dock can push it back.",
+      "goesIn": "Drone",
+      "mountsTo": "Slot in the mount, held in by the saddle",
+      "explode": [
+        0,
+        10,
+        0
+      ]
+    },
+    {
+      "id": "x10-saddle",
+      "scene": "drone",
+      "group": "drone",
+      "name": "Saddle, Skydio X10",
+      "does": "Sits against the belly of the X10 on four foam pads. Four screws hold it to the mount. The belly shape is a guess until we measure a real drone.",
+      "goesIn": "Drone",
+      "mountsTo": "Drone mount (4 flat M3 x 8 screws)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
     },
     {
       "scene": "drone",
-      "id": "drone-legs",
-      "group": "bracket",
-      "name": "Leg extenders (proposed)",
-      "does": "Sockets on each drone foot with tubes and rubber feet, tall enough that the hanging cartridge and pouch clear the ground by about 25 mm.",
+      "id": "drone-clamps",
+      "group": "drone",
+      "name": "Straps, Skydio X10",
+      "does": "Two 25 mm hook-and-loop straps round the body hold the saddle against foam pads. Nothing is screwed to the drone.",
       "goesIn": "Drone",
-      "mountsTo": "Drone landing legs",
+      "mountsTo": "Slots in the X10 saddle",
       "explode": [
         0,
-        -80,
+        220,
         0
-      ],
-      "sourceNote": "Proposed part, not yet in the print list or the budget. Weigh it once printed."
+      ]
     },
     {
       "id": "m4td-approx",
@@ -1220,8 +1114,8 @@
       "group": "m4td",
       "name": "Matrice 4TD-class drone (approximate)",
       "does": "A second police DFR drone, sized to DJI's published Matrice 4TD numbers (377.7 x 416.2 x 212.5 mm without propellers, 1,850 g). The shape is a guess. DJI drones are restricted for many US agencies.",
-      "goesIn": "Drone tab",
-      "mountsTo": "Its own bracket",
+      "goesIn": "Drone page",
+      "mountsTo": "Drone mount, with its own saddle",
       "explode": [
         0,
         160,
@@ -1229,16 +1123,30 @@
       ]
     },
     {
-      "id": "m4td-plate",
+      "id": "m4td-saddle",
       "scene": "drone",
-      "group": "m4td-bracket",
-      "name": "Matrice 4TD bracket plate",
-      "does": "A narrower belly plate with the same Aegis rail, held by two clamp bands. Only this plate changes per drone; the cartridge stays the same. Mounting points are guessed until fitted to a real aircraft.",
-      "goesIn": "Drone tab",
-      "mountsTo": "Matrice 4TD belly",
+      "group": "m4td",
+      "name": "Saddle, DJI Matrice 4TD",
+      "does": "The same four screw holes with a wider stance and closer straps. Swap this one part and the mount fits the 4TD.",
+      "goesIn": "Drone",
+      "mountsTo": "Drone mount (4 flat M3 x 8 screws)",
       "explode": [
         0,
-        -40,
+        80,
+        0
+      ]
+    },
+    {
+      "id": "m4td-clamps",
+      "scene": "drone",
+      "group": "m4td",
+      "name": "Straps, Matrice 4TD",
+      "does": "The same two straps, 80 mm apart on this drone.",
+      "goesIn": "Drone",
+      "mountsTo": "Slots in the 4TD saddle",
+      "explode": [
+        0,
+        220,
         0
       ]
     },
@@ -1246,99 +1154,267 @@
       "scene": "drone",
       "id": "drone-module",
       "group": "module",
-      "name": "Aegis cartridge (latched module)",
-      "does": "The same self-powered cartridge used in the dock. Its rail block slides into the plate rail and the red spring catch clicks into the window to latch it. Target loaded mass 250 g (team target).",
+      "name": "Aegis module (latched)",
+      "does": "The same module the dock uses. Two steel studs on its lid go up into the mount, and the latch slide closes under their heads.",
       "goesIn": "Drone",
-      "mountsTo": "Bracket rail",
+      "mountsTo": "Drone mount latch",
       "explode": [
         0,
-        -150,
+        -170,
         0
       ]
     }
   ],
   "buy": [
     {
-      "id": "esp32c3",
-      "name": "ESP32-C3 mini dev board",
-      "subsystem": "Cartridge electronics",
+      "id": "nema-lift",
+      "name": "NEMA 17 stepper with built-in 300 mm T8 screw, 8 mm lead, brass nut, with its cable",
+      "subsystem": "Order first (checks the fit)",
       "store": "Amazon",
-      "qty": 4,
+      "qty": 1,
+      "unitCost": 30,
+      "tier": "Must-have",
+      "buyWhen": "First",
+      "notes": "Raises the lift. Pick the 300 mm option. The body must be 40 mm tall or less. Backup: Olimex SM-300L, 20 EUR, in stock on Dec 10 but it ships from Bulgaria.",
+      "url": "https://www.amazon.com/Usongshine-Nema17-Stepper-17HS4401-Printer/dp/B089G4HZT8",
+      "meshIds": [
+        "lift-motor"
+      ]
+    },
+    {
+      "id": "rods",
+      "name": "8 mm x 300 mm hardened rods (2) with 4 bearing blocks (SC8UU type) and end supports",
+      "subsystem": "Order first (checks the fit)",
+      "store": "Zyltech",
+      "qty": 1,
+      "unitCost": 22,
+      "tier": "Must-have",
+      "buyWhen": "First",
+      "notes": "Guides the lift. Choose 300 mm. Blocks, not loose bearings. The end supports in the kit are not used.",
+      "url": "https://www.zyltech.com/8mm-hardened-rod-rail-kit-w-bearing-block-support-300mm-400mm-500mm-or-600mm/",
+      "meshIds": [
+        "smooth-rods",
+        "lift-carriage"
+      ]
+    },
+    {
+      "id": "turntable",
+      "name": "6 in square lazy-susan bearing, 5/16 in thick",
+      "subsystem": "Order first (checks the fit)",
+      "store": "Home Depot",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "First",
+      "notes": "Lets the carousel turn.",
+      "url": "https://www.homedepot.com/p/Everbilt-6-in-Square-Lazy-Susan-Turntable-with-400-lb-Load-Rating-49548/203661089",
+      "meshIds": [
+        "turntable-bearing"
+      ]
+    },
+    {
+      "id": "loadcell",
+      "name": "1 kg bar load cell, 80 x 12.7 x 12.7 mm, with HX711 board",
+      "subsystem": "Order first (checks the fit)",
+      "store": "Walmart",
+      "qty": 1,
+      "unitCost": 10,
+      "tier": "Must-have",
+      "buyWhen": "First",
+      "notes": "Weighs each module and feels it latch. It must be the 80 mm long one with 2 M4 and 2 M5 holes. A 55 mm cell will not fit. If the listing does not say 80 mm, pick one that does. Adafruit 4540 is the right size but was out of stock on Dec 10.",
+      "url": "https://www.walmart.com/ip/8157615391",
+      "meshIds": [
+        "load-cell"
+      ]
+    },
+    {
+      "id": "pi4",
+      "name": "ESP32 DevKitC-32E",
+      "subsystem": "Electronics",
+      "store": "DigiKey",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Dock controller.",
+      "url": "https://www.digikey.com/en/products/result?keywords=ESP32-DEVKITC-32E",
+      "search": true,
+      "meshIds": [
+        "controller"
+      ]
+    },
+    {
+      "id": "esp32c3",
+      "name": "ESP32-C3 mini board",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
       "unitCost": 5,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "",
+      "buyWhen": "With the build",
+      "notes": "Controller inside the Full module. 22.5 x 18 mm size.",
+      "url": "https://www.amazon.com/s?k=ESP32-C3+super+mini+development+board",
+      "search": true,
       "meshIds": [
         "cart-esp32"
       ]
     },
     {
-      "id": "lipo",
-      "name": "1S LiPo 400 mAh, JST plug",
-      "subsystem": "Cartridge electronics",
-      "store": "Adafruit",
-      "qty": 4,
-      "unitCost": 8,
-      "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "SparkFun PRT-13851 is $7.98 (checked 2026-11-30). Set each TP4056 to 400 mA (3 k program resistor) so the cell charges at 1C. Rides in the slide-out battery sled; 36.9 x 26.5 x 5 mm, 9 g.",
-      "meshIds": [
-        "cart-lipo"
-      ]
-    },
-    {
-      "id": "tp4056",
-      "name": "TP4056 USB-C charger board",
-      "subsystem": "Cartridge electronics",
+      "id": "tmc2209",
+      "name": "TMC2209 stepper driver",
+      "subsystem": "Electronics",
       "store": "Amazon",
-      "qty": 4,
-      "unitCost": 1.5,
+      "qty": 1,
+      "unitCost": 7,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "",
+      "buyWhen": "With the build",
+      "notes": "Drives the lift motor. Second one only when the carousel gets a motor.",
+      "url": "https://www.amazon.com/s?k=BIGTREETECH+TMC2209+V1.3",
+      "search": true,
       "meshIds": [
-        "cart-charger"
+        "driver-boards"
       ]
     },
     {
       "id": "mg90s",
-      "name": "Micro servo MG90S",
-      "subsystem": "Cartridge electronics",
+      "name": "MG90S micro servo",
+      "subsystem": "Electronics",
       "store": "Amazon",
-      "qty": 5,
-      "unitCost": 3,
+      "qty": 3,
+      "unitCost": 3.33,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "4 cartridge latches + 1 dock release pin. Waveshare lists the MG90S at $2.59 (checked 2026-11-30).",
+      "buyWhen": "With the build",
+      "notes": "1 release finger, 1 pouch latch, 1 spare.",
+      "url": "https://www.amazon.com/s?k=MG90S+metal+gear+micro+servo+3+pack",
+      "search": true,
       "meshIds": [
         "cart-servo",
         "release-pin"
       ]
     },
     {
-      "id": "ntag215",
-      "name": "NTAG215 NFC stickers, 10 pack",
-      "subsystem": "Cartridge electronics",
+      "id": "pn532",
+      "name": "PN532 NFC reader",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 8,
+      "unitCost": 10,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "",
+      "buyWhen": "With the build",
+      "notes": "Reads the module tag.",
+      "url": "https://www.amazon.com/s?k=PN532+NFC+module+V3",
+      "search": true,
+      "meshIds": [
+        "nfc-reader"
+      ]
+    },
+    {
+      "id": "ntag424",
+      "name": "NTAG 424 DNA tags, 24 mm, adhesive, 10",
+      "subsystem": "Electronics",
+      "store": "GoToTags",
+      "qty": 1,
+      "unitCost": 13,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Signed ID on each module. 10 is the smallest order. Must say NTAG 424 DNA: NTAG213 and NTAG215 will not work for the signed ID.",
+      "url": "https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/",
       "meshIds": [
         "cart-nfc-tag"
       ]
     },
     {
-      "id": "limit-sw",
-      "name": "Micro limit switches, 10 pack",
-      "subsystem": "Cartridge electronics",
+      "id": "lipo",
+      "name": "1S LiPo 400 mAh with JST plug",
+      "subsystem": "Electronics",
+      "store": "SparkFun",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Powers the Full module. 37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round.",
+      "url": "https://www.sparkfun.com/products/13851",
+      "meshIds": [
+        "cart-lipo"
+      ]
+    },
+    {
+      "id": "tp4056",
+      "name": "TP4056 charger board",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 3,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Charges the cell. It ships set to about 1 A, too fast for a 400 mAh cell: change its small current resistor to 3 k before the first charge.",
+      "url": "https://www.amazon.com/s?k=TP4056+USB-C+charger+module+with+protection",
+      "search": true,
+      "meshIds": [
+        "cart-charger"
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "5 V boost converter board, small (MT3608 type)",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 6,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "Cartridge seat sense + lift end stops",
+      "buyWhen": "With the build",
+      "notes": "Turns the cell into 5 V for the latch servo. Set it to 5.0 V with a meter before you connect the servo.",
+      "url": "https://www.amazon.com/s?k=MT3608+boost+converter+module",
+      "search": true,
+      "meshIds": [
+        "cart-servo"
+      ]
+    },
+    {
+      "id": "lipo-bag",
+      "name": "LiPo-safe charging bag, small",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Charge and store the cell in it, on a hard surface with a person watching.",
+      "url": "https://www.amazon.com/s?k=small+lipo+safe+bag",
+      "search": true,
+      "meshIds": [
+        "cart-lipo"
+      ]
+    },
+    {
+      "id": "capacitors",
+      "name": "Electrolytic capacitor assortment, with 100 uF 35 V and 470 uF 16 V",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "One across the motor driver 12 V pins, one across the servo 5 V. Without the 35 V one, the motor driver can be damaged.",
+      "url": "https://www.amazon.com/s?k=electrolytic+capacitor+assortment+kit+35V",
+      "search": true,
+      "meshIds": [
+        "driver-boards",
+        "cart-servo"
+      ]
+    },
+    {
+      "id": "limit-sw",
+      "name": "Micro limit switch with lever, 10 pack",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "2 lift end stops, 1 pouch sensor, 7 spares. 12.8 x 5.8 mm body, holes 6.5 mm apart.",
+      "url": "https://www.amazon.com/s?k=micro+limit+switch+KW12+lever+10+pack",
+      "search": true,
       "meshIds": [
         "cart-switch",
         "limit-switches"
@@ -1346,385 +1422,744 @@
     },
     {
       "id": "led-kit",
-      "name": "LED and resistor kit",
-      "subsystem": "Cartridge electronics",
+      "name": "3 mm LED and resistor kit",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 6,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "",
+      "buyWhen": "With the build",
+      "notes": "Ready and armed lights. Needs these resistors: 220 ohm, 3 k, 3.3 k, 6.8 k, 10 k and 33 k.",
+      "url": "https://www.amazon.com/s?k=3mm+LED+resistor+kit",
+      "search": true,
       "meshIds": [
         "cart-leds"
       ]
     },
     {
       "id": "pogo",
-      "name": "Low-force spring pogo pins (about 35 gf), charge contacts",
-      "subsystem": "Cartridge electronics",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 8,
-      "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "Two per cup. Pick low-force springs (about 35 gf at mid-stroke): standard pins (60 gf mid, 95 gf full stroke) can push up more than the lightest module weighs (tests/stress.test.js). Mill-Max lists lower-force spring options.",
+      "name": "Low-force spring pogo pins, 2 mm body or less, about 35 g",
+      "subsystem": "Electronics",
+      "store": "DigiKey",
+      "qty": 4,
+      "unitCost": 2,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred with charging in the dock: for the demo, open the lid and charge the module by USB-C, with a person watching.",
+      "url": "https://www.digikey.com/en/products/filter/contacts-spring-loaded-pogo-pins-and-pressure/311",
+      "search": true,
       "meshIds": [
-        "cart-pogo-pads",
         "slot-cups"
       ]
     },
     {
-      "id": "nema-lift",
-      "name": "NEMA 17 stepper with T8 lead screw",
-      "subsystem": "Dock motion",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 22,
-      "tier": "Must-have",
-      "buyWhen": "After CAD",
-      "notes": "Olimex SM-300L (NEMA 17 with 300 mm T8 screw) is 20 EUR (checked 2026-11-30); US listings run $22 to $33.",
-      "meshIds": [
-        "lift-motor",
-        "lead-screw"
-      ]
-    },
-    {
-      "id": "nema-carousel",
-      "name": "NEMA 17 stepper (carousel)",
-      "subsystem": "Dock motion",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 12,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "",
-      "meshIds": [
-        "carousel-motor"
-      ]
-    },
-    {
-      "id": "tmc2209",
-      "name": "Stepper drivers TMC2209 (2)",
-      "subsystem": "Dock motion",
-      "store": "Amazon",
-      "qty": 2,
-      "unitCost": 7,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "One driver per stepper. BIGTREETECH V1.3 is about $6.30 to $6.80 each (checked 2026-11-30).",
-      "meshIds": [
-        "driver-boards"
-      ]
-    },
-    {
-      "id": "mg996r",
-      "name": "Standard servo DS3218 (20 kg)",
-      "subsystem": "Dock motion",
-      "store": "Amazon",
-      "qty": 2,
-      "unitCost": 15,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "Was MG996R ($8): too little torque to push a full X10 (1.2x margin). DS3218 gives 19 kg·cm at 5 V (2.3x), same standard servo size, about $15 (checked 2026-11-30).",
-      "meshIds": [
-        "arm-servos"
-      ]
-    },
-    {
-      "id": "turntable",
-      "name": "Turntable bearing 6 inch",
-      "subsystem": "Dock motion",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 8,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "",
-      "meshIds": [
-        "turntable-bearing"
-      ]
-    },
-    {
-      "id": "rods",
-      "name": "8 mm smooth rods 2 x 300 mm with LM8UU",
-      "subsystem": "Dock motion",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 22,
-      "tier": "Must-have",
-      "buyWhen": "After CAD",
-      "notes": "Zyltech 300 mm kit (2 rods, 4 LM8UU in blocks) from $21.95 (checked 2026-11-30).",
-      "meshIds": [
-        "smooth-rods"
-      ]
-    },
-    {
-      "id": "mgn12",
-      "name": "Linear rail and carriage MGN12",
-      "subsystem": "Dock motion",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 20,
-      "tier": "Optional",
-      "buyWhen": "After CAD",
-      "notes": "Upgrade path for the lift guides",
-      "meshIds": [
-        "opt-mgn12"
-      ]
-    },
-    {
-      "id": "pi4",
-      "name": "ESP32 DevKitC-32E dock controller",
-      "subsystem": "Dock sensing and control",
-      "store": "DigiKey",
-      "qty": 1,
-      "unitCost": 8,
-      "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "Replaces the Raspberry Pi 4 ($45). DigiKey lists it at $8.09 (checked 2026-11-30). The team laptop runs the dispatcher app and talks to it over Wi-Fi. Draws about 0.25 A, against up to 3 A for the Pi.",
-      "meshIds": [
-        "controller"
-      ]
-    },
-    {
-      "id": "pn532",
-      "name": "PN532 NFC reader",
-      "subsystem": "Dock sensing and control",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 10,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "",
-      "meshIds": [
-        "nfc-reader"
-      ]
-    },
-    {
-      "id": "loadcell",
-      "name": "Load cell 1 kg with HX711",
-      "subsystem": "Dock sensing and control",
+      "id": "perfboard",
+      "name": "Perfboard 70 x 90 mm and female header strips",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 9,
       "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "",
+      "buyWhen": "With the build",
+      "notes": "Carries the ESP32 and the drivers. New on the list.",
+      "url": "https://www.amazon.com/s?k=perfboard+7x9cm+female+header+kit",
+      "search": true,
       "meshIds": [
-        "load-cell"
+        "controller",
+        "driver-boards"
       ]
     },
     {
-      "id": "display",
-      "name": "Small display 3.5 to 7 inch",
-      "subsystem": "Dock sensing and control",
+      "id": "ring-terminals",
+      "name": "M3 ring terminals, small",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 35,
-      "tier": "Optional",
-      "buyWhen": "After CAD",
-      "notes": "",
+      "unitCost": 5,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred with charging in the dock.",
+      "url": "https://www.amazon.com/s?k=M3+ring+terminal+22-16+AWG",
+      "search": true,
       "meshIds": [
-        "opt-display"
+        "cart-pogo-pads"
       ]
     },
     {
       "id": "psu",
-      "name": "12 V 5 A power supply",
-      "subsystem": "Dock power",
+      "name": "12 V 5 A power adapter, 5.5 x 2.1 mm plug",
+      "subsystem": "Power and wiring",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 18,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "12 V 5 A adapters run about $17 to $19 (checked 2026-11-30). Check the plug is 5.5 x 2.1 mm.",
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: borrow one from home or school. It must be 12 V, 5 A, with a safety mark such as UL. Buy it if nobody has one.",
+      "url": "https://www.amazon.com/s?k=12V+5A+power+supply+adapter+5.5x2.1mm+UL+listed",
+      "search": true,
       "meshIds": [
         "psu"
       ]
     },
     {
-      "id": "buck",
-      "name": "5 V 10 A buck converter",
-      "subsystem": "Dock power",
+      "id": "dc-jack",
+      "name": "Barrel jack to screw terminal, 5.5 x 2.1 mm",
+      "subsystem": "Power and wiring",
       "store": "Amazon",
+      "qty": 1,
+      "unitCost": 5,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Connects the adapter. New on the list.",
+      "url": "https://www.amazon.com/s?k=5.5x2.1mm+female+barrel+jack+screw+terminal",
+      "search": true,
+      "meshIds": [
+        "power-jack"
+      ]
+    },
+    {
+      "id": "buck",
+      "name": "12 V to 5 V buck converter, 10 A",
+      "subsystem": "Power and wiring",
+      "store": "Walmart",
       "qty": 1,
       "unitCost": 10,
       "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "Was a small 3 A buck. The 5 V rail peaks near 6 A (see the power check), so it needs a 10 A module, about $9 to $11 (checked 2026-11-30).",
+      "buyWhen": "With the build",
+      "notes": "Makes 5 V. Any 10 A one is fine if the case is 62 x 44 mm or smaller.",
+      "url": "https://www.walmart.com/ip/3542631473",
       "meshIds": [
         "buck"
       ]
     },
     {
       "id": "jumpers",
-      "name": "Jumper wires, breadboard, connectors",
-      "subsystem": "Dock power",
+      "name": "Jumper wires and JST connector pairs",
+      "subsystem": "Power and wiring",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 12,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "",
+      "buyWhen": "With the build",
+      "notes": "Signal wiring.",
+      "url": "https://www.amazon.com/s?k=dupont+jumper+wires+JST+connector+kit",
+      "search": true,
       "meshIds": [
         "wiring",
         "bench-breadboard"
       ]
     },
     {
-      "id": "plywood",
-      "name": "Plywood or MDF sheet",
-      "subsystem": "Frame and hardware",
-      "store": "Home Depot",
-      "qty": 1,
-      "unitCost": 15,
-      "tier": "Must-have",
-      "buyWhen": "After CAD",
-      "notes": "",
-      "meshIds": [
-        "base",
-        "deck",
-        "deck-posts"
-      ]
-    },
-    {
-      "subsystem": "Enclosure",
-      "store": "Home Depot",
-      "tier": "Optional",
-      "buyWhen": "Week 3",
-      "notes": "Home Depot lists a 1/4 in x 2 ft x 4 ft PureBond birch panel at $20.89 (checked 2026-12-07). Cut two 360 x 420 mm sides and one 600 x 360 mm back; the sheet covers them. Ask the store to cut it.",
-      "id": "plywood-panels",
-      "name": "Birch plywood 1/4 in, 2 x 4 ft (enclosure panels)",
-      "qty": 1,
-      "unitCost": 21,
-      "meshIds": [
-        "enclosure-panels"
-      ]
-    },
-    {
-      "subsystem": "Enclosure",
-      "store": "Amazon or Home Depot",
-      "tier": "Optional",
-      "buyWhen": "Week 3",
-      "notes": "Price unverified: the closest listings were a 12 x 24 in 3/16 in sheet at $19.79 on Home Depot and a 12 x 24 in 1/8 in sheet at about $21.55 on eBay (checked 2026-12-07); the door needs 597 x 357 mm, so a larger sheet. Kept the old $30 acrylic estimate.",
-      "id": "acrylic-door",
-      "name": "Clear acrylic sheet 3 mm, about 18 x 24 in (front door)",
-      "qty": 1,
-      "unitCost": 30,
-      "meshIds": [
-        "front-door"
-      ]
-    },
-    {
-      "subsystem": "Enclosure",
+      "id": "wire-22",
+      "name": "22 AWG silicone wire, red and black, 5 m each",
+      "subsystem": "Power and wiring",
       "store": "Amazon",
-      "tier": "Optional",
-      "buyWhen": "Week 3",
-      "notes": "A 20 pack of disc magnets is about $12.49 on Walmart (checked 2026-12-07); size varies by listing, so check 10 x 3 mm. Use 4: two on the door, two behind the steel catch washers on the right panel.",
-      "id": "door-magnets",
-      "name": "Neodymium disc magnets 10 x 3 mm, 20 pack, and steel washers",
       "qty": 1,
-      "unitCost": 12,
+      "unitCost": 9,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "12 V, 5 V and charge wiring. New on the list.",
+      "url": "https://www.amazon.com/s?k=22+AWG+silicone+wire+red+black",
+      "search": true,
       "meshIds": [
-        "front-door",
-        "enclosure-panels"
+        "wiring",
+        "cart-wiring"
+      ]
+    },
+    {
+      "id": "cable-4",
+      "name": "4-wire cable, 24 to 26 AWG, stranded, 5 m",
+      "subsystem": "Power and wiring",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 9,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Long signal runs: the scale board on the moving lift, tag reader, top switch and release servo. Jumper wires are too short. It must be stranded, because the lift cable bends.",
+      "url": "https://www.amazon.com/s?k=4+conductor+24+AWG+stranded+cable+5m",
+      "search": true,
+      "meshIds": [
+        "wiring"
+      ]
+    },
+    {
+      "id": "zip-ties",
+      "name": "Small zip ties, 2.5 mm",
+      "subsystem": "Power and wiring",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 4,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use some from home.",
+      "url": "https://www.amazon.com/s?k=2.5mm+zip+ties+100+pack",
+      "search": true,
+      "meshIds": [
+        "controller-tray",
+        "cable-clips"
       ]
     },
     {
       "id": "m3-kit",
-      "name": "M3 screw and nut kit",
-      "subsystem": "Frame and hardware",
+      "name": "M3 socket cap screws with nuts, kit with 8, 10, 12, 16, 20 and 30 mm",
+      "subsystem": "Fasteners",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 12,
+      "unitCost": 15,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "",
+      "buyWhen": "With the build",
+      "notes": "Needs 21 x 8, 24 x 10, 13 x 12, 12 x 16, 4 x 20, 1 x 30 and 57 nuts. The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts.",
+      "url": "https://www.amazon.com/s?k=M3+socket+head+cap+screw+kit+8+10+12+16+20+30mm+nuts",
+      "search": true,
       "meshIds": [
         "bench-m3-kit"
       ]
     },
     {
-      "id": "inserts",
-      "name": "Brass heat-set inserts M3 kit",
-      "subsystem": "Frame and hardware",
+      "id": "m3-flat",
+      "name": "M3 flat head screws, 8 and 16 mm",
+      "subsystem": "Fasteners",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 12,
-      "tier": "Optional",
-      "buyWhen": "Week 1",
-      "notes": "Optional: print captive-nut pockets instead (the M3 kit has the nuts). Buy inserts only if the nut pockets strip.",
+      "unitCost": 9,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "11 x 16 through the deck, 4 x 8 for the saddle. New on the list.",
+      "url": "https://www.amazon.com/s?k=M3+flat+head+countersunk+screw+assortment",
+      "search": true,
+      "meshIds": [
+        "deck",
+        "drone-saddle"
+      ]
+    },
+    {
+      "id": "m3-button",
+      "name": "M3 x 12 button head screws",
+      "subsystem": "Fasteners",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 5,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Turntable plates to the stand and the hub. New. Cap heads are too tall here: the two plates would collide as they turn.",
+      "url": "https://www.amazon.com/s?k=M3x12+button+head+screws",
+      "search": true,
+      "meshIds": [
+        "turntable-bearing"
+      ]
+    },
+    {
+      "id": "inserts",
+      "name": "M3 brass heat-set inserts, 5.7 mm long, for a 4.0 mm hole, 50 or more",
+      "subsystem": "Fasteners",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 11,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Threads in the printed parts. Size RX-M3x5.7. Prusa sells the same size, but lists 4 to 7 business days before it ships.",
+      "url": "https://www.amazon.com/s?k=M3+x+5.7+heat+set+insert+4.0mm+hole+ruthex",
       "meshIds": [
         "bench-inserts"
+      ],
+      "search": true
+    },
+    {
+      "id": "m3-brass",
+      "name": "M3 x 8 brass button or pan head screws",
+      "subsystem": "Fasteners",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred with charging in the dock.",
+      "url": "https://www.amazon.com/s?k=M3x8+brass+button+head+screws",
+      "search": true,
+      "meshIds": [
+        "cart-pogo-pads"
+      ]
+    },
+    {
+      "id": "m4-kit",
+      "name": "M4 screw kit with nuts, with at least two 16 mm screws and eight nuts",
+      "subsystem": "Fasteners",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 9,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Load cell, and nuts for the bearing block screws.",
+      "url": "https://www.amazon.com/s?k=M4+socket+head+cap+screw+assortment+kit+with+nuts",
+      "search": true,
+      "meshIds": [
+        "load-cell-mount",
+        "lift-carriage"
+      ]
+    },
+    {
+      "id": "m4-35",
+      "name": "M4 x 35 mm socket cap screws, 8 or more",
+      "subsystem": "Fasteners",
+      "store": "Zoro",
+      "qty": 1,
+      "unitCost": 7,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Bearing blocks. Most M4 kits stop at 30 mm, so buy this length on its own. Pack of 50.",
+      "url": "https://www.zoro.com/zoro-select-m4-070-socket-head-cap-screw-socket-plain-18-8-stainless-steel-35-mm-length-50-pk-m510500400035/i/G5346451/",
+      "meshIds": [
+        "lift-carriage"
+      ]
+    },
+    {
+      "id": "m5-kit",
+      "name": "M5 x 20 (4), M5 x 16 (2), 8 M5 nuts, steel",
+      "subsystem": "Fasteners",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 10,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "The latch studs on each module, and the load cell. New. The M5 x 20 must be a socket cap head: the latch grips under it.",
+      "url": "https://www.amazon.com/s?k=M5+socket+head+cap+screw+kit+16mm+20mm+nuts",
+      "search": true,
+      "meshIds": [
+        "cart-shell-upper",
+        "load-cell"
+      ]
+    },
+    {
+      "id": "m2-screws",
+      "name": "M2 self-tapping screws, 8, 10 and 12 mm",
+      "subsystem": "Fasteners",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 7,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Switches and servos. New on the list.",
+      "url": "https://www.amazon.com/s?k=M2+self+tapping+screw+assortment+pan+head+8+10+12mm",
+      "search": true,
+      "meshIds": [
+        "limit-switches",
+        "release-pin",
+        "cart-servo",
+        "cart-switch"
+      ]
+    },
+    {
+      "id": "wood-short",
+      "name": "No. 6 x 3/4 in pan head wood screws",
+      "subsystem": "Fasteners",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 7,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Everything on the plywood base and posts. New on the list.",
+      "url": "https://www.amazon.com/s?k=%236+x+3%2F4+pan+head+wood+screws+100",
+      "search": true,
+      "meshIds": [
+        "base",
+        "corner-brackets"
+      ]
+    },
+    {
+      "id": "wood-long",
+      "name": "No. 6 x 1-1/4 in pan head wood screws",
+      "subsystem": "Fasteners",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Carousel stand, back panel buttons. New on the list.",
+      "url": "https://www.amazon.com/s?k=%236+x+1-1%2F4+pan+head+wood+screws",
+      "search": true,
+      "meshIds": [
+        "carousel-motor-bracket",
+        "enclosure-panels"
       ]
     },
     {
       "id": "springs",
       "name": "Compression spring assortment",
-      "subsystem": "Frame and hardware",
+      "subsystem": "Fasteners",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 8,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "",
+      "buyWhen": "With the build",
+      "notes": "5 x 15 mm soft one for the latch, 7 x 12 to 15 mm for the carousel index. The latch spring should push about 3 N (300 g).",
+      "url": "https://www.amazon.com/s?k=compression+spring+assortment+kit",
+      "search": true,
       "meshIds": [
-        "cart-catch",
-        "bench-springs"
+        "bench-springs",
+        "carousel-index",
+        "latch-slide"
+      ]
+    },
+    {
+      "id": "plywood",
+      "name": "3/4 in plywood, 2 x 4 ft",
+      "subsystem": "Frame",
+      "store": "Home Depot",
+      "qty": 1,
+      "unitCost": 25,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Base, 600 x 420 mm. Ask the store to cut it.",
+      "url": "https://www.homedepot.com/s/3%2F4%20in%20plywood%202x4",
+      "search": true,
+      "meshIds": [
+        "base"
+      ]
+    },
+    {
+      "id": "plywood-panels",
+      "name": "1/4 in plywood, 2 x 4 ft",
+      "subsystem": "Frame",
+      "store": "Home Depot",
+      "qty": 1,
+      "unitCost": 21,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Deck 420 x 420 and back panel 380 x 350. One sheet makes both.",
+      "url": "https://www.homedepot.com/s/1%2F4%20in%20birch%20plywood%202x4",
+      "search": true,
+      "meshIds": [
+        "deck",
+        "enclosure-panels"
+      ]
+    },
+    {
+      "id": "dowel",
+      "name": "3/4 in square dowel, 48 in",
+      "subsystem": "Frame",
+      "store": "Home Depot",
+      "qty": 2,
+      "unitCost": 4,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Four deck posts, 360 mm each. New on the list. Three posts fit in one 48 in length, so buy 2.",
+      "url": "https://www.homedepot.com/s/3%2F4%20square%20dowel%2048",
+      "search": true,
+      "meshIds": [
+        "deck-posts"
+      ]
+    },
+    {
+      "id": "feet",
+      "name": "Stick-on rubber feet, 10 mm tall, 6 or more",
+      "subsystem": "Frame",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 5,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use stick-on feet or scrap blocks from home, at least 10 mm tall.",
+      "url": "https://www.amazon.com/s?k=adhesive+rubber+feet+10mm+tall",
+      "search": true,
+      "meshIds": [
+        "base"
+      ]
+    },
+    {
+      "id": "acrylic-door",
+      "name": "Clear acrylic 3 mm, 380 x 350 mm",
+      "subsystem": "Frame",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 20,
+      "tier": "Optional",
+      "buyWhen": "With the build",
+      "notes": "Front window (optional for the demo). Buy 16 x 16 in and cut it down.",
+      "url": "https://www.amazon.com/s?k=clear+acrylic+sheet+1%2F8+inch+16x16",
+      "search": true,
+      "meshIds": [
+        "front-door"
+      ]
+    },
+    {
+      "id": "carbon-tube",
+      "name": "6 mm OD x 4 mm ID carbon tube, 500 mm",
+      "subsystem": "Drone mount",
+      "store": "Amazon",
+      "qty": 2,
+      "unitCost": 5.5,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Four mount legs, 137 mm each. New. Three legs per tube.",
+      "url": "https://www.amazon.com/s?k=carbon+fiber+tube+6mm+OD+4mm+ID+500mm",
+      "search": true,
+      "meshIds": [
+        "adapter-plate",
+        "drone-plate"
+      ]
+    },
+    {
+      "id": "straps",
+      "name": "25 mm hook-and-loop strap, 600 mm long, pack of 3 or more",
+      "subsystem": "Drone mount",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 9,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Two hold the mount on the drone. One closes the Lite module.",
+      "url": "https://www.amazon.com/s?k=1+inch+hook+and+loop+cinch+strap+24+inch",
+      "search": true,
+      "meshIds": [
+        "x10-straps",
+        "drone-clamps",
+        "m4td-clamps"
+      ]
+    },
+    {
+      "id": "foam",
+      "name": "Foam tape, 2 mm double sided, and 6 mm foam pad",
+      "subsystem": "Drone mount",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Boards in the module, pads under the drone. New on the list.",
+      "url": "https://www.amazon.com/s?k=double+sided+foam+tape+2mm",
+      "search": true,
+      "meshIds": [
+        "drone-saddle",
+        "x10-saddle"
+      ]
+    },
+    {
+      "id": "webbing",
+      "name": "1 in (25 mm) webbing or cord, 0.5 m",
+      "subsystem": "Drone mount",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 5,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use strong cord from home. It makes the loop on the pouch and the tie for the Lite module.",
+      "url": "https://www.amazon.com/s?k=1+inch+nylon+webbing",
+      "search": true,
+      "meshIds": [
+        "pouch"
       ]
     },
     {
       "id": "pla",
-      "name": "PLA filament, 4 x 1 kg pack",
-      "subsystem": "Printed material",
+      "name": "PLA, 1 kg",
+      "subsystem": "Printing",
       "store": "Amazon",
-      "qty": 1,
-      "unitCost": 37,
+      "qty": 2,
+      "unitCost": 13,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "Elegoo 4-pack seen at $36.99 on Amazon (checked 2026-11-30). Need 2,083 g with the waste estimate, so 4 kg leaves spare.",
+      "buyWhen": "With the build",
+      "notes": "Slicer says 1019 g.",
+      "url": "https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm",
+      "search": true,
       "meshIds": [
         "bench-filament"
       ]
     },
     {
       "id": "petg",
-      "name": "PETG filament 1 kg",
-      "subsystem": "Printed material",
+      "name": "PETG, 1 kg",
+      "subsystem": "Printing",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 20,
       "tier": "Must-have",
-      "buyWhen": "Week 1",
-      "notes": "eSUN or Elegoo PETG runs $18 to $23 a spool on Amazon (checked 2026-11-30). Need 780 g with the waste estimate, so one spool is enough. The optional Matrice 4TD bracket adds about 420 g with waste, so fitting a 4TD needs a second spool.",
+      "buyWhen": "With the build",
+      "notes": "Slicer says 549 g (one Full module, one Lite module, all three saddles).",
+      "url": "https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm",
+      "search": true,
       "meshIds": [
         "bench-filament"
       ]
     },
     {
-      "id": "mock-plate",
-      "name": "Plate and steel washers (drone mock)",
-      "subsystem": "Drone mock and payloads",
-      "store": "Home Depot",
+      "id": "epoxy",
+      "name": "5-minute epoxy, and medium threadlocker",
+      "subsystem": "Glue and tools",
+      "store": "Amazon",
       "qty": 1,
       "unitCost": 10,
-      "tier": "Must-have",
-      "buyWhen": "After CAD",
-      "notes": "",
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: borrow from home or school. It glues the mount legs.",
+      "url": "https://www.amazon.com/s?k=5+minute+epoxy",
+      "search": true,
       "meshIds": [
-        "drone-mock"
+        "adapter-plate",
+        "cart-shell-upper"
+      ]
+    },
+    {
+      "id": "scale",
+      "name": "Digital scale, 600 g x 0.1 g",
+      "subsystem": "Glue and tools",
+      "store": "Walmart",
+      "qty": 1,
+      "unitCost": 7,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: borrow one that reads to 0.1 g, for example from a school science lab.",
+      "url": "https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550",
+      "meshIds": [
+        "bench-scale"
+      ]
+    },
+    {
+      "id": "solder",
+      "name": "Tools: soldering iron, wire stripper, side cutters, multimeter, calipers, hex keys 2 to 4 mm, screwdrivers, drill and bits, saw, square, knife, sandpaper, pliers, safety glasses and dust mask, heat-shrink",
+      "subsystem": "Glue and tools",
+      "store": "Borrow",
+      "qty": 1,
+      "unitCost": 0,
+      "tier": "Must-have",
+      "buyWhen": "With the build",
+      "notes": "Borrow. Buying every one would cost about $201. The iron also sets the inserts. You only need a crimping tool if you make your own plugs: the wires on this list come with plugs on.",
+      "meshIds": [
+        "bench-solder",
+        "bench-calipers"
+      ]
+    },
+    {
+      "id": "nema-carousel",
+      "name": "NEMA 17 stepper (carousel)",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 12,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred: a person pulls the index pin and turns the carousel by hand. The lift and the release stay automatic.",
+      "meshIds": [
+        "carousel-motor"
+      ]
+    },
+    {
+      "id": "tmc-carousel",
+      "name": "Stepper driver TMC2209 (carousel)",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 7,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred with the carousel motor.",
+      "meshIds": [
+        "driver-boards"
+      ]
+    },
+    {
+      "id": "module-2",
+      "name": "Electronics for a second Full module (board, cell, charger, 5 V converter)",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 22,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred: the second module is a Lite one, which needs no electronics.",
+      "meshIds": [
+        "cart-esp32",
+        "cart-lipo"
+      ]
+    },
+    {
+      "id": "modules-3-4",
+      "name": "Electronics for modules three and four (board, cell, charger, servo)",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 2,
+      "unitCost": 17.5,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred: one Full and one Lite module are enough to show a swap.",
+      "meshIds": [
+        "cart-esp32",
+        "cart-lipo"
+      ]
+    },
+    {
+      "id": "usb-charger",
+      "name": "USB-C cable and a 5 V USB wall charger, 1 A or more",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 12,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: a phone charger is fine. It charges the module.",
+      "url": "https://www.amazon.com/s?k=USB-C+cable+and+5V+wall+charger",
+      "search": true,
+      "meshIds": [
+        "cart-charger"
+      ]
+    },
+    {
+      "id": "usb-data",
+      "name": "Micro-USB data cable",
+      "subsystem": "Electronics",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 5,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: borrow one that carries data. It loads the firmware on the dock ESP32.",
+      "url": "https://www.amazon.com/s?k=micro+USB+data+cable",
+      "search": true,
+      "meshIds": [
+        "controller"
+      ]
+    },
+    {
+      "id": "pouch-bag",
+      "name": "Small zip pouch, about 92 x 58 x 23 mm",
+      "subsystem": "Pouch contents",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use one from home. It holds the contents in the Full module. Sew or tie the cord loop to it.",
+      "url": "https://www.amazon.com/s?k=small+zipper+pouch+4x3+inch",
+      "search": true,
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
+      "id": "practice-load",
+      "name": "Practice payload: gauze roll, or sealed bags of rice",
+      "subsystem": "Pouch contents",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 5,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use some from home. Dummy contents only. Make one of 70 to 80 g and one that is too heavy.",
+      "url": "https://www.amazon.com/s?k=gauze+roll",
+      "search": true,
+      "meshIds": [
+        "pouch"
       ]
     },
     {
       "id": "tourniquet",
       "name": "Training tourniquet",
-      "subsystem": "Drone mock and payloads",
+      "subsystem": "Pouch contents",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 15,
-      "tier": "Must-have",
-      "buyWhen": "Week 2",
-      "notes": "Cheapest blue trainer found: DAN Tourniquet Trainer, $15 (checked 2026-11-30).",
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Cheapest blue trainer found: DAN Tourniquet Trainer, $15 (checked 2026-11-30). Deferred: the demo carries a soft dummy of the same weight.",
       "meshIds": [
         "payload-tourniquet",
         "pouch"
@@ -1733,7 +2168,7 @@
     {
       "id": "naloxone-dummy",
       "name": "Dummy naloxone spray (printed)",
-      "subsystem": "Drone mock and payloads",
+      "subsystem": "Pouch contents",
       "store": "Your printer",
       "qty": 1,
       "unitCost": 0,
@@ -1747,7 +2182,7 @@
     {
       "id": "phone",
       "name": "Old phone or toy radio",
-      "subsystem": "Drone mock and payloads",
+      "subsystem": "Pouch contents",
       "store": "Team stock",
       "qty": 1,
       "unitCost": 0,
@@ -1761,64 +2196,35 @@
     {
       "id": "flotation-dummy",
       "name": "Flotation dummy, weighted",
-      "subsystem": "Drone mock and payloads",
+      "subsystem": "Pouch contents",
       "store": "Your printer",
       "qty": 1,
       "unitCost": 0,
       "tier": "Must-have",
       "buyWhen": "After CAD",
-      "notes": "May exceed the 385 g limit (unverified)",
+      "notes": "Bench only. The X10 cannot carry the full flotation kit.",
       "meshIds": [
         "payload-flotation"
       ]
     },
     {
-      "id": "calipers",
-      "name": "Digital calipers 150 mm",
-      "subsystem": "Tools",
+      "id": "display",
+      "name": "Small display 3.5 to 7 inch",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 15,
+      "unitCost": 35,
       "tier": "Optional",
-      "buyWhen": "Week 1",
-      "notes": "Optional if the team or school already has one; buy only if missing.",
-      "meshIds": [
-        "bench-calipers"
-      ]
-    },
-    {
-      "id": "solder",
-      "name": "Solder, flux, heat-shrink",
-      "subsystem": "Tools",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 10,
-      "tier": "Optional",
-      "buyWhen": "Week 1",
-      "notes": "Optional if the team or school already has one; buy only if missing.",
-      "meshIds": [
-        "bench-solder",
-        "cart-wiring"
-      ]
-    },
-    {
-      "id": "scale",
-      "name": "Digital scale 0.1 g",
-      "subsystem": "Tools",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 15,
-      "tier": "Optional",
-      "buyWhen": "Week 2",
+      "buyWhen": "After CAD",
       "notes": "",
       "meshIds": [
-        "bench-scale"
+        "opt-display"
       ]
     },
     {
       "id": "spare-esp32",
       "name": "Spare ESP32 boards",
-      "subsystem": "Tools",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 2,
       "unitCost": 5,
@@ -1832,7 +2238,7 @@
     {
       "id": "spare-servos",
       "name": "Spare micro servos",
-      "subsystem": "Tools",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 4,
       "unitCost": 4,
@@ -1846,7 +2252,7 @@
     {
       "id": "fifth-module",
       "name": "Fifth module set",
-      "subsystem": "Cartridge electronics",
+      "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
       "unitCost": 18,
@@ -1861,7 +2267,7 @@
     {
       "id": "x10-fit",
       "name": "Real Skydio X10 fit check",
-      "subsystem": "Drone mock and payloads",
+      "subsystem": "Drone mount",
       "store": "Agency loan",
       "qty": 1,
       "unitCost": 0,

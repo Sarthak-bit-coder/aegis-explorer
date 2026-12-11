@@ -10,13 +10,20 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "build:officer": "vite build -c vite.officer.config.js",
+    "preview:officer": "vite preview -c vite.officer.config.js",
     "e2e": "playwright test",
-    "fit": "node scripts/fit-check.mjs",
+    "demo": "node tests/bench/demo.mjs",
+    "modules": "node modules/check.mjs --write",
+    "cad": "node scripts/cad-models.mjs",
     "models": "node scripts/models.mjs",
-    "models:check": "node scripts/models-check.mjs",
+    "show": "node scripts/show-models.mjs",
+    "show:stills": "node scripts/show-stills.mjs",
+    "render": "node scripts/render.mjs",
     "endurance": "node scripts/endurance.mjs",
     "speed": "node scripts/speed.mjs",
     "audit": "node scripts/audit.mjs",
+    "sim": "node scripts/sim-runs.mjs",
     "renders": "node scripts/renders.mjs"
   },
   "type": "module",
@@ -25,7 +32,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "vite": "^6.4.6"
+    "vite": "^6.4.6",
+    "ws": "^8.23.2"
   },
   "private": "true"
 }

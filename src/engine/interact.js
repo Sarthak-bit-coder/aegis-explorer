@@ -42,6 +42,7 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
     }
     return variants.get(key);
   }
+  function repaint() { variants.forEach((m) => m.dispose()); variants.clear(); paint(); } // after a change of finish
   function paint() {
     for (const p of parts.values()) {
       const kind = selected ? (p.id === selected ? 'glow' : 'ghost') : p.id === hovered ? 'hover' : xray || p.see ? 'xray' : null;
@@ -171,7 +172,7 @@ export function createInteraction(v, defs, { onSelect = () => {}, draggable = tr
 
   return {
     parts,
-    select,
+    select, repaint,
     get selected() { return selected; },
     setExplode(t) { explodeTarget = Math.max(0, Math.min(1, t)); },
     get explode() { return explode; },

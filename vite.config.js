@@ -29,33 +29,45 @@ function aegisModels() {
   };
 }
 
-// Downloads: the STL files in stl/ (one per part, millimetres) and a zip of them are served at /stl/, and the part and render
-// lists are given to the site. The STLs stay in stl/ (no second copy in the repo); the build emits them into dist/stl/.
+// Downloads: the print files (cad/out/stl, in print position), the cutting files for the wood and acrylic (cad/out/cut) and a zip of
+// all of them are served at /stl/. They stay in cad/out (no second copy in the repo); the build copies them into dist/stl/.
 function aegisDownloads() {
   const id = 'virtual:aegis-assets', rid = '\0' + id;
-  const ids = (dir, ext) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)) : []);
-  const stlFiles = () => (existsSync('stl') ? readdirSync('stl').filter((f) => /\.(stl|txt)$/.test(f)) : []);
+  const list = (dir, ext) => (existsSync(dir) ? readdirSync(dir).filter((f) => ext.test(f)) : []);
+  const files = new Map([['stl', /\.txt$/], ['cad/out/stl', /\.stl$/], ['cad/out/cut', /\.(dxf|csv)$/]].flatMap(([dir, ext]) => list(dir, ext).map((f) => [f, `${dir}/${f}`])));
+  // The 80-byte header of each print file says whose design it is and its licence.
+  const NOTE = 'Aegis Explorer team. Hardware licensed CERN-OHL-P v2. Bench design, not tested.'.padEnd(80).slice(0, 80);
+  const read = (path) => { const d = readFileSync(path); if (path.endsWith('.stl')) d.write(NOTE, 0, 'latin1'); return d; };
   let zipped = null;
-  const zipFile = () => (zipped ||= zip(stlFiles().map((name) => ({ name, data: readFileSync(`stl/${name}`) }))));
-  const type = (f) => (f.endsWith('.stl') ? 'model/stl' : f.endsWith('.zip') ? 'application/zip' : 'text/plain');
+  const zipFile = () => (zipped ||= zip([...files].map(([name, path]) => ({ name, data: read(path) }))));
+  const type = (f) => ({ stl: 'model/stl', zip: 'application/zip', dxf: 'image/vnd.dxf', csv: 'text/csv' })[f.split('.').pop()] || 'text/plain';
   return {
     name: 'aegis-downloads',
     resolveId: (i) => (i === id ? rid : null),
-    load: (i) => (i === rid ? `export default ${JSON.stringify({ stl: ids('stl', '.stl'), renders: ids('public/renders', '.jpg') })};` : null),
+    load: (i) => (i === rid ? `export default ${JSON.stringify({ files: [...files.keys()], renders: list('public/renders', /\.jpg$/).map((f) => f.slice(0, -4)) })};` : null),
     configureServer(server) {
       server.middlewares.use('/stl', (req, res, next) => {
         const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''));
-        if (f === 'aegis-stl.zip') { res.setHeader('Content-Type', type(f)); return res.end(zipFile()); }
-        if (!/^[\w.-]+$/.test(f) || !stlFiles().includes(f)) return next();
-        res.setHeader('Content-Type', type(f)); res.end(readFileSync(`stl/${f}`));
+        if (f === 'aegis-print-files.zip') { res.setHeader('Content-Type', type(f)); return res.end(zipFile()); }
+        if (!files.has(f)) return next();
+        res.setHeader('Content-Type', type(f)); res.end(read(files.get(f)));
       });
     },
     generateBundle() {
-      for (const f of stlFiles()) this.emitFile({ type: 'asset', fileName: `stl/${f}`, source: readFileSync(`stl/${f}`) });
-      this.emitFile({ type: 'asset', fileName: 'stl/aegis-stl.zip', source: zipFile() });
+      for (const [f, path] of files) this.emitFile({ type: 'asset', fileName: `stl/${f}`, source: read(path) });
+      this.emitFile({ type: 'asset', fileName: 'stl/aegis-print-files.zip', source: zipFile() });
     },
   };
 }
 
+// `npm run preview` sends the same security headers as the live site, so the browser tests catch a rule that breaks a page.
+const headers = Object.fromEntries(JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0].headers.map((h) => [h.key, h.value]));
+
 // Relative base so the build works on GitHub Pages project URLs and on Vercel.
-export default defineConfig({ base: './', plugins: [aegisModels(), aegisDownloads()] });
+// The officer approval site (Module/Police app software) is a second page built beside the explorer.
+export default defineConfig({
+  base: './',
+  plugins: [aegisModels(), aegisDownloads()],
+  preview: { headers },
+  build: { rollupOptions: { input: { main: 'index.html', aegis: 'aegis.html', explore: 'explore.html', police: 'Module/Police app software/index.html', fleet: 'Module/Police app software/fleet.html', build: 'Module/Police app software/build.html', signin: 'Module/Police app software/signin.html', signup: 'Module/Police app software/signup.html', report: 'Module/Police app software/report.html' } } },
+});

@@ -1,6 +1,6 @@
 import { icon } from './ui/icons.js';
 
-// Light (white page) by default, whatever the system setting; dark only when the visitor picks it. The pick is saved.
+// Dark like the homepage by default (set on the html tag); light when the visitor picks it. The pick is saved.
 const KEY = 'aegis-theme';
 export const isDark = () => document.documentElement.dataset.theme === 'dark';
 

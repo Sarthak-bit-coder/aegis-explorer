@@ -7,16 +7,16 @@ import { buildDockScene } from '../src/views/dockScene.js';
 export async function endurance(cycles = 300, samples = 4) {
   const v = { content: new THREE.Group(), loaded() {} };
   const D = await buildDockScene(v);
-  const up = D.liftMax, turn = -D.step, read = 148;
+  const up = D.liftMax, turn = -D.step, read = 120;
   const states = [
-    { arms: 1, lift: 0, pin: 0, turn: 0, used: 'adapter', next: 1 },
-    { arms: 0, lift: 0, pin: 0, turn: 0, used: 'adapter', next: 1 },
-    { arms: 0, lift: up, pin: 1, turn: 0, used: 'adapter', next: 1 },
-    { arms: 0, lift: 0, pin: 0, turn: 0, used: 'lift', next: 1 },
-    { arms: 0, lift: 0, pin: 0, turn, used: 0, next: 1 },
-    { arms: 0, lift: read, pin: 0, turn, used: 0, next: 'lift' },
-    { arms: 0, lift: up, pin: 0, turn, used: 0, next: 'lift' },
-    { arms: 1, lift: 0, pin: 0, turn, used: 0, next: 'adapter' },
+    { lift: 0, pin: 0, turn: 0, used: 'mount', next: 1 },
+    { lift: 0, pin: 0, turn: 0, used: 'mount', next: 1 },
+    { lift: up, pin: 1, turn: 0, used: 'mount', next: 1 },
+    { lift: 0, pin: 0, turn: 0, used: 'lift', next: 1 },
+    { lift: 0, pin: 0, turn, used: 0, next: 1 },
+    { lift: read, pin: 0, turn, used: 0, next: 'lift' },
+    { lift: up, pin: 0, turn, used: 0, next: 'lift' },
+    { lift: 0, pin: 0, turn, used: 0, next: 'mount' },
   ];
   const pose = () => { v.content.updateMatrixWorld(true); const out = []; v.content.traverse((o) => { if (o.isMesh) out.push(...o.matrixWorld.elements); }); return out; };
   D.apply(states[0]);

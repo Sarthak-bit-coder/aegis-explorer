@@ -1,22 +1,6 @@
 import { THREE, finish } from './_kit.js';
-import * as upper from './cart-shell-upper.js';
-import * as lower from './cart-shell-lower.js';
+import { M } from '../engine/materials.js';
 import * as label from './cart-label.js';
-import * as rail from './cart-rail-block.js';
-import * as catchPart from './cart-catch.js';
-import * as tray from './cart-tray.js';
-import * as esp from './cart-esp32.js';
-import * as lipo from './cart-lipo.js';
-import * as sled from './cart-battery-sled.js';
-import * as charger from './cart-charger.js';
-import * as sw from './cart-switch.js';
-import * as nfc from './cart-nfc-tag.js';
-import * as leds from './cart-leds.js';
-import * as pogo from './cart-pogo-pads.js';
-import * as servo from './cart-servo.js';
-import * as hook from './cart-hook.js';
-import * as cradle from './cart-cradle.js';
-import * as pouch from './pouch.js';
 
 // Sample module IDs (same as the Practice run). Fictional.
 export const MODULES = [
@@ -29,27 +13,25 @@ export const FIFTH = ['LGT-01', 'Light and warmth', 0xd9dde1]; // optional fifth
 
 const pouchMats = new Map();
 
-// The parts in a cartridge, by part id, so a whole cartridge can use the Blender models where they exist.
-const PARTS = [['cart-shell-upper', upper], ['cart-shell-lower', lower], ['cart-rail-block', rail], ['cart-catch', catchPart], ['cart-tray', tray],
-  ['cart-esp32', esp], ['cart-battery-sled', sled], ['cart-lipo', lipo], ['cart-charger', charger], ['cart-switch', sw], ['cart-nfc-tag', nfc],
-  ['cart-leds', leds], ['cart-pogo-pads', pogo], ['cart-servo', servo], ['cart-hook', hook], ['cart-cradle', cradle]];
+// The CAD parts in a whole module. cart-wiring is left out: it is inside the closed tub.
+const PARTS = ['cart-shell-upper', 'cart-shell-lower', 'cart-esp32', 'cart-lipo', 'cart-charger', 'cart-switch', 'cart-nfc-tag', 'cart-leds', 'cart-pogo-pads', 'cart-servo', 'cart-hook', 'cart-cradle'];
 const models = new Map();
 let loading = null;
-/** Load each cartridge part once through the model loader (Blender .glb, else code); later cartridges reuse them. */
+/** Load each module part once through the model loader; later modules reuse them. Call it before buildCartridge. */
 export function loadCartridgeModels(P) {
   return (loading ||= import('../models/loader.js').then(({ buildPart }) =>
-    Promise.all(PARTS.map(async ([id]) => models.set(id, await buildPart(id, P))))));
+    Promise.all([...PARTS, 'pouch'].map(async (id) => models.set(id, await buildPart(id, P))))));
 }
 
-/** A whole cartridge, merged per material, in cartridge coordinates (origin = housing centre). */
+/** A whole module, merged per material, in module coordinates (origin 30 mm above the tub's floor, long side along x). */
 export function buildCartridge(P, [id, name, color] = MODULES[0], { withPouch = true } = {}) {
   const g = new THREE.Group();
-  for (const [id, m] of PARTS) g.add(models.has(id) ? models.get(id).clone() : m.build(P));
+  for (const p of PARTS) g.add(models.get(p).clone());
   g.add(label.build(P, [`${id}  ${name}`, 'Sample ID · fictional']));
   if (withPouch) {
-    const p = pouch.build(P);
-    if (!pouchMats.has(color)) { const base = p.children[0].material.clone(); base.color.setHex(color); pouchMats.set(color, base); }
-    p.children[0].material = pouchMats.get(color);
+    const p = models.get('pouch').clone();
+    if (!pouchMats.has(color)) { const mat = M.silicone.clone(); mat.color.setHex(color); pouchMats.set(color, mat); }
+    p.traverse((o) => { if (o.isMesh && o.material === M.silicone) o.material = pouchMats.get(color); });
     g.add(p);
   }
   return finish(g);

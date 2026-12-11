@@ -1,29 +1,30 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { buyTotals, gramsByMaterial, packBeds } from '../src/data/totals.js';
+import cad from '../src/data/cad.json' with { type: 'json' };
+import { buyTotals, gramsByMaterial } from '../src/data/totals.js';
 import { P } from '../src/params.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.meta.url)));
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('buy totals: must-have $393 (under the $400 cap), optional $214, all $607', () => {
-  assert.deepEqual(buyTotals(buy), { must: 393, optional: 214, all: 607 });
-  assert.ok(buyTotals(buy).must < 400);
+test('flight demo list: $441.99 of must-have lines, $41.99 over the $400 parts cap', () => {
+  const t = buyTotals(buy); for (const k in t) t[k] = +t[k].toFixed(2);
+  assert.deepEqual(t, { must: 441.99, later: 187, optional: 99, all: 727.99 });
 });
 
-test('print grams as listed: PLA 1,327 g, PETG 760 g', () => {
-  assert.deepEqual(gramsByMaterial(prints), { PLA: 1327, PETG: 760 });
+test('every deferred line says why', () => {
+  for (const b of buy.filter((x) => x.tier === 'Later')) assert.match(b.notes, /Deferred|Cut/, b.id);
 });
 
-test('print grams with waste factor: PLA 2,083 g, PETG 1,353 g', () => {
-  assert.deepEqual(gramsByMaterial(prints, P.wasteFactor), { PLA: 2083, PETG: 1353 });
+test('print grams as listed: PLA 1,019 g, PETG 549 g', () => {
+  assert.deepEqual(gramsByMaterial(prints), { PLA: 1019, PETG: 549 });
 });
 
 test('line counts match the brief', () => {
-  assert.equal(buy.length, 43);
-  assert.equal(prints.length, 27);
+  assert.equal(buy.length, 70);
+  assert.equal(prints.length, 38);
 });
 
 test('every meshId points to a known mesh; ids are unique', () => {
@@ -39,15 +40,16 @@ test('every mesh has an explode vector and a group', () => {
   }
 });
 
-test('nothing exceeds the 400 mm bed warning; packing keeps parts on the bed', () => {
+test('nothing exceeds the 400 mm bed warning, and each print has its files', () => {
   assert.ok(prints.every((p) => p.longest <= P.bed.warnOver));
-  const items = prints.flatMap((p) => Array.from({ length: p.qty }, () => ({ size: p.longest })));
-  for (const bed of packBeds(items, P.bed.x, P.bed.y))
-    for (const it of bed) assert.ok(it.x + it.size <= P.bed.x && it.y + it.size <= P.bed.y);
+  for (const p of prints) assert.ok(existsSync(new URL(`../cad/out/stl/${p.file}.stl`, import.meta.url)), p.file);
 });
 
-test('every mesh has a procedural model in src/parts/<id>.js', () => {
-  for (const m of meshes) assert.ok(existsSync(new URL(`../src/parts/${m.id}.js`, import.meta.url)), m.id);
+test('every mesh has a CAD model or a code model', () => {
+  for (const m of meshes) {
+    const has = (p) => existsSync(new URL(p, import.meta.url));
+    assert.ok(cad.homes[m.id] ? has(`../public/models/${cad.files[m.id] ?? m.id}.glb`) : has(`../src/parts/${m.id}.js`), m.id);
+  }
 });
 test('every buy line links to at least one 3D part', () => {
   for (const b of buy) assert.ok(b.meshIds.length > 0, b.id);
@@ -59,4 +61,11 @@ test('wiring: every link names real parts, and every wired dock link has a 3D ro
   const src = readFileSync(new URL('../src/parts/_routes.js', import.meta.url), 'utf8');
   for (const l of DOCK.filter((l) => !l.wireless && !l.optional)) assert.match(src, new RegExp('\\b' + l.id + ':'), l.id);
   for (const l of CARTRIDGE.filter((l) => !['c2', 'c4'].includes(l.id))) assert.match(src, new RegExp('\\b' + l.id + ':'), l.id);
+});
+
+test('text files are clean UTF-8: no garbled characters in anything the site shows', () => {
+  for (const f of ['parts.json', 'prints.json', 'cad.json']) {
+    const s = readFileSync(new URL(`../src/data/${f}`, import.meta.url), 'utf8');
+    assert.ok(!/�|Ã.|â€/.test(s), f);
+  }
 });

@@ -11,10 +11,9 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { partHash } from './model-hash.mjs';
 
-const ROOT = resolve('.'), OUT = join(ROOT, 'public/models'), STL = join(ROOT, 'stl'), RAW = join(tmpdir(), 'aegis-raw-models');
+const ROOT = resolve('.'), OUT = join(ROOT, 'public/models'), RAW = join(tmpdir(), 'aegis-raw-models');
 // Hero parts get an edge bevel; everything else gets smooth shading and weighted normals only.
-const HEROES = ['cart-shell-upper', 'cart-shell-lower', 'cart-battery-sled', 'cart-rail-block', 'cart-cradle', 'cart-catch', 'cart-hook',
-  'slot-cups', 'carousel-disc', 'funnel', 'lift-carriage', 'adapter-plate', 'drone-body', 'drone-plate', 'm4td-approx', 'm4td-plate', 'x10-bracket'];
+const HEROES = ['drone-body', 'm4td-approx'];
 const BLENDER = process.env.BLENDER || join(process.env.LOCALAPPDATA || '', 'Microsoft/WindowsApps/BlenderFoundation.Blender_ppwjx1n5r4v9t/blender-launcher.exe');
 
 // Default scope: every catalog part that has a code model. Parts with moving children (propellers, pouches) or their own
@@ -22,7 +21,7 @@ const BLENDER = process.env.BLENDER || join(process.env.LOCALAPPDATA || '', 'Mic
 const scope = JSON.parse(readFileSync('src/data/parts.json')).meshes.map((m) => m.id).filter((id) => existsSync(`src/parts/${id}.js`));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : scope;
 
-rmSync(RAW, { recursive: true, force: true }); mkdirSync(RAW, { recursive: true }); mkdirSync(OUT, { recursive: true }); mkdirSync(STL, { recursive: true });
+rmSync(RAW, { recursive: true, force: true }); mkdirSync(RAW, { recursive: true }); mkdirSync(OUT, { recursive: true });
 const server = await createServer({ server: { port: 5198, strictPort: true }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch();
@@ -57,7 +56,7 @@ try {
 
 // The Store build of Blender starts through a launcher that returns at once, so wait for the script's done file.
 const done = join(RAW, 'done.json');
-spawn(BLENDER, ['-b', '--factory-startup', '--python', resolve('scripts/blender/refine.py'), '--', RAW, OUT, HEROES.join(','), done, STL, resolve('scripts/ownership.json')], { stdio: 'inherit' });
+spawn(BLENDER, ['-b', '--factory-startup', '--python', resolve('scripts/blender/refine.py'), '--', RAW, OUT, HEROES.join(','), done, resolve('scripts/ownership.json')], { stdio: 'inherit' });
 const t0 = Date.now();
 while (!existsSync(done)) {
   if (Date.now() - t0 > 30 * 60 * 1000) throw new Error('Blender did not finish within 30 minutes');
@@ -71,5 +70,5 @@ for (const [id, r] of Object.entries(report)) if (!r.stlOnly && !r.error) manife
 for (const id of Object.keys(manifest)) if (!readdirSync(OUT).includes(`${id}.glb`)) delete manifest[id];
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
-for (const [id, r] of Object.entries(report)) console.log(r.error ? `${id.padEnd(24)} BLENDER ERROR: ${r.error.trim().split(/\r?\n/).slice(-2).join(' ')}` : `${id.padEnd(24)} ${String(r.tris).padStart(7)} triangles  ${String(r.holes).padStart(2)} holes cut${r.hero ? '  (bevelled)' : ''}${r.stlOnly ? '  (STL only)' : ''}`);
+for (const [id, r] of Object.entries(report)) console.log(r.error ? `${id.padEnd(24)} BLENDER ERROR: ${r.error.trim().split(/\r?\n/).slice(-2).join(' ')}` : `${id.padEnd(24)} ${String(r.tris).padStart(7)} triangles  ${String(r.holes).padStart(2)} holes cut${r.hero ? '  (bevelled)' : ''}${r.stlOnly ? '  (not used: it moves)' : ''}`);
 for (const [id, why] of Object.entries(skipped)) console.log(`${id.padEnd(24)} kept as code model: ${why}`);
