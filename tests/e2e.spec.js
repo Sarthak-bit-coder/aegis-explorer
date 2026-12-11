@@ -28,7 +28,7 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./explore.html#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$441.99');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$394.99');
   await page.getByLabel('Search parts').fill('servo');
   await expect(page.locator('#p-body tr')).toHaveCount(8);
   await page.getByLabel('Ordered: MG90S micro servo').check();
@@ -357,7 +357,7 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#overview');
   const build = page.locator('[data-build]');
-  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$442');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$395');
   await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,568 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();

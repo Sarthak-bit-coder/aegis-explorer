@@ -1568,15 +1568,15 @@
     },
     {
       "id": "cable-4",
-      "name": "4-wire cable, 24 to 26 AWG, stranded, 5 m",
+      "name": "Old Ethernet patch cable, 3 m or longer",
       "subsystem": "Power and wiring",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 9,
-      "tier": "Must-have",
-      "buyWhen": "With the build",
-      "notes": "Long signal runs: the scale board on the moving lift, tag reader, top switch and release servo. Jumper wires are too short. It must be stranded, because the lift cable bends.",
-      "url": "https://www.amazon.com/s?k=4+conductor+24+AWG+stranded+cable+5m",
+      "unitCost": 6,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use one from home. Cut it up for the long signal runs: the scale board on the moving lift, tag reader, top switch and release servo signal. It must be a flexible patch cable, because stiff wall cable breaks when it bends. Signals only: use the 22 AWG wire for all power.",
+      "url": "https://www.amazon.com/s?k=ethernet+patch+cable+stranded+10+ft",
       "search": true,
       "meshIds": [
         "wiring"
@@ -1772,9 +1772,9 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 6,
-      "tier": "Must-have",
-      "buyWhen": "With the build",
-      "notes": "Carousel stand, back panel buttons. New on the list.",
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use 10 from home. They hold the carousel stand and the back panel buttons.",
       "url": "https://www.amazon.com/s?k=%236+x+1-1%2F4+pan+head+wood+screws",
       "search": true,
       "meshIds": [
@@ -1818,18 +1818,32 @@
     },
     {
       "id": "plywood-panels",
-      "name": "1/4 in plywood, 2 x 4 ft",
+      "name": "1/4 in plywood, 2 x 2 ft",
       "subsystem": "Frame",
       "store": "Home Depot",
       "qty": 1,
-      "unitCost": 21,
+      "unitCost": 10,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Deck 420 x 420 and back panel 380 x 350. One sheet makes both.",
-      "url": "https://www.homedepot.com/s/1%2F4%20in%20birch%20plywood%202x4",
+      "notes": "Deck, 420 x 420 mm. Any flat 1/4 in plywood works.",
+      "url": "https://www.homedepot.com/p/Columbia-Forest-Products-1-4-in-x-2-ft-x-2-ft-PureBond-Poplar-Plywood-Project-Panel-Free-Custom-Cut-Available-2908/204853843",
+      "meshIds": [
+        "deck"
+      ]
+    },
+    {
+      "id": "plywood-back",
+      "name": "Second 1/4 in plywood, 2 x 2 ft",
+      "subsystem": "Frame",
+      "store": "Home Depot",
+      "qty": 1,
+      "unitCost": 10,
+      "tier": "Later",
+      "buyWhen": "After the flight demo",
+      "notes": "Deferred: the back panel, 380 x 350 mm, is only a cover and holds nothing up. Cardboard or foam board also works.",
+      "url": "https://www.homedepot.com/s/1%2F4%20in%20plywood%202x2",
       "search": true,
       "meshIds": [
-        "deck",
         "enclosure-panels"
       ]
     },
@@ -1923,9 +1937,9 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 8,
-      "tier": "Must-have",
-      "buyWhen": "With the build",
-      "notes": "Boards in the module, pads under the drone. New on the list.",
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use some from home. It holds the boards in the module and pads the mount under the drone.",
       "url": "https://www.amazon.com/s?k=double+sided+foam+tape+2mm",
       "search": true,
       "meshIds": [
@@ -1954,11 +1968,27 @@
       "name": "PLA, 1 kg",
       "subsystem": "Printing",
       "store": "Amazon",
-      "qty": 2,
+      "qty": 1,
       "unitCost": 13,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Slicer says 1019 g.",
+      "notes": "Slicer says 1019 g in total, so leftover PLA covers the rest. Buy a second spool if nobody has any, or if the carousel disc (223 g) fails: there is only about 130 g to spare.",
+      "url": "https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm",
+      "search": true,
+      "meshIds": [
+        "bench-filament"
+      ]
+    },
+    {
+      "id": "pla-spare",
+      "name": "Leftover PLA, any color, about 150 g",
+      "subsystem": "Printing",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 13,
+      "tier": "Later",
+      "buyWhen": "Borrow",
+      "notes": "Cut: use a part spool from home. It tops up the new spool and covers a failed print. Use it for the corner brackets and charge posts.",
       "url": "https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm",
       "search": true,
       "meshIds": [
