@@ -191,6 +191,7 @@ void test_lite_module_is_swapped_without_arming_but_keeps_every_other_check() {
   Dock* d = makeDock(hw); d->slots[1] = Slot{true, lite, "NAL"};
   SwapResult r = swap(hw, "abababababababa1", X10, "NAL", d);
   TEST_ASSERT_TRUE(r.ok); TEST_ASSERT_EQUAL(7, r.nSteps); TEST_ASSERT_TRUE(hw.latched);
+  hw.latched = false;  // the drone flew off with it, and a fresh cup is in the slot
   CODE_EQ(Code::token_replayed, swap(hw, "abababababababa1", X10, "NAL", d).reason);
   FakeHw h; h.tagId = "NAL-02"; h.passportG = 74; h.extraG = 30;
   Dock* e = makeDock(h); e->slots[1] = Slot{true, lite, "NAL"};
