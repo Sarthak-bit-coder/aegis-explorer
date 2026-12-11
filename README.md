@@ -33,8 +33,8 @@ Run `npx playwright install chromium` once before `npm run e2e`.
 
 Aegis is open. Anyone can design a module and share it, and the dock will check it like any other.
 
-1. Open the Build a module page (`Module/Police app software/build.html`) and edit the example until it passes.
-2. Press Share on GitHub, or copy `modules/template.json.txt` to `modules/<name>.json`.
+1. Copy `modules/template.json.txt` to `modules/<name>.json` and fill it in.
+2. Run `node modules/check.mjs` until it passes, then open a pull request.
 3. GitHub checks the pull request, and a team member reviews it.
 
 The list of shared modules is [modules/index.json](modules/index.json), the standard is [Module Spec v1](docs/MODULE-SPEC-v1.md), and the rules are in [CONTRIBUTING.md](CONTRIBUTING.md). Code is MIT and hardware is CERN-OHL-P. A listed module fits on paper. Nobody has built or tested one yet.
@@ -49,7 +49,7 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 - `src/data/parts.json`: buy lines and the 3D part catalog (what each part does, where it goes, how it explodes).
 - `src/data/prints.json`: printed parts.
 - `src/data/cad.json`: where each CAD part sits. `src/parts/<id>.js`: the parts that have no CAD, drawn in code. See `docs/CAD-IMPORT.md`.
-- `src/data/fleet.js`: drones, light and standard module versions, masses, and what fits what. Pages and tests read it.
+- `src/data/fleet.js`: drones, the module, its light and standard kits, masses, and what fits what. Pages and tests read it.
 - `Module/Police app software/`: the officer app. `firmware/`: the dock and cartridge code. `docs/MODULE-SPEC-v1.md`: the module standard.
 - `src/engine/`: viewer, materials, interaction (explode, drag, select) and overlays.
 - `src/views/`: one module per page.
@@ -66,8 +66,8 @@ The build is static and uses relative paths, so `dist/` works on GitHub Pages (i
 - **Top bar.** Every page shares one bar (`src/ui/bar.js`, `src/styles/bar.css`). Its menus come from `src/data/pages.js`, which the explorer also uses to open pages. Point at a menu or press it to open it; Escape closes it.
 
 - `tests/sim.test.js` runs the bench checks on the parts list: cartridge weight, 5 V and 12 V power budget, lift and arm torque, and filament. Its spec numbers and sources are in `src/data/specs.js` (checked 2026-11-30).
-- The must-have list buys one flight demo: one dock, one Full module, one Lite module and one drone mount. It comes to $441.99 before tax and shipping, $41.99 over the $400 cap, and counts on borrowing a few items. Deferred lines have the tier `Later` in `src/data/parts.json` and say why. The $499 Conrad Innovation Stage fee is separate.
+- The must-have list buys one flight demo: one dock, two modules (the second without electronics) and one drone mount. It comes to $394.99 before tax and shipping, under the $400 cap, and counts on borrowing a few items. Deferred lines have the tier `Later` in `src/data/parts.json` and say why. The $499 Conrad Innovation Stage fee is separate.
 - Weights are estimates until weighed. Put scale readings in `WEIGHED` in `src/data/fleet.js` and the Parts page shows them.
 
-- Print grams are slicer weights from the CAD thread (`cad/out/print.json`): 1,019 g of PLA and 549 g of PETG, about 82 hours.
+- Print grams are slicer weights from the CAD thread (`cad/out/print.json`): 726 g of PLA and 846 g of PETG, about 77 hours.
 - Vite is pinned to version 6, because Vite 8's native binary was blocked by Windows Application Control on the team laptop.

@@ -1,4 +1,4 @@
-import { CARRY, DRONES, FAMILIES, LITE, MODULE_VERSIONS, VERSIONS, emptyG, fits, marginG, fitTable } from '../data/fleet.js';
+import { CARRY, DRONES, FAMILIES, MODULE_VERSIONS, VERSIONS, emptyG, fits, marginG, fitTable } from '../data/fleet.js';
 import { MODULES } from '../parts/_cartridge.js';
 import { head, section, table, picture, ext } from '../ui/page.js';
 
@@ -12,10 +12,10 @@ function card(d, type) {
   const facts = `<p class="small muted">${d.speedMs} m/s with obstacle sensing on, ${d.hoverMin} min hover with nothing attached. Maker's figures.</p>`;
   if (!m) {
     return `<article class="way none"><h3>${d.name}</h3><p class="way-pick">Cannot take this call</p>
-      <p>The light version weighs ${light.massG} g. This drone has room for ${d.cartridgeMaxG} g, so it is ${-marginG(d, light)} g over. The dock refuses the pair${bestFor(other, type) ? ` and the ${other.name} goes instead` : ''}.</p>${facts}</article>`;
+      <p>With the light kit, the module weighs ${light.massG} g. This drone has room for ${d.cartridgeMaxG} g, so it is ${-marginG(d, light)} g over. The dock refuses the pair${bestFor(other, type) ? ` and the ${other.name} goes instead` : ''}.</p>${facts}</article>`;
   }
-  return `<article class="way"><h3>${d.name}</h3><p class="way-pick">${VERSIONS[m.version].name} version, ${m.massG} g</p>
-    <p>${m.contents}. ${marginG(d, m)} g to spare under its ${d.cartridgeMaxG} g limit${m.version === 'L' ? `. The standard version is ${-marginG(d, version(type, 'S'))} g too heavy here` : ''}.</p>${facts}</article>`;
+  return `<article class="way"><h3>${d.name}</h3><p class="way-pick">${VERSIONS[m.version].name} kit, ${m.massG} g</p>
+    <p>${m.contents}. ${marginG(d, m)} g to spare under its ${d.cartridgeMaxG} g limit${m.version === 'L' ? `. The standard kit is ${-marginG(d, version(type, 'S'))} g too heavy here` : ''}.</p>${facts}</article>`;
 }
 
 /** Horizontal bars on one gram scale, with each drone's limit as a line. The table below carries the same numbers. */
@@ -32,25 +32,23 @@ function chart() {
   return `<div class="chart-wrap"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Loaded mass of each module version in grams against the limit of each drone. The same numbers are in the table below.">${bars}${lines}${ticks}</svg></div>`;
 }
 
-const room = (g) => (g < 0 ? `<span class="no">No, ${-g} g over</span>` : `<span class="yes">${g.toLocaleString('en-US')} g</span>`);
-/** The second kind of module, and how much contents other drones could carry with each kind. */
-const lite = () => `${section('The Lite module', `<div class="split">${picture('module-lite', 'CAD picture of the Lite module: an open printed frame under a lid with two steel studs', 1000, 733)}
-      <div class="prose"><p>The modules above are Full modules. An empty one weighs about ${emptyG} g. The Lite module is an open basket under the same lid, and weighs about ${LITE.emptyG} g.</p><p>It uses the same cup, lift, tag and drone latch, so the dock handles both. It has no battery, board, lights or pouch latch. It cannot lock its contents or check an approval itself, and a person on the ground opens the strap.</p><p>Our first build is one of each.</p></div></div>`)}
-    ${section('What other drones could carry', table(['Drone', 'May carry', 'Full', 'Lite'], CARRY.map((d) => [d.name, `${d.limitG.toLocaleString('en-US')} g (${ext(d.src, d.how)})`, room(d.fullG), room(d.liteG)]), 'Weight left for the contents on other drones') + '<p class="small muted">Full and Lite show the weight left for contents, after our mount and the empty module. We have drawn saddles for the X10 and the Matrice 4 only, and both are guesses until we measure a drone. The universal saddle is counted for the rest. Stay at least 20% under the limit on a first flight.</p>')}`;
+const room = (g) => (g === 0 ? '<span class="no">0 g, too tight to fly</span>' : g < 0 ? `<span class="no">No, ${-g} g over</span>` : `<span class="yes">${g.toLocaleString('en-US')} g</span>`);
+/** How much contents each drone could carry in our one module. */
+const carry = () => section('One module, on many drones', `<p>There is one module design, and an empty one weighs about ${emptyG} g. A new drone needs at most a new saddle, never a new module.</p>${table(['Drone', 'May carry', 'Left for the contents', 'Seen with police'], CARRY.map((d) => [d.name, `${d.limitG.toLocaleString('en-US')} g (${ext(d.src, d.how)})`, room(d.roomG), d.police ? ext(d.police[1], d.police[0]) : 'No record found yet']), 'Weight left for the contents on each drone, and one police record')}<p class="small muted">After our mount and the module with an empty pouch. A police record shows that one department has or had the drone, not that it would lend it or approve this module. We have drawn saddles for the X10 and the Matrice 4 only, and both are guesses until we measure a drone. The universal saddle is counted for the rest. Stay at least 20% under the limit on a first flight.</p>`);
 
 export function mount(root) {
   const m4 = DRONES[1];
-  root.innerHTML = `${head('Eight modules, two weights, one shell', 'Each of the four jobs comes in a light and a standard version. Both use the same housing, latch, pouch frame and electronics. Only the contents change.')}
+  root.innerHTML = `${head('One module, eight kits', 'Each of the four jobs has a light and a standard kit. Both go in the same module. Only what is in the pouch changes.')}
     <div class="split">${picture('versions', 'Four Aegis modules side by side: bleed control, overdose response, communications and flotation, each with its own pouch colour', 1500, 917)}
-      <div><h2>One call, two ways</h2><p>Pick the job. The page works out which version each drone can carry.</p>
+      <div><h2>One call, two ways</h2><p>Pick the job. The page works out which kit each drone can carry.</p>
         <div class="row" role="group" aria-label="Job">${FAMILIES.map((f) => `<button type="button" class="pick" data-type="${f.type}" aria-pressed="false"><span class="swatch" style="background:${color(f.type)}"></span>${f.name}</button>`).join('')}</div></div></div>
     <div class="ways" data-ways aria-live="polite"></div>
-    ${section('Every version against every drone', chart() + table(['Version', 'Contents', 'Loaded', ...DRONES.map((d) => d.name)],
-    fitTable().map((m) => [m.name, m.contents, `${m.massG} g`, ...DRONES.map((d) => { const f = m.fits[d.id]; return f.ok ? `<span class="yes">Fits, ${f.marginG} g spare</span>` : `<span class="no">No, ${-f.marginG} g over</span>`; })]), 'Module versions and the drones that can carry them')
+    ${section('Every kit against every drone', chart() + table(['Kit', 'Contents', 'Loaded', ...DRONES.map((d) => d.name)],
+    fitTable().map((m) => [m.name, m.contents, `${m.massG} g`, ...DRONES.map((d) => { const f = m.fits[d.id]; return f.ok ? `<span class="yes">Fits, ${f.marginG} g spare</span>` : `<span class="no">No, ${-f.marginG} g over</span>`; })]), 'Kits and the drones that can carry them')
       + '<p class="small muted">Printed parts are slicer weights. Electronics and most contents are estimates. Nothing has been weighed. Medical items on the bench are dummies or trainers.</p>')}
-    ${section('What this table tells us', `<div class="prose"><p>The Skydio X10 can carry ${MODULE_VERSIONS.filter((x) => fits(DRONES[0], x)).length} of the 8 versions. Light flotation has only ${marginG(DRONES[0], version('FLT', 'L'))} g to spare, which is less than our estimates can be wrong by. Weigh it before you trust it.</p>
-      <p>The Skydio X10 is our demo drone. The Matrice 4TD is not supported yet: it cannot carry any of these today. Even the lightest is ${-marginG(m4, version('NAL', 'L'))} g over. The drone mount uses ${m4.bracketG} g of its ${m4.marginG} g allowance.</p><p>Standard flotation fits neither drone. It shows the dock refusing a load that is too heavy.</p></div>`)}
-    ${lite()}`;
+    ${section('What this table tells us', `<div class="prose"><p>The Skydio X10 can carry ${MODULE_VERSIONS.filter((x) => fits(DRONES[0], x)).length} of the 8 kits. Light flotation is the tightest, with ${marginG(DRONES[0], version('FLT', 'L'))} g to spare. Weigh it before you trust it.</p>
+      <p>The Skydio X10 is our demo drone. The Matrice 4TD is not supported yet: it cannot carry any of these today. An empty module already uses the whole ${m4.cartridgeMaxG} g that our mount leaves it. The drone mount uses ${m4.bracketG} g of its ${m4.marginG} g allowance.</p><p>Standard flotation fits neither drone. It shows the dock refusing a load that is too heavy.</p></div>`)}
+    ${carry()}`;
   const out = root.querySelector('[data-ways]');
   const pick = (type) => {
     out.innerHTML = DRONES.map((d) => card(d, type)).join('');

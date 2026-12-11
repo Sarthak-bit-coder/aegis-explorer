@@ -32,8 +32,8 @@ No module has passed level 2 yet. The five sample modules are level 1.
 ## 2. Mechanical and power
 - Uses the shared tub, lid, studs and pouch frame. Dimensions come from the CAD in `cad/`, not from this page, so they cannot drift.
 - The dock charges it through the pogo pads at 5 V. The module must be safe with the pads dead.
-- Total mass means shell, electronics and contents. It must be under the limit of the drone it is loaded on: 271 g for the Skydio X10 and 122 g for the DJI Matrice 4TD, after our drone mount. The first comes from Skydio's attachment limit, the second from DJI's published takeoff margin. Both are untested.
-- An empty module already weighs about 153 g, so only the Lite module (about 68 g empty, opened by hand) fits the Matrice 4TD today. On the X10 that leaves about 118 g for contents. Offer a light and a standard kit when one weight cannot do both jobs, and say what the light one leaves out.
+- Total mass means shell, electronics and contents. It must be under the limit of the drone it is loaded on: 199 g for the Skydio X10 and 2039 g for the DJI Matrice 350 RTK. That is the maker's stated limit, with 20 % kept back and our drone mount taken off. Both are untested.
+- There is one module design. Empty, it weighs about 128 g with its pouch (estimated, not weighed), which leaves 71 g for contents on the X10. Offer a light and a standard kit when one weight cannot do both jobs, and say what the light one leaves out.
 
 ## 3. Definition
 One JSON file. `modules/example-hypothermia.json` is a working example, and the Build a module page checks yours as you type.

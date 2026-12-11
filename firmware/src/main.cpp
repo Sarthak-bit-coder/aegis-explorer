@@ -260,9 +260,9 @@ void setup() {
     static char types[kSlots][4]; strncpy(types[slot], e.module, 3);
     // Seat and charge come from the cartridge over Bluetooth LE. Until that link exists they are unknown, so the gate refuses.
 #ifdef AEGIS_BENCH_NO_CARTRIDGE
-    Passport p{e.module, e.grams, e.expires, 100, true, e.lite};
+    Passport p{e.module, e.grams, e.expires, 100, true};
 #else
-    Passport p{e.module, e.grams, e.expires, 0, false, e.lite};
+    Passport p{e.module, e.grams, e.expires, 0, false};
 #endif
     dock->slots[slot] = Slot{true, p, types[slot]}; slot++;
   }

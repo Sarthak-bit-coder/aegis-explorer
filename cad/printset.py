@@ -13,7 +13,7 @@ def groups(m):
     for p in m.parts.values():
         if p.kind == 'print': g.setdefault(p.name, []).append(p)
     return g
-QTY = {'cart': 1, 'alt-lite': 1}          # first build: one full module and one Lite
+QTY = {'cart': 2}          # first build: two identical modules, one with electronics
 def pose(p):
     s = p.solid
     s = (p.rot if isinstance(p.rot, Location) else Rot(*p.rot)) * s
@@ -49,7 +49,7 @@ if __name__ == '__main__':
     for name, ps in groups(m).items():
         if flt and not any(f in slug(name) for f in flt): continue
         p = ps[0]; s = pose(p); b = s.bounding_box().size; f = STL / f'{slug(name)}.stl'; export_stl(s, str(f), .05, .2)
-        o = overhang(s); r = dict(id=p.id, name=name, file=f.name, qty=2 if p.id == 'mod-lid' else len(ps) * QTY.get(p.group, 1), mat=p.mat, size=[round(b.X, 1), round(b.Y, 1), round(b.Z, 1)], overhang=o[0], foot=o[1], support=p.support, vol=round(p.solid.volume), step=p.step)
+        o = overhang(s); r = dict(id=p.id, name=name, file=f.name, qty=len(ps) * (1 if p.id == 'mod-latch' else QTY.get(p.group, 1)), mat=p.mat, size=[round(b.X, 1), round(b.Y, 1), round(b.Z, 1)], overhang=o[0], foot=o[1], support=p.support, vol=round(p.solid.volume), step=p.step)
         if '--noslice' not in sys.argv: r['slice'] = slice_(f, p.mat, p.support, p.id in STRONG); r['strong'] = p.id in STRONG
         rows.append(r); k = r.get('slice') or {}
         print(f"{slug(name):32} x{r['qty']} {p.mat} {r['size']} over {o[0]} foot {o[1]} sup {p.support}/{k.get('support')} | {k.get('layers')} z{k.get('z')} {k.get('grams')}g {k.get('time')} {k.get('warn')}", flush=True)
