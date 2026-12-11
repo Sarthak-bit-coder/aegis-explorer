@@ -1151,6 +1151,20 @@
       ]
     },
     {
+      "id": "any-saddle",
+      "scene": "drone",
+      "group": "any",
+      "name": "Saddle, universal",
+      "does": "For a drone we have not drawn. Four strap positions and four long slots for M4 bolts. Check that the straps miss the drone's sensors, vents and battery latch.",
+      "goesIn": "Drone",
+      "mountsTo": "Drone mount (4 flat M3 x 8 screws)",
+      "explode": [
+        0,
+        80,
+        0
+      ]
+    },
+    {
       "scene": "drone",
       "id": "drone-module",
       "group": "module",

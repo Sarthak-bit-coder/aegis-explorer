@@ -17,7 +17,7 @@ const DOCK = {
   'controller-tray': [[205, 20, 0], 'elec-tray'], controller: [[205, 20, 0], 'controller perfboard'], 'driver-boards': [[205, 20, 0], 'driver*'], buck: [[205, 20, 0], 'buck'], 'power-jack': [[205, 20, 0], 'dc-jack'], 'cable-clips': [[0, 20, 0], 'clip*'],
   'nfc-mount': [[0, 380, 0], 'nfc-bracket'], 'nfc-reader': [[0, 380, 0], 'nfc-reader'], 'release-pin-holder': [[0, 386, 0], 'release-post'], 'release-pin': [[0, 478, -79], 'release-servo release-finger'], funnel: [[0, 386, 0], 'guide*'],
   'enclosure-panels': [[0, 20, 0], 'panel-back panel-foot* panel-button*'], 'front-door': [[0, 20, 0], 'panel-front'],
-  'adapter-plate': [[0, 0, 0], 'leg* foot* latch-core latch-spring'], 'latch-slide': [[0, 0, 0], 'latch-slide'], 'drone-saddle': [[0, 0, 0], 'saddle-x10 pad*'], 'm4td-saddle': [[0, -386, 0], 'saddle-m4td'],
+  'adapter-plate': [[0, 0, 0], 'leg* foot* latch-core latch-spring'], 'latch-slide': [[0, 0, 0], 'latch-slide'], 'drone-saddle': [[0, 0, 0], 'saddle-x10 pad*'], 'm4td-saddle': [[0, -386, 0], 'saddle-m4td'], 'any-saddle': [[0, -386, 0], 'saddle-any'],
 };
 // The Drone page shows the same mount standing on the floor, 386 mm (the top of the deck) lower: site part id -> the model it reuses.
 const REUSE = { 'drone-plate': 'adapter-plate', 'drone-slide': 'latch-slide', 'x10-saddle': 'drone-saddle' };
@@ -40,13 +40,13 @@ const nodes = new Map(doc.nodes.filter((n) => n.mesh !== undefined).map((n) => {
   const colour = doc.materials[prim.material]?.pbrMetallicRoughness.baseColorFactor.slice(0, 3).map((c) => Math.round(c * 255)).join(',');
   return [n.name, { geo, mat: OWN.find(([re]) => re.test(n.name))?.[1] || BY_COLOUR[colour] || 'steel' }];
 }));
-// The 4TD's saddle is not in the assembly. Its print file is turned over the same way as the X10's, so it goes in the X10 saddle's place.
-{
-  const s = readFileSync('cad/out/stl/saddle-dji-matrice-4td.stl'), n = s.readUInt32LE(80), v = new Float32Array(n * 9), at = new THREE.Vector3();
+// The 4TD's saddle and the universal one are not in the assembly. Their print files lie the same way as the X10's, so they go in its place.
+for (const [file, node] of [['saddle-dji-matrice-4td', 'saddle-m4td'], ['saddle-universal', 'saddle-any']]) {
+  const s = readFileSync(`cad/out/stl/${file}.stl`), n = s.readUInt32LE(80), v = new Float32Array(n * 9), at = new THREE.Vector3();
   for (let i = 0; i < n; i++) for (let k = 0; k < 9; k++) v[i * 9 + k] = s.readFloatLE(84 + i * 50 + 12 + k * 4);
   boxOf([nodes.get('saddle-x10').geo]).getCenter(at);
   const raw = new THREE.BufferGeometry(); raw.setAttribute('position', new THREE.BufferAttribute(v, 3)); raw.applyMatrix4(new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 1));
-  const c = boxOf([raw]).getCenter(new THREE.Vector3()); raw.translate(at.x - c.x, at.y - c.y, at.z - c.z); nodes.set('saddle-m4td', { geo: mergeVertices(raw, 1e-3), mat: 'petg' });
+  const c = boxOf([raw]).getCenter(new THREE.Vector3()); raw.translate(at.x - c.x, at.y - c.y, at.z - c.z); nodes.set(node, { geo: mergeVertices(raw, 1e-3), mat: 'petg' });
 }
 const names = [...nodes.keys()], pick = (list, suffix = '') => list.split(' ').flatMap((s) => { const hit = names.filter((n) => (s.endsWith('*') ? n.startsWith(s.slice(0, -1)) : n === s + suffix) && n.endsWith(suffix)); if (!hit.length) throw new Error(`no CAD part ${s}${suffix}`); return hit; });
 
@@ -96,7 +96,7 @@ const cart = Object.fromEntries(Object.entries(CART).map(([id, l]) => [id, pick(
 const cartScrews = claim(cart); claim(Object.fromEntries([1, 2, 3, 4].map((i) => [i, pick('mod-tub mod-lid mod-frame', `-cup${i}`)])));
 const dockScrews = claim(dock);
 for (const [id, list] of Object.entries(cart)) { cad.homes[id] = [0, 0, 0]; if (id === 'cart-cradle') { nodes.set('contacts', { geo: mergeGeometries(contacts(cartScrews[id])), mat: 'brass' }); cad.homes['cart-pogo-pads'] = [0, 0, 0]; total += write('cart-pogo-pads', ['contacts'], [], inv); } total += write(id, list, cartScrews[id], inv); }
-for (const [id, list] of Object.entries(dock)) { const home = DOCK[id][0]; cad.homes[id] = home; total += write(id, list, dockScrews[id], new THREE.Matrix4().makeTranslation(...(id === 'm4td-saddle' ? [0, 0, 0] : home.map((x) => -x)))); }
+for (const [id, list] of Object.entries(dock)) { const home = DOCK[id][0]; cad.homes[id] = home; total += write(id, list, dockScrews[id], new THREE.Matrix4().makeTranslation(...(/^(m4td|any)-saddle$/.test(id) ? [0, 0, 0] : home.map((x) => -x)))); }
 for (const id of Object.keys(REUSE)) cad.homes[id] = [0, -386, 0];
 writeFileSync('src/data/cad.json', JSON.stringify(cad, null, 1) + '\n');
 console.log(`${Object.keys(cad.homes).length} models, ${(total / 1e6).toFixed(2)} MB; screws without a part: ${screws.filter((s) => !s.used).length} of ${screws.length}`); console.log(JSON.stringify(cad.module));
@@ -112,7 +112,7 @@ const PRINTS = {
   'module-lid': ['p-lid', 'Cartridge', 'cart-shell-upper'], 'module-tub': ['p-tub', 'Cartridge', 'cart-shell-lower'], 'pouch-frame': ['p-cradle', 'Cartridge', 'cart-cradle'], 'pouch-latch-arm': ['p-hook', 'Cartridge', 'cart-hook'],
   'lite-module-basket': ['p-lite-basket', 'Cartridge', ''],
   'drone-mount-latch-core': ['p-mount-core', 'Drone', 'adapter-plate drone-plate'], 'latch-slide': ['p-latch-slide', 'Drone', 'latch-slide drone-slide'], 'mount-foot': ['p-mount-foot', 'Drone', 'adapter-plate drone-plate'],
-  'saddle-skydio-x10': ['p-saddle-x10', 'Drone', 'drone-saddle x10-saddle'], 'saddle-dji-matrice-4td': ['p-saddle-m4td', 'Drone', 'm4td-saddle'], 'saddle-universal': ['p-saddle-any', 'Drone', ''],
+  'saddle-skydio-x10': ['p-saddle-x10', 'Drone', 'drone-saddle x10-saddle'], 'saddle-dji-matrice-4td': ['p-saddle-m4td', 'Drone', 'm4td-saddle'], 'saddle-universal': ['p-saddle-any', 'Drone', 'any-saddle'],
 };
 const STRONG = /^(lift-carriage|module-lid|drone-mount-latch-core|latch-slide)$/; // 4 walls and 40 % infill, see cad/PRINT-LIST.md
 const printed = JSON.parse(readFileSync('cad/out/print.json', 'utf8')).map((p) => {

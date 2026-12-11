@@ -801,6 +801,8 @@
     "support": false,
     "optional": true,
     "file": "saddle-universal",
-    "meshIds": []
+    "meshIds": [
+      "any-saddle"
+    ]
   }
 ]

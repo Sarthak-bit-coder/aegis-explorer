@@ -10,7 +10,7 @@ const budget = () => `$${n(Math.round(buyTotals(data.buy).must))}`; // the bench
 
 // Two ways in: a reviewer's short tour, and the build team's reference tabs with live facts from the data.
 const TOUR = [
-  ['#dock', 'Pull the dock apart', 'Drag any part out, run the lift and carousel.'],
+  ['#dock', 'Pull the dock apart', 'Pull any part out, run the lift and carousel.'],
   ['#modules', 'See what each drone can carry', 'Pick a job and compare two drones and two weights.'],
   ['#swap', 'Watch the swap', 'Eight steps from landing to a ready cartridge.'],
   ['#practice', 'Try a practice call', 'Approve a drop, then try a forged token and watch it fail.'],

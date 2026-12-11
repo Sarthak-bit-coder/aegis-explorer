@@ -183,7 +183,7 @@ test('no WebGL: message shows and tables still work', async ({ page }) => {
   await expect(page.locator('#p-body tr').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
-test('cartridge canvas: click picks a part, long drag detaches, short drag snaps back, empty drag orbits', async ({ page }) => {
+test('cartridge canvas: click picks a part, a drag turns the model, and Pull parts out lets a drag detach one', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -198,7 +198,13 @@ test('cartridge canvas: click picks a part, long drag detaches, short drag snaps
   const picked = await page.locator('#view-cartridge [data-detail] .d-name').innerText();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(1200);
-  // Long drag: part floats with a leader line
+  // A drag on a part turns the model; with Pull parts out on, it pulls the part and the part floats with a leader line
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 160, cy, { steps: 8 }); await page.mouse.up();
+  await page.waitForTimeout(600);
+  expect(await page.locator('#view-cartridge [data-picked]').isHidden()).toBe(true);
+  await page.locator('#view-cartridge [data-pull]').click();
+  await expect(page.locator('#view-cartridge [data-hint]')).toContainText('Drag a part to pull it out');
+  await page.locator('#view-cartridge [data-preset="3D"]').click(); await page.waitForTimeout(1200);
   await page.mouse.move(cx, cy); await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(cx + i * 4, cy - i * 22);
   await page.mouse.up();
@@ -536,6 +542,26 @@ test('modules: the 4TD refuses bleed control and cannot take light overdose eith
     await expect(imgs.first()).toBeAttached();
     for (const im of await imgs.all()) { if (!(await im.isVisible())) continue; await im.scrollIntoViewIfNeeded(); await expect.poll(() => im.evaluate((e) => e.naturalWidth)).toBeGreaterThan(0); }
   }
+});
+test('3D: step through parts, show everything, and a hidden part comes into view when it is picked', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('./explore.html#drone');
+  const view = page.locator('#view-drone'), bar = view.locator('[data-picked]');
+  await expect(view.locator('.mech').first()).toBeVisible();
+  await view.locator('[data-id="drone-body"]').click();
+  await expect(bar).toContainText('drone body');
+  await bar.getByRole('button', { name: 'Next part' }).click();
+  await expect(bar).toContainText('Folding arms');
+  await view.locator('[data-id="any-saddle"]').click();
+  await expect(view.locator('[data-drone="any"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(bar).toContainText('Saddle, universal');
+  await expect(view.locator('[data-weight]')).toContainText('no limit to check');
+  await bar.getByRole('button', { name: 'Show everything' }).click();
+  await expect(bar).toBeHidden();
+  await page.goto('./explore.html#dock');
+  await expect(page.locator('#view-dock .mech')).toBeVisible();
+  await page.locator('#view-dock [data-id="opt-display"]').click();
+  await expect(page.locator('#view-dock [data-g="optional"]')).toHaveAttribute('aria-pressed', 'true');
 });
 test('dock: the front window lifts out, Reset all puts it back', async ({ page }) => {
   test.setTimeout(180000);
