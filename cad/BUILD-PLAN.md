@@ -18,7 +18,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 ## Week 1: order, print and call people (school week)
 
 **Thu Dec 10**
-- [ ] Check what you already own against the order list: filament, wire, screws and tools.
+- [ ] Check what you already own against the order list: leftover PLA, an old Ethernet patch cable, foam tape, screws and tools.
 - [ ] People: ask the police drone unit for a visit, and for a parked Skydio X10 to test the fit. Ask for Dec 28 to 30 or Jan 2 to 3. This is the slowest item in the plan, so start today.
 
 **Fri Dec 11**
@@ -55,7 +55,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 - [ ] People: interview 2.
 
 **Fri Dec 18**
-- [ ] Print the rod clamps, end-stop posts, tag reader bracket, release finger, cable clips and panel parts, about 9 hours.
+- [ ] Print the rod clamps, end-stop posts, tag reader bracket, release finger, cable clips and, if you want panels, the panel parts, 7 to 9 hours.
 - [ ] Check every delivery against the list. Buy missing items locally or reorder with fast shipping tonight.
 
 **Sat Dec 19**
@@ -116,7 +116,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 **Thu Dec 31**
 - [ ] Fix the worst problem only.
-- [ ] Step 10: back panel and labels.
+- [ ] Add labels. Step 10, the back panel, is optional.
 - [ ] **Freeze the build.** Film a clean run today, even if it is not perfect. That is your backup clip.
 
 ## Week 4: video and submission
