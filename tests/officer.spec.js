@@ -123,3 +123,13 @@ test('an officer adds a drone, and it is recommended, approved, armed, sent and 
   await page.click('#audit-verify'); await expect(page.locator('#audit-out')).toContainText('Unchanged');
   await page.locator('[data-drop]').click(); await expect(page.locator('#drones')).not.toContainText('350');
 });
+
+test('the carousel waits until a person approves, then turns to the chosen module', async ({ page }) => {
+  await page.goto(APP); await page.click('#analyse');
+  await expect(page.locator('#turn-say')).toContainText('only after a person approves'); await expect(page.locator('.cup.on')).toContainText('NAL-02');
+  const turn = () => page.locator('.carousel').evaluate((e) => e.style.getPropertyValue('--turn')); expect(await turn()).toBe('0deg');
+  const slot = Number((await page.locator('.cup.on .n').textContent()).slice(5));
+  await page.fill('#officer', 'badge-1'); await page.click('#sim-ok'); expect(await turn()).toBe('0deg'); await page.click('#approve');
+  await expect(page.locator('#turn-say')).toContainText(`turned to slot ${slot}`); await expect(page.locator('#turn-say')).toContainText('simulated'); expect(await turn()).toBe(`${-slot * 72}deg`);
+  await page.locator('#samples [data-i="2"]').click(); await expect(page.locator('#turn')).toBeHidden();
+});

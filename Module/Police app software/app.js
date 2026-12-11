@@ -24,6 +24,7 @@ import { ROLES, user } from './auth.js';
 import { PHONE_CALLS, summarise } from './phone.js';
 import { allDrones } from './my-drones.js';
 import { Flight, LINKS, linkFor } from './drone-link.js';
+import { carouselSvg, turnTo } from './carousel-view.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -69,7 +70,7 @@ function reset() {
   $('ctx').innerHTML = '<p class="muted">Weather and map data load with the suggestion.</p>'; $('reference').innerHTML = ''; $('second-out').innerHTML = '';
   $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
   $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('log').innerHTML = ''; $('dock').innerHTML = '<p class="muted">Runs after approval: carousel, lift, tag, scale, signature, then up to the drone.</p>';
-  $('fly').hidden = true; $('fly-out').innerHTML = '';
+  $('fly').hidden = true; $('turn').hidden = true; $('dock-kind').textContent = 'simulated'; $('fly-out').innerHTML = '';
   enable(false); $('approve').disabled = true; $('reject').disabled = true;
   $('nfc-note').textContent = 'Scanning opens once a module is ready.';
   log('Ready.');
@@ -115,7 +116,7 @@ const analyse = async (picked) => { const my = ver + 1; try { await suggest(pick
 async function suggest(picked) {
   const text = $('call-text').value, my = ++ver;
   S.mod = null; S.tagOk = false; S.a = null; S.pick = null; S.ai = null; S.done = null; enable(false); $('approve').disabled = true; $('reject').disabled = true;
-  $('fly').hidden = true; $('fly-out').innerHTML = ''; $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('reference').innerHTML = ''; $('second-out').innerHTML = ''; $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
+  $('fly').hidden = true; $('turn').hidden = true; $('dock-kind').textContent = 'simulated'; $('fly-out').innerHTML = ''; $('nfc').innerHTML = ''; $('tok').innerHTML = ''; $('reference').innerHTML = ''; $('second-out').innerHTML = ''; $('mod').innerHTML = '<p class="muted">Passports are checked after a suggestion.</p>';
   S.incident ??= 'INC-FIELD';
   const web = $('use-web').checked, reading = readCall(text);
   let ctx = null;
@@ -163,7 +164,7 @@ async function suggest(picked) {
     $('reject').disabled = false;
     return log(`Launch blocked: ${esc(a.flight.reasons.join('; '))}.`, 'bad');
   }
-  S.mod = chosen;
+  S.mod = chosen; showCarousel(chosen.id, best.drone);
   log(`Linked ${esc(S.incident)} to ${esc(chosen.id)} on the ${esc(droneName(best.drone))}. Nothing moves until a person approves.`);
   if (!mayApprove) { $('nfc-note').textContent = `You are signed in as ${ROLES[me.role].name.toLowerCase()}, so the scan and approval are for someone else.`; return; }
   $('nfc-note').textContent = nfcOk ? `Hold the phone to the tag on ${chosen.id}.` : 'This browser has no Web NFC (it needs Android Chrome over HTTPS), so use the simulate buttons.';
@@ -222,6 +223,34 @@ async function demoApprove(e) {
   return { r, tok };
 }
 
+/** The carousel of the dock that serves this drone. It turns only when the dock has a signed approval. */
+const slotsOf = (id) => stock().filter((m) => m.dock === DRONES.find((d) => d.id === id).dock).slice(0, 5).map((m) => m.id);
+function showCarousel(module, drone) {
+  const slots = slotsOf(drone), slot = slots.indexOf(module);
+  $('turn').hidden = slot < 0; if (slot < 0) return;
+  $('turn-pic').innerHTML = carouselSvg(slots, slot, false, esc);
+  $('turn-say').innerHTML = `<b>${esc(module)}</b> waits in slot ${slot}. The carousel turns to it only after a person approves.`;
+}
+function turnCarousel(e, how) {
+  const slot = slotsOf(e.drone).indexOf(e.module); if (slot < 0) return;
+  turnTo($('turn-pic').firstElementChild, slot);
+  $('turn-pic').firstElementChild?.setAttribute('aria-label', `Carousel: ${e.module} in slot ${slot} is under the lift`);
+  $('turn-say').innerHTML = `Approval sent to <b>${esc(DRONES.find((d) => d.id === e.drone).dock)}</b>. ${how}`;
+}
+/** While a real dock works, asks the relay every two seconds which move it is on. */
+function follow(e, my) {
+  const dock = DRONES.find((d) => d.id === e.drone).dock, SAY = { carousel: 'The carousel is turning to the module', lift: 'The lift is raising the module to the tag reader', endstop: 'The lift is taking the module up to the drone' };
+  let last;
+  const t = setInterval(async () => {
+    const s = await relay.state().catch(() => null), d = s?.docks.find((x) => x.status?.dock === dock);
+    if (my !== ver) return clearInterval(t);
+    const step = d?.real && d.status.state === 'swapping' ? d.status.step : null;
+    if (!step || step === last || !SAY[step]) return;
+    last = step; turnCarousel(e, `${SAY[step]}.`); log(`${esc(dock)}: ${SAY[step].toLowerCase()}.`);
+  }, 2000);
+  return () => clearInterval(t);
+}
+
 async function approve() {
   if (!mayApprove) return;
   const role = $('role').value, e = entry(), my = ver;
@@ -229,6 +258,7 @@ async function approve() {
   $('approve').disabled = true; $('reject').disabled = true; enable(false); // one press, one approval
   log(`${esc(role)} approved launch of ${esc(e.module)} on the ${esc(droneName(e.drone))}.`);
   let r, tok;
+  const stop = relay.relay() ? follow(e, my) : () => {};
   try {
     if (relay.relay()) r = await relay.approve({ incident: e.incident, module: e.module, drone: e.drone });
     else ({ r, tok } = await demoApprove(e));
@@ -236,7 +266,7 @@ async function approve() {
     if (my !== ver) return;
     $('tok').innerHTML = `<p>${pill(false, 'Not confirmed')}${esc(err.message)}. Look at the dock before you try again.</p>`;
     log(`Approval not confirmed: ${esc(err.message)}.`, 'bad'); $('reject').disabled = false; $('approve').disabled = false; return;
-  }
+  } finally { stop(); }
   if (my !== ver) return; // the officer moved on to another call; the log has the result
   const reasons = r.reasons ?? [r.code];
   S.done = r.ok ? 'approved' : 'refused'; ready();
@@ -250,12 +280,15 @@ async function approve() {
     $('tok').innerHTML = `<p>${pill(false, 'Refused')}${esc(because(reasons))}.</p>`;
     log(`<b>The dock refused:</b> ${esc(because(reasons))}.`, 'bad');
   }
-  const steps = r.steps ?? [];
+  const steps = r.steps ?? [], where = r.real ? 'a real dock' : 'simulated';
+  $('dock-kind').textContent = where;
+  if (steps.some((x) => x.name === 'carousel')) turnCarousel(e, r.ok ? `The carousel turned to slot ${slotsOf(e.drone).indexOf(e.module)} and the lift took <b>${esc(e.module)}</b> up to the drone (${where}).` : `The carousel turned to the module, then the dock stopped (${where}).`);
+  else if (r.real && r.code === 'link_lost') $('turn-say').textContent = 'The dock is not connected, so nothing was sent and nothing moved.';
   $('dock').innerHTML = (r.ok ? '' : `<p><span class="pill bad">Stopped</span>${esc(r.blockedAt ?? 'before any movement')}: ${esc(because(reasons))}</p>`)
-    + `<ol class="checks steps">${steps.map((x, i) => `<li style="--i:${i}"><span class="pill ok">${(x.tMs / 1000).toFixed(0)} s</span><b>${esc(x.name)}</b> ${esc(x.detail ?? '')} ${x.wire ? `<span class="muted">wire ${esc(x.wire)}</span>` : ''}</li>`).join('')}</ol>`
+    + `<ol class="checks steps">${steps.map((x, i) => `<li style="--i:${i}"><span class="pill ok">${Number.isFinite(x.tMs) ? `${(x.tMs / 1000).toFixed(0)} s` : 'Done'}</span><b>${esc(x.name)}</b> ${esc(x.detail ?? '')} ${x.wire ? `<span class="muted">wire ${esc(x.wire)}</span>` : ''}</li>`).join('')}</ol>`
     + (r.rail?.a5 ? `<p class="small muted">5 V peak ${r.rail.a5.toFixed(2)} A of ${r.rail.cap5} A, 12 V peak ${r.rail.a12.toFixed(2)} A of ${r.rail.cap12} A.</p>` : '')
     + WARNINGS.map((w) => `<p class="small"><span class="pill bad">Note</span>${esc(w)}</p>`).join('');
-  log(r.ok ? `Dock sequence finished in ${(steps.at(-1).tMs / 1000).toFixed(0)} s (simulated).` : `Dock stopped at ${esc(r.blockedAt ?? 'the approval')}.`, r.ok ? '' : 'bad');
+  log(r.ok ? `Dock sequence finished${Number.isFinite(steps.at(-1)?.tMs) ? ` in ${(steps.at(-1).tMs / 1000).toFixed(0)} s` : ''} (${where}).` : `Dock stopped at ${esc(r.blockedAt ?? 'the approval')}.`, r.ok ? '' : 'bad');
 }
 
 /** The last step. It exists only after an approval, and each press is logged with the officer's name. */
@@ -324,7 +357,7 @@ async function connectRelay() {
   try {
     const s = await relay.connect($('relay-url').value, $('relay-code').value);
     $('officer').value = s.sub; $('officer').disabled = true; btn.textContent = 'Disconnect';
-    out.innerHTML = `<p>${pill(true, 'Connected')}Signed in as ${esc(s.sub)}. The relay holds the key and the log, and speaks for ${s.docks.length} docks.</p>`;
+    out.innerHTML = `<p>${pill(true, 'Connected')}Signed in as ${esc(s.sub)}. The relay holds the key and the log, and speaks for ${s.docks.length} docks${s.docks.some((d) => d.real) ? `. Real: ${s.docks.filter((d) => d.real).map((d) => `${esc(d.status.dock)} (${esc(d.status.state)})`).join(', ')}` : ', all simulated'}.</p>`;
     log(`Relay connected as ${esc(s.sub)}.`); ready();
   } catch (err) { out.innerHTML = `<p>${pill(false, 'No link')}${esc(err.message)}.</p>`; }
   btn.disabled = false;

@@ -35,6 +35,9 @@ constexpr int STEP_HALF_US = 200;  // 400 us a step: 209 mm of lift in about 34 
 #ifndef AEGIS_FINGER_REST
 #define AEGIS_FINGER_REST 90
 #endif
+#ifndef AEGIS_DOCK_CODE
+#define AEGIS_DOCK_CODE ""   // the relay refuses a dock with no code
+#endif
 #ifndef AEGIS_FINGER_DIR
 #define AEGIS_FINGER_DIR 1
 #endif
@@ -81,8 +84,11 @@ static long stepUntil(int stepPin, int dirPin, bool up, long steps, int stopPin)
   return i;
 }
 
+static void say(const char* step);  // tells the relay which move is starting
+
 struct EspHw : Hw {
   bool carouselTo(int deg) override {
+    say("carousel");
     if (AEGIS_CAROUSEL_BY_HAND) {  // no motor and no position sensor: a person turns it and says so. The tag check catches a wrong slot.
       while (Serial.available()) Serial.read();
       Serial.printf("Turn the carousel until slot %d is over the lift, take your hands away, then press Enter.\n", deg / kSlotDeg);
@@ -96,6 +102,7 @@ struct EspHw : Hw {
     return true;
   }
   bool liftTo(int mm) override {
+    if (mm > 0) say(mm >= kLiftFullMm ? "endstop" : "lift");
     if (mm <= 0) {
       stepUntil(LIFT_STEP, LIFT_DIR, false, steps(kLiftFullMm + 5), STOP_BOTTOM);
       if (digitalRead(STOP_BOTTOM) != LOW) { liftPos = -1; return false; }
@@ -168,6 +175,13 @@ static Clock nowClock() {
 static void sendJson(JsonDocument& doc) {
   doc["v"] = 1; doc["dock"] = AEGIS_DOCK_ID; doc["seq"] = ++seq;
   String s; serializeJson(doc, s); ws.sendTXT(s);
+}
+
+// Only while a swap runs: the bench keys move things too, and those are not a swap.
+static void say(const char* step) {
+  if (!busy || !linkOk) return;
+  JsonDocument d; d["type"] = "status"; d["state"] = "swapping"; d["step"] = step;
+  sendJson(d);
 }
 
 static void fault(Code c, const char* detail) {
@@ -255,6 +269,7 @@ void setup() {
   WiFi.begin(AEGIS_WIFI_SSID, AEGIS_WIFI_PASS);
   configTime(0, 0, "pool.ntp.org");
   ws.beginSslWithCA(AEGIS_RELAY_HOST, AEGIS_RELAY_PORT, AEGIS_RELAY_PATH, AEGIS_RELAY_CA);  // checks the relay's certificate
+  ws.setExtraHeaders("Authorization: Bearer " AEGIS_DOCK_CODE);  // after begin, which resets the headers
   ws.onEvent(onWs);
   ws.setReconnectInterval(5000);
 }

@@ -53,7 +53,9 @@ A light or standard **kit** is a label for people. It is never a check: the pass
   "fw": "0.1.0"
 }
 ```
-`state` is one of `idle`, `checking`, `armed`, `swapping`, `releasing`, `fault`.
+During a swap the dock also sends a short `status` with `state: "swapping"` and `step`, the move that is starting (`carousel`, `lift` or `endstop`).
+
+`state` is one of `offline` (from the relay, when the dock is not connected), `idle`, `checking`, `armed`, `swapping`, `releasing`, `fault`.
 
 ### `policy` (relay to dock, on connect and on change)
 Which agency rule applies to each `agency` code. Codes not listed here always block.
@@ -184,13 +186,15 @@ The dock goes to `state: "fault"`, keeps the latch closed, and reports until the
 4. The relay writes the audit log: officer `sub`, time, incident, module, result.
 
 ## Page to relay (HTTP)
-The bench relay in `firmware/relay/relay.mjs` runs this today against simulated docks. The WebSocket side for a real dock is not built yet.
+The bench relay in `firmware/relay/relay.mjs` runs this today against simulated docks. It also takes a real dock at `/dock`: start it with `AEGIS_DOCKS="dock-01:<code>"`, the dock's own `AEGIS_HMAC_KEY`, and a certificate the dock trusts (`AEGIS_TLS_CERT`, `AEGIS_TLS_KEY`, `AEGIS_HOST`). The dock sends its code as `Authorization: Bearer <code>` when it dials in. This is tested with a stand-in dock over a real socket, not with the ESP32.
+
+The relay sends the approval only to a connected, idle dock. If the dock stops answering after that, the relay reports an error and does not guess, because the module may have moved.
 
 | Call | Body | Answer |
 |---|---|---|
-| `GET /state` | | `{ sub, docks: [{ status, passports }] }` |
+| `GET /state` | | `{ sub, docks: [{ real, status, passports }] }` |
 | `GET /audit` | | `{ rows }`, each linked to the one before by its hash |
-| `POST /approve` | `{ incident, module, drone, win? }` | `{ result }`, a `release_result` or `fault` |
+| `POST /approve` | `{ incident, module, drone, win? }` | `{ result }`, a `release_result` or `fault`, with `real: true` from a real dock. It waits for the whole swap |
 | `POST /reject` | `{ incident, module, drone }` | `{ ok: true }` |
 
 Every call needs `Authorization: Bearer <access code>`. The relay works out `sub` from the code and ignores any name in the body. It writes `requested` to the log before it signs, so if the log cannot be written nothing moves. The signed token never goes back to the page. Errors: 400 bad input, 401 code not accepted, 403 other website, 413 too large, 429 too many requests, 500 look at the dock first.
