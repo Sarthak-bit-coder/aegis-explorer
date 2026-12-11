@@ -1,7 +1,7 @@
-// Addresses that may change. The officer app may move to its own site: change the first two lines when it does.
+// Addresses that may change. The officer app has its own private site: nothing here may open it from a page of this one.
 export const LINKS = {
-  officerApp: './Module/Police app software/signin.html',
-  officerPreview: './Module/Police app software/index.html',
+  officerSite: '', // shown as text on the Officer app page once the private site is up
+  officerRepo: 'https://github.com/Sarthak-bit-coder/aegis-field-approval',
   siteRepo: 'https://github.com/Sarthak-bit-coder/aegis-explorer',
   modulesRepo: 'https://github.com/Sarthak-bit-coder/aegis-modules',
 };
