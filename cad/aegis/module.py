@@ -13,8 +13,13 @@ def rbox(l, w, z0, z1, r): return Pos(0, 0, z0) * extrude(RectangleRounded(l, w,
 
 def module(m, payload=True):
     G = 'cart'
-    t = rbox(L, W, 0, TUB, 6) - rbox(L - 2 * WALL, W - 2 * WALL, FLOOR, TUB + 1, 5.1)
-    env = rbox(L, W, 0, TUB, 6)
+    env = rbox(L, W, 0, TUB, 6); shell = env - rbox(L - 2 * WALL, W - 2 * WALL, FLOOR, TUB + 1, 5.1)
+    # open body: floor with a 5 mm rim, four corner walls that carry the lid, and one round patch for the tag
+    t = shell & B(-66, 66, -36, 36, -1, 5)
+    for x in (1, -1):
+        for y in (1, -1): t += shell & B(*sorted((x * 50, x * 66)), *sorted((y * 22, y * 36)), 0, TUB)
+    for k in (1, -1): t += poly_y([(-8 + k * 28, 0), (-8 + k * 20, 0), (-8, 20), (-8, 28)], W / 2 - 1.2, W / 2)
+    t += Cy(-8, W / 2 - 1.2, W / 2, 35, 28) + poly_y([(-17.9, 25.1), (-8, 15.2), (1.9, 25.1)], W / 2 - 1.2, W / 2)
     for x, y in COL:
         sx, sy = (1 if x > 0 else -1), (1 if y > 0 else -1)
         for a, b in ((0, 7.5), (TUB - 12, TUB)):
@@ -39,10 +44,10 @@ def module(m, payload=True):
     t += B(-46, -32, -14, -9, 1, 10); t -= B(-46, -32, -20.5, -14.5, -1, 3)
     for x in (-42.25, -35.75): t -= Cy(x, -15, -9.8, 6.5, 1.7); m.screw('pan', 'M2', 10, (x, -20, 6.5), (0, 1, 0), ['mod-switch', 'mod-tub'], ['mod-tub'], group=G)
     t -= Cy(-8, W / 2 - WALL - 1, W / 2 - WALL + .2, 35, 26)       # seat for the NFC sticker
-    for y in (-12, 0, 12): t -= Cx(-L / 2 - 1, -L / 2 + 3, y, 42, 3.2)
+    for y in (-27, 27): t -= Cx(-L / 2 - 1, -L / 2 + 3, y, 28, 3.2)
+    for y in (1, -1): t -= B(-26, 8, *sorted((y * 10, y * 30)), -1, FLOOR + 1)      # lightening holes between the nests
     for s in (1, -1):
         t -= Cz(60.4, s * 12, -1, 3, 3.4); m.screw('button-brass', 'M3', 8, (60.4, s * 12, 0), UP, ['mod-tub'], [], nut=FLOOR, group=G, note='charge contact')
-    t -= B(-40, 40, -W / 2 - .1, -W / 2 + .25, 20, 48)              # label recess
     m.add('mod-tub', 'Module tub', 'print', t, G, 'PETG', rot=(0, 0, 0), step=11)
     # lid with the two steel studs
     l = rbox(L, W, TUB, TUB + 1.4, 6)
@@ -54,13 +59,16 @@ def module(m, payload=True):
         l = cut(l, Cz(s * STUD, 0, TUB - 1, BOSS + 1, 5.3), hexz(s * STUD, 0, TUB - 1, TUB + 4.2, 8.15))
         m.screw('stud', 'M5', 20, (s * STUD, 0, HEADZ), DN, ['mod-lid'], [], group=G, note='two nuts: one trapped under the lid, one on top')
     for x, y in COL: l -= Cz(x, y, TUB - 1, H + 1, 3.4)
+    for a in (1, -1):
+        for b in (1, -1): l -= B(*sorted((a * 3, a * 20)), *sorted((b * 5, b * 28)), TUB - 1, TUB + 2)      # lightening windows
     m.add('mod-lid', 'Module lid', 'print', l, G, 'PETG', rot=(0, 0, 0), step=11)
     # pouch frame: top ring, two end walls, corner walls that stand on the cup ledges
     f = B(-63, 63, -35, 35, -3, 0) - B(-50.5, 50.5, -29, 29, -4, 1)
     f -= B(50, 64, -23, 23, -4, 1); f -= B(-64, -50, -23, 23, -4, 1)
+    for q in (1, -1): f -= B(-50, 50, *sorted((q * 28, q * 36)), -4, -1.6)
     for s in (1, -1):
         e = B(s * 50.5, s * 52.1, -35, 35, -CR, 0) + poly_y([(s * 50.5, -CR), (s * 55, -CR), (s * 55, -CR + 2), (s * 52, -CR + 5)], -35, 35) + B(s * 50.5, s * 55, -35, 35, -3, 0)
-        for y in (-17, 0, 17): e -= Pos(s * 52, y, -19) * Rot(45, 0, 0) * Box(12, 15, 15)
+        e -= B(*sorted((s * 49, s * 56)), -25, 25, -CR + 8, 1)
         e -= poly_x([(-4.4, -CR - .1), (4.4, -CR - .1), (2.7, -CR + 2), (-2.7, -CR + 2)], *sorted((s * 50, s * 56)))     # locating notch for the lift platform
         f += e
         for q in (1, -1): f += B(s * 40, s * 63, q * 33.4, q * 35, -CR, 0)
@@ -88,48 +96,11 @@ def module(m, payload=True):
     for x in (-42.25, -35.75): sw -= Cy(x, -21, -13, 6.5, 2.2)
     m.add('mod-switch', 'Micro limit switch (pouch seated)', 'buy', sw, G, 'BLACK', buy='limit-sw', step=11)
     m.add('mod-tag', 'NTAG 424 DNA sticker, 25 mm', 'buy', Cy(-8, W / 2 - WALL, W / 2 - WALL + .3, 35, 25), G, 'PCB', buy='ntag', step=11); m.touch('mod-tag', 'mod-tub', 'glue')
-    for i, y in enumerate((-12, 12)):
-        m.add(f'mod-led{i}', '3 mm LED', 'buy', Cx(-L / 2 - 1.5, -L / 2 + 5, y, 42, 3), G, 'RED' if y < 0 else 'GREEN', buy='leds', step=11); m.touch(f'mod-led{i}', 'mod-tub', 'glue')
+    for i, y in enumerate((-27, 27)):
+        m.add(f'mod-led{i}', '3 mm LED', 'buy', Cx(-L / 2 - 1.5, -L / 2 + 5, y, 28, 3), G, 'RED' if y < 0 else 'GREEN', buy='leds', step=11); m.touch(f'mod-led{i}', 'mod-tub', 'glue')
     if payload:
         p = B(-46, 46, -29, 29, -37, -14) + B(.4, 1.4, -2.8, 2.8, -14.5, -.4) + B(7, 8, -2.8, 2.8, -14.5, -.4) + B(.4, 8, -2.8, 2.8, -1.4, -.4)
         m.add('mod-pouch', 'Payload pouch with a webbing loop', 'buy', p, G, 'RED', buy='pouch', step=11); m.touch('mod-pouch', 'mod-latch', 'loop')
-
-def basket(m, G='alt-lite', pid='lite-basket'):
-    """Lite module: one open printed basket under the same lid. No servo, battery or board; a person opens the strap. Same cup, lift, tag and latch fit."""
-    t = None
-    def add(x):
-        nonlocal t
-        t = x if t is None else t + x
-    env = rbox(L, W, 0, TUB, 6); shell = env - rbox(L - 2.4, W - 2.4, -1, TUB + 1, 4.8)
-    for s in (1, -1):
-        e = B(s * 50.5, s * 52.1, -35, 35, -CR, -CR + 8) + poly_y([(s * 50.5, -CR), (s * 55, -CR), (s * 55, -CR + 2), (s * 52, -CR + 5)], -35, 35)
-        add(e - poly_x([(-4.4, -CR - .1), (4.4, -CR - .1), (2.7, -CR + 2), (-2.7, -CR + 2)], *sorted((s * 50, s * 56))))
-        for q in (1, -1):
-            add(B(*sorted((s * 50.5, s * 52.1)), *sorted((q * 26, q * 35)), -CR, 2)); add(B(*sorted((s * 46, s * 59)), *sorted((q * 33.6, q * 35)), -CR, .1))
-            # the rounded end starts at the side wall and climbs at 45 degrees
-            add((shell & B(*sorted((s * 46, s * 66)), *sorted((q * 24, q * 36)), 0, TUB)) - poly_x([(q * 20, -1), (q * 35, -1), (q * 34.9, 0), (q * 20, 14.9)], *sorted((s * 59.5, s * 70))))
-            # 45 degree webs carry the corner column out from the lower wall to the housing corner
-            add(poly_y([(s * 51, -14), (s * 64.5, 0), (s * 64.5, 8), (s * 51, 8)], *sorted((q * 33.6, q * 35))) & B(-65, 65, -35, 35, -20, 10))
-            x, y = s * 58, q * 28
-            add(B(*sorted((x - s * 4.5, s * L / 2)), *sorted((y - q * 4.5, q * W / 2)), TUB - 12, TUB) & env)
-            add(loft([Pos(s * 62, q * 32, TUB - 22) * Rectangle(3, 3), Pos(x + s * 1.25, y + q * 1.25, TUB - 12) * Rectangle(11.5, 11.5)]) & env)
-            # side chevrons, half each
-            add(poly_y([(s * 52, -24), (s * 52, -17), (0, 35), (0, 28)], *sorted((q * 33.8, q * 35))))
-    for y in (-20, 20): add(B(-51, 51, y - 4, y + 4, -CR, -CR + 1.2))
-    add(Cy(-8, W / 2 - 1.2, W / 2, 35, 28))
-    for s in (1, -1):
-        for q in (1, -1): t = cut(t, Cz(s * 58, q * 28, TUB - INSERT_L - .5, TUB + 1, INSERT_D))
-    m.add(pid, 'Lite module basket', 'print', t, G, 'PETG', rot=(0, 0, 0), step=11)
-
-def lite(m):
-    """The Lite module in place of the full one, used by the checks."""
-    module(m)
-    lid = m.parts['mod-lid']
-    for k in [k for k, p in m.parts.items() if p.group == 'cart' and k != 'mod-lid']: del m.parts[k]
-    m.contact = [c for c in m.contact if c[0] in m.parts and c[1] in m.parts]
-    m.fix = [f for f in m.fix if f.group != 'cart' or 'mod-lid' in f.joins]
-    basket(m, 'cart', 'mod-tub')
-    m.add('mod-tag', 'NTAG 424 DNA sticker, 25 mm', 'buy', Cy(-8, W / 2 - 1.5, W / 2 - 1.2, 35, 25), 'cart', 'PCB', buy='ntag', step=11); m.touch('mod-tag', 'mod-tub', 'glue')
 
 def about(x, ang): return Pos(x, 0, 0) * Rot(0, 0, ang)
 

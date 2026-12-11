@@ -4,12 +4,12 @@ buy now,Order first (checks the fit),8 mm x 300 mm hardened rods (2) with 4 bear
 buy now,Order first (checks the fit),"6 in square lazy-susan bearing, 5/16 in thick",1,1,Lets the carousel turn,https://www.homedepot.com/p/Everbilt-6-in-Square-Lazy-Susan-Turntable-with-400-lb-Load-Rating-49548/203661089,product,8,
 buy now,Order first (checks the fit),"1 kg bar load cell, 80 x 12.7 x 12.7 mm, with HX711 board",1,1,Weighs each module and feels it latch,https://www.walmart.com/ip/8157615391,product,10,"It must be the 80 mm long one with 2 M4 and 2 M5 holes. A 55 mm cell will not fit. If the listing does not say 80 mm, pick another one that does. Adafruit 4540 is the right size but was out of stock on Dec 10."
 buy now,Electronics,ESP32 DevKitC-32E,1,1,Dock controller,https://www.digikey.com/en/products/result?keywords=ESP32-DEVKITC-32E,search,8,
-buy now,Electronics,ESP32-C3 mini board,1,1,Controller inside the full module,https://www.amazon.com/s?k=ESP32-C3+super+mini+development+board,search,5,22.5 x 18 mm size
+buy now,Electronics,ESP32-C3 mini board,1,1,Controller inside the module,https://www.amazon.com/s?k=ESP32-C3+super+mini+development+board,search,5,22.5 x 18 mm size
 buy now,Electronics,TMC2209 stepper driver,1,1,Drives the lift motor,https://www.amazon.com/s?k=BIGTREETECH+TMC2209+V1.3,search,7,Second one only when the carousel gets a motor
 buy now,Electronics,MG90S micro servo (one 3 pack),3,2,"1 release finger, 1 pouch latch, 1 spare",https://www.amazon.com/s?k=MG90S+metal+gear+micro+servo+3+pack,search,10,
 buy now,Electronics,PN532 NFC reader,1,1,Reads the module tag,https://www.amazon.com/s?k=PN532+NFC+module+V3,search,10,
 buy now,Electronics,"NTAG 424 DNA tags, 24 mm, adhesive",10,2,Signed ID on each module,https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/,product,13,"$1.28 each, and 10 is the smallest order. Must say NTAG 424 DNA. NTAG213 and NTAG215 will not work for the signed ID"
-buy now,Battery and charging,1S LiPo 400 mAh with JST plug,1,1,Powers the full module,https://www.sparkfun.com/products/13851,product,8,37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round
+buy now,Battery and charging,1S LiPo 400 mAh with JST plug,1,1,Powers the module,https://www.sparkfun.com/products/13851,product,8,37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round
 buy now,Battery and charging,TP4056 USB-C charger board with protection,1,1,Charges the cell,https://www.amazon.com/s?k=TP4056+USB-C+charger+module+with+protection,search,3,"It ships set to about 1 A, which is too fast for a 400 mAh cell. Change its small current resistor to 3 k before the first charge"
 buy now,Electronics,"Micro limit switch with lever, 10 pack",1,3,"2 lift end stops, 1 pouch sensor, 7 spares",https://www.amazon.com/s?k=micro+limit+switch+KW12+lever+10+pack,search,6,"12.8 x 5.8 mm body, holes 6.5 mm apart"
 buy now,Electronics,3 mm LED and resistor kit,1,2,Ready and armed lights,https://www.amazon.com/s?k=3mm+LED+resistor+kit,search,6,"Needs these resistors: 220 ohm, 3 k, 3.3 k, 6.8 k, 10 k and 33 k"
@@ -21,7 +21,7 @@ buy now,Battery and charging,"LiPo-safe charging bag, small",1,1,Charge and stor
 use from home or borrow,Battery and charging,"USB-C cable and a 5 V USB wall charger, 1 A or more",1,1,Charges the module through the TP4056 board,https://www.amazon.com/s?k=USB-C+cable+and+5V+wall+charger,search,12,A phone charger is fine
 use from home or borrow,Battery and charging,Micro-USB data cable,1,1,Loads firmware on the dock ESP32,https://www.amazon.com/s?k=micro+USB+data+cable,search,5,It must carry data. The small ESP32-C3 board uses the USB-C cable
 buy now,Electronics,"Electrolytic capacitor assortment, with 100 uF 35 V and 470 uF 16 V",1,2,"One across the motor driver 12 V pins, one across the servo 5 V",https://www.amazon.com/s?k=electrolytic+capacitor+assortment+kit+35V,search,6,"Without the 35 V one, the motor driver can be damaged"
-use from home or borrow,Payload,"Small zip pouch, about 92 x 58 x 23 mm",1,1,Holds the payload in the full module,https://www.amazon.com/s?k=small+zipper+pouch+4x3+inch,search,6,Sew or tie the cord loop to it
+use from home or borrow,Payload,"Small zip pouch, about 92 x 58 x 23 mm",2,2,"Holds the payload, one per module",https://www.amazon.com/s?k=small+zipper+pouch+4x3+inch,search,6,Sew or tie the cord loop to it
 use from home or borrow,Power and wiring,"12 V 5 A power adapter, 5.5 x 2.1 mm plug",1,1,Powers the dock,https://www.amazon.com/s?k=12V+5A+power+supply+adapter+5.5x2.1mm+UL+listed,search,18,Buy a UL listed one
 buy now,Power and wiring,"Barrel jack to screw terminal, 5.5 x 2.1 mm",1,1,Connects the adapter,https://www.amazon.com/s?k=5.5x2.1mm+female+barrel+jack+screw+terminal,search,5,
 buy now,Power and wiring,"12 V to 5 V buck converter, 10 A",1,1,Makes 5 V,https://www.walmart.com/ip/3542631473,product,10,Any 10 A one is fine if the case is 62 x 44 mm or smaller
@@ -29,10 +29,10 @@ buy now,Power and wiring,Jumper wires and JST plugs with the wires already attac
 buy now,Power and wiring,"22 AWG silicone wire, red and black, 5 m each",1,1,"12 V, 5 V and charge wiring",https://www.amazon.com/s?k=22+AWG+silicone+wire+red+black,search,9,
 use from home or borrow,Power and wiring,"Old Ethernet patch cable, 3 m or longer",1,1,"Cut it up for the long signal runs: scale board on the moving lift, tag reader, top switch and release servo signal",https://www.amazon.com/s?k=ethernet+patch+cable+stranded+10+ft,search,6,"Must be a flexible patch cable, which has stranded wires. Stiff wall cable breaks when it bends. Signals only: use the 22 AWG wire for all power"
 use from home or borrow,Power and wiring,"Small zip ties, 2.5 mm",1,12,Hold boards and cables,https://www.amazon.com/s?k=2.5mm+zip+ties+100+pack,search,4,
-buy now,Fasteners,"M3 socket cap screws with nuts, kit with 8, 10, 12, 16, 20 and 30 mm",1,1,"Needs 21 x 8, 24 x 10, 13 x 12, 12 x 16, 4 x 20, 1 x 30 and 57 nuts",https://www.amazon.com/s?k=M3+socket+head+cap+screw+kit+8+10+12+16+20+30mm+nuts,search,15,The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts.
+buy now,Fasteners,"M3 socket cap screws with nuts, kit with 8, 10, 12, 16, 20 and 30 mm",1,1,"Needs 25 x 8, 24 x 10, 13 x 12, 12 x 16, 4 x 20, 1 x 30 and 57 nuts",https://www.amazon.com/s?k=M3+socket+head+cap+screw+kit+8+10+12+16+20+30mm+nuts,search,15,The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts.
 buy now,Fasteners,"M3 flat head screws, 8 and 16 mm",1,1,"11 x 16 through the deck, 4 x 8 for the saddle",https://www.amazon.com/s?k=M3+flat+head+countersunk+screw+assortment,search,9,
 buy now,Fasteners,M3 x 12 button head screws,1,8,Turntable plates to the stand and the hub,https://www.amazon.com/s?k=M3x12+button+head+screws,search,5,Cap heads are too tall here: the two plates would collide as they turn
-buy now,Fasteners,"M3 brass heat-set inserts, 5.7 mm long, for a 4.0 mm hole, 50 or more",1,34,Threads in the printed parts,https://www.amazon.com/s?k=M3+x+5.7+heat+set+insert+4.0mm+hole+ruthex,search,11,"Size RX-M3x5.7. Prusa sells the same size, but lists 4 to 7 business days before it ships"
+buy now,Fasteners,"M3 brass heat-set inserts, 5.7 mm long, for a 4.0 mm hole, 50 or more",1,38,Threads in the printed parts,https://www.amazon.com/s?k=M3+x+5.7+heat+set+insert+4.0mm+hole+ruthex,search,11,"Size RX-M3x5.7. Prusa sells the same size, but lists 4 to 7 business days before it ships"
 later,Fasteners,M3 x 8 brass button or pan head screws,1,4,Charge contacts under each module,https://www.amazon.com/s?k=M3x8+brass+button+head+screws,search,6,"Brass, so the charge wire makes good contact"
 buy now,Fasteners,"M4 x 35 mm socket cap screws, 8 or more",1,8,Bearing blocks,https://www.zoro.com/zoro-select-m4-070-socket-head-cap-screw-socket-plain-18-8-stainless-steel-35-mm-length-50-pk-m510500400035/i/G5346451/,product,7,"Most M4 kits stop at 30 mm, so buy this length on its own. Pack of 50"
 buy now,Fasteners,M4 screw kit with nuts. Must include 16 mm (2) and nuts (8),1,1,"Load cell, and nuts for the bearing block screws",https://www.amazon.com/s?k=M4+socket+head+cap+screw+assortment+kit+with+nuts,search,9,
@@ -48,12 +48,11 @@ buy now,Frame,"3/4 in square dowel, 48 in",2,4,"Four deck posts, 360 mm each",ht
 use from home or borrow,Frame,"Stick-on rubber feet, 10 mm tall, 6 or more",1,6,Lift the base so the carousel screws underneath do not touch the table,https://www.amazon.com/s?k=adhesive+rubber+feet+10mm+tall,search,5,
 later,Frame,"Clear acrylic 3 mm, 380 x 350 mm",1,1,Front window (optional for the demo),https://www.amazon.com/s?k=clear+acrylic+sheet+1%2F8+inch+16x16,search,20,Buy 16 x 16 in and cut it down
 buy now,Drone mount,"6 mm OD x 4 mm ID carbon tube, 500 mm",2,4,"Four mount legs, 137 mm each",https://www.amazon.com/s?k=carbon+fiber+tube+6mm+OD+4mm+ID+500mm,search,11,Three legs per tube
-buy now,Drone mount,"25 mm hook-and-loop strap, 600 mm long, pack of 3 or more",1,3,Two hold the mount on the drone. One closes the Lite module,https://www.amazon.com/s?k=1+inch+hook+and+loop+cinch+strap+24+inch,search,9,
+buy now,Drone mount,"25 mm hook-and-loop strap, 600 mm long, pack of 3 or more",1,3,Two hold the mount on the drone. One is spare,https://www.amazon.com/s?k=1+inch+hook+and+loop+cinch+strap+24+inch,search,9,
 use from home or borrow,Drone mount,"Foam tape, 2 mm double sided, and 6 mm foam pad",1,1,"Boards in the module, pads under the drone",https://www.amazon.com/s?k=double+sided+foam+tape+2mm,search,8,
-use from home or borrow,Drone mount,"1 in (25 mm) webbing or cord, 0.5 m",1,2,"Loop on the pouch, and a short tie for the Lite module",https://www.amazon.com/s?k=1+inch+nylon+webbing,search,5,
-buy now,Printing,"PLA, 1 kg",1,1,Slicer says 1019 g in total. Leftover PLA covers the rest,https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm,search,13,Buy a second spool only if nobody has leftover PLA
-use from home or borrow,Printing,"Leftover PLA, any color, about 150 g",1,1,"Tops up the one new spool, and covers a failed print",https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm,search,13,Use it for the corner brackets and charge posts
-buy now,Printing,"PETG, 1 kg",1,1,"Slicer says 549 g (one full module, one Lite, all three saddles)",https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm,search,20,
+use from home or borrow,Drone mount,"1 in (25 mm) webbing or cord, 0.5 m",1,2,"Loop on the pouch, and a tie that holds the pouch in the second module until it gets a servo",https://www.amazon.com/s?k=1+inch+nylon+webbing,search,5,
+buy now,Printing,"PLA, 1 kg",1,1,"Needs 726 g. The spare 274 g covers one failed carousel disc, the biggest PLA part",https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm,search,13,Must be a full 1 kg spool
+buy now,Printing,"PETG, 1 kg",1,1,"Needs 848 g, test piece included. The spare 152 g covers one failed lift carriage, the biggest PETG part",https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm,search,20,Must be a full 1 kg spool
 use from home or borrow,Glue and tools,"5-minute epoxy, and medium threadlocker",1,1,Mount legs and feet. Threadlocker on the M5 stud nuts,https://www.amazon.com/s?k=5+minute+epoxy,search,10,
 use from home or borrow,Payload,"Practice payload: gauze roll, or sealed bags of rice",1,1,Test weights for the modules. Dummy contents only,https://www.amazon.com/s?k=gauze+roll,search,5,Make one of 70 to 80 g and one that is too heavy
 use from home or borrow,Glue and tools,"Digital scale, 600 g x 0.1 g",1,1,Weigh the modules,https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550,product,7,
@@ -75,7 +74,7 @@ borrow first,Tools,Heat-shrink tube and electrical tape,1,1,Cover every soldered
 optional,Tools,Crimping tool for JST and Dupont plugs,1,1,Only if you make your own plugs. The wires on this list come with plugs attached,https://www.amazon.com/s?k=Crimping+tool+for+JST+and+Dupont+plugs,search,22,
 borrow first,Tools,"3D printer, 0.4 mm nozzle. The carousel disc needs a bed of 382 mm or more (Kobra 3 Max)",1,1,Prints all the parts,https://www.amazon.com/s?k=3D+printer%2C+0.4+mm+nozzle.+The+carousel+disc+needs+a+bed+of+382+mm+or+more+%28Kobra+3+Max%29,search,0,
 optional,Tools,"Clamps, two",1,1,Hold boards while drilling,https://www.amazon.com/s?k=Clamps%2C+two,search,10,
-print,Printed parts,Corner bracket,8,8,"PLA, 12 g each, 40m 29s",out/stl/corner-bracket.stl,file,0,
+print,Printed parts,Corner bracket,8,8,"PETG, 12 g each, 37m 44s",out/stl/corner-bracket.stl,file,0,
 print,Printed parts,Lift motor bracket,1,1,"PETG, 30 g each, 1h 13m 3s",out/stl/lift-motor-bracket.stl,file,0,
 print,Printed parts,"Rod clamp, bottom",2,2,"PETG, 12 g each, 34m 4s",out/stl/rod-clamp-bottom.stl,file,0,
 print,Printed parts,"Rod clamp, top",2,2,"PETG, 22 g each, 1h 13m 4s",out/stl/rod-clamp-top.stl,file,0,
@@ -88,8 +87,8 @@ print,Printed parts,Carousel stand,1,1,"PLA, 156 g each, 6h 42m 54s",out/stl/car
 print,Printed parts,Carousel hub,1,1,"PLA, 122 g each, 5h 10m 38s",out/stl/carousel-hub.stl,file,0,
 print,Printed parts,Carousel disc,1,1,"PLA, 223 g each, 9h 31m 13s",out/stl/carousel-disc.stl,file,0,
 print,Printed parts,Carousel cup,5,5,"PLA, 30 g each, 1h 8m 14s",out/stl/carousel-cup.stl,file,0,
-print,Printed parts,Charge post,5,5,"PLA, 6 g each, 39m 32s",out/stl/charge-post.stl,file,0,
-print,Printed parts,Carousel index post,1,1,"PLA, 42 g each, 2h 59m 20s",out/stl/carousel-index-post.stl,file,0,
+print,Printed parts,Charge post,5,5,"PETG, 6 g each, 36m 25s",out/stl/charge-post.stl,file,0,
+print,Printed parts,Carousel index post,1,1,"PETG, 43 g each, 2h 46m 31s",out/stl/carousel-index-post.stl,file,0,
 print,Printed parts,Index plunger,1,1,"PETG, 1 g each, 5m 53s",out/stl/index-plunger.stl,file,0,
 print,Printed parts,Index pull knob,1,1,"PETG, 1 g each, 8m 47s",out/stl/index-pull-knob.stl,file,0,
 print,Printed parts,Electronics tray,1,1,"PLA, 41 g each, 1h 44m 21s",out/stl/electronics-tray.stl,file,0,
@@ -97,14 +96,14 @@ print,Printed parts,Cable clip,6,6,"PETG, 1 g each, 8m 44s",out/stl/cable-clip.s
 print,Printed parts,NFC reader bracket,1,1,"PLA, 15 g each, 54m 48s",out/stl/nfc-reader-bracket.stl,file,0,
 print,Printed parts,Release servo post,1,1,"PLA, 18 g each, 1h 39m 57s",out/stl/release-servo-post.stl,file,0,
 print,Printed parts,Release finger,1,1,"PETG, 2 g each, 6m 25s",out/stl/release-finger.stl,file,0,
-print,Printed parts,Landing corner guide,4,4,"PLA, 32 g each, 1h 19m 46s",out/stl/landing-corner-guide.stl,file,0,
+print,Printed parts,Landing corner guide,4,4,"PETG, 33 g each, 1h 19m 27s",out/stl/landing-corner-guide.stl,file,0,
 print,Printed parts,"Panel foot, 3 mm",2,2,"PETG, 4 g each, 24m 43s",out/stl/panel-foot-3-mm.stl,file,0,
 print,Printed parts,"Panel turn button, 3 mm",2,2,"PETG, 2 g each, 7m 20s",out/stl/panel-turn-button-3-mm.stl,file,0,
 print,Printed parts,"Panel foot, 6 mm",2,2,"PETG, 5 g each, 25m 35s",out/stl/panel-foot-6-mm.stl,file,0,
 print,Printed parts,"Panel turn button, 6 mm",2,2,"PETG, 2 g each, 9m 30s",out/stl/panel-turn-button-6-mm.stl,file,0,
-print,Printed parts,Module tub,1,1,"PETG, 43 g each, 1h 51m 17s",out/stl/module-tub.stl,file,0,
-print,Printed parts,Module lid,2,2,"PETG, 21 g each, 47m 39s",out/stl/module-lid.stl,file,0,
-print,Printed parts,Pouch frame,1,1,"PETG, 25 g each, 1h 9m 11s",out/stl/pouch-frame.stl,file,0,
+print,Printed parts,Module tub,2,2,"PETG, 26 g each, 1h 36m 1s",out/stl/module-tub.stl,file,0,
+print,Printed parts,Module lid,2,2,"PETG, 18 g each, 43m 51s",out/stl/module-lid.stl,file,0,
+print,Printed parts,Pouch frame,2,2,"PETG, 20 g each, 1h 4m 22s",out/stl/pouch-frame.stl,file,0,
 print,Printed parts,Pouch latch arm,1,1,"PETG, 1 g each, 4m 55s",out/stl/pouch-latch-arm.stl,file,0,
 print,Printed parts,Mount foot,4,4,"PETG, 1 g each, 11m 49s",out/stl/mount-foot.stl,file,0,
 print,Printed parts,Drone mount latch core,1,1,"PETG, 40 g each, 1h 48m 5s",out/stl/drone-mount-latch-core.stl,file,0,
@@ -112,4 +111,3 @@ print,Printed parts,Latch slide,1,1,"PETG, 10 g each, 28m 4s",out/stl/latch-slid
 print,Printed parts,"Saddle, Skydio X10",1,1,"PETG, 23 g each, 1h 0m 2s",out/stl/saddle-skydio-x10.stl,file,0,
 print,Printed parts,"Saddle, DJI Matrice 4TD",1,1,"PETG, 26 g each, 1h 8m 1s",out/stl/saddle-dji-matrice-4td.stl,file,0,only if you use that drone
 print,Printed parts,"Saddle, universal",1,1,"PETG, 34 g each, 1h 30m 4s",out/stl/saddle-universal.stl,file,0,only if you use that drone
-print,Printed parts,Lite module basket,1,1,"PETG, 25 g each, 1h 44m 51s",out/stl/lite-module-basket.stl,file,0,

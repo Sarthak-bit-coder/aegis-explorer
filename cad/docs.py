@@ -4,6 +4,10 @@ from urllib.parse import quote_plus as q
 C = json.load(open('build/count.json')); P = json.load(open('out/print.json'))
 A = lambda s: 'https://www.amazon.com/s?k=' + q(s)
 g = {m: sum(r['slice']['grams'] * r['qty'] for r in P if r['mat'] == m) for m in ('PLA', 'PETG')}
+TEST = sum(v['grams'] for v in json.load(open('build/tolerance_slice.json')).values())
+need = g['PETG'] + TEST - sum(r['slice']['grams'] for r in P if r['id'] == 'saddle-m4td')      # the 4TD saddle is for later
+big = {m: max(r['slice']['grams'] for r in P if r['mat'] == m) for m in g}
+assert g['PLA'] + big['PLA'] < 1000 and need + big['PETG'] < 1000, 'one spool no longer covers a reprint'
 # group, item, quantity to buy, used, purpose, link, kind of link, est price USD, note
 L = [
 ('Order first (checks the fit)', 'NEMA 17 stepper with built-in 300 mm T8 screw, 8 mm lead, brass nut, with its cable', 1, 1, 'Raises the lift', 'https://www.amazon.com/Usongshine-Nema17-Stepper-17HS4401-Printer/dp/B089G4HZT8', 'product', 30, 'Pick the 300 mm option. The body must be 40 mm tall or less. Backup: Olimex SM-300L, 20 EUR and in stock on Dec 10, but it ships from Bulgaria.'),
@@ -11,12 +15,12 @@ L = [
 ('Order first (checks the fit)', '6 in square lazy-susan bearing, 5/16 in thick', 1, 1, 'Lets the carousel turn', 'https://www.homedepot.com/p/Everbilt-6-in-Square-Lazy-Susan-Turntable-with-400-lb-Load-Rating-49548/203661089', 'product', 8, ''),
 ('Order first (checks the fit)', '1 kg bar load cell, 80 x 12.7 x 12.7 mm, with HX711 board', 1, 1, 'Weighs each module and feels it latch', 'https://www.walmart.com/ip/8157615391', 'product', 10, 'It must be the 80 mm long one with 2 M4 and 2 M5 holes. A 55 mm cell will not fit. If the listing does not say 80 mm, pick another one that does. Adafruit 4540 is the right size but was out of stock on Dec 10.'),
 ('Electronics', 'ESP32 DevKitC-32E', 1, 1, 'Dock controller', 'https://www.digikey.com/en/products/result?keywords=ESP32-DEVKITC-32E', 'search', 8, ''),
-('Electronics', 'ESP32-C3 mini board', 1, 1, 'Controller inside the full module', A('ESP32-C3 super mini development board'), 'search', 5, '22.5 x 18 mm size'),
+('Electronics', 'ESP32-C3 mini board', 1, 1, 'Controller inside the module', A('ESP32-C3 super mini development board'), 'search', 5, '22.5 x 18 mm size'),
 ('Electronics', 'TMC2209 stepper driver', 1, 1, 'Drives the lift motor', A('BIGTREETECH TMC2209 V1.3'), 'search', 7, 'Second one only when the carousel gets a motor'),
 ('Electronics', 'MG90S micro servo (one 3 pack)', 3, 2, '1 release finger, 1 pouch latch, 1 spare', A('MG90S metal gear micro servo 3 pack'), 'search', 10, ''),
 ('Electronics', 'PN532 NFC reader', 1, 1, 'Reads the module tag', A('PN532 NFC module V3'), 'search', 10, ''),
 ('Electronics', 'NTAG 424 DNA tags, 24 mm, adhesive', 10, 2, 'Signed ID on each module', 'https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/', 'product', 13, '$1.28 each, and 10 is the smallest order. Must say NTAG 424 DNA. NTAG213 and NTAG215 will not work for the signed ID'),
-('Battery and charging', '1S LiPo 400 mAh with JST plug', 1, 1, 'Powers the full module', 'https://www.sparkfun.com/products/13851', 'product', 8, '37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round'),
+('Battery and charging', '1S LiPo 400 mAh with JST plug', 1, 1, 'Powers the module', 'https://www.sparkfun.com/products/13851', 'product', 8, '37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round'),
 ('Battery and charging', 'TP4056 USB-C charger board with protection', 1, 1, 'Charges the cell', A('TP4056 USB-C charger module with protection'), 'search', 3, 'It ships set to about 1 A, which is too fast for a 400 mAh cell. Change its small current resistor to 3 k before the first charge'),
 ('Electronics', 'Micro limit switch with lever, 10 pack', 1, 3, '2 lift end stops, 1 pouch sensor, 7 spares', A('micro limit switch KW12 lever 10 pack'), 'search', 6, '12.8 x 5.8 mm body, holes 6.5 mm apart'),
 ('Electronics', '3 mm LED and resistor kit', 1, 2, 'Ready and armed lights', A('3mm LED resistor kit'), 'search', 6, 'Needs these resistors: 220 ohm, 3 k, 3.3 k, 6.8 k, 10 k and 33 k'),
@@ -28,7 +32,7 @@ L = [
 ('Battery and charging', 'USB-C cable and a 5 V USB wall charger, 1 A or more', 1, 1, 'Charges the module through the TP4056 board', A('USB-C cable and 5V wall charger'), 'search', 12, 'A phone charger is fine'),
 ('Battery and charging', 'Micro-USB data cable', 1, 1, 'Loads firmware on the dock ESP32', A('micro USB data cable'), 'search', 5, 'It must carry data. The small ESP32-C3 board uses the USB-C cable'),
 ('Electronics', 'Electrolytic capacitor assortment, with 100 uF 35 V and 470 uF 16 V', 1, 2, 'One across the motor driver 12 V pins, one across the servo 5 V', A('electrolytic capacitor assortment kit 35V'), 'search', 6, 'Without the 35 V one, the motor driver can be damaged'),
-('Payload', 'Small zip pouch, about 92 x 58 x 23 mm', 1, 1, 'Holds the payload in the full module', A('small zipper pouch 4x3 inch'), 'search', 6, 'Sew or tie the cord loop to it'),
+('Payload', 'Small zip pouch, about 92 x 58 x 23 mm', 2, 2, 'Holds the payload, one per module', A('small zipper pouch 4x3 inch'), 'search', 6, 'Sew or tie the cord loop to it'),
 ('Power and wiring', '12 V 5 A power adapter, 5.5 x 2.1 mm plug', 1, 1, 'Powers the dock', A('12V 5A power supply adapter 5.5x2.1mm UL listed'), 'search', 18, 'Buy a UL listed one'),
 ('Power and wiring', 'Barrel jack to screw terminal, 5.5 x 2.1 mm', 1, 1, 'Connects the adapter', A('5.5x2.1mm female barrel jack screw terminal'), 'search', 5, 'New on the list'),
 ('Power and wiring', '12 V to 5 V buck converter, 10 A', 1, 1, 'Makes 5 V', 'https://www.walmart.com/ip/3542631473', 'product', 10, 'Any 10 A one is fine if the case is 62 x 44 mm or smaller'),
@@ -55,12 +59,11 @@ L = [
 ('Frame', 'Stick-on rubber feet, 10 mm tall, 6 or more', 1, 6, 'Lift the base so the carousel screws underneath do not touch the table', A('adhesive rubber feet 10mm tall'), 'search', 5, 'New on the list'),
 ('Frame', 'Clear acrylic 3 mm, 380 x 350 mm', 1, 1, 'Front window (optional for the demo)', A('clear acrylic sheet 1/8 inch 16x16'), 'search', 20, 'Buy 16 x 16 in and cut it down'),
 ('Drone mount', '6 mm OD x 4 mm ID carbon tube, 500 mm', 2, 4, 'Four mount legs, 137 mm each', A('carbon fiber tube 6mm OD 4mm ID 500mm'), 'search', 11, 'New. Three legs per tube'),
-('Drone mount', '25 mm hook-and-loop strap, 600 mm long, pack of 3 or more', 1, 3, 'Two hold the mount on the drone. One closes the Lite module', A('1 inch hook and loop cinch strap 24 inch'), 'search', 9, 'New on the list'),
+('Drone mount', '25 mm hook-and-loop strap, 600 mm long, pack of 3 or more', 1, 3, 'Two hold the mount on the drone. One is spare', A('1 inch hook and loop cinch strap 24 inch'), 'search', 9, 'New on the list'),
 ('Drone mount', 'Foam tape, 2 mm double sided, and 6 mm foam pad', 1, 1, 'Boards in the module, pads under the drone', A('double sided foam tape 2mm'), 'search', 8, 'New on the list'),
-('Drone mount', '1 in (25 mm) webbing or cord, 0.5 m', 1, 2, 'Loop on the pouch, and a short tie for the Lite module', A('1 inch nylon webbing'), 'search', 5, ''),
-('Printing', 'PLA, 1 kg', 1, 1, f"Slicer says {g['PLA']:.0f} g in total. Leftover PLA covers the rest", A('PLA filament 1kg 1.75mm'), 'search', 13, 'Buy a second spool only if nobody has leftover PLA'),
-('Printing', 'Leftover PLA, any color, about 150 g', 1, 1, 'Tops up the one new spool, and covers a failed print', A('PLA filament 1kg 1.75mm'), 'search', 13, 'Use it for the corner brackets and charge posts'),
-('Printing', 'PETG, 1 kg', math.ceil(g['PETG'] * 1.1 / 1000), 1, f"Slicer says {g['PETG']:.0f} g (one full module, one Lite, all three saddles)", A('PETG filament 1kg 1.75mm'), 'search', 20 * math.ceil(g['PETG'] * 1.1 / 1000), ''),
+('Drone mount', '1 in (25 mm) webbing or cord, 0.5 m', 1, 2, 'Loop on the pouch, and a tie that holds the pouch in the second module until it gets a servo', A('1 inch nylon webbing'), 'search', 5, ''),
+('Printing', 'PLA, 1 kg', 1, 1, f"Needs {g['PLA']:.0f} g. The spare {1000 - g['PLA']:.0f} g covers one failed carousel disc, the biggest PLA part", A('PLA filament 1kg 1.75mm'), 'search', 13, 'Must be a full 1 kg spool'),
+('Printing', 'PETG, 1 kg', 1, 1, f"Needs {need:.0f} g, test piece included. The spare {1000 - need:.0f} g covers one failed lift carriage, the biggest PETG part", A('PETG filament 1kg 1.75mm'), 'search', 20, 'Must be a full 1 kg spool'),
 ('Glue and tools', '5-minute epoxy, and medium threadlocker', 1, 1, 'Mount legs and feet. Threadlocker on the M5 stud nuts', A('5 minute epoxy'), 'search', 10, 'New on the list'),
 ('Payload', 'Practice payload: gauze roll, or sealed bags of rice', 1, 1, 'Test weights for the modules. Dummy contents only', A('gauze roll'), 'search', 5, 'Make one of 70 to 80 g and one that is too heavy'),
 ('Glue and tools', 'Digital scale, 600 g x 0.1 g', 1, 1, 'Weigh the modules', 'https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550', 'product', 7, ''),
@@ -86,7 +89,7 @@ T = [  # tool, why, price if you have to buy it, needed or handy
 ('Clamps, two', 'Hold boards while drilling', 10, 'handy'),
 ]
 LATER = {'Second 1/4 in': '', 'Low-force': 'only for charging in the dock. For the demo, charge the module by USB-C with a person watching', 'M3 ring': 'only for charging in the dock', 'M3 x 8 brass': 'only for charging in the dock', 'Clear acrylic': 'optional front window'}
-HOME = {'Old Ethernet': '', 'Leftover PLA': '', 'Foam tape': 'no foam pad? Use craft foam', 'No. 6 x 1-1/4': 'about 10 screws, No. 6 only', 'Practice payload': '', 'USB-C cable': '', 'Micro-USB': '', 'Small zip pouch': '', '12 V 5 A': 'must be 12 V, 5 A and UL marked', 'Small zip ties': '', 'Stick-on': 'scrap blocks at least 10 mm tall also work', '1 in (25 mm) webbing': 'strong cord also works', '5-minute': '', 'Digital scale': 'a school science lab has one'}
+HOME = {'Old Ethernet': '', 'Foam tape': 'no foam pad? Use craft foam', 'No. 6 x 1-1/4': 'about 10 screws, No. 6 only', 'Practice payload': '', 'USB-C cable': '', 'Micro-USB': '', 'Small zip pouch': '', '12 V 5 A': 'must be 12 V, 5 A and UL marked', 'Small zip ties': '', 'Stick-on': 'scrap blocks at least 10 mm tall also work', '1 in (25 mm) webbing': 'strong cord also works', '5-minute': '', 'Digital scale': 'a school science lab has one'}
 def tier(r):
     for k in LATER:
         if r[1].startswith(k): return 'later'
@@ -113,7 +116,7 @@ def table(k):
     return out
 o = [f"""# Full parts list
 
-Everything for one dock, one full module, one Lite module and the Skydio X10 mount. Screws and printed parts are counted from the CAD.
+Everything for one dock, two identical modules (electronics for one) and the Skydio X10 mount. Screws and printed parts are counted from the CAD.
 
 | | Estimated cost |
 |---|---|
@@ -143,13 +146,13 @@ def hm(t):
 H = sum(hm(r['slice']['time']) * r['qty'] for r in P)
 o = [f"""# Print list
 
-{len(P)} different parts, {sum(r['qty'] for r in P)} pieces, about **{H:.0f} hours** and **{g['PLA']:.0f} g PLA + {g['PETG']:.0f} g PETG** by the Anycubic Slicer's own estimate (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard).
+{len(P)} different parts, {sum(r['qty'] for r in P)} pieces, about **{H:.0f} hours** and **{g['PLA']:.0f} g PLA + {g['PETG']:.0f} g PETG** by the Anycubic Slicer's own estimate (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard). The test piece is extra.
 
 - The STL files in `out/stl` are already turned the right way up. Do not rotate them.
 - Supports: only the two parts marked "yes" (tree supports, 40 degrees).
 - The carousel disc is 382 mm wide, so it needs the Kobra 3 Max bed (420 mm). It is the only part that does.
 - Settings: slicer default, except the four parts marked "strong": 4 walls and 40 % infill, because they carry the load. Grams and times below already use those settings.
-- Printer tolerance: holes are drawn 0.3 to 0.4 mm over size, inserts 4.0 mm. **Print one corner bracket and one module lid first** and test a screw, an insert and an M5 nut in them.
+- Printer tolerance: holes are drawn 0.3 to 0.4 mm over size, inserts 4.0 mm. **Print `tolerance-test-plate.stl` and `tolerance-test-tongue.stl` in PETG first** (29 g, about 1 h 20 min) and follow `TOLERANCES.md`.
 
 | File | Pieces | Material | Size mm | Supports | g each | Time each | Build step | Settings |
 |---|---|---|---|---|---|---|---|---|"""]
