@@ -1,6 +1,6 @@
 # Weights, and which drones can carry the module
 
-**One drone carries one module.** Printed grams come from the slicer, and the rest are estimates. **Nothing has been weighed, and nothing has flown.** Weigh each part as it is built and correct this table.
+**One drone carries one module.** Printed grams come from the slicer, and the rest are estimates. **0 of 24 lines below are measured on a scale (24 are slicer grams or estimates), and nothing has flown.** Weigh each part as it is built and enter it in `weigh-in.csv`; this table reads it. Every line says "measured", "slicer" or "estimate".
 
 ## What is inside the module
 

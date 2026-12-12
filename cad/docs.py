@@ -1,5 +1,5 @@
 """ORDER-LIST.md, order-list.csv and PRINT-LIST.md from the model's own counts."""
-import json, csv, math, re
+import json, csv, math, re, os
 from urllib.parse import quote_plus as q
 C = json.load(open('build/count.json')); P = json.load(open('out/print.json'))
 A = lambda s: 'https://www.amazon.com/s?k=' + q(s)
@@ -136,7 +136,7 @@ o += [f"""\n## 4. Printed parts
 
 {sum(r['qty'] for r in P)} pieces. Sizes, supports and print settings are in `PRINT-LIST.md`.
 
-| Part | Pieces | Material | g each | Time each |
+| Part | Pieces | Material | Slicer g each (estimate) | Time each |
 |---|---|---|---|---|"""] + [f"| {r['name']}{' (only if you use that drone)' if r['id'] in ('saddle-m4td', 'saddle-any') else ''} | {r['qty']} | {r['mat']} | {r['slice']['grams']:.0f} | {r['slice']['time']} |" for r in sorted(P, key=lambda r: (r['step'], r['name']))]
 o += ['\n## 5. Spares worth having\n\n- The packs above already leave spares of screws, nuts, inserts, switches, LEDs, springs and servos (1).\n- One spare ESP32 DevKitC (about $8) and one spare TMC2209 driver (about $7) are worth buying if the demo date is close, because either one failing stops the dock.\n\n## 6. Later, not needed for the demo'] + table('later')
 open('ORDER-LIST.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')
@@ -147,7 +147,7 @@ def hm(t):
 H = sum(hm(r['slice']['time']) * r['qty'] for r in P)
 o = [f"""# Print list
 
-{len(P)} different parts, {sum(r['qty'] for r in P)} pieces, about **{H:.0f} hours** and **{g['PLA']:.0f} g PLA + {g['PETG']:.0f} g PETG** by the Anycubic Slicer's own estimate (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard). The test piece is extra.
+{len(P)} different parts, {sum(r['qty'] for r in P)} pieces, about **{H:.0f} hours** and **{g['PLA']:.0f} g PLA + {g['PETG']:.0f} g PETG** by the Anycubic Slicer's own estimate (nothing printed or weighed yet; weigh each part into `weigh-in.csv` and the "Measured" column fills in) (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard). The test piece is extra.
 
 - The STL files in `out/stl` are already turned the right way up. Do not rotate them.
 - Supports: only the two parts marked "yes" (tree supports, 40 degrees).
@@ -155,9 +155,10 @@ o = [f"""# Print list
 - Settings: slicer default, except the four parts marked "strong": 4 walls and 40 % infill, because they carry the load. Grams and times below already use those settings.
 - Printer tolerance: holes are drawn 0.3 to 0.4 mm over size, inserts 4.0 mm. **Print `tolerance-test-plate.stl` and `tolerance-test-tongue.stl` in PETG first** (29 g, about 1 h 20 min) and follow `TOLERANCES.md`.
 
-| File | Pieces | Material | Size mm | Supports | g each | Time each | Build step | Settings |
-|---|---|---|---|---|---|---|---|---|"""]
-for r in sorted(P, key=lambda r: (r['step'], r['name'])): s = r['slice']; o.append(f"| {r['file']} | {r['qty']} | {r['mat']} | {' x '.join(f'{v:g}' for v in r['size'])} | {'yes' if r['support'] else 'no'} | {s['grams']:.0f} | {s['time']} | {r['step']} | {'strong' if r.get('strong') else 'default'} |")
+| File | Pieces | Material | Size mm | Supports | Slicer g each (estimate) | Measured g each | Time each | Build step | Settings |
+|---|---|---|---|---|---|---|---|---|---|"""]
+WM = {x['key']: x['measured g each'] for x in csv.DictReader(open('weigh-in.csv', encoding='utf-8')) if x['measured g each'].strip()} if os.path.exists('weigh-in.csv') else {}   # filled by hand, see weigh-in.csv
+for r in sorted(P, key=lambda r: (r['step'], r['name'])): s = r['slice']; o.append(f"| {r['file']} | {r['qty']} | {r['mat']} | {' x '.join(f'{v:g}' for v in r['size'])} | {'yes' if r['support'] else 'no'} | {s['grams']:.0f} | {WM.get(r['id'], 'not weighed')} | {s['time']} | {r['step']} | {'strong' if r.get('strong') else 'default'} |")
 open('PRINT-LIST.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')
 mod = sum(r['slice']['grams'] for r in P if r['id'].startswith('mod-')); mnt = sum(r['slice']['grams'] * (4 if r['id'].startswith('foot') else 1) for r in P if r['id'] in ('latch-core', 'latch-slide', 'saddle-x10') or r['id'].startswith('foot'))
 print(tot, home, later, tools, g, round(H), 'module printed', mod, 'mount printed', mnt, 'new', len(new))

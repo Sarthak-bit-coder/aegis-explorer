@@ -174,7 +174,7 @@ Borrow these first. The price is what each costs if you have to buy it.
 
 72 pieces. Sizes, supports and print settings are in `PRINT-LIST.md`.
 
-| Part | Pieces | Material | g each | Time each |
+| Part | Pieces | Material | Slicer g each (estimate) | Time each |
 |---|---|---|---|---|
 | Corner bracket | 8 | PETG | 12 | 37m 44s |
 | End-stop post, bottom | 1 | PETG | 6 | 43m 0s |
