@@ -41,9 +41,8 @@ cart-charger,replaces the site part,cartridge,26 -24.2 17,14.3 -27.4 -25.3 42.3 
 cart-esp32,replaces the site part,cartridge,-9 -21.2 -10,-51.8 -27.4 -27.3 -29.3 -24.0 -9.3,mod-esp32
 cart-switch,replaces the site part,cartridge,40 22 -22,-45.4 -33.0 14.1 -32.6 -21.4 20.0,mod-switch
 cart-nfc-tag,replaces the site part,cartridge,-5 -12 -32.4,-20.5 -7.5 -34.4 4.5 17.5 -34.1,mod-tag
-cart-leds,replaces the site part,cartridge,63 6 12,-66.5 10.5 -13.5 -60.0 13.5 13.5,mod-led0 mod-led1
+cart-leds,replaces the site part,cartridge,63 6 12,-66.5 -3.5 -28.5 -60.0 -0.5 28.5,mod-led0 mod-led1
 pouch,replaces the site part,cartridge,0 -54 0,-46.0 -67.0 -29.0 46.0 -30.4 29.0,mod-pouch
-module-lite,"new: the Lite module, whole",cartridge,0 0 0,-65.0 -70.0 -35.0 65.0 51.9 35.0,lite-basket mod-lid studs
 cart-rail-block,remove or hide: replaced by two steel studs on the lid,,,,
 cart-catch,remove or hide: replaced by the slide in the drone mount,,,,
 cart-tray,remove or hide: boards sit in the tub,,,,
