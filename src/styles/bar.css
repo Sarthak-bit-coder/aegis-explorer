@@ -17,6 +17,8 @@
 .drop a[aria-current=page] { background: rgb(255 107 44 / .16); }
 .drop a:hover { background: rgb(255 255 255 / .08); }
 .drop small { display: block; font-size: 15px; font-weight: 400; color: var(--fog); }
+.bar a.btn { color: #14100d; } /* .bar a { color: inherit } would turn it white on orange (2.6:1) */
+.bar a.btn.line { color: inherit; }
 .bar .btn { min-height: 46px; padding: 0 22px; border-radius: 14px; }
 .burger { display: none; width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgb(255 255 255 / .2); background: none; color: inherit; cursor: pointer; }
 .burger svg { width: 20px; margin: auto; display: block; }
