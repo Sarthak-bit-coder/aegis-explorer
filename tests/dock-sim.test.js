@@ -25,6 +25,12 @@ test('approval: signed with HMAC-SHA256 over the exact bytes, as Node computes i
   assert.equal(a.sig, createHmac('sha256', KEY).update(a.msg).digest('hex'));
 });
 
+test('approval: an approval dated 30 s ahead cannot be replayed late in its life', async () => {
+  const used = new Map(), a = await signApproval({ ...base, now: T + 30 }, KEY), v = (c) => verifyApproval(a.msg, a.sig, KEY, expect, c, used).then((r) => r.code);
+  assert.equal(await v(clock(T)), null);
+  assert.equal(await v(clock(T + 650)), 'token_replayed'); // still before exp + skew (T + 660), so the nonce must still be remembered
+});
+
 test('approval: good once, then every attack is refused with its own code', async () => {
   const used = new Map(), a = await signApproval(base, KEY), v = (m, s, c = clock(), e = expect) => verifyApproval(m, s, KEY, e, c, used).then((r) => r.code);
   assert.equal(await v(a.msg, a.sig), null);
