@@ -74,7 +74,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 - [ ] Step 3: lower half of the lift.
 
 **Tue Dec 22**
-- [ ] Step 4: lift carriage. It must slide freely by its own weight before any power goes on.
+- [ ] Step 4: lift carriage, with the load cell overload stop set using a 1.1 kg weight. It must slide freely by its own weight before any power goes on.
 - [ ] Code: on the bench, set the 12 V to 5 V converter to 5.0 V with a meter. Then connect the ESP32.
 
 **Wed Dec 23**

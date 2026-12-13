@@ -15,7 +15,7 @@
 | lift-motor-bracket.stl | 1 | PETG | 100 x 45 x 56 | no | 30 | not weighed | 1h 13m 3s | 3 | default |
 | rod-clamp-bottom.stl | 2 | PETG | 74 x 28 x 22 | no | 12 | not weighed | 34m 4s | 3 | default |
 | lead-nut-bracket.stl | 1 | PETG | 29 x 60 x 28 | no | 8 | not weighed | 33m 28s | 4 | default |
-| lift-carriage.stl | 1 | PETG | 112.3 x 208 x 117 | no | 114 | not weighed | 6h 17m 28s | 4 | strong |
+| lift-carriage.stl | 1 | PETG | 112.3 x 208 x 113 | no | 115 | not weighed | 6h 15m 22s | 4 | strong |
 | lift-platform.stl | 1 | PETG | 37 x 110 x 13 | yes | 17 | not weighed | 53m 47s | 4 | default |
 | end-stop-post-top.stl | 1 | PETG | 34 x 14 x 65 | no | 7 | not weighed | 51m 51s | 5 | default |
 | nfc-reader-bracket.stl | 1 | PLA | 70 x 54 x 36 | no | 15 | not weighed | 54m 48s | 5 | default |

@@ -92,7 +92,7 @@ Everything for one dock, two identical modules (electronics for one) and the Sky
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
 | PLA, 1 kg | 1 | Needs 726 g. The spare 274 g covers one failed carousel disc, the biggest PLA part | 13 | [search](https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm) | Must be a full 1 kg spool |
-| PETG, 1 kg | 1 | Needs 832 g: the parts plus the 29 g test piece, without the optional Matrice 4TD saddle. The spare 168 g covers one failed lift carriage, the biggest PETG part | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) | Must be a full 1 kg spool |
+| PETG, 1 kg | 1 | Needs 833 g: the parts plus the 29 g test piece, without the optional Matrice 4TD saddle. The spare 167 g covers one failed lift carriage, the biggest PETG part | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) | Must be a full 1 kg spool |
 
 ## 2. Use from home or borrow
 
@@ -181,7 +181,7 @@ Borrow these first. The price is what each costs if you have to buy it.
 | Lift motor bracket | 1 | PETG | 30 | 1h 13m 3s |
 | Rod clamp, bottom | 2 | PETG | 12 | 34m 4s |
 | Lead nut bracket | 1 | PETG | 8 | 33m 28s |
-| Lift carriage | 1 | PETG | 114 | 6h 17m 28s |
+| Lift carriage | 1 | PETG | 115 | 6h 15m 22s |
 | Lift platform | 1 | PETG | 17 | 53m 47s |
 | End-stop post, top | 1 | PETG | 7 | 51m 51s |
 | NFC reader bracket | 1 | PLA | 15 | 54m 48s |

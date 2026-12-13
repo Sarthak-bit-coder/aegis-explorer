@@ -52,7 +52,7 @@ buy now,Drone mount,"25 mm hook-and-loop strap, 600 mm long, pack of 3 or more",
 use from home or borrow,Drone mount,"Foam tape, 2 mm double sided, and 6 mm foam pad",1,1,"Boards in the module, pads under the drone",https://www.amazon.com/s?k=double+sided+foam+tape+2mm,search,8,
 use from home or borrow,Drone mount,"1 in (25 mm) webbing or cord, 0.5 m",1,2,"Loop on the pouch, and a tie that holds the pouch in the second module until it gets a servo",https://www.amazon.com/s?k=1+inch+nylon+webbing,search,5,
 buy now,Printing,"PLA, 1 kg",1,1,"Needs 726 g. The spare 274 g covers one failed carousel disc, the biggest PLA part",https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm,search,13,Must be a full 1 kg spool
-buy now,Printing,"PETG, 1 kg",1,1,"Needs 832 g: the parts plus the 29 g test piece, without the optional Matrice 4TD saddle. The spare 168 g covers one failed lift carriage, the biggest PETG part",https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm,search,20,Must be a full 1 kg spool
+buy now,Printing,"PETG, 1 kg",1,1,"Needs 833 g: the parts plus the 29 g test piece, without the optional Matrice 4TD saddle. The spare 167 g covers one failed lift carriage, the biggest PETG part",https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm,search,20,Must be a full 1 kg spool
 use from home or borrow,Glue and tools,"5-minute epoxy, and medium threadlocker",1,1,Mount legs and feet. Threadlocker on the M5 stud nuts,https://www.amazon.com/s?k=5+minute+epoxy,search,10,
 use from home or borrow,Payload,"Practice payload: gauze roll, or sealed bags of rice",1,1,Test weights for the modules. Dummy contents only,https://www.amazon.com/s?k=gauze+roll,search,5,Make one of 70 to 80 g and one that is too heavy
 use from home or borrow,Glue and tools,"Digital scale, 600 g x 0.1 g",1,1,Weigh the modules,https://www.walmart.com/ip/AWS-600G-x-0-1G-American-Weigh-Digital-Pocket-Scale-White/1905664550,product,7,
@@ -82,7 +82,7 @@ print,Printed parts,"Rod clamp, top",2,2,"PETG, 22 g each, 1h 13m 4s",out/stl/ro
 print,Printed parts,"End-stop post, bottom",1,1,"PETG, 6 g each, 43m 0s",out/stl/end-stop-post-bottom.stl,file,0,
 print,Printed parts,"End-stop post, top",1,1,"PETG, 7 g each, 51m 51s",out/stl/end-stop-post-top.stl,file,0,
 print,Printed parts,Lead nut bracket,1,1,"PETG, 8 g each, 33m 28s",out/stl/lead-nut-bracket.stl,file,0,
-print,Printed parts,Lift carriage,1,1,"PETG, 114 g each, 6h 17m 28s",out/stl/lift-carriage.stl,file,0,
+print,Printed parts,Lift carriage,1,1,"PETG, 115 g each, 6h 15m 22s",out/stl/lift-carriage.stl,file,0,
 print,Printed parts,Lift platform,1,1,"PETG, 17 g each, 53m 47s",out/stl/lift-platform.stl,file,0,
 print,Printed parts,Carousel stand,1,1,"PLA, 156 g each, 6h 42m 54s",out/stl/carousel-stand.stl,file,0,
 print,Printed parts,Carousel hub,1,1,"PLA, 122 g each, 5h 10m 38s",out/stl/carousel-hub.stl,file,0,

@@ -10,7 +10,7 @@ Design cases: module 128 g plus the heaviest payload 222 g hangs under the drone
 
 | # | What | Why | Cheapest fix |
 |---|---|---|---|
-| 1 | **1 kg load cell** | 935 g on it while latching the heaviest module (1.1 x), of which 568 g is the latch snapping in. A jam or a mis-set top switch lets the motor push 6.6 to 8.0 kg | $0: the CAD now has an overload stop, an M3 screw under the free end. **Set it to touch at 1.1 kg** (BUILD-GUIDE step 4). Set wrong or left loose, it does not protect. The softer spring in row 3 also lowers this load |
+| 1 | **1 kg load cell** | 935 g on it while latching the heaviest module (1.1 x), of which 568 g is the latch snapping in. A jam or a mis-set top switch lets the motor push 6.6 to 8.0 kg | $0: the CAD now has an overload stop, an M3 screw under the free end. **Set it to touch at 1.1 kg** (BUILD-GUIDE step 4, by feel: the firmware has no live weight readout to confirm it). Set wrong, or crept down, it does not protect. The softer spring in row 3 also lowers this load |
 | 2 | **Empty mount on the bench** | Latching needs 5.6 N (568 g) pushing down on the mount. The empty mount weighs 109 g, so the lift carries it up instead of latching | $0: hold it down or put about 1 kg on it. A parked drone is heavy enough |
 | 3 | **Release servo** | 1.6 x with the lift holding the module, 1.2 x if the module's weight is on the slide | $0: use the softest latch spring (about 2 N) and keep the lift under the module while releasing |
 | 4 | **Module battery and booster** | A stalled pouch servo draws about 0.7 A at 5 V, about 1.2 A from the cell (3 C on 400 mAh). The ESP32 may reset | $0: solder the 470 uF capacitor across this servo, and never leave it pushing against a stop |
@@ -46,7 +46,7 @@ Design cases: module 128 g plus the heaviest payload 222 g hangs under the drone
 | Motor bracket (PETG) under a powered motor | motor held on all the time | PETG softens near 75 C | unknown | assumed: feel the bracket after 10 minutes powered |
 | Load cell while latching | 935 g | 1,000 g rated | 1.1 x | calc; overload rating not found |
 | Load cell in a jam, stop set at 1.1 kg | 1,100 g; the carriage takes the rest | about 1,500 g ultimate (150 %) | 1.4 x | assumed rating; holds only if the stop is set |
-| Stop tongue in a jam | 79 N, 9 MPa across the print layers | 25 MPa between layers | 2.6 x | calc, rating assumed |
+| Stop tongue in a jam | 79 N, 11 MPa across the print layers | 25 MPa between layers | 2.3 x | calc, rating assumed |
 | Bearing blocks, LM8UU | 17 N each | about 400 N static | over 20 x | calc, rating assumed. Ball bearings only: plain bushings would bind |
 | 8 mm rods, clamped both ends | 17 N side load | bends 0.06 mm | over 10 x | calc |
 | Turntable, 6 in | about 1.5 kg | 400 lb (180 kg) | over 20 x | datasheet (store listing) |

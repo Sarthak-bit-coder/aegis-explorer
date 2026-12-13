@@ -104,9 +104,11 @@ def carriage(m):
     m.screw('cap', 'M5', 16, (55, 0, R - 33.3), UP, ['carriage', 'load-cell'], ['load-cell'], group=G)
     # overload stop: a tongue under the free end of the cell with an M3 screw in an insert. Set it to just touch at 1.1 kg,
     # so a jam goes into the carriage and not the cell. Head stays below the tongue, so it turns from underneath.
-    c += B(-18, 34, -8, 8, R - 38.7, R - 26.7)
-    c = cut(c, Cz(-12, 0, R - 40, R - 26, CLR['M3']), Cz(-12, 0, R - 26.7 - INSERT_L, R - 26, INSERT_D))
-    m.screw('cap', 'M3', 16, (-12, 0, R - 40.2), UP, ['carriage'], ['carriage'], group=G, note='insert')
+    # x = -7.5 is midway between the platform holes, so the tip cannot drop into one. 45 degree flare and fillet at the root.
+    c += B(-14, 34, -8, 8, R - 38.7, R - 26.7) + Pos(0, 0, R - 38.7) * extrude(make_face(Polyline((24, -8), (34, -18), (35, -18), (35, 18), (34, 18), (24, 8), close=True)), 12, dir=(0, 0, 1))
+    c += poly_y([(31, R - 26.8), (34.1, R - 26.8), (34.1, R - 23.7)], -8, 8)
+    c = cut(c, Cz(-7.5, 0, R - 40, R - 26, CLR['M3']), Cz(-7.5, 0, R - 26.7 - INSERT_L, R - 26, INSERT_D))
+    m.screw('cap', 'M3', 16, (-7.5, 0, R - 40.2), UP, ['carriage'], ['carriage'], group=G, note='insert')
     # bearing blocks, two per rod
     for s, n in ((1, 'a'), (-1, 'b')):
         for k in (0, 1):

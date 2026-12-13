@@ -184,18 +184,18 @@
   "size": [
    112.3,
    208.0,
-   117.0
+   113.0
   ],
-  "overhang": 220,
+  "overhang": 225,
   "foot": 12362,
   "support": false,
-  "vol": 146671,
+  "vol": 147202,
   "step": 4,
   "slice": {
-   "layers": 585,
-   "z": 117.0,
-   "grams": 114.35,
-   "time": "6h 17m 28s",
+   "layers": 565,
+   "z": 113.0,
+   "grams": 114.58,
+   "time": "6h 15m 22s",
    "support": false,
    "warn": []
   },
