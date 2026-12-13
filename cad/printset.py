@@ -20,6 +20,7 @@ def pose(p):
     b = s.bounding_box(); return Pos(-(b.min.X + b.max.X) / 2, -(b.min.Y + b.max.Y) / 2, -b.min.Z) * s
 def close(f):
     """Drop zero-volume slivers the tessellator can leave (index plunger tip), so the STL is watertight."""
+    # shortcut: keeps only the largest shell; a part with a sealed void that also has slivers would lose the void
     import trimesh
     t = trimesh.load(f)
     if not t.is_watertight: max(t.split(only_watertight=False), key=lambda p: len(p.faces)).export(f)

@@ -226,13 +226,13 @@ Borrow these first. The price is what each costs if you have to buy it.
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
 | Low-force spring pogo pins, 2 mm body or less, about 35 g | 4 | Charge contacts, 2 per cup. 10 for all five cups | 8 | [search](https://www.digikey.com/en/products/filter/contacts-spring-loaded-pogo-pins-and-pressure/311) | Only for charging in the dock. For the demo, charge the module by USB-C with a person watching. Two ordinary 180 g test pins push harder than a module weighs and would lift it. Check the force before you buy |
-| M3 ring terminals, small | 1 | Wires to the charge contacts | 5 | [search](https://www.amazon.com/s?k=M3+ring+terminal+22-16+AWG) | Only for charging in the dock |
+| M3 ring terminals, small | 1 | Wires to the charge contacts on module 1; 2 more when module 2 gets its electronics | 5 | [search](https://www.amazon.com/s?k=M3+ring+terminal+22-16+AWG) | Only for charging in the dock |
 
 ### Fasteners
 
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
-| M3 x 8 brass button or pan head screws | 1 | Charge contacts under each module | 6 | [search](https://www.amazon.com/s?k=M3x8+brass+button+head+screws) | Only for charging in the dock. Brass, so the charge wire makes good contact |
+| M3 x 8 brass button or pan head screws | 1 | Charge contacts under module 1; 2 more when module 2 gets its electronics | 6 | [search](https://www.amazon.com/s?k=M3x8+brass+button+head+screws) | Only for charging in the dock. Brass, so the charge wire makes good contact |
 
 ### Frame
 

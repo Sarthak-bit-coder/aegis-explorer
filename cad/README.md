@@ -17,6 +17,13 @@ python -m venv .venv
 .venv/Scripts/python docs.py       # part lists, SCREWS.md and FINAL-ORDER-LIST.csv
 .venv/Scripts/python fits.py       # drone table, and weigh-in.csv
 .venv/Scripts/python pack.py       # STL zip and zipped full-assembly STEP (run after export.py)
+.venv/Scripts/python md_to_html.py # build/BUILD-PLAN.html
+```
+
+The two PDFs do not rebuild by themselves. After `docs.py` or a `BUILD-PLAN.md` change, print them again (Git Bash, from `cad/`):
+
+```
+for f in BUILD-PLAN FINAL-ORDER-LIST; do "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --no-pdf-header-footer --print-to-pdf="$(cygpath -w "$PWD/$f.pdf")" "file:///$(cygpath -m "$PWD/build/$f.html")"; done
 ```
 
 `chk.py` moves the dock through a full swap (lift at eight heights, carousel at five angles) and reports any two solids that overlap. It also pushes the lift 1 mm sideways to look for rubbing, checks that every screw has enough thread, and that every part traces back to the base.

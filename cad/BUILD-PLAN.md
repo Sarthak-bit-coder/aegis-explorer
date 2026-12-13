@@ -31,7 +31,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 - [ ] Buy one 1 kg spool of PLA and one of PETG today, so printing can start this weekend.
 - [ ] Buy the plywood, dowel, turntable and wood screws at a local store.
 - [ ] Print the tolerance test piece in PETG, about 1 h 20 min. Follow `TOLERANCES.md` and set the slicer once. Then print 1 corner bracket and 1 module lid.
-- [ ] If those fit, print the other 7 corner brackets in PETG, about 5 hours.
+- [ ] If those fit, print the other 7 corner brackets in PETG, about 4.5 hours.
 
 **Sun Dec 13**
 - [ ] Finish any orders.
