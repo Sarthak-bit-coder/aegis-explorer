@@ -35,7 +35,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 **Sun Dec 13**
 - [ ] Finish any orders.
-- [ ] Print the module parts: 2 tubs, 2 pouch frames, 1 latch arm and the second lid, about 6.5 hours.
+- [ ] Print the module parts: 2 tubs, 2 pouch frames, 1 latch arm and the second lid, about 6 hours.
 - [ ] Story: write a first draft of the brief, even a rough one.
 
 **Mon Dec 14**
@@ -153,7 +153,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 - **First layer:** stay for it on every print. If a corner lifts, stop and clean the bed.
 - **Every 1 to 2 hours:** look at it, or use the printer's app and camera. Do not leave it running in an empty house.
-- **After each print:** weigh the part. If it is more than 10 % off the grams in `PRINT-LIST.md`, something went wrong.
+- **After each print:** weigh the part and type it into `weigh-in.csv`. If it is more than 10 % off the grams in `PRINT-LIST.md`, something went wrong.
 - **After each new spool:** print the test piece again.
 
 ## The drone demo

@@ -84,7 +84,7 @@ Everything for one dock, two identical modules (electronics for one) and the Sky
 
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
-| 6 mm OD x 4 mm ID carbon tube, 500 mm | 2 | Four mount legs, 137 mm each | 11 | [search](https://www.amazon.com/s?k=carbon+fiber+tube+6mm+OD+4mm+ID+500mm) | Three legs per tube |
+| 6 mm OD x 4 mm ID carbon tube, 500 mm | 2 | Four mount legs, 138 mm each | 11 | [search](https://www.amazon.com/s?k=carbon+fiber+tube+6mm+OD+4mm+ID+500mm) | Three legs per tube |
 | 25 mm hook-and-loop strap, 600 mm long, pack of 3 or more | 1 | Two hold the mount on the drone. One is spare | 9 | [search](https://www.amazon.com/s?k=1+inch+hook+and+loop+cinch+strap+24+inch) |  |
 
 ### Printing

@@ -41,7 +41,7 @@ Each number matches the "build step" column in `PRINT-LIST.md`. "Cap", "flat" an
 10. **Panels.** Screw four panel feet to the base edges and the four turn buttons to the posts. Slide the panels in from above the feet and turn the buttons.
 11. **Module.** Build two, both the same. Set 8 inserts in the tub. Fit the servo (2 pan M2 x 8), switch (2 pan M2 x 10), LEDs, tag and taped boards. Put the brass M3 screws through the floor with ring terminals and nuts. In the lid, press an M5 nut into each pocket, run an M5 x 20 cap screw down through a second nut into it, and lock both nuts with threadlocker. **The gap between the top nut and the underside of the screw head must be 6.4 mm.** Close the lid (4 cap M3 x 8) and fit the pouch frame (4 cap M3 x 8).
     **Second module.** Print and screw it together the same way, with its own tag, but leave out the servo, boards, battery and lights for now. Tie the pouch loop to the two lugs under the floor with cord. Add the electronics later and it matches the first one.
-12. **Drone mount.** Cut four carbon tubes to 137 mm (wear a mask, wet the cut). Epoxy them into the latch core with the feet on, standing on a flat table, and let it cure. Drop in the spring and the slide. Screw on one saddle (4 flat M3 x 8). It also holds the slide in.
+12. **Drone mount.** Cut four carbon tubes to 138 mm (wear a mask, wet the cut). Epoxy them into the latch core with the feet on, standing on a flat table, and let it cure. Drop in the spring and the slide. Screw on one saddle (4 flat M3 x 8). It also holds the slide in.
 
 ## Changing drones
 

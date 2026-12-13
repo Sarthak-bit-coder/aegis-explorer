@@ -18,6 +18,11 @@ def pose(p):
     s = p.solid
     s = (p.rot if isinstance(p.rot, Location) else Rot(*p.rot)) * s
     b = s.bounding_box(); return Pos(-(b.min.X + b.max.X) / 2, -(b.min.Y + b.max.Y) / 2, -b.min.Z) * s
+def close(f):
+    """Drop zero-volume slivers the tessellator can leave (index plunger tip), so the STL is watertight."""
+    import trimesh
+    t = trimesh.load(f)
+    if not t.is_watertight: max(t.split(only_watertight=False), key=lambda p: len(p.faces)).export(f)
 def overhang(s):
     v, f = s.tessellate(.1, .3); bad = 0; foot = 0
     for a, b, c in f:
@@ -48,7 +53,7 @@ if __name__ == '__main__':
     flt = [a for a in sys.argv[1:] if not a.startswith('--')]; m = build(); rows = []
     for name, ps in groups(m).items():
         if flt and not any(f in slug(name) for f in flt): continue
-        p = ps[0]; s = pose(p); b = s.bounding_box().size; f = STL / f'{slug(name)}.stl'; export_stl(s, str(f), .05, .2)
+        p = ps[0]; s = pose(p); b = s.bounding_box().size; f = STL / f'{slug(name)}.stl'; export_stl(s, str(f), .05, .2); close(f)
         o = overhang(s); r = dict(id=p.id, name=name, file=f.name, qty=len(ps) * (1 if p.id == 'mod-latch' else QTY.get(p.group, 1)), mat=p.mat, size=[round(b.X, 1), round(b.Y, 1), round(b.Z, 1)], overhang=o[0], foot=o[1], support=p.support, vol=round(p.solid.volume), step=p.step)
         if '--noslice' not in sys.argv: r['slice'] = slice_(f, p.mat, p.support, p.id in STRONG); r['strong'] = p.id in STRONG
         rows.append(r); k = r.get('slice') or {}
