@@ -15,7 +15,7 @@ Counted from the CAD for one dock, two modules and the X10 mount.
 | M3 x 8 mm | Socket cap | 25 | 2.5 mm hex key | Motors, module lid and pouch frame, charge posts |
 | M3 x 10 mm | Socket cap | 24 | 2.5 mm hex key | Carousel cups, carousel motor (4, later) |
 | M3 x 12 mm | Socket cap | 13 | 2.5 mm hex key | Disc, corner guides |
-| M3 x 16 mm | Socket cap | 12 | 2.5 mm hex key | Lead nut, release post |
+| M3 x 16 mm | Socket cap | 13 | 2.5 mm hex key | Lead nut, release post, load cell overload stop |
 | M3 x 20 mm | Socket cap | 4 | 2.5 mm hex key | Rod clamps |
 | M3 x 30 mm | Socket cap | 1 | 2.5 mm hex key | Index knob |
 | M3 x 8 mm | Flat head (countersunk) | 4 | 2 mm hex key | Drone saddle |
@@ -30,7 +30,7 @@ Counted from the CAD for one dock, two modules and the X10 mount.
 | M3 nut | 57 | 5.5 mm wrench or pliers |
 | M4 nut | 8 | 7 mm wrench |
 | M5 nut | 8 | 8 mm wrench |
-| M3 brass insert, 5.7 mm long | 38 | Soldering iron, fine cone tip or an M3 insert tip |
+| M3 brass insert, 5.7 mm long | 39 | Soldering iron, fine cone tip or an M3 insert tip |
 
 ## Drill bits
 

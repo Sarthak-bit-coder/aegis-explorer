@@ -6,8 +6,8 @@
   "cap M3 x 20": 4,
   "pan M2 x 12": 4,
   "cap M5 x 16": 2,
+  "cap M3 x 16": 13,
   "cap M4 x 35": 8,
-  "cap M3 x 16": 12,
   "cap M4 x 16": 2,
   "wood #6 x 32": 10,
   "cap M3 x 10": 24,
@@ -25,7 +25,7 @@
   "M3": 57,
   "M4": 8
  },
- "inserts": 38,
+ "inserts": 39,
  "buy": {
   "ply34": 1,
   "ply14": 2,

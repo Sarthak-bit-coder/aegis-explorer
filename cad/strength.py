@@ -44,6 +44,7 @@ PUSH2 = .43 / 1.5 * 2 * pi * .35 / .008 / G          # same, with the other publ
 ARM = ((MOD + PAY) * G + SNAP) * (99 - 0) / (36 * 12 ** 2 / 6)        # carriage arm 36 x 12 mm, load at x = 0, root at x = 99
 CUP = (MOD + PAY) * G * (137 - 98) / (100 * 6 ** 2 / 6)               # disc past the hub edge, 100 mm strip, 6 thick
 ROD = BEAR * 300 ** 3 / (192 * 200000 * pi * 8 ** 4 / 64)             # mm, fixed ends, load at mid span (upper bound)
+TONGUE = PUSH2 * G * (34 + 12) / (16 * 12 ** 2 / 6)                  # tongue 16 x 12 mm, stop 46 mm out
 SCREWS4 = 3 * (MOD + PAY + MOUNT) * G / 4                             # saddle screws carry the whole mount too
 def r(part, load, rating, margin, basis): return f'| {part} | {load} | {rating} | {margin} | {basis} |'
 x = lambda v: f'{v:.1f} x' if v < 20 else 'over 20 x'
@@ -61,7 +62,7 @@ Design cases: module {MOD} g plus the heaviest payload {PAY} g hangs under the d
 
 | # | What | Why | Cheapest fix |
 |---|---|---|---|
-| 1 | **1 kg load cell, no overload stop** | {CELL:.0f} g on it while latching the heaviest module ({x(1000 / CELL)}), of which {SNAP / G:.0f} g is the latch snapping in. A jam or a mis-set top switch lets the motor push {PUSH / 1000:.1f} to {PUSH2 / 1000:.1f} kg | Choose one. (a) $0 in parts: add a stop on the carriage under the free end of the cell, just beyond its full-load bend, so the carriage takes a jam. A CAD change, not made yet. (b) If the cell is not ordered yet, buy a **5 kg** bar and check it is 80 mm long with M4 and M5 holes. The softer spring in row 3 also lowers this load |
+| 1 | **1 kg load cell** | {CELL:.0f} g on it while latching the heaviest module ({x(1000 / CELL)}), of which {SNAP / G:.0f} g is the latch snapping in. A jam or a mis-set top switch lets the motor push {PUSH / 1000:.1f} to {PUSH2 / 1000:.1f} kg | $0: the CAD now has an overload stop, an M3 screw under the free end. **Set it to touch at 1.1 kg** (BUILD-GUIDE step 4). Set wrong or left loose, it does not protect. The softer spring in row 3 also lowers this load |
 | 2 | **Empty mount on the bench** | Latching needs {SNAP:.1f} N ({SNAP / G:.0f} g) pushing down on the mount. The empty mount weighs {MOUNT} g, so the lift carries it up instead of latching | $0: hold it down or put about 1 kg on it. A parked drone is heavy enough |
 | 3 | **Release servo** | {x(REL)} with the lift holding the module, {x(REL_HANG)} if the module's weight is on the slide | $0: use the softest latch spring (about 2 N) and keep the lift under the module while releasing |
 | 4 | **Module battery and booster** | A stalled pouch servo draws about 0.7 A at 5 V, about 1.2 A from the cell (3 C on 400 mAh). The ESP32 may reset | $0: solder the 470 uF capacitor across this servo, and never leave it pushing against a stop |
@@ -90,7 +91,8 @@ Design cases: module {MOD} g plus the heaviest payload {PAY} g hangs under the d
  r('Lead screw holds with power off', 'no brake; firmware keeps the driver on', 'may creep if unpowered', '-', 'assumed'),
  r('Motor bracket (PETG) under a powered motor', 'motor held on all the time', 'PETG softens near 75 C', 'unknown', 'assumed: feel the bracket after 10 minutes powered'),
  r('Load cell while latching', f'{CELL:.0f} g', '1,000 g rated', x(1000 / CELL), 'calc; overload rating not found'),
- r('Load cell in a jam', f'{PUSH:.0f} g', 'about 1,500 g ultimate (150 %)', f'{1500 / PUSH:.1f} x, **fails**', 'calc, rating assumed'),
+ r('Load cell in a jam, stop set at 1.1 kg', '1,100 g; the carriage takes the rest', 'about 1,500 g ultimate (150 %)', f'{1500 / 1100:.1f} x', 'assumed rating; holds only if the stop is set'),
+ r('Stop tongue in a jam', f'{PUSH2 * G:.0f} N, {TONGUE:.0f} MPa across the print layers', '25 MPa between layers', x(25 / TONGUE), 'calc, rating assumed'),
  r('Bearing blocks, LM8UU', f'{BEAR:.0f} N each', 'about 400 N static', x(400 / BEAR), 'calc, rating assumed. Ball bearings only: plain bushings would bind'),
  r('8 mm rods, clamped both ends', f'{BEAR:.0f} N side load', f'bends {ROD:.2f} mm', 'over 10 x', 'calc'),
  r('Turntable, 6 in', 'about 1.5 kg', '400 lb (180 kg)', 'over 20 x', 'datasheet (store listing)'),

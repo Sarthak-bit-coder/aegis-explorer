@@ -102,6 +102,11 @@ def carriage(m):
     for x in (40, 55): c = cut(c, slotz(x, 0, R - 40, R - 23, 5.6, 9), slotz(x, 0, R - 39, R - 38.7 + 5.4, 9.8, 13))
     m.screw('cap', 'M5', 16, (40, 0, R - 33.3), UP, ['carriage', 'load-cell'], ['load-cell'], group=G)
     m.screw('cap', 'M5', 16, (55, 0, R - 33.3), UP, ['carriage', 'load-cell'], ['load-cell'], group=G)
+    # overload stop: a tongue under the free end of the cell with an M3 screw in an insert. Set it to just touch at 1.1 kg,
+    # so a jam goes into the carriage and not the cell. Head stays below the tongue, so it turns from underneath.
+    c += B(-18, 34, -8, 8, R - 38.7, R - 26.7)
+    c = cut(c, Cz(-12, 0, R - 40, R - 26, CLR['M3']), Cz(-12, 0, R - 26.7 - INSERT_L, R - 26, INSERT_D))
+    m.screw('cap', 'M3', 16, (-12, 0, R - 40.2), UP, ['carriage'], ['carriage'], group=G, note='insert')
     # bearing blocks, two per rod
     for s, n in ((1, 'a'), (-1, 'b')):
         for k in (0, 1):

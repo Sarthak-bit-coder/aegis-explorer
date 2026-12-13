@@ -60,7 +60,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 **Sat Dec 19**
 - [ ] **Measure the motor, bearing blocks, load cell and turntable with calipers.** Compare them with the table in `BUILD-GUIDE.md`. If one is different, stop and change the CAD first.
-- [ ] Print the motor bracket, nut bracket, lift platform and lift carriage, about 8 hours.
+- [ ] Print the motor bracket, nut bracket, lift platform and lift carriage, about 9 hours.
 - [ ] Cut the wood. Drill the pilot holes.
 
 **Sun Dec 20**

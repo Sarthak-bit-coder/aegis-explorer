@@ -61,7 +61,7 @@ Everything for one dock, two identical modules (electronics for one) and the Sky
 
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
-| M3 socket cap screws with nuts, kit with 8, 10, 12, 16, 20 and 30 mm | 1 | Needs 25 x 8, 24 x 10, 13 x 12, 12 x 16, 4 x 20, 1 x 30 and 57 nuts | 15 | [search](https://www.amazon.com/s?k=M3+socket+head+cap+screw+kit+8+10+12+16+20+30mm+nuts) | The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts |
+| M3 socket cap screws with nuts, kit with 8, 10, 12, 16, 20 and 30 mm | 1 | Needs 25 x 8, 24 x 10, 13 x 12, 13 x 16, 4 x 20, 1 x 30 and 57 nuts | 15 | [search](https://www.amazon.com/s?k=M3+socket+head+cap+screw+kit+8+10+12+16+20+30mm+nuts) | The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts |
 | M3 flat head screws, 8 and 16 mm | 1 | 11 x 16 through the deck, 4 x 8 for the saddle | 9 | [search](https://www.amazon.com/s?k=M3+flat+head+countersunk+screw+assortment) |  |
 | M3 x 12 button head screws | 1 | Turntable plates to the stand and the hub | 5 | [search](https://www.amazon.com/s?k=M3x12+button+head+screws) | Cap heads are too tall here: the two plates would collide as they turn |
 | M3 brass heat-set inserts, 5.7 mm long, for a 4.0 mm hole, 50 or more | 1 | Threads in the printed parts | 11 | [search](https://www.amazon.com/s?k=M3+x+5.7+heat+set+insert+4.0mm+hole+ruthex) | Size RX-M3x5.7. Prusa sells the same size, but lists 4 to 7 business days before it ships |
@@ -92,7 +92,7 @@ Everything for one dock, two identical modules (electronics for one) and the Sky
 | Item | Buy | What it is for | Est. $ | Link | Note |
 |---|---|---|---|---|---|
 | PLA, 1 kg | 1 | Needs 726 g. The spare 274 g covers one failed carousel disc, the biggest PLA part | 13 | [search](https://www.amazon.com/s?k=PLA+filament+1kg+1.75mm) | Must be a full 1 kg spool |
-| PETG, 1 kg | 1 | Needs 824 g: the parts plus the 29 g test piece, without the optional Matrice 4TD saddle. The spare 176 g covers one failed lift carriage, the biggest PETG part | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) | Must be a full 1 kg spool |
+| PETG, 1 kg | 1 | Needs 832 g: the parts plus the 29 g test piece, without the optional Matrice 4TD saddle. The spare 168 g covers one failed lift carriage, the biggest PETG part | 20 | [search](https://www.amazon.com/s?k=PETG+filament+1kg+1.75mm) | Must be a full 1 kg spool |
 
 ## 2. Use from home or borrow
 
@@ -181,7 +181,7 @@ Borrow these first. The price is what each costs if you have to buy it.
 | Lift motor bracket | 1 | PETG | 30 | 1h 13m 3s |
 | Rod clamp, bottom | 2 | PETG | 12 | 34m 4s |
 | Lead nut bracket | 1 | PETG | 8 | 33m 28s |
-| Lift carriage | 1 | PETG | 106 | 5h 30m 40s |
+| Lift carriage | 1 | PETG | 114 | 6h 17m 28s |
 | Lift platform | 1 | PETG | 17 | 53m 47s |
 | End-stop post, top | 1 | PETG | 7 | 51m 51s |
 | NFC reader bracket | 1 | PLA | 15 | 54m 48s |

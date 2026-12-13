@@ -1,6 +1,6 @@
 # Print list
 
-37 different parts, 72 pieces, about **77 hours** and **726 g PLA + 820 g PETG** by the Anycubic Slicer's own estimate (nothing printed or weighed yet; weigh each part into `weigh-in.csv` and the "Measured" column fills in) (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard). The test piece is extra.
+37 different parts, 72 pieces, about **77 hours** and **726 g PLA + 829 g PETG** by the Anycubic Slicer's own estimate (nothing printed or weighed yet; weigh each part into `weigh-in.csv` and the "Measured" column fills in) (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard). The test piece is extra.
 
 - The STL files in `out/stl` are already turned the right way up. Do not rotate them.
 - Supports: only the two parts marked "yes" (tree supports, 40 degrees).
@@ -15,7 +15,7 @@
 | lift-motor-bracket.stl | 1 | PETG | 100 x 45 x 56 | no | 30 | not weighed | 1h 13m 3s | 3 | default |
 | rod-clamp-bottom.stl | 2 | PETG | 74 x 28 x 22 | no | 12 | not weighed | 34m 4s | 3 | default |
 | lead-nut-bracket.stl | 1 | PETG | 29 x 60 x 28 | no | 8 | not weighed | 33m 28s | 4 | default |
-| lift-carriage.stl | 1 | PETG | 112.3 x 208 x 65 | no | 106 | not weighed | 5h 30m 40s | 4 | strong |
+| lift-carriage.stl | 1 | PETG | 112.3 x 208 x 117 | no | 114 | not weighed | 6h 17m 28s | 4 | strong |
 | lift-platform.stl | 1 | PETG | 37 x 110 x 13 | yes | 17 | not weighed | 53m 47s | 4 | default |
 | end-stop-post-top.stl | 1 | PETG | 34 x 14 x 65 | no | 7 | not weighed | 51m 51s | 5 | default |
 | nfc-reader-bracket.stl | 1 | PLA | 70 x 54 x 36 | no | 15 | not weighed | 54m 48s | 5 | default |
