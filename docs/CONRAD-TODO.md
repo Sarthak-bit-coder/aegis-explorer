@@ -10,13 +10,13 @@ Target: everything done by **Dec 20**, submit by **Jan 7 2027**.
 
 ## Highest impact: proof (do these first)
 - [ ] Police station visit plus two interviews (a drone pilot and a dispatcher). Ask how they pick payloads, whether expired or missing kit has caused a problem, and whether they want a warning or a hard block on expiry. Get one quotable line
-- [ ] Confirm at the visit which drones the department flies (plan: X10 + DJI Matrice 4TD; cartridge up to 315 g on the X10 and 174 g on the 4TD)
+- [ ] Confirm at the visit which drones the department flies (plan: Skydio X10, module up to 199 g loaded; see cad/DRONE-FIT.md)
 - [ ] Bench rig refusal log: 30+ cycles blocking expired, overweight, low-charge, forged-token and replayed-token modules
 - [ ] Time a hand swap with a paper passport check against the Aegis flow (Key Metrics)
-- [ ] Order an NTAG 424 DNA tag (signed passport) to replace the NTAG215
+- [ ] Order NTAG215 tags (decided Dec 11; can be cloned). NTAG 424 DNA is the later upgrade
 - [ ] Pitch the cartridge battery as self-enforcement of the rules on any drone
-- [ ] Use real parts costs ($376 of must-have parts for the flight demo, before tax and shipping, under the $400 cap; the $499 Innovation Stage fee is separate) plus a price per agency backed by the interviews (Finances, 10%)
-- [ ] Demo plan: fly the light flotation module (262 g) on the X10. The standard one (376 g) stays on the bench to show Aegis refusing a launch
+- [ ] Use real parts costs ($395 of must-have parts for the flight demo, before tax and shipping, under the $400 cap; the $499 Innovation Stage fee is separate) plus a price per agency backed by the interviews (Finances, 10%)
+- [ ] Demo plan: fly a light kit on the X10. A kit over the X10 limit stays on the bench to show Aegis refusing a launch
 - [ ] Rotate the four weekly jobs (build/test, software/AI, research/interviews, story/Brief) and keep one shared log per job
 
 ## Open source = more points

@@ -63,7 +63,7 @@ The record each physical module carries on its tag.
 | seated | yes | Read from the seat switch | **no** |
 | `lot`, `agency` | no, but the fleet page warns without them | Up to 40 plain characters | n/a |
 
-The tag should be one that proves it is not a copy (NTAG 424 DNA). A plain tag can be cloned; it names a module but does not prove it.
+Version 1 uses an NTAG215 tag and a PN532 reader. A plain tag can be cloned: it names a module but does not prove it, so the signed approval is the real lock. A tag that proves it is not a copy (NTAG 424 DNA) is the planned upgrade. The bundled dock firmware already expects the 424 and has not been tried on a real tag.
 
 ## 5. Release
 1. A named person approves one module, on one drone, for one incident. The approval is signed, lasts at most 10 minutes and works once.

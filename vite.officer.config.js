@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 process.env.VITE_HOME ??= 'https://sarthak-bit-coder.github.io/aegis-explorer/';
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), app = at('./Module/Police app software');
 const headers = Object.fromEntries(JSON.parse(readFileSync(at('./vercel.json'), 'utf8')).headers[0].headers.map((h) => [h.key, h.value]));
+// The officer app can talk to a relay on the same computer; the public site's rules (vercel.json) do not allow that.
+headers['Content-Security-Policy'] = headers['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' http://localhost:8787 http://127.0.0.1:8787");
 
 export default defineConfig(({ mode }) => {
   const demo = mode === 'demo', out = at(demo ? './dist-demo' : './dist-officer');

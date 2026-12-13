@@ -103,7 +103,7 @@
       "scene": "cartridge",
       "group": "electronics",
       "name": "NFC tag sticker",
-      "does": "The module passport the dock reads at the swap point. An NTAG 424 DNA chip signs each read, so a copied tag can be refused.",
+      "does": "The module passport the dock reads at the swap point. The design uses an NTAG 424 DNA chip, not yet tried. The team plans to start with a cheaper NTAG215, which can be copied: the signed approval is what locks the latch.",
       "goesIn": "Cartridge",
       "mountsTo": "Inside the long side of the tub, facing the dock reader",
       "explode": [
