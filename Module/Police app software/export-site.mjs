@@ -28,6 +28,8 @@ save('package.json', `${JSON.stringify({ name: 'aegis-field-approval', version: 
   scripts: { dev: 'vite -c vite.officer.config.js --mode demo', build: 'vite build -c vite.officer.config.js', demo: 'vite build -c vite.officer.config.js --mode demo && vite preview -c vite.officer.config.js --mode demo', test: 'node --test tests/*.test.js' },
   dependencies: { '@vercel/blob': '^2.9.0', '@vercel/functions': '^4.0.0' }, devDependencies: { vite: own.devDependencies.vite, 'pdfjs-dist': own.dependencies['pdfjs-dist'] } }, null, 2)}\n`);
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+// The officer app can talk to a relay on the same computer; the public site's rules do not allow that.
+for (const h of vercel.headers[0].headers) if (h.key === 'Content-Security-Policy') h.value = h.value.replace("connect-src 'self'", "connect-src 'self' http://localhost:8787 http://127.0.0.1:8787");
 save('vercel.json', `${JSON.stringify({ buildCommand: 'npm run build', outputDirectory: 'dist-officer', framework: null, proxy: { entrypoint: 'gate.js' }, ...vercel }, null, 2)}\n`);
 save('gate.js', `// Runs on the server before every request, page or file. Signed-out visitors get the sign-in page and nothing else.
 import { next } from '@vercel/functions';

@@ -1331,7 +1331,7 @@
       "unitCost": 13,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Signed ID on each module. 10 is the smallest order. Must say NTAG 424 DNA: NTAG213 and NTAG215 will not work for the signed ID.",
+      "notes": "Signed ID on each module. 10 is the smallest order. The dock code reads NTAG 424 DNA today. The team plans to switch to NTAG215, so settle which before ordering.",
       "url": "https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/",
       "meshIds": [
         "cart-nfc-tag"
