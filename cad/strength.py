@@ -40,6 +40,11 @@ def servo(n): return .18 / (n * .029)
 REL, REL_HANG = servo(SPRING + 1), servo(SPRING + 1 + MU * (MOD + PAY) * G)
 pay_x10 = 385 - MOUNT - MOD
 
+PUSH2 = .43 / 1.5 * 2 * pi * .35 / .008 / G          # same, with the other published motor rating (43 Ncm at 1.5 A)
+ARM = ((MOD + PAY) * G + SNAP) * (99 - 0) / (36 * 12 ** 2 / 6)        # carriage arm 36 x 12 mm, load at x = 0, root at x = 99
+CUP = (MOD + PAY) * G * (137 - 98) / (100 * 6 ** 2 / 6)               # disc past the hub edge, 100 mm strip, 6 thick
+ROD = BEAR * 300 ** 3 / (192 * 200000 * pi * 8 ** 4 / 64)             # mm, fixed ends, load at mid span (upper bound)
+SCREWS4 = 3 * (MOD + PAY + MOUNT) * G / 4                             # saddle screws carry the whole mount too
 def r(part, load, rating, margin, basis): return f'| {part} | {load} | {rating} | {margin} | {basis} |'
 x = lambda v: f'{v:.1f} x' if v < 20 else 'over 20 x'
 HEAD = '| Part | Load | Rating | Margin | Basis |\n|---|---|---|---|---|'
@@ -56,12 +61,12 @@ Design cases: module {MOD} g plus the heaviest payload {PAY} g hangs under the d
 
 | # | What | Why | Cheapest fix |
 |---|---|---|---|
-| 1 | **1 kg load cell** | {CELL:.0f} g on it while latching the heaviest module ({x(1000 / CELL)}). A jam or a mis-set top switch lets the motor push about {PUSH / 1000:.1f} kg, far past any overload rating of a 1 kg cell | Order the **5 kg** bar of the same 80 x 12.7 x 12.7 size, about the same price. Then recalibrate the scale. Check the holes are M4 and M5 |
+| 1 | **1 kg load cell, no overload stop** | {CELL:.0f} g on it while latching the heaviest module ({x(1000 / CELL)}), of which {SNAP / G:.0f} g is the latch snapping in. A jam or a mis-set top switch lets the motor push {PUSH / 1000:.1f} to {PUSH2 / 1000:.1f} kg | Choose one. (a) $0 in parts: add a stop on the carriage under the free end of the cell, just beyond its full-load bend, so the carriage takes a jam. A CAD change, not made yet. (b) If the cell is not ordered yet, buy a **5 kg** bar and check it is 80 mm long with M4 and M5 holes. The softer spring in row 3 also lowers this load |
 | 2 | **Empty mount on the bench** | Latching needs {SNAP:.1f} N ({SNAP / G:.0f} g) pushing down on the mount. The empty mount weighs {MOUNT} g, so the lift carries it up instead of latching | $0: hold it down or put about 1 kg on it. A parked drone is heavy enough |
 | 3 | **Release servo** | {x(REL)} with the lift holding the module, {x(REL_HANG)} if the module's weight is on the slide | $0: use the softest latch spring (about 2 N) and keep the lift under the module while releasing |
 | 4 | **Module battery and booster** | A stalled pouch servo draws about 0.7 A at 5 V, about 1.2 A from the cell (3 C on 400 mAh). The ESP32 may reset | $0: solder the 470 uF capacitor across this servo, and never leave it pushing against a stop |
 | 5 | **Module lid** | {LID:.0f} MPa at 3 g ({x(PETG / LID)} on the worst-case reading), bows about {LID_D:.1f} mm at rest | Watch it in the 1 kg pull test. If it bows or cracks, print a 2.2 mm lid (about 6 g more) |
-| 6 | **Drone payload, Skydio X10** | {MOUNT} g mount plus {MOD} g module leaves {pay_x10} g of 385 g, or {int(385 * .8) - MOUNT - MOD} g keeping 20 % back | Carry only light payloads (naloxone, light bleed kit, light radio). The Matrice 4TD and 4T cannot carry even the empty module |
+| 6 | **Drone payload, Skydio X10** | {MOUNT} g mount plus {MOD} g module leaves {pay_x10} g of 385 g, or {int(385 * .8) - MOUNT - MOD} g keeping 20 % back | Carry only light payloads (naloxone, light bleed kit, light radio). The Matrice 4TD has 0 g left and the 4T is 40 g over, even with an empty module |
 
 | 7 | **Heavy drone standing on the mount** | {v2:.0f} N per foot under a 9 kg drone gives {a2:.0f} MPa at the arm root ({x(PETG / a2)}). Not the X10, which is fine | $0: do not stand anything over about 5 kg on this mount |
 
@@ -70,22 +75,24 @@ Design cases: module {MOD} g plus the heaviest payload {PAY} g hangs under the d
  r('Module lid, studs to corner screws', f'{F:.1f} N per corner at 3 g', f'{PETG} MPa (assumed)', x(PETG / LID), 'calc, rating assumed'),
  r('M5 latch studs, 2, steel', f'{FLY / 2:.1f} N each', 'over 5,000 N', 'over 20 x', 'assumed'),
  r('Latch slide under each stud head', f'{FLY / 2 / 6:.2f} MPa bearing', f'{PETG} MPa', 'over 20 x', 'calc'),
- r('Latch core floor and saddle screws, 4 x M3 inserts', f'{FLY / 4:.1f} N each', f'{INSERT} N pull-out', 'over 20 x', 'calc, rating assumed'),
+ r('Latch core floor and saddle screws, 4 x M3 inserts', f'{SCREWS4:.1f} N each at 3 g', f'{INSERT} N pull-out', 'over 20 x', 'calc, rating assumed'),
  r('Module screws, 8 x M3 inserts', f'{FLY / 4:.1f} N each', f'{INSERT} N pull-out', 'over 20 x', 'calc, rating assumed'),
- r('Pouch frame lugs and latch arm (lugs carry the loop)', f'{PAY * G * 3:.1f} N at 3 g', 'two 9.6 mm lugs, 8 mm apart', 'over 10 x', 'calc'),
+ r('Pouch frame lugs and latch arm (lugs carry the loop)', f'{PAY * G * 3:.1f} N at 3 g', 'not worked out; two printed lugs 8 mm apart', 'over 10 x', 'assumed'),
+ r('Two hook-and-loop straps, mount to drone', f'{(MOD + PAY + MOUNT) * G * 3:.0f} N at 3 g', 'not rated here; peels under vibration', 'unknown', 'assumed: only a shake and pull test can answer'),
  r('Mount arm root, docked, 2.5 kg drone (X10)', f'{v1:.0f} N per foot, {a1:.0f} MPa', f'{PETG} MPa', x(PETG / a1), 'calc, rating assumed'),
  r('Carbon legs, docked, 2.5 kg drone', f'{t1:.0f} MPa bending', f'{CF} MPa', x(CF / t1), 'calc, rating assumed'),
  r('Mount arm root, docked, 9 kg drone (M350 class)', f'{v2:.0f} N per foot, {a2:.0f} MPa', f'{PETG} MPa', x(PETG / a2), 'calc: **do not stand a heavy drone on this mount**'),
- r('Lift carriage arm', 'about 0.7 MPa', f'{PETG} MPa', 'over 20 x', 'calc'),
- r('Carousel disc and cups (PLA)', f'{(MOD + PAY) * G:.1f} N per cup, about 0.2 MPa', 'about 50 MPa', 'over 20 x', 'calc, rating assumed. PLA softens near 55 C: keep out of a hot car'),
+ r('Lift carriage arm', f'{ARM:.1f} MPa', f'{PETG} MPa', x(PETG / ARM), 'calc, rating assumed'),
+ r('Carousel disc and cups (PLA)', f'{(MOD + PAY) * G:.1f} N per cup, {CUP:.1f} MPa', 'about 50 MPa', x(50 / CUP), 'calc, rating assumed. PLA softens near 55 C: keep out of a hot car'),
  r('Deck, posts, brackets, wood screws', 'under 40 N in all', 'hundreds of N per screw', 'over 10 x', 'assumed'),
  '\n## Lift, rods and carousel\n', HEAD,
  r('Lift motor, 17HS4401 at 1 A', f'{NEED:.3f} Nm ({LIFT_N:.0f} N lift)', f'{HAVE:.2f} Nm (40 Ncm at 1.7 A)', x(HAVE / NEED), 'calc; motor rating datasheet, scaled to 1 A'),
  r('Lead screw holds with power off', 'no brake; firmware keeps the driver on', 'may creep if unpowered', '-', 'assumed'),
+ r('Motor bracket (PETG) under a powered motor', 'motor held on all the time', 'PETG softens near 75 C', 'unknown', 'assumed: feel the bracket after 10 minutes powered'),
  r('Load cell while latching', f'{CELL:.0f} g', '1,000 g rated', x(1000 / CELL), 'calc; overload rating not found'),
  r('Load cell in a jam', f'{PUSH:.0f} g', 'about 1,500 g ultimate (150 %)', f'{1500 / PUSH:.1f} x, **fails**', 'calc, rating assumed'),
  r('Bearing blocks, LM8UU', f'{BEAR:.0f} N each', 'about 400 N static', x(400 / BEAR), 'calc, rating assumed. Ball bearings only: plain bushings would bind'),
- r('8 mm rods, clamped both ends', f'{BEAR:.0f} N side load', 'bends about 0.1 mm', 'over 10 x', 'calc'),
+ r('8 mm rods, clamped both ends', f'{BEAR:.0f} N side load', f'bends {ROD:.2f} mm', 'over 10 x', 'calc'),
  r('Turntable, 6 in', 'about 1.5 kg', '400 lb (180 kg)', 'over 20 x', 'datasheet (store listing)'),
  '\n## Servos, power and drone\n', HEAD,
  r('Release servo, MG90S, lift holding the module', f'{(SPRING + 1) * .029:.2f} Nm', '0.18 Nm at 4.8 V', x(REL), 'calc; servo datasheet'),
@@ -100,7 +107,7 @@ Design cases: module {MOD} g plus the heaviest payload {PAY} g hangs under the d
  f"""
 ## Notes for the firmware owner
 
-These were read from `origin/master`, not from this branch, whose firmware is older. The module limits there (271 g for the X10, 122 g for the 4TD) fit the CAD weights. Two things are not in the firmware: a stop when the load cell passes a limit during a lift, and a lower motor current (set on the driver).
+These were read from `origin/master`, not from this branch, whose firmware is older. The module limit there for the X10 (271 g) fits the CAD weights. The 4TD limit (122 g) is below the {MOD} g empty module, so the dock would refuse every 4TD swap, which is right: the 4TD has nothing left over. Two things are not in the firmware: a stop when the load cell passes a limit during a lift, and a lower motor current (set on the driver).
 
 ## Where the looked-up ratings came from
 

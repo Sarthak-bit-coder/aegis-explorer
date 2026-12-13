@@ -10,12 +10,12 @@ Design cases: module 128 g plus the heaviest payload 222 g hangs under the drone
 
 | # | What | Why | Cheapest fix |
 |---|---|---|---|
-| 1 | **1 kg load cell** | 935 g on it while latching the heaviest module (1.1 x). A jam or a mis-set top switch lets the motor push about 6.6 kg, far past any overload rating of a 1 kg cell | Order the **5 kg** bar of the same 80 x 12.7 x 12.7 size, about the same price. Then recalibrate the scale. Check the holes are M4 and M5 |
+| 1 | **1 kg load cell, no overload stop** | 935 g on it while latching the heaviest module (1.1 x), of which 568 g is the latch snapping in. A jam or a mis-set top switch lets the motor push 6.6 to 8.0 kg | Choose one. (a) $0 in parts: add a stop on the carriage under the free end of the cell, just beyond its full-load bend, so the carriage takes a jam. A CAD change, not made yet. (b) If the cell is not ordered yet, buy a **5 kg** bar and check it is 80 mm long with M4 and M5 holes. The softer spring in row 3 also lowers this load |
 | 2 | **Empty mount on the bench** | Latching needs 5.6 N (568 g) pushing down on the mount. The empty mount weighs 109 g, so the lift carries it up instead of latching | $0: hold it down or put about 1 kg on it. A parked drone is heavy enough |
 | 3 | **Release servo** | 1.6 x with the lift holding the module, 1.2 x if the module's weight is on the slide | $0: use the softest latch spring (about 2 N) and keep the lift under the module while releasing |
 | 4 | **Module battery and booster** | A stalled pouch servo draws about 0.7 A at 5 V, about 1.2 A from the cell (3 C on 400 mAh). The ESP32 may reset | $0: solder the 470 uF capacitor across this servo, and never leave it pushing against a stop |
 | 5 | **Module lid** | 16 MPa at 3 g (2.9 x on the worst-case reading), bows about 1.0 mm at rest | Watch it in the 1 kg pull test. If it bows or cracks, print a 2.2 mm lid (about 6 g more) |
-| 6 | **Drone payload, Skydio X10** | 109 g mount plus 128 g module leaves 148 g of 385 g, or 71 g keeping 20 % back | Carry only light payloads (naloxone, light bleed kit, light radio). The Matrice 4TD and 4T cannot carry even the empty module |
+| 6 | **Drone payload, Skydio X10** | 109 g mount plus 128 g module leaves 148 g of 385 g, or 71 g keeping 20 % back | Carry only light payloads (naloxone, light bleed kit, light radio). The Matrice 4TD has 0 g left and the 4T is 40 g over, even with an empty module |
 
 | 7 | **Heavy drone standing on the mount** | 45 N per foot under a 9 kg drone gives 30 MPa at the arm root (1.5 x). Not the X10, which is fine | $0: do not stand anything over about 5 kg on this mount |
 
@@ -26,14 +26,15 @@ Design cases: module 128 g plus the heaviest payload 222 g hangs under the drone
 | Module lid, studs to corner screws | 2.6 N per corner at 3 g | 45 MPa (assumed) | 2.9 x | calc, rating assumed |
 | M5 latch studs, 2, steel | 5.2 N each | over 5,000 N | over 20 x | assumed |
 | Latch slide under each stud head | 0.86 MPa bearing | 45 MPa | over 20 x | calc |
-| Latch core floor and saddle screws, 4 x M3 inserts | 2.6 N each | 300 N pull-out | over 20 x | calc, rating assumed |
+| Latch core floor and saddle screws, 4 x M3 inserts | 3.4 N each at 3 g | 300 N pull-out | over 20 x | calc, rating assumed |
 | Module screws, 8 x M3 inserts | 2.6 N each | 300 N pull-out | over 20 x | calc, rating assumed |
-| Pouch frame lugs and latch arm (lugs carry the loop) | 6.5 N at 3 g | two 9.6 mm lugs, 8 mm apart | over 10 x | calc |
+| Pouch frame lugs and latch arm (lugs carry the loop) | 6.5 N at 3 g | not worked out; two printed lugs 8 mm apart | over 10 x | assumed |
+| Two hook-and-loop straps, mount to drone | 14 N at 3 g | not rated here; peels under vibration | unknown | assumed: only a shake and pull test can answer |
 | Mount arm root, docked, 2.5 kg drone (X10) | 13 N per foot, 9 MPa | 45 MPa | 5.3 x | calc, rating assumed |
 | Carbon legs, docked, 2.5 kg drone | 57 MPa bending | 600 MPa | 10.4 x | calc, rating assumed |
 | Mount arm root, docked, 9 kg drone (M350 class) | 45 N per foot, 30 MPa | 45 MPa | 1.5 x | calc: **do not stand a heavy drone on this mount** |
-| Lift carriage arm | about 0.7 MPa | 45 MPa | over 20 x | calc |
-| Carousel disc and cups (PLA) | 3.4 N per cup, about 0.2 MPa | about 50 MPa | over 20 x | calc, rating assumed. PLA softens near 55 C: keep out of a hot car |
+| Lift carriage arm | 1.0 MPa | 45 MPa | over 20 x | calc, rating assumed |
+| Carousel disc and cups (PLA) | 3.4 N per cup, 0.2 MPa | about 50 MPa | over 20 x | calc, rating assumed. PLA softens near 55 C: keep out of a hot car |
 | Deck, posts, brackets, wood screws | under 40 N in all | hundreds of N per screw | over 10 x | assumed |
 
 ## Lift, rods and carousel
@@ -42,10 +43,11 @@ Design cases: module 128 g plus the heaviest payload 222 g hangs under the drone
 |---|---|---|---|---|
 | Lift motor, 17HS4401 at 1 A | 0.044 Nm (12 N lift) | 0.24 Nm (40 Ncm at 1.7 A) | 5.4 x | calc; motor rating datasheet, scaled to 1 A |
 | Lead screw holds with power off | no brake; firmware keeps the driver on | may creep if unpowered | - | assumed |
+| Motor bracket (PETG) under a powered motor | motor held on all the time | PETG softens near 75 C | unknown | assumed: feel the bracket after 10 minutes powered |
 | Load cell while latching | 935 g | 1,000 g rated | 1.1 x | calc; overload rating not found |
 | Load cell in a jam | 6593 g | about 1,500 g ultimate (150 %) | 0.2 x, **fails** | calc, rating assumed |
 | Bearing blocks, LM8UU | 17 N each | about 400 N static | over 20 x | calc, rating assumed. Ball bearings only: plain bushings would bind |
-| 8 mm rods, clamped both ends | 17 N side load | bends about 0.1 mm | over 10 x | calc |
+| 8 mm rods, clamped both ends | 17 N side load | bends 0.06 mm | over 10 x | calc |
 | Turntable, 6 in | about 1.5 kg | 400 lb (180 kg) | over 20 x | datasheet (store listing) |
 
 ## Servos, power and drone
@@ -64,7 +66,7 @@ Design cases: module 128 g plus the heaviest payload 222 g hangs under the drone
 
 ## Notes for the firmware owner
 
-These were read from `origin/master`, not from this branch, whose firmware is older. The module limits there (271 g for the X10, 122 g for the 4TD) fit the CAD weights. Two things are not in the firmware: a stop when the load cell passes a limit during a lift, and a lower motor current (set on the driver).
+These were read from `origin/master`, not from this branch, whose firmware is older. The module limit there for the X10 (271 g) fits the CAD weights. The 4TD limit (122 g) is below the 128 g empty module, so the dock would refuse every 4TD swap, which is right: the 4TD has nothing left over. Two things are not in the firmware: a stop when the load cell passes a limit during a lift, and a lower motor current (set on the driver).
 
 ## Where the looked-up ratings came from
 
