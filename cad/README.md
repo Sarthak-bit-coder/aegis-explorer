@@ -3,7 +3,7 @@
 The dock, the module and the drone mount as real solids, written in Python with [build123d](https://github.com/gumyr/build123d). All sizes are millimetres.
 
 - `out/step`: open these in Fusion, Onshape or Blender (with a STEP add-on). `out/stl`: print files, already turned the right way up. `out/glb-site`: one file per website part id, with `id-map.csv` saying what replaces what. `out/glb`: the whole assembly in one file. `out/cut`: full-size board outlines and the hole table.
-- `ORDER-LIST.md`, `PRINT-LIST.md`, `TOLERANCES.md`, `SCREWS.md`, `BUILD-GUIDE.md`, `WHAT-CHANGED.md`, `DRONE-FIT.md`.
+- `ORDER-LIST.md`, `PRINT-LIST.md`, `TOLERANCES.md`, `SCREWS.md`, `BUILD-GUIDE.md`, `WHAT-CHANGED.md`, `DRONE-FIT.md`, `STRENGTH.md`.
 
 ## Rebuild
 
@@ -18,6 +18,7 @@ python -m venv .venv
 .venv/Scripts/python fits.py       # drone table, and weigh-in.csv
 .venv/Scripts/python pack.py       # STL zip and zipped full-assembly STEP (run after export.py)
 .venv/Scripts/python md_to_html.py # build/BUILD-PLAN.html
+.venv/Scripts/python strength.py   # STRENGTH.md, load and margin per part
 ```
 
 The two PDFs do not rebuild by themselves. After `docs.py` or a `BUILD-PLAN.md` change, print them again (Git Bash, from `cad/`):

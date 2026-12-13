@@ -59,5 +59,5 @@ The belly shapes of the X10 and the 4TD are guesses, because no maker drawing is
 
 1. Motor driver current at about 1 A. No module on the lift.
 2. Home down to the bottom switch, then go up 209 mm. The top switch should click at the very top.
-3. With an empty mount standing in the guides, send up one module by hand control. Hold the release finger pushed while it rises, let go at the top, then lower the lift. The load cell should drop by the module's weight. That proves the latch holds.
+3. With an empty mount standing in the guides, **put about 1 kg on it** (the empty mount is too light to latch against: the lift would carry it up). Send up one module by hand control. Hold the release finger pushed while it rises, let go at the top, then lower the lift. The load cell should drop by the module's weight. That proves the latch holds.
 4. Pull the module down by hand with about 1 kg before you trust it.

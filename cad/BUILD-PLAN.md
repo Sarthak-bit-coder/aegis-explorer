@@ -100,7 +100,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 ## Week 3: test, fix and fit a real drone (winter break)
 
 **Mon Dec 28**
-- [ ] Bench test 3: the lift raises the second module into the empty mount and it latches.
+- [ ] Bench test 3: the lift raises the second module into the empty mount, with about 1 kg on the mount, and it latches.
 - [ ] Bench test 4: pull down on the latched module by hand with about 1 kg. It must hold. Do it 10 times.
 - [ ] Finish module 1. Set its servo booster to 5.0 V before you connect the servo.
 
