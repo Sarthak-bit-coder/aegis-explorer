@@ -26,16 +26,29 @@ spools = lambda used, big: 1 if used + big < 1000 else 2
 ins = C['inserts'] + 8 + 1; m3x8 = C['screws']['cap M3 x 8'] + 8 + 1   # third module, and the hub's set-screw insert, which count.json does not have until the CAD runs again
 
 def row(group, item, qty, usd, link, conn, check): return [group, item, qty, round(usd, 2), link, conn, check]
-OUT, BORROW, LATERR = [], [], []
+OUT, BORROW, LATERR, CUTR = [], [], [], []
+# Cuts of Dec 15 to bring the parts total near $450. Each is moved out of the total, with its reason and risk, and can be put back.
+CUT = {
+ 'Resistor assortment': 'The LED and resistor kit below must now include 220 ohm, 3.3 k, 6.8 k, 10 k and 33 k. Risk: a kit without them: then buy this $5 assortment.',
+ 'M3 x 8 mm socket cap screws, pack': 'Skip if your own M3 screws or the M3 kit cover about 34 of the 8 mm. Risk: too few 8 mm screws for three modules: then buy this $5 pack.',
+ 'Lever-nut': 'Join wires with solder and heat-shrink instead (both are on the tools list). Risk: more soldering, slower to rework.',
+ 'JST-PH': 'Use the JST plugs from the borrowed jumper and JST kit, or solder the battery lead straight to the charger board. Risk: if you cannot borrow the kit, a battery cannot be unplugged from its board: then buy this $6 pack.',
+ 'LiPo-safe': 'Charge in a metal baking tin or a ceramic dish from home, on a hard surface, with a person watching. Risk: less protection than a LiPo bag if a cell fails: the bag is $8 if you want it.',
+ 'Rocker switch': 'Pull the adapter plug to turn the dock off. Risk: none for safety (the fuse stays), only convenience. Add it later.',
+ 'Thin flexible wire': 'Use single strands from the old Ethernet cable (borrowed, already on the list) for the module wiring. Risk: no cable at home: then buy this $8 wire.',
+ 'M3 ring terminals': 'Solder each wire to a loop around the brass screw, under its nut. Risk: a weaker joint than a crimped ring: keep the wire strain-relieved with tape.',
+}
 NC = 'Price not checked'
 for r in L:
     grp, item, bq, used, why, link, kind, usd, note = r; note = tidy(note); t = tier(r)
+    ck = next((k for k in CUT if item.startswith(k)), None)
+    if ck: CUTR.append(row(grp, item, bq, usd, link, why, 'CUT. ' + CUT[ck])); continue
     if item.startswith('ESP32-C3'):
-        OUT.append(row('Electronics, modules', 'ESP32-C3 mini board, pack of 5', '1 pack (5 boards)', 12, A('ESP32-C3 super mini 5 pack'), 'One per module: controller, Bluetooth link to the dock', NC + ' (pack price assumed). Two spares. Board is about 22.5 x 18 mm with USB-C')); continue
+        OUT.append(row('Electronics, modules', 'ESP32-C3 mini board, pack of 3', '1 pack (3 boards)', 9, A('ESP32-C3 super mini 3 pack'), 'One per module: controller, Bluetooth link to the dock', NC + ' (pack price assumed). No spare: if a board is lost, buy one more. Board is about 22.5 x 18 mm with USB-C')); continue
     if item.startswith('TP4056'):
         OUT.append(row('Battery and charging, modules', 'TP4056 USB-C charger board with protection, pack of 5', '1 pack (5 boards)', 6, A('TP4056 USB-C 5 pack protection'), 'One per module, in the tub; its USB-C port sits at the slot in the tub wall', NC + '. Must be USB-C with the protection chip. Change each board\'s current resistor to 3 k before the first charge: it ships at about 1 A, too fast for a 400 mAh cell')); continue
     if item.startswith('5 V boost'):
-        OUT.append(row('Battery and charging, modules', '5 V boost converter, MT3608 type, pack of 5', '1 pack (5 boards)', 8, A('MT3608 boost converter 5 pack'), 'One per module: 5 V for the latch servo', NC + '. Set each to 5.0 V with a meter before you connect the servo. Taped in the tub, no printed seat')); continue
+        OUT.append(row('Battery and charging, modules', '5 V boost converter, MT3608 type, pack of 3', '1 pack (3 boards)', 6, A('MT3608 boost converter 3 pack'), 'One per module: 5 V for the latch servo', NC + '. Set each to 5.0 V with a meter before you connect the servo. Taped in the tub, no printed seat')); continue
     if item.startswith('MG90S'):
         OUT.append(row('Electronics, modules and dock', 'MG90S micro servo, 3-pack', '1 pack (3 servos)', 10, A('MG90S metal gear micro servo 3 pack'), 'One pouch latch per module (3)', NC))
         OUT.append(row('Electronics, modules and dock', 'MG90S micro servo, single', 1, 4, A('MG90S micro servo single'), 'Dock: release finger (a fourth servo)', NC + '. No spare servo: add a second pack if you want one')); continue
@@ -61,12 +74,15 @@ for r in L:
         n = spools(petg, bigg); OUT.append(row(grp, item, n, 20 * n, link, f'Needs about {petg:.0f} g: dock, three modules, one mount and the {TEST:.0f} g test piece', NC + '. Full 1 kg spool' + ('. Two spools: one would not cover a reprint' if n > 1 else f'. The spare {1000 - petg:.0f} g covers one reprint of the biggest part'))); continue
     if item.startswith('Low-force'):
         OUT.append(row(grp, item, '1 pack (10 or more pins)', usd, link, why, NC + '. ' + note)); continue
+    if item.startswith('3 mm LED'):
+        OUT.append(row(grp, '3 mm LED and resistor kit. Must include 220 ohm, 3.3 k, 6.8 k, 10 k and 33 k', bq, 8, link, why, NC + '. Look for an assortment with many resistor values: the separate resistor kit was cut')); continue
     if item.startswith('Micro limit'): OUT.append(row(grp, item, bq, usd, link, '2 lift end stops, 1 carousel home, 3 pouch sensors (one per module), 4 spares', NC)); continue
     OUT.append(row(grp, item, bq, usd, link, why, ('Price checked Dec 14. ' if 'Dec 14' in note else NC + '. ') + note))
 
-OUT.append(row('Fasteners', 'M3 x 8 mm socket cap screws, pack of 50', 1, 5, A('M3x8 socket head cap screw 50 pack'), 'Module lids and pouch frames: 8 per module', NC + '. Skip if the M3 kit above has enough 8 mm'))
-OUT.append(row('Electronics, dock', 'Resistor assortment 1/4 W, with 3.3 k, 6.8 k, 10 k and 33 k', 1, 5, A('1/4 W resistor assortment kit'), 'Dock: the two rail-monitor voltage dividers (ESP32 pins 36 and 39)', NC + '. Skip if the LED and resistor kit has those values'))
+CUTR.append(row('Fasteners', 'M3 x 8 mm socket cap screws, pack of 50', 1, 5, A('M3x8 socket head cap screw 50 pack'), 'Module lids and pouch frames: 8 per module', 'CUT. ' + CUT['M3 x 8 mm socket cap screws, pack']))
+CUTR.append(row('Electronics, dock', 'Resistor assortment 1/4 W, with 3.3 k, 6.8 k, 10 k and 33 k', 1, 5, A('1/4 W resistor assortment kit'), 'Dock: the two rail-monitor voltage dividers (ESP32 pins 36 and 39)', 'CUT. ' + CUT['Resistor assortment']))
 OUT.append(row('Payload, modules', 'Small zip pouch, about 92 x 58 x 23 mm, pack of 4', 1, 6, A('small zipper pouch 4x3 inch 4 pack'), 'One per module: holds the kit', NC + '. Sew or tie the cord loop to it'))
+BORROW.append(row('Battery and charging', 'Metal baking tin or ceramic dish for charging the cells', 1, 0, A('ceramic dish'), 'Stands in for the LiPo bag', 'From home. Hard surface, nothing flammable near, a person watches every charge'))
 BORROW.append(row('Payload', 'Practice kits, one per module: gauze roll (bleed), old phone or toy radio (radio), printed or toy nasal-spray dummy (overdose)', 3, 0, A('gauze roll'), 'One per module. The float kit is for large drones only and is not made yet', 'From home. Dummies only. Weigh each: a module and its kit must stay under the drone\'s limit. Not real medicine'))
 LATERR.append(row('Drone mount', 'Two more drone mounts: 6 x 4 mm carbon tube (2 more), hook-and-loop straps (pack of 3), and PETG', 1, 20, A('carbon fiber tube 6mm OD 4mm ID 500mm'), 'Needed to carry the other two modules on two other drones', NC + f'. Adds about {2 * mount_extra:.0f} g of PETG: ' + ('still inside the PETG spool' if spools(petg + 2 * mount_extra, bigg) == spools(petg, bigg) else 'needs a second PETG spool (+$20)')))
 
@@ -117,6 +133,7 @@ DOES = [  # what each part does, one sentence, matched on the start of the item 
 ('6 mm OD', 'Light stiff legs of the drone mount.'), ('25 mm hook-and-loop', 'Straps that hold the mount on the drone.'),
 ('PLA', 'Filament for the large printed parts of the dock.'), ('PETG', 'Tougher filament for the modules, the mount and the parts that carry load.'),
 ('Resistor assortment', 'Set the voltage dividers that let the ESP32 watch the power rails.'),
+('Metal baking tin', 'Holds the cells while they charge, so a failing cell cannot set fire to the table.'),
 ('Small zip pouch', 'Holds the emergency kit in each module.'),
 ('Low-force spring pogo', 'Spring contacts in each cup that touch the module\'s brass screws and charge it.'),
 ('NEMA 17 stepper motor, 40', 'Turns the carousel disc to bring each module to the lift.'),
@@ -140,7 +157,7 @@ def does(item, why):
         if item.startswith(k): return s
     return why
 HAVE = lambda item: 'You said you have some M3 screws: tell us which sizes and how many, then mark it' if item.startswith('M3 socket cap') else ''
-assert all(any(r[1].startswith(k) for k, _ in DOES) for r in OUT + BORROW + LATERR), [r[1] for r in OUT + BORROW + LATERR if not any(r[1].startswith(k) for k, _ in DOES)]
+assert all(any(r[1].startswith(k) for k, _ in DOES) for r in OUT + BORROW + LATERR + CUTR), [r[1] for r in OUT + BORROW + LATERR + CUTR if not any(r[1].startswith(k) for k, _ in DOES)]
 total = sum(r[3] for r in OUT)
 with open('ORDER-FINAL.csv', 'w', newline='', encoding='utf-8') as f:
     w = csv.writer(f); w.writerow(['No.', 'group', 'item', 'qty', 'est. USD', 'link', 'connects to', 'check before ordering', 'what it does', 'have it? (mark)'])
@@ -151,6 +168,8 @@ with open('ORDER-FINAL.csv', 'w', newline='', encoding='utf-8') as f:
     for r in BORROW: n += 1; w.writerow([n, *r, does(r[1], r[4])])
     w.writerow([]); w.writerow(['', 'TOOLS (not in the total)', '', '', sum(t[2] for t in T if t[3] == 'needed'), '', '', 'Borrow first. Price is what the needed tools cost if bought. Have / borrow / buy: mark each'])
     for tool, why, usd, kind in T: n += 1; w.writerow([n, 'Tools', tool, 1, usd, A(tool.split(',')[0]), why, ('Needed' if kind == 'needed' else 'Handy, not needed') + '. ' + NC, why])
+    w.writerow([]); w.writerow(['', 'CUT TO SAVE MONEY (not in the total; each can be put back)', '', '', round(sum(r[3] for r in CUTR), 2), '', '', 'Price shown is what each would add back'])
+    for r in CUTR: n += 1; w.writerow([n, *r, does(r[1], r[4])])
     w.writerow([]); w.writerow(['', 'LATER OR OPTIONAL (not in the total)', '', '', round(sum(r[3] for r in LATERR), 2), '', '', ''])
     for r in LATERR: n += 1; w.writerow([n, *r, does(r[1], r[4])])
 print(f'lines {len(OUT)}  total {total:.2f}  borrow {sum(r[3] for r in BORROW):.0f}  later {sum(r[3] for r in LATERR):.0f}  PLA {pla:.0f} g  PETG {petg:.0f} g  inserts<={ins}  M3x8<={m3x8}')
