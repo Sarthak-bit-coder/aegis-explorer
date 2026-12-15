@@ -59,6 +59,8 @@ for r in L:
         n = spools(pla, bigp); OUT.append(row(grp, item, n, 13 * n, link, f'Needs about {pla:.0f} g for the dock and mount', NC + '. Full 1 kg spool. Gram figures come from the slicer run before the lightening')); continue
     if item.startswith('PETG'):
         n = spools(petg, bigg); OUT.append(row(grp, item, n, 20 * n, link, f'Needs about {petg:.0f} g: dock, three modules, one mount and the {TEST:.0f} g test piece', NC + '. Full 1 kg spool' + ('. Two spools: one would not cover a reprint' if n > 1 else f'. The spare {1000 - petg:.0f} g covers one reprint of the biggest part'))); continue
+    if item.startswith('Low-force'):
+        OUT.append(row(grp, item, '1 pack (10 or more pins)', usd, link, why, NC + '. ' + note)); continue
     if item.startswith('Micro limit'): OUT.append(row(grp, item, bq, usd, link, '2 lift end stops, 1 carousel home, 3 pouch sensors (one per module), 4 spares', NC)); continue
     OUT.append(row(grp, item, bq, usd, link, why, ('Price checked Dec 14. ' if 'Dec 14' in note else NC + '. ') + note))
 
@@ -76,7 +78,8 @@ with open('ORDER-FINAL.csv', 'w', newline='', encoding='utf-8') as f:
     w.writerow(['', 'TOTAL TO ORDER', f'{len(OUT)} lines', '', round(total, 2), '', '', 'Estimate before tax and shipping. Only the load cell, rods, NFC tags, LiPo cells and buck converter were read from a seller\'s page on Dec 14; every other price is an estimate. No part has been built, printed or tested. The CAD checks have not been rerun since the lightening.'])
     w.writerow([]); w.writerow(['', 'BORROW OR FROM HOME (not in the total)', '', '', round(sum(r[3] for r in BORROW), 2), '', '', 'The price shown is what it costs if you have to buy it'])
     for r in BORROW: n += 1; w.writerow([n, *r])
-    w.writerow([]); w.writerow(['', 'TOOLS (not in the total)', '', '', sum(t[2] for t in T if t[3] == 'needed'), '', '', 'Borrow first. Price is what the needed tools cost if bought; see ORDER-LIST.md section 3'])
+    w.writerow([]); w.writerow(['', 'TOOLS (not in the total)', '', '', sum(t[2] for t in T if t[3] == 'needed'), '', '', 'Borrow first. Price is what the needed tools cost if bought. Have / borrow / buy: mark each'])
+    for tool, why, usd, kind in T: n += 1; w.writerow([n, 'Tools', tool, 1, usd, A(tool.split(',')[0]), why, ('Needed' if kind == 'needed' else 'Handy, not needed') + '. ' + NC])
     w.writerow([]); w.writerow(['', 'LATER OR OPTIONAL (not in the total)', '', '', round(sum(r[3] for r in LATERR), 2), '', '', ''])
     for r in LATERR: n += 1; w.writerow([n, *r])
 print(f'lines {len(OUT)}  total {total:.2f}  borrow {sum(r[3] for r in BORROW):.0f}  later {sum(r[3] for r in LATERR):.0f}  PLA {pla:.0f} g  PETG {petg:.0f} g  inserts<={ins}  M3x8<={m3x8}')

@@ -22,6 +22,9 @@ L = [
 ('Electronics', 'PN532 NFC reader', 1, 1, 'Reads the module tag', A('PN532 NFC module V3'), 'search', 10, ''),
 ('Electronics', 'NTAG 424 DNA tags, 24 mm, adhesive', 10, 2, 'Signed ID on each module', 'https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/', 'product', 13, '$1.28 each on Dec 14, and 10 is the smallest order. Must say NTAG 424 DNA. NTAG213 and NTAG215 will not work for the signed ID'),
 ('Battery and charging', '1S LiPo 400 mAh with JST plug', 1, 1, 'Powers the module', 'https://www.sparkfun.com/products/13851', 'product', 8, '$7.98 on Dec 14. 37 x 27 x 5 mm. Check that the plug matches and that + and - are the right way round'),
+('Electronics', 'Low-force spring pogo pins, 2 mm body or less, about 35 g, 10 or more', 4, 4, 'Charge contacts in the cups, 2 per cup (10 for all five cups)', 'https://www.digikey.com/en/products/filter/contacts-spring-loaded-pogo-pins-and-pressure/311', 'search', 8, 'Two ordinary 180 g test pins push harder than a module weighs and would lift it. Check the force before you buy. Body 2 mm wide and 12 mm long, plunger 4 mm of travel, as drawn.'),
+('Electronics', 'M3 ring terminals, small', 1, C['screws']['button-brass M3 x 8'], 'Wires from the charge contacts to the charger board, one per screw', A('M3 ring terminal 22-16 AWG'), 'search', 5, ''),
+('Fasteners', 'M3 x 8 brass button or pan head screws', 1, C['screws']['button-brass M3 x 8'], 'Charge contacts under each module: 2 per module, 6 for three', A('M3x8 brass button head screws'), 'search', 6, 'Brass, so the contact is good. They go through the tub floor with an M3 nut from the kit'),
 ('Battery and charging', 'TP4056 USB-C charger board with protection', 1, 1, 'Charges the cell', A('TP4056 USB-C charger module with protection'), 'search', 3, 'It ships set to about 1 A, which is too fast for a 400 mAh cell. Change its small current resistor to 3 k before the first charge'),
 ('Electronics', 'Micro limit switch with lever, 10 pack', 1, 6, '2 lift end stops, 1 carousel home, 3 pouch sensors, 4 spares', A('micro limit switch KW12 lever 10 pack'), 'search', 6, '12.8 x 5.8 mm body, holes 6.5 mm apart'),
 ('Electronics', '3 mm LED and resistor kit', 1, 2, 'Ready and armed lights', A('3mm LED resistor kit'), 'search', 6, 'Needs these resistors: 220 ohm, 3 k, 3.3 k, 6.8 k, 10 k and 33 k'),
@@ -79,6 +82,13 @@ T = [  # tool, why, price if you have to buy it, needed or handy
 ('Fine saw or jigsaw', 'Dowels, the deck opening and the carbon tube', 20, 'needed'),
 ('Tape measure and square', 'Mark the boards', 10, 'needed'),
 ('Hobby knife', 'Clean up prints', 5, 'needed'),
+('Solder, rosin core, 0.8 mm', 'All soldered joints', 8, 'needed'),
+('Solder wick (braid)', 'Remove extra solder', 5, 'needed'),
+('Desoldering pump (solder sucker)', 'Undo a joint', 8, 'needed'),
+('Flux pen', 'Cleaner joints', 7, 'needed'),
+('Tip cleaner (brass wool)', 'Keeps the iron tip working', 6, 'needed'),
+('Helping hands or a board holder', 'Hold work while soldering', 10, 'needed'),
+('Fine tweezers', 'Small parts and thin wires', 10, 'needed'),
 ('Sandpaper, 120 and 220 grit, or a deburring tool', 'Clean hole edges, sand the tube ends wet', 6, 'needed'),
 ('Wrenches: 5.5, 7 and 8 mm, or one small adjustable wrench', 'M3, M4 and M5 nuts', 8, 'needed'),
 ('Small pliers and tweezers', 'Hold nuts and small wires', 10, 'needed'),
@@ -165,8 +175,8 @@ print(tot, home, later, tools, g, round(H), 'module printed', mod, 'mount printe
 # every screw, with its tool
 S = {'cap M3': ('Socket cap', '2.5 mm hex key'), 'flat M3': ('Flat head (countersunk)', '2 mm hex key'), 'button M3': ('Button head', '2 mm hex key'), 'button-brass M3': ('Brass button head', '2 mm hex key'), 'cap M4': ('Socket cap', '3 mm hex key'),
  'cap M5': ('Socket cap', '4 mm hex key'), 'stud M5': ('Socket cap, used as the latch stud', '4 mm hex key and 8 mm wrench'), 'pan M2': ('Pan head, self-tapping', 'Phillips PH0 or PH1'), 'wood #6': ('Pan head wood screw', 'Phillips PH2')}
-W = {'cap M3 x 8': 'Motors, module lid and pouch frame', 'cap M3 x 10': 'Carousel cups, carousel motor (4, later)', 'cap M3 x 12': 'Disc, corner guides', 'cap M3 x 16': 'Lead nut, release post, load cell overload stop', 'cap M3 x 20': 'Rod clamps', 'cap M3 x 30': 'Index knob', 'flat M3 x 16': 'Under the deck', 'flat M3 x 8': 'Drone saddle', 'button M3 x 12': 'Turntable plates',
- 'cap M4 x 35': 'Bearing blocks', 'cap M4 x 16': 'Lift platform', 'cap M5 x 16': 'Load cell', 'stud M5 x 20': 'Module lids', 'pan M2 x 8': 'Servos', 'pan M2 x 10': 'Pouch switch', 'pan M2 x 12': 'End-stop switches', 'pan M2 x 6': 'Servo arms, come with the servos', 'wood #6 x 19': 'Base and posts (3/4 in)', 'wood #6 x 32': 'Carousel stand, back panel (1-1/4 in)'}
+W = {'cap M3 x 8': 'Motors, module lid and pouch frame, charge posts', 'cap M3 x 10': 'Carousel cups, carousel motor (4, later)', 'cap M3 x 12': 'Disc, corner guides', 'cap M3 x 16': 'Lead nut, release post, load cell overload stop', 'cap M3 x 20': 'Rod clamps', 'cap M3 x 30': 'Index knob', 'flat M3 x 16': 'Under the deck', 'flat M3 x 8': 'Drone saddle', 'button M3 x 12': 'Turntable plates',
+ 'button-brass M3 x 8': 'Charge contacts', 'cap M4 x 35': 'Bearing blocks', 'cap M4 x 16': 'Lift platform', 'cap M5 x 16': 'Load cell', 'stud M5 x 20': 'Module lids', 'pan M2 x 8': 'Servos', 'pan M2 x 10': 'Pouch switch', 'pan M2 x 12': 'End-stop switches', 'pan M2 x 6': 'Servo arms, come with the servos', 'wood #6 x 19': 'Base and posts (3/4 in)', 'wood #6 x 32': 'Carousel stand, back panel (1-1/4 in)'}
 assert set(W) == set(C['screws']), set(W) ^ set(C['screws'])
 o = ['# Every screw, and the tool for it\n\nCounted from the CAD for one dock, two modules and the X10 mount.\n\n| Screw | Head | How many | Tool | Where |\n|---|---|---|---|---|']
 for k in sorted(W, key=lambda k: (k.split()[1], k.split()[0], int(k.split()[3]))): t, s, _, l = k.split(); h, tool = S[f'{t} {s}']; o.append(f"| {'No. 6' if s == '#6' else s} x {l} mm | {h} | {C['screws'][k]} | {tool} | {W[k]} |")

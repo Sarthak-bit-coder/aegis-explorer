@@ -199,6 +199,7 @@ def carousel(m):
         d = cut(d, T * B(116, 157, -57.2, 57.2, DISC0 - 1, DISC1 + 1), T * B(112, 157, -18, 18, DISC0 - 1, DISC1 + 1), T * B(130, 200, -21, 21, DISC0 - 1, DISC1 + 1))
         for u in (-28, 28):
             for v in (-60.5, 60.5): d = cut(d, T * hole(SLOT_R + u, v, DISC0 - 1, DISC1 + 1), T * hexz(SLOT_R + u, v, DISC0 - 1, DISC0 + 2.7, 5.8))
+        d = cut(d, T * slotz(SLOT_R + 8, 76, DISC0 - 1, DISC1 + 1, 6, 12))          # charge lead up to this cup
         T2 = about(CX, 0, a + 36)
         for r in (105, 135): d = cut(d, T2 * B(r - 2, r + 2, -5, -3, DISC0 - 1, DISC1 + 1), T2 * B(r - 2, r + 2, 3, 5, DISC0 - 1, DISC1 + 1))
         d = cut(d, T2 * Cz(82, 0, DISC0 - 1, DISC1 + 1, 3.4), T2 * Cz(194.5, 0, DISC0 - 1, DISC1 + 1, 15.4))     # index notch
@@ -213,7 +214,20 @@ def carousel(m):
                 c += B(u - 8, u + 8, v * 50, v * 66, z, z + 6) + B(u - 8, u + 8, v * 64, v * 66, z, z + 12)
                 c = cut(c, hole(u, v * 60.5, z - 1, z + 7), Cz(u, v * 60.5, z + 2.7, z + 7, 6.2))
                 p = T * Pos(u, v * 60.5, z + 2.7); m.screw('cap', 'M3', 10, tuple(p.position), DN, [n, 'disc'], [], nut=6, group=G)
+        c -= Cy(0, 65, 70, z + 14, 3.4)
         m.add(n, 'Carousel cup', 'print', T * c, G, 'PLA', step=7)
+        # charge post: two spring pogo pins push up on the module's two brass screw heads
+        top_z = REST + 16 + 40 - 1.7          # underside of the charge screw heads
+        ph = top_z - 4
+        q = B(-17, 17, 57.7, 65.9, z, ph); q = cut(q, Cy(0, 59.5, 67, z + 14, INSERT_D))
+        for u in (-12, 12): q = cut(q, Cz(u, 60.4, z - 1, ph + 1, 2.1), Cz(u, 60.4, z - 1, ph - 12, 4))
+        q = cut(q, B(-9, 9, 63.5, 67, z - 1, z + 7))
+        p = T * Pos(0, 69, z + 14); dv = (T * Pos(0, 68, z + 14)).position - p.position
+        m.screw('cap', 'M3', 8, tuple(p.position), tuple(dv), [n, f'charge-post{k}'], [f'charge-post{k}'], group=G, note='insert')
+        m.add(f'charge-post{k}', 'Charge post', 'print', T * q, G, 'PETG', rot=(0, 0, 0), step=7)
+        for j, u in enumerate((-12, 12)):
+            pin = Cz(u, 60.4, ph - 12, ph, 2) + Cz(u, 60.4, ph, top_z, 1.4)
+            m.add(f'pogo{k}{j}', 'Spring pogo pin, 2 mm', 'buy', T * pin, G, 'BRASS', buy='pogo', step=7); m.touch(f'pogo{k}{j}', f'charge-post{k}', 'press')
     # index latch: a spring plunger clicks into a rim notch at every slot
     T = about(CX, 0, 324)
     post = fuse(B(199, 225, -12, 12, 0, 176), B(199, 203, -20, 20, 0, 6)); post = B(198, 226, -12, 12, 0, 176) + B(198, 226, -24, 24, 0, 6)

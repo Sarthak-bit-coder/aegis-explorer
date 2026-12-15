@@ -43,7 +43,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 - [ ] People: follow up on the calls.
 
 **Tue Dec 15**
-- [ ] Print 5 cups, about 6 hours.
+- [ ] Print 5 cups and 5 charge posts, about 9 hours. Print the home-switch post too.
 - [ ] Code: load the firmware on the ESP32 if it has arrived. Nothing else needs to be connected.
 
 **Wed Dec 16**

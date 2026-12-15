@@ -48,6 +48,8 @@ def module(m, payload=True):
     for y in (-27, 27): t -= Cx(-L / 2 - 1, -L / 2 + 3, y, 28, 3.2)
     for y in (1, -1): t -= B(-26, 8, *sorted((y * 10, y * 30)), -1, FLOOR + 1)      # lightening holes between the nests
     t -= B(-62, -54, -20, 20, -1, FLOOR + 1); t -= B(50.5, 56.5, -24, 24, -1, FLOOR + 1)
+    for s in (1, -1):      # two brass screws through the floor: the contacts the dock's pogo pins press on. A wire runs from each to the charger board's IN pads.
+        t -= Cz(60.4, s * 12, -1, 3, 3.4); m.screw('button-brass', 'M3', 8, (60.4, s * 12, 0), UP, ['mod-tub'], [], nut=FLOOR, group=G, note='charge contact')
     m.add('mod-tub', 'Module tub', 'print', t, G, 'PETG', rot=(0, 0, 0), step=11)
     # lid with the two steel studs
     l = rbox(L, W, TUB, TUB + 1.4, 6)

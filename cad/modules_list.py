@@ -29,6 +29,7 @@ MOD = [
  ('5 V boost converter', '1', 2.5, 6, 'estimate', ''),
  ('Pouch switch, 2 LEDs, NFC tag', '1 + 2 + 1', 2.6, 6 / 10 + 6 / 10 + 12.8 / 10, 'estimate', 'tags are $1.28 each at GoToTags (checked)'),
  ('Wire and foam tape', 'share', 5, 2, 'estimate', ''),
+ ('Two brass charge screws, two ring terminals, wire', '2 + 2', 3.5, 4, 'estimate', 'contacts the dock\'s pogo pins press on'),
  ('Zip pouch and cord loop', '1', 10, 3, 'estimate', 'from home'),
 ]
 mod_g = round(sum(m[2] for m in MOD)); mod_usd = sum(m[3] for m in MOD)
@@ -83,7 +84,7 @@ need = {'nema-lift': 'NEMA 17 stepper', 'rods': 'hardened rods', 'turntable': 'l
         'springs': 'spring', 'tube': 'carbon tube', 'foam-tape': 'Foam tape', 'ply34': '3/4 in plywood', 'ply14': '1/4 in plywood', 'dowel34': 'square dowel', 'pouch': 'zip pouch', 'acrylic': 'acrylic', 'nema-carousel': None}
 rows = [r[1] for r in L]
 for k in C['buy']:
-    if k == 'pogo': GAP.append(f'`pogo` x{C["buy"][k]} is still in `count.json`, which is from before the change. The new CAD has no pogo pins, so it goes on the next CAD run.'); continue
+    if k == 'pogo': GAP.append(f'`pogo` x{C["buy"][k]} is in the order list again (restored with the charge posts).'); continue
     key = need.get(k)
     if k == 'nema-carousel': continue
     if key is None: GAP.append(f'`{k}` x{C["buy"][k]}: no mapping to an order-list line')
@@ -104,9 +105,9 @@ One module design. One module goes on one drone. One dock holds several identica
 
 - {len(C['buy'])} bought part types in the CAD were matched to the order list. Findings:
 """ + '\n'.join(f'  - {x}' for x in GAP) + f"""
-- The screw table in `docs.py` has a line for every screw size the CAD counts, apart from the 2 brass charge screws that were removed (the old count still shows them).
-- **Per module:** 8 M3 x 8 screws, 8 inserts, 4 M2 screws, 2 M5 studs, 4 M5 nuts. The dock needs about 18 inserts and 4 M3 x 8 screws. Four modules need 32 + 18 = 50 inserts, so a bag of 50 has no spare: the cost table adds a second bag at four modules. The M3 kit's real count of 8 mm screws is not known: with 3 or 4 modules (28 or 36 needed) the table adds a second kit.
-- **Charging:** the module has a USB-C slot. Charging and loading firmware both need a USB-C cable (from home, on the list). Set each TP4056 to 400 mA (3 k resistor) before the first charge.
+- The screw table in `docs.py` has a line for every screw size the CAD counts, including the 2 brass charge screws per module.
+- **Per module:** 8 M3 x 8 screws, 8 inserts, 4 M2 screws, 2 M5 studs, 4 M5 nuts, 2 brass M3 x 8 charge screws. The dock needs about 18 inserts and 4 M3 x 8 screws. Four modules need 32 + 18 = 50 inserts, so a bag of 50 has no spare: the cost table adds a second bag at four modules. The M3 kit's real count of 8 mm screws is not known: with 3 or 4 modules (28 or 36 needed) the table adds a second kit.
+- **Charging:** the dock charges each module through two pogo pins in its cup onto two brass screws in the tub floor, into the TP4056. The module also has a USB-C slot for firmware and for charging by hand. Set each TP4056 to 400 mA (3 k resistor) before the first charge.
 - The carousel has five cups, so four modules fit.
 
 **Firmware** (`origin/master`, the dock side)
@@ -168,7 +169,7 @@ How it is worked out: the order list's buy-now total is ${base} for the dock, tw
 
 ## 5. What is unverified
 
-- The CAD was not built or clash-checked after the changes (module, saddle, dock): this includes the USB-C slot, the turned charger board, the saddle windows and the removed charging parts.
+- The CAD was not built or clash-checked after the changes (module, saddle, dock): this includes the USB-C slot, the turned charger board, the saddle windows and the restored charge posts and contacts.
 - All grams except the slicer's are estimates, and the slicer's are from before the change. Nothing has been weighed.
 - Prices: only the five lines above were read from a seller's page on Dec 14. Amazon, Home Depot and Zoro would not load.
 - Drone limits are published figures. Real emergency item weights (Narcan spray, CAT, gauze) were not weighed; the CAT listing alone is 6 to 9 g above the 77 g figure.

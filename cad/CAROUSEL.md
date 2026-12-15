@@ -15,12 +15,12 @@
 
 | Lump | Mass kg | Radius m |
 |---|---|---|
-| 3 modules, each 116 g plus a 100 g kit | 0.648 | 0.137 |
+| 3 modules, each 116 g plus a 100 g kit | 0.660 | 0.137 |
 | 5 cups (slicer) | 0.149 | 0.137 |
 | Disc (slicer) | 0.223 | 0.12 (radius of gyration) |
 | Hub (slicer) | 0.122 | 0.07 |
 | Turning half of the bearing (estimate) | 0.120 | 0.06 |
-| **Total** | **1.26** | inertia 0.0192 kg m2 |
+| **Total** | **1.27** | inertia 0.0194 kg m2 |
 
 - Move: 72 degrees takes **0.75 s** and the whole 288 degrees 2.55 s, with a constant 6 rad/s2 ramp each end from 6.7 to 20 rpm. A homing turn takes about 9 s at 6.7 rpm.
 - Acceleration: 6 rad/s2. A first draft used a linear ramp of step times, which peaks near 23 rad/s2 and would have needed 0.45 N m: more than the motor has, so it was replaced. Torque to accelerate: 0.12 N m. Bearing friction: 0.009 N m.
