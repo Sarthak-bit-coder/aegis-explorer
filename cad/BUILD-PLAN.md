@@ -43,7 +43,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 - [ ] People: follow up on the calls.
 
 **Tue Dec 15**
-- [ ] Print 5 cups and 5 charge posts, about 9 hours.
+- [ ] Print 5 cups, about 6 hours.
 - [ ] Code: load the firmware on the ESP32 if it has arrived. Nothing else needs to be connected.
 
 **Wed Dec 16**
@@ -74,7 +74,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 - [ ] Step 3: lower half of the lift.
 
 **Tue Dec 22**
-- [ ] Step 4: lift carriage, with the load cell overload stop set using a 1.1 kg weight. It must slide freely by its own weight before any power goes on.
+- [ ] Step 4: lift carriage, with the load cell overload stop set using a 3 kg weight. It must slide freely by its own weight before any power goes on.
 - [ ] Code: on the bench, set the 12 V to 5 V converter to 5.0 V with a meter. Then connect the ESP32.
 
 **Wed Dec 23**
@@ -167,7 +167,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 Drop things in this order:
 
-1. Panels, front window and charging in the dock.
+1. Panels and front window.
 2. Module 1's servo and lights. Show the approval step on the bench instead.
 3. The carousel. Load modules onto the lift by hand.
 

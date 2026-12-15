@@ -102,7 +102,7 @@ def carriage(m):
     for x in (40, 55): c = cut(c, slotz(x, 0, R - 40, R - 23, 5.6, 9), slotz(x, 0, R - 39, R - 38.7 + 5.4, 9.8, 13))
     m.screw('cap', 'M5', 16, (40, 0, R - 33.3), UP, ['carriage', 'load-cell'], ['load-cell'], group=G)
     m.screw('cap', 'M5', 16, (55, 0, R - 33.3), UP, ['carriage', 'load-cell'], ['load-cell'], group=G)
-    # overload stop: a tongue under the free end of the cell with an M3 screw in an insert. Set it to just touch at 1.1 kg,
+    # overload stop: a tongue under the free end of the cell with an M3 screw in an insert. Set it to just touch at 3 kg,
     # so a jam goes into the carriage and not the cell. Head stays below the tongue, so it turns from underneath.
     # x = -7.5 is midway between the platform holes, so the tip cannot drop into one. 45 degree flare and fillet at the root.
     c += B(-14, 34, -8, 8, R - 38.7, R - 26.7) + Pos(0, 0, R - 38.7) * extrude(make_face(Polyline((24, -8), (34, -18), (35, -18), (35, 18), (34, 18), (24, 8), close=True)), 12, dir=(0, 0, 1))
@@ -140,7 +140,7 @@ def carriage(m):
     cell = B(-20, 60, -6.35, 6.35, R - 23.7, R - 11)
     for x, d in ((-15, 3.3), (0, 3.3), (40, 4.2), (55, 4.2)): cell -= Cz(x, 0, R - 25, R - 10, d)
     cell -= Cy(20, -7, 7, R - 17.35, 8)
-    m.add('load-cell', '1 kg bar load cell, 80 x 12.7 x 12.7', 'buy', cell, G, 'METAL', buy='loadcell', step=4)
+    m.add('load-cell', '5 kg bar load cell, 80 x 12.7 x 12.7', 'buy', cell, G, 'METAL', buy='loadcell', step=4)
     p = fuse(B(-21, 16, -15, 15, R - 8, R), B(-16, 16, -55, 55, R - 8, R), B(-20, 5, -6.3, 6.3, R - 11, R - 7.9))
     for s in (1, -1): p += B(-14, 14, s * 48.8, s * 50.4, R - .1, R + 2) + poly_y([(-4, R - .1), (4, R - .1), (2.4, R + 1.6), (-2.4, R + 1.6)], min(s * 51.2, s * 54.6), max(s * 51.2, s * 54.6))
     for x in (-15, 0):
@@ -196,7 +196,6 @@ def carousel(m):
         d = cut(d, T * B(116, 157, -57.2, 57.2, DISC0 - 1, DISC1 + 1), T * B(112, 157, -18, 18, DISC0 - 1, DISC1 + 1), T * B(130, 200, -21, 21, DISC0 - 1, DISC1 + 1))
         for u in (-28, 28):
             for v in (-60.5, 60.5): d = cut(d, T * hole(SLOT_R + u, v, DISC0 - 1, DISC1 + 1), T * hexz(SLOT_R + u, v, DISC0 - 1, DISC0 + 2.7, 5.8))
-        d = cut(d, T * slotz(SLOT_R + 8, 76, DISC0 - 1, DISC1 + 1, 6, 12))          # charge lead up to this cup
         T2 = about(CX, 0, a + 36)
         for r in (105, 135): d = cut(d, T2 * B(r - 2, r + 2, -5, -3, DISC0 - 1, DISC1 + 1), T2 * B(r - 2, r + 2, 3, 5, DISC0 - 1, DISC1 + 1))
         d = cut(d, T2 * Cz(82, 0, DISC0 - 1, DISC1 + 1, 3.4), T2 * Cz(194.5, 0, DISC0 - 1, DISC1 + 1, 15.4))     # index notch
@@ -210,19 +209,7 @@ def carousel(m):
                 c += B(u - 8, u + 8, v * 50, v * 66, z, z + 6) + B(u - 8, u + 8, v * 64, v * 66, z, z + 12)
                 c = cut(c, hole(u, v * 60.5, z - 1, z + 7), Cz(u, v * 60.5, z + 2.7, z + 7, 6.2))
                 p = T * Pos(u, v * 60.5, z + 2.7); m.screw('cap', 'M3', 10, tuple(p.position), DN, [n, 'disc'], [], nut=6, group=G)
-        c -= Cy(0, 65, 70, z + 14, 3.4)
         m.add(n, 'Carousel cup', 'print', T * c, G, 'PLA', step=7)
-        top_z = REST + 16 + 40 - 1.7          # underside of the charge screw heads
-        ph = top_z - 4
-        q = B(-17, 17, 57.7, 65.9, z, ph); q = cut(q, Cy(0, 59.5, 67, z + 14, INSERT_D))
-        for u in (-12, 12): q = cut(q, Cz(u, 60.4, z - 1, ph + 1, 2.1), Cz(u, 60.4, z - 1, ph - 12, 4))
-        T3 = T; q = cut(q, B(-9, 9, 63.5, 67, z - 1, z + 7))
-        p = T * Pos(0, 69, z + 14); dv = (T * Pos(0, 68, z + 14)).position - p.position
-        m.screw('cap', 'M3', 8, tuple(p.position), tuple(dv), [n, f'charge-post{k}'], [f'charge-post{k}'], group=G, note='insert')
-        m.add(f'charge-post{k}', 'Charge post', 'print', T * q, G, 'PETG', rot=(0, 0, 0), step=7)
-        for j, u in enumerate((-12, 12)):
-            pin = Cz(u, 60.4, ph - 12, ph, 2) + Cz(u, 60.4, ph, top_z, 1.4)
-            m.add(f'pogo{k}{j}', 'Spring pogo pin, 2 mm', 'buy', T * pin, G, 'BRASS', buy='pogo', step=7); m.touch(f'pogo{k}{j}', f'charge-post{k}', 'press')
     # index latch: a spring plunger clicks into a rim notch at every slot
     T = about(CX, 0, 324)
     post = fuse(B(199, 225, -12, 12, 0, 176), B(199, 203, -20, 20, 0, 6)); post = B(198, 226, -12, 12, 0, 176) + B(198, 226, -24, 24, 0, 6)

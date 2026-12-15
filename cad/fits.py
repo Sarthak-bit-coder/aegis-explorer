@@ -9,10 +9,10 @@ foot = next(v for k, v in P.items() if k.startswith('foot'))
 SUPPORT = 2.6                       # grams of throw-away support in the pouch frame print, from the slicer
 # name, grams, how we know, why it is needed
 MODP = [('Printed tub', P['mod-tub'], 'slicer', 'Holds everything'), ('Printed lid', P['mod-lid'], 'slicer', 'Carries the load to the two studs'), ('Printed pouch frame', P['mod-frame'] - (0 if 'mod-frame' in M else SUPPORT), 'slicer, without supports', 'Guides the pouch and stands in the cup'), ('Printed latch arm', P['mod-latch'], 'slicer', 'Holds the pouch loop'),
- ('Two M5 studs with four nuts', 13, 'estimate', 'The drone grips these'), ('8 M3 screws and 8 brass inserts', 9, 'estimate', 'Close the module'), ('Charge contacts and small screws', 5, 'estimate', 'Charge in the dock, hold the servo and switch'),
+ ('Two aluminium M5 studs with four aluminium nuts', 4.5, 'estimate', 'The drone grips these'), ('8 M3 screws and 8 brass inserts', 9, 'estimate', 'Close the module'), ('Small screws', 1.5, 'estimate', 'Hold the servo and switch'),
  ('MG90S servo', 13.4, 'estimate', 'Releases the pouch'), ('LiPo cell, 400 mAh', 9, 'estimate', 'Powers the module'), ('ESP32-C3 board', 2.5, 'estimate', 'Checks the approval'), ('Charger board', 2, 'estimate', 'Charges the cell safely'), ('5 V booster', 2.5, 'estimate', 'The servo needs 5 V'),
  ('Pouch switch, 2 lights, NFC tag', 2.6, 'estimate', 'Pouch seated, ready and armed, signed ID'), ('Wires and foam tape', 5, 'estimate', 'Connect and hold the boards'), ('Empty pouch and its loop', 10, 'estimate', 'Holds the payload')]
-MNTP = [('Printed latch core', P['latch-core'], 'slicer'), ('Printed latch slide', P['latch-slide'], 'slicer'), ('Four printed feet', 4 * foot, 'slicer'), ('Four carbon legs and glue', 14, 'estimate'), ('Two straps', 14, 'estimate'), ('Spring, pads and 4 screws', 8, 'estimate')]
+MNTP = [('Printed latch core', P['latch-core'], 'slicer'), ('Printed latch slide', P['latch-slide'], 'slicer'), ('Four printed feet', 4 * foot, 'slicer'), ('Four carbon legs and glue', 14, 'estimate'), ('Two straps, trimmed to fit', 10, 'estimate'), ('Spring, pads and 4 screws', 8, 'estimate')]
 NID = {'Printed tub': 'mod-tub', 'Printed lid': 'mod-lid', 'Printed pouch frame': 'mod-frame', 'Printed latch arm': 'mod-latch', 'Printed latch core': 'latch-core', 'Printed latch slide': 'latch-slide', 'Four printed feet': 'foot++'}
 K = lambda n: NID.get(n, n)
 EST = {x[0]: x[1] for x in MODP + MNTP}      # before measured values replace them
@@ -22,6 +22,8 @@ SAD = {k: 'measured' if f'saddle-{k}' in M else 'slicer' for k in ('x10', 'm4td'
 MOD = round(sum(x[1] for x in MODP))
 NM = sum(x[2] == 'measured' for x in MODP + MNTP) + sum(v == 'measured' for v in SAD.values()); NT = len(MODP) + len(MNTP) + 3
 core = sum(x[1] for x in MNTP); MOUNT = {k: round(core + P[f'saddle-{k}']) for k in ('x10', 'm4td', 'any')}
+json.dump({'mod': MOD, 'mount': MOUNT}, open('out/masses.json', 'w'))      # strength.py reads this
+WAS = {'mod': 128, 'x10': 109, 'm4td': 112, 'any': 121}      # before the lightening of Dec 14
 EM = ('El Monte PD, CA', 'https://elmonteca.gov/DocumentCenter/View/6261/Military-Equipment-Inventory_2023-Update')
 SAC = ('Sacramento PD, CA, planned purchase', 'https://www.cityofsacramento.gov/content/dam/portal/police/Transparency/Military-Use-Reports/2025-2026/2026_0611_0800_%20AMEUR%202026%20Draft%20Report.pdf')
 SM = ('Santa Monica PD, CA', 'https://www.santamonica.gov/media/Police/Documents/AB%20481%20Annual%20Report%202024%20-%20Final.pdf')
@@ -64,6 +66,15 @@ o = [f"""# Weights, and which drones can carry the module
 |---|---|---|"""] + [f'| {n} | {g1(w)} | {h} |' for n, w, h in MNTP] + [f"""| X10 saddle, makes **{MOUNT['x10']} g** in all | {g1(P['saddle-x10'])} | {SAD['x10']} |
 | Matrice 4 saddle, makes **{MOUNT['m4td']} g** in all | {g1(P['saddle-m4td'])} | {SAD['m4td']} |
 | Universal saddle, makes **{MOUNT['any']} g** in all | {g1(P['saddle-any'])} | {SAD['any']} |
+
+## Before and after the lightening of Dec 14 (estimates and slicer grams)
+
+| | Before g | Now g |
+|---|---|---|
+| Module | {WAS['mod']} | {MOD} |
+| X10 mount | {WAS['x10']} | {MOUNT['x10']} |
+| Matrice 4 mount | {WAS['m4td']} | {MOUNT['m4td']} |
+| Universal mount | {WAS['any']} | {MOUNT['any']} |
 
 ## Total on the drone, fully loaded
 

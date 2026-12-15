@@ -19,7 +19,7 @@ Platform top: 160 at rest, 369 at full lift (209 of travel). Deck: 360 underside
 Use slots or an adapter, and measure the real part before printing that piece.
 - Bearing blocks (the rod kit may ship LM8UU in aluminium blocks, not bare bearings)
 - 6 in lazy-susan bearing hole positions
-- 1 kg load cell length, hole size and spacing
+- 5 kg load cell length, hole size and spacing
 - PN532 board holes (board is 42.7 x 40.4 mm)
 - MG90S ear hole spacing (27.5 to 28 mm)
 - HX711, buck converter and ESP32-C3 board sizes

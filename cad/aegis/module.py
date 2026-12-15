@@ -38,7 +38,8 @@ def module(m, payload=True):
     def nest(x0, x1, y0, y1, h=5):
         o = B(x0 - 1.2, x1 + 1.2, y0 - 1.2, y1 + 1.2, 1, h) - B(x0, x1, y0, y1, 0, h + 1); xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
         return cut(o, B(xm - 7, xm + 7, y0 - 2, y1 + 2, FLOOR, h + 1), B(x0 - 2, x1 + 2, ym - 5, ym + 5, FLOOR, h + 1))
-    t += nest(10, 48, -31, -3.5) + nest(14, 42.8, 8, 25.6) + nest(-52, -29, 9, 27.5)
+    t += nest(10, 48, -31, -3.5) + nest(19, 36.6, 4.4, 33.2) + nest(-52, -29, 9, 27.5)
+    t -= B(22.8, 32.8, 32, 36, 2.6, 7.2)      # USB-C charging port
     for x in (18, 40): t -= B(x - 1.5, x + 1.5, -33.2, -31.9, 0, 2) ; 
     # pouch switch on a rib, lever through the floor
     t += B(-46, -32, -14, -9, 1, 10); t -= B(-46, -32, -20.5, -14.5, -1, 3)
@@ -47,8 +48,6 @@ def module(m, payload=True):
     for y in (-27, 27): t -= Cx(-L / 2 - 1, -L / 2 + 3, y, 28, 3.2)
     for y in (1, -1): t -= B(-26, 8, *sorted((y * 10, y * 30)), -1, FLOOR + 1)      # lightening holes between the nests
     t -= B(-62, -54, -20, 20, -1, FLOOR + 1); t -= B(50.5, 56.5, -24, 24, -1, FLOOR + 1)
-    for s in (1, -1):
-        t -= Cz(60.4, s * 12, -1, 3, 3.4); m.screw('button-brass', 'M3', 8, (60.4, s * 12, 0), UP, ['mod-tub'], [], nut=FLOOR, group=G, note='charge contact')
     m.add('mod-tub', 'Module tub', 'print', t, G, 'PETG', rot=(0, 0, 0), step=11)
     # lid with the two steel studs
     l = rbox(L, W, TUB, TUB + 1.4, 6)
@@ -90,9 +89,9 @@ def module(m, payload=True):
     for dx in (-13.9, 13.9): sv -= Cz(bc + dx, 0, 10, 13, 2.2)
     m.add('mod-servo', 'MG90S servo (pouch latch)', 'buy', sv, G, 'SERVO', buy='mg90s', step=11)
     m.add('mod-lipo', 'LiPo cell 400 mAh', 'buy', B(10.5, 47.5, -30.7, -3.7, 2.4, 7.4), G, 'METAL', buy='lipo', step=11)
-    m.add('mod-charger', 'TP4056 charger board', 'buy', B(14.3, 42.3, 8.3, 25.3, 2.6, 4.2) + B(36, 42.3, 12, 21, 4.1, 7), G, 'PCB', buy='tp4056', step=11)
+    m.add('mod-charger', 'TP4056 charger board', 'buy', B(19.3, 36.3, 5, 33, 2.6, 4.2) + B(23.3, 32.3, 27, 34, 4.1, 7), G, 'PCB', buy='tp4056', step=11)
     m.add('mod-esp32', 'ESP32-C3 mini board', 'buy', B(-51.8, -29.3, 9.3, 27.3, 2.6, 4) + B(-46, -34, 12, 24, 3.9, 6), G, 'PCB', buy='esp32c3', step=11)
-    for p, (x, y) in (('mod-lipo', (29, -17)), ('mod-charger', (28, 17)), ('mod-esp32', (-40.5, 18))):
+    for p, (x, y) in (('mod-lipo', (29, -17)), ('mod-charger', (27.8, 19)), ('mod-esp32', (-40.5, 18))):
         m.add('tape-' + p[4:], 'Foam tape', 'buy', B(x - 9, x + 9, y - 7, y + 7, FLOOR, 2.4 if p == 'mod-lipo' else 2.6), G, 'BLACK', buy='foam-tape', step=11); m.touch('tape-' + p[4:], p, 'glue'); m.touch('tape-' + p[4:], 'mod-tub', 'glue')
     sw = B(-45.4, -32.6, -20, -14.1, 2, 8.6) + B(-44, -33, -18.5, -16, -3, 2.1)
     for x in (-42.25, -35.75): sw -= Cy(x, -21, -13, 6.5, 2.2)
@@ -162,8 +161,12 @@ def saddle(m, kind, main=True):
         for x in (0,): p -= B(-26, 26, q * 22, q * 36, z - 1, z + 4)
         if kind == 'any':
             for r in (1, -1): p -= slotz(r * 52, q * 32, z - 1, z + 4, 4.4, 28, 90)
+            p -= B(-26, 26, *sorted((q * 35, q * 47)), z - 1, z + 4)
+            for r in (1, -1): p -= B(*sorted((r * 34, r * 62)), *sorted((q * 41, q * 47)), z - 1, z + 4)
         for x1, x2 in ((38, 47) if kind == 'any' else (38, 59),):
             for r in (1, -1): p -= B(*sorted((r * x1, r * x2)), *sorted((q * 13.5, q * 23.5)), z - 1, z + 4)
+    if kind == 'any':
+        for r in (1, -1): p -= B(*sorted((r * 60, r * 69)), -18, 18, z - 1, z + 4)
     pid = f'saddle-{kind}'
     for sx in (1, -1):
         for q in (1, -1):
