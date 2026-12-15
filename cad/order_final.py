@@ -70,16 +70,87 @@ OUT.append(row('Payload, modules', 'Small zip pouch, about 92 x 58 x 23 mm, pack
 BORROW.append(row('Payload', 'Practice kits, one per module: gauze roll (bleed), old phone or toy radio (radio), printed or toy nasal-spray dummy (overdose)', 3, 0, A('gauze roll'), 'One per module. The float kit is for large drones only and is not made yet', 'From home. Dummies only. Weigh each: a module and its kit must stay under the drone\'s limit. Not real medicine'))
 LATERR.append(row('Drone mount', 'Two more drone mounts: 6 x 4 mm carbon tube (2 more), hook-and-loop straps (pack of 3), and PETG', 1, 20, A('carbon fiber tube 6mm OD 4mm ID 500mm'), 'Needed to carry the other two modules on two other drones', NC + f'. Adds about {2 * mount_extra:.0f} g of PETG: ' + ('still inside the PETG spool' if spools(petg + 2 * mount_extra, bigg) == spools(petg, bigg) else 'needs a second PETG spool (+$20)')))
 
+DOES = [  # what each part does, one sentence, matched on the start of the item name
+('NEMA 17 stepper with built-in', 'Turns the lead screw to raise and lower the platform that carries a module.'),
+('8 mm x 300 mm', 'Keep the lift moving straight up and down.'),
+('6 in square lazy-susan', 'A ring bearing that lets the carousel disc spin smoothly.'),
+('5 kg bar load cell', 'Weighs each module and feels the latch seat, so a too-heavy module is refused.'),
+('ESP32 DevKitC', 'The dock brain: runs the motors, reads the sensors and checks the signed approval.'),
+('ESP32-C3', 'Each module\'s own small computer: checks the approval and its timer, runs the latch and reports charge.'),
+('TMC2209', 'Quiet motor drivers that turn the ESP32 step signals into motor current, one per motor.'),
+('MG90S micro servo, 3-pack', 'Small motors that move each module\'s pouch latch.'),
+('MG90S micro servo, single', 'The dock release finger that pushes a latch open.'),
+('PN532', 'Reads each module\'s NFC tag.'),
+('NTAG 424 DNA', 'A signed ID sticker on each module, so a copied tag alone is not enough.'),
+('1S LiPo', 'The module battery.'),
+('TP4056', 'Charges the battery with over-charge and short-circuit protection.'),
+('Micro limit switch', 'Tells the ESP32 when the lift reaches an end, the carousel is home, or a pouch is present.'),
+('3 mm LED', 'Ready and armed lights, with the resistors they need.'),
+('5 V boost', 'Raises the battery voltage to 5 V for the latch servo.'),
+('LiPo-safe', 'Contains the damage if a battery fails while charging.'),
+('Electrolytic', 'Smooth voltage spikes so the motor drivers and servos are not damaged.'),
+('Barrel jack', 'Connects the 12 V adapter to the dock wiring.'),
+('12 V to 5 V buck', 'Steps 12 V down to 5 V for the servos, reader and logic.'),
+('Inline blade fuse', 'Cuts the power if the 12 V wiring shorts.'),
+('Rocker switch', 'Main on and off for the dock.'),
+('Lever-nut', 'Join power wires without a tangle of solder.'),
+('Thin flexible wire', 'Wiring inside the modules, where thicker wire is too stiff.'),
+('JST-PH', 'Lets the battery and boards unplug from a module instead of being soldered in.'),
+('22 AWG', 'Carries the 12 V and 5 V power.'),
+('M3 socket cap', 'The main screws that hold printed parts and motors together.'),
+('M3 flat head', 'Countersunk screws that sit flush under the deck and in the saddle.'),
+('M3 x 12 button', 'Low-head screws for the turntable plates, which must pass each other.'),
+('M3 brass heat-set', 'Metal threads melted into printed parts so screws can go in again and again.'),
+('M3 x 8 brass', 'The two charge contacts through each module floor.'),
+('M3 x 8 mm', 'Close the module lids and pouch frames.'),
+('M3 ring terminals', 'Connect the wires to the brass charge screws.'),
+('M4 x 35', 'Fasten the bearing blocks to the lift carriage.'),
+('M4 screw kit', 'Mount the load cell platform, and nuts for the bearing-block screws.'),
+('M5 socket cap', 'Form the studs on each module that the drone mount grips, and mount the load cell.'),
+('M2 self-tapping', 'Tiny screws for the switches and servos.'),
+('No. 6 x 3/4', 'Fasten printed posts and brackets to the plywood base.'),
+('No. 6 x 1-1/4', 'Longer wood screws for the carousel stand.'),
+('Compression spring', 'Pushes the latch closed and the carousel index pin.'),
+('3/4 in plywood', 'The dock base.'), ('1/4 in plywood', 'The deck that carries the lift and the carousel opening.'),
+('Second 1/4 in', 'A cover for the back, optional.'), ('Clear acrylic', 'A front window, optional.'),
+('3/4 in square dowel', 'Posts that hold the deck above the base.'),
+('6 mm OD', 'Light stiff legs of the drone mount.'), ('25 mm hook-and-loop', 'Straps that hold the mount on the drone.'),
+('PLA', 'Filament for the large printed parts of the dock.'), ('PETG', 'Tougher filament for the modules, the mount and the parts that carry load.'),
+('Resistor assortment', 'Set the voltage dividers that let the ESP32 watch the power rails.'),
+('Small zip pouch', 'Holds the emergency kit in each module.'),
+('Low-force spring pogo', 'Spring contacts in each cup that touch the module\'s brass screws and charge it.'),
+('NEMA 17 stepper motor, 40', 'Turns the carousel disc to bring each module to the lift.'),
+('Two more drone mounts', 'Lets the other two modules ride on two other drones.'),
+('Perfboard', 'Carries the ESP32 and the motor drivers.'),
+('USB-C cable', 'Charges a module by hand, and loads firmware on the ESP32-C3.'),
+('Micro-USB', 'Loads firmware on the dock ESP32.'),
+('12 V 5 A', 'Powers the whole dock.'),
+('Jumper wires', 'Signal wiring between the boards.'),
+('Old Ethernet', 'Flexible signal wires to the parts that move.'),
+('Small zip ties', 'Hold boards and cables.'),
+('Stick-on rubber', 'Lift the base so the screws underneath clear the table.'),
+('Foam tape', 'Hold boards in the module and pad the drone mount.'),
+('1 in (25 mm) webbing', 'A loop on each pouch so it can be pulled out.'),
+('5-minute epoxy', 'Glue the mount legs and feet, and lock the M5 latch nuts.'),
+('Digital scale', 'Weigh the modules and kits.'),
+('Practice kits', 'Dummy payloads for the modules: never real medicine.'),
+]
+def does(item, why):
+    for k, s in DOES:
+        if item.startswith(k): return s
+    return why
+HAVE = lambda item: 'You said you have some M3 screws: tell us which sizes and how many, then mark it' if item.startswith('M3 socket cap') else ''
+assert all(any(r[1].startswith(k) for k, _ in DOES) for r in OUT + BORROW + LATERR), [r[1] for r in OUT + BORROW + LATERR if not any(r[1].startswith(k) for k, _ in DOES)]
 total = sum(r[3] for r in OUT)
 with open('ORDER-FINAL.csv', 'w', newline='', encoding='utf-8') as f:
-    w = csv.writer(f); w.writerow(['No.', 'group', 'item', 'qty', 'est. USD', 'link', 'connects to', 'check before ordering'])
+    w = csv.writer(f); w.writerow(['No.', 'group', 'item', 'qty', 'est. USD', 'link', 'connects to', 'check before ordering', 'what it does', 'have it? (mark)'])
     n = 0
-    for r in OUT: n += 1; w.writerow([n, *r])
+    for r in OUT: n += 1; w.writerow([n, *r, does(r[1], r[4]), HAVE(r[1])])
     w.writerow(['', 'TOTAL TO ORDER', f'{len(OUT)} lines', '', round(total, 2), '', '', 'Estimate before tax and shipping. Only the load cell, rods, NFC tags, LiPo cells and buck converter were read from a seller\'s page on Dec 14; every other price is an estimate. No part has been built, printed or tested. The CAD checks have not been rerun since the lightening.'])
     w.writerow([]); w.writerow(['', 'BORROW OR FROM HOME (not in the total)', '', '', round(sum(r[3] for r in BORROW), 2), '', '', 'The price shown is what it costs if you have to buy it'])
-    for r in BORROW: n += 1; w.writerow([n, *r])
+    for r in BORROW: n += 1; w.writerow([n, *r, does(r[1], r[4])])
     w.writerow([]); w.writerow(['', 'TOOLS (not in the total)', '', '', sum(t[2] for t in T if t[3] == 'needed'), '', '', 'Borrow first. Price is what the needed tools cost if bought. Have / borrow / buy: mark each'])
-    for tool, why, usd, kind in T: n += 1; w.writerow([n, 'Tools', tool, 1, usd, A(tool.split(',')[0]), why, ('Needed' if kind == 'needed' else 'Handy, not needed') + '. ' + NC])
+    for tool, why, usd, kind in T: n += 1; w.writerow([n, 'Tools', tool, 1, usd, A(tool.split(',')[0]), why, ('Needed' if kind == 'needed' else 'Handy, not needed') + '. ' + NC, why])
     w.writerow([]); w.writerow(['', 'LATER OR OPTIONAL (not in the total)', '', '', round(sum(r[3] for r in LATERR), 2), '', '', ''])
-    for r in LATERR: n += 1; w.writerow([n, *r])
+    for r in LATERR: n += 1; w.writerow([n, *r, does(r[1], r[4])])
 print(f'lines {len(OUT)}  total {total:.2f}  borrow {sum(r[3] for r in BORROW):.0f}  later {sum(r[3] for r in LATERR):.0f}  PLA {pla:.0f} g  PETG {petg:.0f} g  inserts<={ins}  M3x8<={m3x8}')
