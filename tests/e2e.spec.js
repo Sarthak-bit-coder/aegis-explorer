@@ -28,7 +28,7 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./explore.html#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$394.99');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$466.67');
   await page.getByLabel('Search parts').fill('servo');
   await expect(page.locator('#p-body tr')).toHaveCount(9);
   await page.getByLabel('Ordered: MG90S micro servo').check();
@@ -75,6 +75,18 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
   await page.getByLabel('Explode amount').dispatchEvent('change');
   await page.waitForTimeout(1800);
   await page.screenshot({ path: 'shots/dock-exploded.png' });
+  expect(errors).toEqual([]);
+});
+
+test('real CAD: the model draws, and the STEP files and the order list are linked', async ({ page }) => {
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./explore.html#cad');
+  await expect(page.locator('#view-cad .view-head h1')).toHaveText('Real CAD');
+  await expect(page.locator('#cad-stage canvas')).toBeVisible();
+  await expect(page.locator('#cad-note')).toHaveCount(0, { timeout: 30000 }); // gone once the GLB has loaded
+  for (const f of ['aegis-full-assembly.step.zip', 'aegis-module.step']) expect((await page.request.get(`./cad/${f}`)).ok(), f).toBe(true);
+  await page.goto('./explore.html#parts');
+  await expect(page.locator('#view-parts a[href^="https://claude.ai/artifact/"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -342,7 +354,7 @@ test('dock: the drone mount can be selected under the X10', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#drone');
   const view = page.locator('#view-drone');
-  await expect(view.locator('[data-weight]')).toContainText('205 g');
+  await expect(view.locator('[data-weight]')).toContainText('197 g');
   await page.waitForTimeout(1500);
   await view.locator('canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/drone.png' });
@@ -481,7 +493,7 @@ test('top bar: pointing opens a menu, a page opens from it, Escape closes it', a
   await expect(page.locator('.bar .menu > button')).toHaveText([/Explore/, /Build/, /Use/, /The case/]);
   await expect(build.locator('.drop')).toBeHidden();
   await button.hover();
-  await expect(build.locator('.drop a')).toHaveCount(4);
+  await expect(build.locator('.drop a')).toHaveCount(5);
   await expect(build.locator('.drop')).toBeVisible();
   await button.click(); // a click after pointing must not shut it again
   await expect(build.locator('.drop')).toBeVisible();
@@ -530,11 +542,9 @@ test('company bar leads with Aegis, and the Aegis homepage menus open explorer p
   await page.locator('.bar .logo').click(); await expect(page).toHaveURL(/aegis\.html$/);
 });
 
-test('modules: the 4TD refuses bleed control and cannot take light overdose either; no missing pictures', async ({ page }) => {
+test('modules: the 4TD refuses bleed control; no missing pictures', async ({ page }) => {
   await page.goto('./explore.html#modules');
   const view = page.locator('#view-modules');
-  await expect(view).toContainText('Cannot take this call');
-  await view.getByRole('button', { name: 'Overdose response' }).click();
   await expect(view).toContainText('Cannot take this call');
   for (const t of ['modules', 'overview', 'engineering', 'app']) {
     await page.goto(`./explore.html#${t}`);

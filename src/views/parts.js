@@ -1,4 +1,5 @@
 import { zipUrl } from '../models/downloads.js';
+import { LINKS } from '../data/links.js';
 import data from '../data/parts.json';
 import prints from '../data/prints.json';
 import { buyTotals, lineCost } from '../data/totals.js';
@@ -47,7 +48,7 @@ export function mount(root) {
   root.innerHTML = `
     <div class="view-head"><h1>Parts</h1>
     <p class="lead">Every buy line and every printed part. Prices are estimates. Tick what the team has ordered; ticks stay in this browser.</p>
-      <p class="small"><a class="btn" href="${zipUrl}" download>Download the print and cutting files (.zip)</a> <span class="muted">${prints.length} STL files, two DXF files and the hole table. See <a href="#print">Print</a> for each one.</span></p></div>
+      <p class="small"><a class="btn primary" href="${LINKS.orderList}" target="_blank" rel="noopener noreferrer">Open the order list</a> <a class="btn" href="#cad">See the real CAD</a> <a class="btn" href="${zipUrl}" download>Download the print and cutting files (.zip)</a> <span class="muted">${prints.length} STL files, two DXF files and the hole table. See <a href="#print">Print</a> for each one.</span></p></div>
     <p class="ledger"><span><b>${money(t.must)}</b> must-have, before tax and shipping</span><span><b>${money(t.later)}</b> cut or later</span><span><b>${money(t.optional)}</b> optional</span><span><b id="p-ordered">$0</b> ticked as ordered</span></p>
     <p class="notice-line"><b>Budget: ${money(CAP)} at most for parts.</b> ${over > 0 ? `The must-have list is ${money(over)} over that, before tax and shipping.` : `The must-have list is ${money(-over)} under that. Tax and shipping come on top and will likely take it over.`} It counts on borrowing some items, listed below. <b>Conrad fee, separate:</b> $499 for each team that reaches the Innovation Stage, with financial aid available.</p>
     <h2 class="section-title">Cut or moved to later</h2>

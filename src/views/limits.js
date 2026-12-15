@@ -4,7 +4,7 @@ const LIMITS = [
   ['It has never flown', 'No drone has lifted a module. Nothing has been dropped from the air.', 'Indoor drops with dummies first. Then a maker\'s view on the mount, a certified pilot and an agency\'s approval'],
   ['No part has been weighed', 'Masses are slicer figures and estimates. A few grams decide whether some modules fit.', 'Print one module and weigh every piece. Put the real numbers in'],
   ['The officer ID is typed in', 'Anyone at the keyboard could type another person\'s ID. The log records it but cannot prove it.', 'Agency sign-in, described below'],
-  ['The tag can be copied', 'The planned NTAG215 tag names a module but does not prove it. The dock code still reads the signed NTAG 424 DNA tag, and no real tag has been read.', 'Buy tags, make the dock read the one bought, then try a good, a copied and a blank one'],
+  ['The tag can be copied', 'The NTAG 424 DNA tag signs each read, so a copied plain tag is not enough. No real tag has been read yet, and the dock has not been tried with one.', 'Buy tags, make the dock read the one bought, then try a good, a copied and a blank one'],
   ['The latch and scale are untested', 'The release rules run in software. No latch has opened on a signed approval.', 'Bench runs: 30 or more bad modules, forged and reused approvals'],
   ['The suggestion is often silent', 'On 80 practice calls, the keyword rules and the small AI were right on 53, left 27 to the officer and named a wrong module on none. The calls are made up.', 'Ask dispatchers to write calls we have never seen'],
   ['It is not weatherproof', 'The bench dock is wood and printed plastic. Heat, cold and rain would harm medicine and batteries.', 'Out of scope for the bench version. A real station needs a sealed, heated box'],

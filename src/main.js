@@ -14,6 +14,7 @@ const LOAD = {
   swap: () => import('./views/swap.js'),
   parts: () => import('./views/parts.js'),
   print: () => import('./views/print.js'),
+  cad: () => import('./views/cad.js'),
   wiring: () => import('./views/wiring.js'),
   engineering: () => import('./views/engineering.js'),
   app: () => import('./views/app.js'),

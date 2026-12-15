@@ -5,7 +5,7 @@ import { LINKS } from './links.js';
 export const PAGES = [
   ['Explore', [['overview', 'Overview', 'What it is, in 2 minutes'], ['dock', 'Dock', 'Pull the bench dock apart'], ['drone', 'Drone', 'Skydio X10 and our mount'],
     ['cartridge', 'Cartridge', 'Inside one smart cartridge'], ['modules', 'Modules', 'One module, eight kits, and what fits'], ['swap', 'Swap', 'Eight steps from landing to ready']]],
-  ['Build', [['parts', 'Parts', 'Every buy line and printed part'], ['print', 'Print', 'Print files, cutting files and build order'], ['wiring', 'Wiring', 'Every connection, pin by pin'], ['engineering', 'Engineering', 'Weight, balance and drop tests']]],
+  ['Build', [['parts', 'Parts', 'Every buy line and printed part'], ['print', 'Print', 'Print files, cutting files and build order'], ['cad', 'Real CAD', 'Turn the real model, download STEP files'], ['wiring', 'Wiring', 'Every connection, pin by pin'], ['engineering', 'Engineering', 'Weight, balance and drop tests']]],
   ['Use', [['app', 'Officer app', 'Where it lives, and what it does'], ['practice', 'Practice run', 'Approve a drop, try a forged token'], ['safety', 'Safety', 'What fails, and what stops it']]],
   ['The case', [['why', 'Why Aegis', 'How it differs, and its limits'], ['prior', 'What exists', 'Next to BRINC and Motorola'], ['limits', 'Limits and roadmap', 'Not proven yet, and next steps'],
     ['open', 'Open source', 'Module Spec, version 1'], ['canvas', 'Lean canvas', 'The business on one page'], ['money', 'Money', 'Costs and a sample city']]],

@@ -13,7 +13,7 @@ Target: everything done by **Dec 20**, submit by **Jan 7 2027**.
 - [ ] Confirm at the visit which drones the department flies (plan: Skydio X10, module up to 203 g loaded; see cad/DRONE-FIT.md)
 - [ ] Bench rig refusal log: 30+ cycles blocking expired, overweight, low-charge, forged-token and replayed-token modules
 - [ ] Time a hand swap with a paper passport check against the Aegis flow (Key Metrics)
-- [ ] Order NTAG215 tags (decided Dec 11; can be cloned). NTAG 424 DNA is the later upgrade
+- [ ] Order NTAG 424 DNA tags (decided Dec 14: keep the 424, not the 215)
 - [ ] Pitch the cartridge battery as self-enforcement of the rules on any drone
 - [ ] Use real parts costs ($395 of must-have parts for the flight demo, before tax and shipping, under the $400 cap; the $499 Innovation Stage fee is separate) plus a price per agency backed by the interviews (Finances, 10%)
 - [ ] Demo plan: fly a light kit on the X10. A kit over the X10 limit stays on the bench to show Aegis refusing a launch

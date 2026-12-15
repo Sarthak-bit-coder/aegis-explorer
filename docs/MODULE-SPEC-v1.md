@@ -33,7 +33,7 @@ No module has passed level 2 yet. The five sample modules are level 1.
 - Uses the shared tub, lid, studs and pouch frame. Dimensions come from the CAD in `cad/`, not from this page, so they cannot drift.
 - The dock charges it through the pogo pads at 5 V. The module must be safe with the pads dead.
 - Total mass means shell, electronics and contents. It must be under the limit of the drone it is loaded on: 203 g for the Skydio X10 and 2043 g for the DJI Matrice 350 RTK. That is the maker's stated limit, with 20 % kept back and our drone mount taken off. Both are untested.
-- There is one module design. Empty, it weighs about 128 g with its pouch (estimated, not weighed), which leaves 71 g for contents on the X10. Offer a light and a standard kit when one weight cannot do both jobs, and say what the light one leaves out.
+- There is one module design. Empty, it weighs about 120 g with its pouch (estimated, not weighed), which leaves 71 g for contents on the X10. Offer a light and a standard kit when one weight cannot do both jobs, and say what the light one leaves out.
 
 ## 3. Definition
 One JSON file. `modules/example-hypothermia.json` is a working example, and the Build a module page checks yours as you type.
@@ -63,7 +63,7 @@ The record each physical module carries on its tag.
 | seated | yes | Read from the seat switch | **no** |
 | `lot`, `agency` | no, but the fleet page warns without them | Up to 40 plain characters | n/a |
 
-Version 1 uses an NTAG215 tag and a PN532 reader. A plain tag can be cloned: it names a module but does not prove it, so the signed approval is the real lock. A tag that proves it is not a copy (NTAG 424 DNA) is the planned upgrade. The bundled dock firmware already expects the 424 and has not been tried on a real tag.
+Version 1 uses an NTAG 424 DNA tag and a PN532 reader. The tag signs each read, so a copied plain tag is not enough, and the signed approval is still the real lock. The bundled dock firmware expects the 424 and has not been tried on a real tag.
 
 ## 5. Release
 1. A named person approves one module, on one drone, for one incident. The approval is signed, lasts at most 10 minutes and works once.

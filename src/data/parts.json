@@ -103,7 +103,7 @@
       "scene": "cartridge",
       "group": "electronics",
       "name": "NFC tag sticker",
-      "does": "The module passport the dock reads at the swap point. The design uses an NTAG 424 DNA chip, not yet tried. The team plans to start with a cheaper NTAG215, which can be copied: the signed approval is what locks the latch.",
+      "does": "The module passport the dock reads at the swap point. The design uses an NTAG 424 DNA chip: it signs each read, so a copied plain tag is not enough. Not yet tried on a real tag.",
       "goesIn": "Cartridge",
       "mountsTo": "Inside the long side of the tub, facing the dock reader",
       "explode": [
@@ -1308,7 +1308,7 @@
     },
     {
       "id": "mg90s-dock",
-      "name": "MG90S micro servo, single",
+      "name": "Release finger servo for the dock, MG90S type, single",
       "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
@@ -1367,7 +1367,7 @@
       "unitCost": 13,
       "tier": "Must-have",
       "buyWhen": "With the build",
-      "notes": "Signed ID on each module. 10 is the smallest order. The dock code reads NTAG 424 DNA today. The team plans to switch to NTAG215, so settle which before ordering.",
+      "notes": "Signed ID on each module. Must say NTAG 424 DNA: NTAG213 and NTAG215 will not work for the signed ID. 10 is the smallest order.",
       "url": "https://store.gototags.com/fpc-nfc-tag-ntag-424-dna-24-mm-circle/",
       "meshIds": [
         "cart-nfc-tag"

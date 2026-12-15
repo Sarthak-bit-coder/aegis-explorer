@@ -110,7 +110,7 @@ test('an officer adds a drone, and it is recommended, approved, armed, sent and 
   await page.goto(`${APP}fleet.html`);
   await page.fill('#own-name', 'matrice 400'); await page.click('#own-find'); await expect(page.locator('#own-found')).toContainText('Our list');
   await page.locator('#own button[type=submit]').click(); await expect(page.locator('#own-out')).toContainText('tick the box');
-  await page.check('#own-ok'); await page.locator('#own button[type=submit]').click(); await expect(page.locator('#own-out')).toContainText('4679 g of room');
+  await page.check('#own-ok'); await page.locator('#own button[type=submit]').click(); await expect(page.locator('#own-out')).toContainText('4683 g of room');
   await expect(page.locator('#drones')).toContainText('DJI Matrice 400');
   await page.goto(APP); await page.locator('#samples [data-i="1"]').click(); await page.click('#analyse');
   await expect(page.locator('#mod .lead')).toContainText('DJI Matrice 400'); await expect(page.locator('#mod .lead')).toContainText('FLT-01');

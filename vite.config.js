@@ -35,6 +35,8 @@ function aegisDownloads() {
   const id = 'virtual:aegis-assets', rid = '\0' + id;
   const list = (dir, ext) => (existsSync(dir) ? readdirSync(dir).filter((f) => ext.test(f)) : []);
   const files = new Map([['stl', /\.txt$/], ['cad/out/stl', /\.stl$/], ['cad/out/cut', /\.(dxf|csv)$/]].flatMap(([dir, ext]) => list(dir, ext).map((f) => [f, `${dir}/${f}`])));
+  // The CAD exports (STEP, the whole-assembly GLB) are served at /cad/. They are not put in the print-files zip.
+  const cad = new Map([['cad/out/step', /\.(step|zip)$/], ['cad/out/glb', /\.glb$/]].flatMap(([dir, ext]) => list(dir, ext).map((f) => [f, `${dir}/${f}`])));
   // The 80-byte header of each print file says whose design it is and its licence.
   const NOTE = 'Aegis Explorer team. Hardware licensed CERN-OHL-P v2. Bench design, not tested.'.padEnd(80).slice(0, 80);
   const read = (path) => { const d = readFileSync(path); if (path.endsWith('.stl')) d.write(NOTE, 0, 'latin1'); return d; };
@@ -44,8 +46,13 @@ function aegisDownloads() {
   return {
     name: 'aegis-downloads',
     resolveId: (i) => (i === id ? rid : null),
-    load: (i) => (i === rid ? `export default ${JSON.stringify({ files: [...files.keys()], renders: list('public/renders', /\.jpg$/).map((f) => f.slice(0, -4)) })};` : null),
+    load: (i) => (i === rid ? `export default ${JSON.stringify({ files: [...files.keys()], cad: [...cad.keys()], renders: list('public/renders', /\.jpg$/).map((f) => f.slice(0, -4)) })};` : null),
     configureServer(server) {
+      server.middlewares.use('/cad', (req, res, next) => {
+        const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''));
+        if (!cad.has(f)) return next();
+        res.setHeader('Content-Type', f.endsWith('.glb') ? 'model/gltf-binary' : 'application/octet-stream'); res.end(readFileSync(cad.get(f)));
+      });
       server.middlewares.use('/stl', (req, res, next) => {
         const f = decodeURIComponent((req.url || '').split('?')[0].replace(/^\//, ''));
         if (f === 'aegis-print-files.zip') { res.setHeader('Content-Type', type(f)); return res.end(zipFile()); }
@@ -55,6 +62,7 @@ function aegisDownloads() {
     },
     generateBundle() {
       for (const [f, path] of files) this.emitFile({ type: 'asset', fileName: `stl/${f}`, source: read(path) });
+      for (const [f, path] of cad) this.emitFile({ type: 'asset', fileName: `cad/${f}`, source: readFileSync(path) });
       this.emitFile({ type: 'asset', fileName: 'stl/aegis-print-files.zip', source: zipFile() });
     },
   };

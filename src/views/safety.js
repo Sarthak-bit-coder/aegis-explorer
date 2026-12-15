@@ -5,7 +5,7 @@ const FAIL = [
   ['Medicine has expired', 'Date on the passport', 'Refused, or a logged warning if the agency chose that'],
   ['Battery is low', 'Charge read at the dock', 'Refused, or a logged warning down to a floor'],
   ['Cartridge is not seated', 'Seat switch', 'Refused'],
-  ['Copied tag', 'The planned NTAG215 tag can be copied. The signed approval is the real lock. An NTAG 424 DNA tag is the upgrade', 'A copy is not spotted yet. Nothing releases without an approval'],
+  ['Copied tag', 'The NTAG 424 DNA tag signs each read, so a copied plain tag is not enough. The signed approval is still the real lock', 'A copy is not spotted yet. Nothing releases without an approval'],
   ['Fake or reused approval', 'Signature, expiry time and one-time number', 'Refused by the dock and again by the cartridge'],
   ['Link lost in flight', 'The cartridge runs its own release timer', 'Latch stays shut when the time runs out'],
   ['Cartridge power fails', 'The latch is closed by default', 'Latch stays shut'],
