@@ -10,7 +10,7 @@ Target: everything done by **Dec 20**, submit by **Jan 7 2027**.
 
 ## Highest impact: proof (do these first)
 - [ ] Police station visit plus two interviews (a drone pilot and a dispatcher). Ask how they pick payloads, whether expired or missing kit has caused a problem, and whether they want a warning or a hard block on expiry. Get one quotable line
-- [ ] Confirm at the visit which drones the department flies (plan: Skydio X10, module up to 199 g loaded; see cad/DRONE-FIT.md)
+- [ ] Confirm at the visit which drones the department flies (plan: Skydio X10, module up to 203 g loaded; see cad/DRONE-FIT.md)
 - [ ] Bench rig refusal log: 30+ cycles blocking expired, overweight, low-charge, forged-token and replayed-token modules
 - [ ] Time a hand swap with a paper passport check against the Aegis flow (Key Metrics)
 - [ ] Order NTAG215 tags (decided Dec 11; can be cloned). NTAG 424 DNA is the later upgrade

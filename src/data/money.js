@@ -4,11 +4,11 @@ import { buyTotals, lineCost } from './totals.js';
 import { commonG } from './fleet.js';
 
 const line = (id) => { const b = data.buy.find((x) => x.id === id); if (!b) throw new Error(`no buy line ${id}`); return b.unitCost; };
-const PETG_PER_G = line('petg') / 1000, WASTE = 1.3, BENCH_MODULES = 2;
+const PETG_PER_G = line('petg') / 1000, WASTE = 1.3, BENCH_MODULES = 3;
 
 /** Parts for one module, without contents: board, cell, charger, latch servo, one tag and one switch from their packs of ten, LEDs, pins and filament. */
-export const moduleParts = () => line('esp32c3') + line('lipo') + line('tp4056') + line('boost') + line('mg90s') + line('ntag424') / 10 + line('limit-sw') / 10
-  + line('led-kit') / BENCH_MODULES + line('pogo') / BENCH_MODULES + commonG * WASTE * PETG_PER_G;
+export const moduleParts = () => line('esp32c3') / 5 + line('lipo') + line('tp4056') / 5 + line('boost') / 5 + line('mg90s') + line('ntag424') / 10 + line('limit-sw') / 10
+  + line('led-kit') / BENCH_MODULES + 2 * line('pogo') + commonG * WASTE * PETG_PER_G;
 const NOT_DOCK = ['tourniquet', 'scale', 'lipo-bag', 'usb-charger', 'usb-data', 'pouch-bag', 'practice-load'];
 export const benchTotal = () => buyTotals(data.buy).must;
 export const CAP = 400, CONRAD_FEE = 499; // our parts budget, and the fee per team in the Conrad rules for the Innovation Stage

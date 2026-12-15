@@ -23,7 +23,7 @@ export const SPECS = {
   // can push up 190 g, more than the lightest module weighs. Low-force springs (about 35 gf) keep it seated.
   pogo: { count: 2, midStrokeGf: 35, src: 'mill-max.com: standard 25 gf initial, 60 gf mid-stroke, 95 gf full; lower-force springs available' },
   // Module masses (grams). Every line matches the table in cad/DRONE-FIT.md: seller listings and estimates, empty pouch included, payloads are team estimates.
-  cartElectronicsG: { esp32c3: 2.5, lipo: 9, tp4056: 2, mg90s: 13.4, boost: 2.5, tagLedsAndSwitch: 2.6, wiresAndTape: 5, studsScrewsAndContacts: 27, emptyPouch: 10 },
+  cartElectronicsG: { esp32c3: 2.5, lipo: 9, tp4056: 2, mg90s: 13.4, boost: 2.5, tagLedsAndSwitch: 2.6, wiresAndTape: 5, studsScrewsAndContacts: 18.5, emptyPouch: 10 },
   printSupportG: 2.6, // throw-away support in the pouch frame print, from the slicer; it does not fly
   // Payloads are estimates: trainer tourniquet about 2.7 oz; printed spray 6 g. The COM phone (100 g) and FLT ballast (82 g)
   // were set to match the practice-run passports; weigh the real items and update both.

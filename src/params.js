@@ -21,7 +21,7 @@ export const P = {
   // The drone mount: a latch core on its own four legs, a slide, and a saddle that changes with the drone. Every drone stands at the
   // same height. height: feet to belly. drop: belly to the middle of the module. strapZ: strap position fore and aft of centre.
   // legsG, strapsG and padsG are estimates; the printed pieces are in the print list.
-  mount: { height: 134.5, drop: 61.5, foot: 222, strapW: 25, slide: 5, legsG: 14, strapsG: 14, padsG: 8, drones: { x10: { saddle: 'p-saddle-x10', strapZ: 45 }, m4td: { saddle: 'p-saddle-m4td', strapZ: 40 } } },
+  mount: { height: 134.5, drop: 61.5, foot: 222, strapW: 25, slide: 5, legsG: 14, strapsG: 10, padsG: 8, drones: { x10: { saddle: 'p-saddle-x10', strapZ: 45 }, m4td: { saddle: 'p-saddle-m4td', strapZ: 40 } } },
   cartridge: {
     l: 130, w: 70, h: 60, fillet: 6, targetMassG: 250,
     cradle: [110, 70, 40],   // pouch frame: length, width, depth. One design for every kit

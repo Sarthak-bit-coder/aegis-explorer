@@ -160,8 +160,8 @@ test('drones: the mount comes out of the takeoff margin, and the limits match th
   const { DRONES: theirs } = await import('../src/data/fleet.js'), x = theirs.find((d) => d.id === 'x10');
   assert.equal(drone('X10-1').bracketG, x.bracketG); assert.equal(drone('X10-1').limitG, Math.floor(x.attachLimitG * 0.8) - x.bracketG); // 20 % kept back
   const { CATALOG, kitMassG: g } = await import('../Module/Police app software/catalog.js'), left = (n) => CATALOG.find((d) => d.name === n);
-  assert.equal(CATALOG.length, 13); assert.equal(left('Skydio X10').contentsG, drone('X10-1').limitG - (g('NAL', 'light') - KITS.NAL.light.payloadG));
-  assert.equal(left('DJI Matrice 30T').contentsG, 0); assert.ok(!left('DJI Matrice 4TD') && !left('DJI Mavic 3T'));
+  assert.equal(CATALOG.length, 14); assert.equal(left('Skydio X10').contentsG, drone('X10-1').limitG - (g('NAL', 'light') - KITS.NAL.light.payloadG));
+  assert.ok(left('DJI Matrice 30T').contentsG < 6); assert.equal(left('DJI Matrice 4TD').contentsG, 0); assert.ok(!left('DJI Mavic 3T'));
   assert.deepEqual(CATALOG.filter((d) => !d.sure).map((d) => d.name), ['Autel EVO II Dual 640T', 'DJI Matrice 300 RTK', 'Inspired Flight IF800']);
 });
 

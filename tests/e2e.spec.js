@@ -363,7 +363,7 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#overview');
   const build = page.locator('[data-build]');
-  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$395');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$467');
   await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,546 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();

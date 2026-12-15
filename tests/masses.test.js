@@ -19,10 +19,10 @@ test('eight versions in four families; a standard version weighs what the office
   for (const t of ['BLD', 'NAL', 'COM', 'FLT']) assert.ok(mod(`${t}-L`).massG < mod(`${t}-S`).massG, t);
 });
 
-test('what fits: X10 takes everything but the full flotation kit; the 4TD takes none', () => {
+test('what fits: X10 takes everything but the full flotation kit; the 4TD takes only the single naloxone spray', () => {
   const on = (d) => fitTable().filter((m) => m.fits[d].ok).map((m) => m.id);
   assert.deepEqual(on('x10'), ['BLD-L', 'BLD-S', 'NAL-L', 'NAL-S', 'COM-L', 'COM-S', 'FLT-L']);
-  assert.deepEqual(on('m4td'), []);
+  assert.deepEqual(on('m4td'), ['NAL-L']);
   console.log('  fleet:', fitTable().map((m) => `${m.id} ${m.massG} g (X10 ${m.fits.x10.marginG}, 4TD ${marginG(drone('m4td'), m)})`).join('; '));
 });
 

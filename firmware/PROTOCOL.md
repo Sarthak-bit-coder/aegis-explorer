@@ -28,8 +28,8 @@ Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, th
 ## Drone limits (data, not code)
 | Drone | Cartridge limit | Source |
 |---|---|---|
-| `X10-1` Skydio X10 | 199 g | 385 g attachment limit, 20 % kept back, minus a 109 g drone mount, not tested |
-| `M350-1` DJI Matrice 350 RTK | 2039 g | 2700 g payload limit, 20 % kept back, minus a 121 g drone mount, not tested |
+| `X10-1` Skydio X10 | 203 g | 385 g attachment limit, 20 % kept back, minus a 105 g drone mount, not tested |
+| `M350-1` DJI Matrice 350 RTK | 2043 g | 2700 g payload limit, 20 % kept back, minus a 117 g drone mount, not tested |
 
 The mount counts: latch, saddle, legs, straps and pads come out, with 20 % of the limit kept back, and the figure above is what is left for the cartridge. The smaller of two figures binds: the published takeoff margin (590 g for the X10) and the maker's attachment limit (385 g). The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
 
@@ -79,7 +79,7 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "grams": 134, "expires": "2027-08", "charge": 88, "seated": true,
   "kit": "light", "lot": "DEMO-NAL-01", "agency": "Example PD",
   "checks": [
-    { "code": "mass", "ok": true, "detail": "134 g under 199 g" },
+    { "code": "mass", "ok": true, "detail": "134 g under 203 g" },
     { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
     { "code": "charge", "ok": true, "detail": "88 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
@@ -100,7 +100,7 @@ A refusal on mass for the X10:
   "drone": "X10-1",
   "grams": 238, "expires": "2029-06", "charge": 95, "seated": true,
   "checks": [
-    { "code": "mass", "ok": false, "detail": "238 g over 199 g (Skydio X10, published attachment limit, not tested by us)" },
+    { "code": "mass", "ok": false, "detail": "238 g over 203 g (Skydio X10, published attachment limit, not tested by us)" },
     { "code": "expiry", "ok": true, "detail": "expires 2029-06" },
     { "code": "charge", "ok": true, "detail": "95 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }

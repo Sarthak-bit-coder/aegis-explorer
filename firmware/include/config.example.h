@@ -17,7 +17,7 @@
 
 // Drones this dock serves. The mass limit lives here, never in a message: the maker's limit, less 20 %, less our mount. Both figures are published, unverified by us.
 struct DroneCfg { const char* id; int limitG; };
-static const DroneCfg DRONES[] = {{"X10-1", 199}, {"M350-1", 2039}};
+static const DroneCfg DRONES[] = {{"X10-1", 203}, {"M350-1", 2043}};
 
 // Cartridges this dock knows, one per slot: tag UID, that tag's own AES key, and the passport. Replace with your own.
 struct Enrolled { const char* module; uint8_t uid[7]; uint8_t tagKey[16]; int grams; const char* expires; };
