@@ -23,7 +23,7 @@ bigp = max(r['slice']['grams'] for r in P if r['mat'] == 'PLA'); bigg = max(r['s
 spools = lambda used, big: 1 if used + big < 1000 else 2
 
 # ---- inserts and screws: the CAD count is from before the lightening and covers two modules; a third adds 8 inserts and 8 M3 x 8
-ins = C['inserts'] + 8; m3x8 = C['screws']['cap M3 x 8'] + 8
+ins = C['inserts'] + 8 + 1; m3x8 = C['screws']['cap M3 x 8'] + 8 + 1   # third module, and the hub's set-screw insert, which count.json does not have until the CAD runs again
 
 def row(group, item, qty, usd, link, conn, check): return [group, item, qty, round(usd, 2), link, conn, check]
 OUT, BORROW, LATERR = [], [], []
@@ -59,7 +59,7 @@ for r in L:
         n = spools(pla, bigp); OUT.append(row(grp, item, n, 13 * n, link, f'Needs about {pla:.0f} g for the dock and mount', NC + '. Full 1 kg spool. Gram figures come from the slicer run before the lightening')); continue
     if item.startswith('PETG'):
         n = spools(petg, bigg); OUT.append(row(grp, item, n, 20 * n, link, f'Needs about {petg:.0f} g: dock, three modules, one mount and the {TEST:.0f} g test piece', NC + '. Full 1 kg spool' + ('. Two spools: one would not cover a reprint' if n > 1 else f'. The spare {1000 - petg:.0f} g covers one reprint of the biggest part'))); continue
-    if item.startswith('Micro limit'): OUT.append(row(grp, item, bq, usd, link, '2 lift end stops, 3 pouch sensors (one per module), 5 spares', NC)); continue
+    if item.startswith('Micro limit'): OUT.append(row(grp, item, bq, usd, link, '2 lift end stops, 1 carousel home, 3 pouch sensors (one per module), 4 spares', NC)); continue
     OUT.append(row(grp, item, bq, usd, link, why, ('Price checked Dec 14. ' if 'Dec 14' in note else NC + '. ') + note))
 
 OUT.append(row('Fasteners', 'M3 x 8 mm socket cap screws, pack of 50', 1, 5, A('M3x8 socket head cap screw 50 pack'), 'Module lids and pouch frames: 8 per module', NC + '. Skip if the M3 kit above has enough 8 mm'))

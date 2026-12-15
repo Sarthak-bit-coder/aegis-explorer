@@ -18,6 +18,7 @@ python -m venv .venv
 .venv/Scripts/python fits.py       # drone table, and weigh-in.csv
 python modules_list.py                # MODULES-PARTS.md: per-module parts, kits and cost for 1 to 4 modules (plain Python)
 python order_final.py                  # ORDER-FINAL.csv: dock plus 3 modules, one order (plain Python)
+python carousel.py                    # CAROUSEL.md: torque, move time and 12 V current for the motorised carousel (plain Python)
 .venv/Scripts/python pack.py       # STL zip and zipped full-assembly STEP (run after export.py)
 .venv/Scripts/python md_to_html.py # build/BUILD-PLAN.html
 .venv/Scripts/python strength.py   # STRENGTH.md, load and margin per part

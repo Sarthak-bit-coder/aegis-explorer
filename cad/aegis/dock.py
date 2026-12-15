@@ -5,6 +5,7 @@ from .core import *
 TX, RY = 110, 85                 # lift tower x, guide rod y
 REST, FULL = 160, 369
 DECK0, DECK1 = 360, 366
+HOME_A = 234   # disc angle of the home bump: between two index notches (180 and 252), clear of the lift and the index post
 CX, SLOT_R, DISC0, DISC1 = -137, 137, 164, 170   # carousel centre puts cup 0 exactly on the lift axis
 BASE = (-340, 260, -210, 210)
 POST = 200.5
@@ -175,7 +176,8 @@ def carousel(m):
     mot = fuse(B(CX - 21, CX + 21, -21, 21, 90, 130), Cz(CX, 0, 130, 132, 22), Cz(CX, 0, 130, 154, 5))
     for sx in (1, -1):
         for sy in (1, -1): mot -= Cz(CX + sx * 15.5, sy * 15.5, 125, 131, 2.5)
-    m.add('carousel-motor', 'NEMA 17 stepper (later: turn by hand for the demo)', 'buy', mot, mat='METAL', buy='nema-carousel', step=12)
+    mot -= B(CX + 2.0, CX + 3, -3, 3, 140, 155)       # the flat on the 5 mm shaft, 0.5 mm deep, where the hub's set screw bears
+    m.add('carousel-motor', 'NEMA 17 stepper, 40 mm body, 5 mm D shaft: turns the disc directly', 'buy', mot, mat='METAL', buy='nema-carousel', step=12)
     # hub: shallow cup that bolts to the turning plate and carries the disc
     h = cut(Cz(CX, 0, 144, 164, 196), Cz(CX, 0, 150, 165, 184)) + Cz(CX, 0, 144, 164, 26)
     h = cut(h, Cz(CX, 0, 139, 165, 5.4), Cz(CX, 35, 143, 151, 16), Cz(CX, -35, 143, 151, 16))
@@ -188,7 +190,8 @@ def carousel(m):
     for k in range(5):
         a = 36 + 72 * k; x, y = CX + 82 * cos(radians(a)), 82 * sin(radians(a)); h += Cz(x, y, 149, 164, 10); h -= Cz(x, y, 157.5, 165, INSERT_D)
         m.screw('cap', 'M3', 12, (x, y, DISC1), DN, ['disc', 'hub'], ['hub'], nut=None, group=G, note='insert')
-    h = cut(h, tear_x(CX, CX + 14, 0, 160.5, 2.8))
+    h = cut(h, tear_x(CX, CX + 10, 0, 149, INSERT_D), tear_x(CX + 10, CX + 14, 0, 149, 6.2))      # insert, and a recess for the screw head
+    m.screw('cap', 'M3', 8, (CX + 10, 0, 149), (-1, 0, 0), ['hub', 'carousel-motor'], ['hub'], group=G, note='in a brass insert; its tip bears on the flat of the motor shaft')
     m.add('hub', 'Carousel hub', 'print', h, G, 'PLA', step=6)
     d = cut(Cz(CX, 0, DISC0, DISC1, 382), Cz(CX, 0, DISC0 - 1, DISC1 + 1, 60))
     for k in range(5):
@@ -199,6 +202,7 @@ def carousel(m):
         T2 = about(CX, 0, a + 36)
         for r in (105, 135): d = cut(d, T2 * B(r - 2, r + 2, -5, -3, DISC0 - 1, DISC1 + 1), T2 * B(r - 2, r + 2, 3, 5, DISC0 - 1, DISC1 + 1))
         d = cut(d, T2 * Cz(82, 0, DISC0 - 1, DISC1 + 1, 3.4), T2 * Cz(194.5, 0, DISC0 - 1, DISC1 + 1, 15.4))     # index notch
+    d += about(CX, 0, HOME_A) * B(190, 194.5, -3, 3, DISC0, DISC1)      # the one bump that closes the home switch
     m.add('disc', 'Carousel disc', 'print', d, G, 'PLA', rot=(0, 0, 0), step=7)
     for k in range(5):
         T = about(CX, 0, 72 * k) * Pos(SLOT_R, 0, 0); z = DISC1; n = f'cup{k}'
@@ -221,6 +225,19 @@ def carousel(m):
     m.add('index-spring', 'Compression spring 7 x 12 (assortment)', 'buy', T * cut(Cx(206.1, 218.9, 0, 167, 7), Cx(206, 219, 0, 167, 5.6)), mat='METAL', buy='springs', step=6); m.touch('index-spring', 'index-post', 'press'); m.touch('index-spring', 'index-pin', 'press')
     knob = cut(Cx(226.3, 238, 0, 167, 14), Cx(226, 239, 0, 167, 3.4), Cx(230, 239, 0, 167, 6.3)); p = T * Pos(230, 0, 167); dv = (T * Pos(229, 0, 167)).position - p.position
     m.add('index-knob', 'Index pull knob', 'print', T * knob, 'index', mat='PETG', rot=Rot(0, -90, 0) * Rot(0, 0, -324), step=6); m.screw('cap', 'M3', 30, tuple(p.position), tuple(dv), ['index-knob', 'index-pin'], ['index-pin'], group='index', note='self-tapping into 2.5 mm hole')
+
+    # home switch: a micro switch on a post just outside the rim; the rim bump presses its lever once a turn, with cup 0 over the lift
+    T = about(CX, 0, HOME_A)
+    pst = B(196, 214, -16, 16, 0, 6) + B(202.8, 212, -10, 10, 0, 172)
+    for v in (-11.5, 11.5): pst -= Cz(207, v, -1, 7, WOOD)
+    for v in (-3.25, 3.25): pst -= Cx(202, 213, v, 167, 1.7)
+    for v in (-11.5, 11.5): p = T * Pos(207, v, 6); m.screw('wood', '#6', 19, tuple(p.position), DN, ['home-post', 'base'], ['base'])
+    m.add('home-post', 'Carousel home-switch post', 'print', T * pst, mat='PETG', step=6)
+    sw = fuse(B(197, 202.8, -6.4, 6.4, 163.8, 170.2), B(195.6, 197, -6, -4.6, 164.8, 169.2), B(194.8, 195.6, -6, 5.5, 164.8, 169.2))      # drawn pressed by the bump: free, the lever sits 2 mm closer to the rim
+    for v in (-3.25, 3.25):
+        sw -= Cx(196, 203, v, 167, 2.2); p = T * Pos(197, v, 167); q = (T * Pos(198, v, 167)).position - p.position
+        m.screw('pan', 'M2', 12, tuple(p.position), tuple(q), ['switch-home', 'home-post'], ['home-post'], note='self-tapping into 1.7 mm hole')
+    m.add('switch-home', 'Micro limit switch, carousel home', 'buy', T * sw, mat='BLACK', buy='limit-sw', step=6)
 
 def electronics(m):
     """Open tray screwed to the base: perfboard (ESP32 + two drivers on headers), buck converter, screw-terminal barrel jack."""
