@@ -1,0 +1,94 @@
+--- a/firmware/src/main.cpp	2026-12-14 22:40:08.150903000 -0800
++++ b/firmware/src/main.cpp	2026-12-14 22:42:06.163485100 -0800
+@@ -21,6 +21,15 @@
+ constexpr int LIFT_STEP = 25, LIFT_DIR = 26, CAR_STEP = 27, CAR_DIR = 14, DRV_EN = 13;
+ constexpr int SDA_PIN = 21, SCL_PIN = 22, HX_DT = 34, HX_SCK = 32;
+ constexpr int STOP_BOTTOM = 33, STOP_TOP = 19, RELEASE = 18;
++// Carousel motor: its driver has its own enable (GPIO16, low = on) so it can hold the disc while the lift driver is off, and a home switch
++// to ground on GPIO17 (internal pull-up). GPIO16 and 17 were the arm servos, which this CAD does not have. Proposed pins, not in wiring.js yet.
++constexpr int CAR_EN = 16, CAR_HOME = 17;
++// Disc speed in rad/s: start and seek at 0.7 (6.7 rpm), speed up at 6 rad/s2 to 2.1 (20 rpm). 6 rad/s2 keeps the motor well inside its torque (CAROUSEL.md).
++constexpr float CAR_STEP_RAD = 6.2832f / 3200, CAR_V0 = 0.7f, CAR_VMAX = 2.1f, CAR_ACC = 6.0f;
++constexpr uint32_t CAR_HOLD_MS = 60000;                                // the driver lets go after a minute idle: the motor runs warm against PLA
++#ifndef AEGIS_HOME_OFFSET_STEPS
++#define AEGIS_HOME_OFFSET_STEPS 0   // steps from the home switch closing to slot 0 on the lift axis. Set on the bench.
++#endif
+ constexpr int STEP_HALF_US = 200;  // 400 us a step: 209 mm of lift in about 34 s. Tune on the bench.
+ #ifndef AEGIS_CAROUSEL_BY_HAND
+ #define AEGIS_CAROUSEL_BY_HAND 1   // the first build has no carousel motor
+@@ -59,6 +68,8 @@
+ static size_t keyLen = 0;
+ static uint32_t seq = 0;
+ static int carouselDeg = 0;
++static bool carHeld = false;  // true while the carousel driver is on, so the disc is where carouselDeg says
++static uint32_t carHoldUntil = 0;
+ static long liftPos = -1;  // steps above the bottom switch, -1 until it has been found
+ static bool busy = false;
+ static String inbox;  // one message, handled in loop(): a swap calls ws.loop() itself, which must not happen inside its callback
+@@ -85,6 +96,34 @@
+   return i;
+ }
+ 
++// Turns the disc n steps (sign = direction). A normal move speeds up and slows down at CAR_ACC; a seek goes slowly and stops
++// when the home switch closes. Returns the steps taken. The driver stays on: the disc must not drift while a module is lifted out.
++static long carMove(long n, bool seek) {
++  digitalWrite(CAR_DIR, n >= 0); digitalWrite(CAR_EN, LOW); carHeld = true;
++  long total = labs(n), i = 0;
++  for (; i < total; i++) {
++    if (seek && digitalRead(CAR_HOME) == LOW) break;
++    long edge = min(i, total - i);  // steps from the nearer end of the move
++    float v = seek ? CAR_V0 : fminf(CAR_VMAX, sqrtf(CAR_V0 * CAR_V0 + 2 * CAR_ACC * edge * CAR_STEP_RAD));
++    int us = (int)(CAR_STEP_RAD / v * 500000.0f);  // half a step period in microseconds
++    digitalWrite(CAR_STEP, HIGH); delayMicroseconds(us); digitalWrite(CAR_STEP, LOW); delayMicroseconds(us);
++    pump();
++  }
++  carHoldUntil = millis() + CAR_HOLD_MS;
++  return i;
++}
++// Finds slot 0 with the home switch, always arriving from the same side. False if the switch is stuck closed, or never closes in a full turn.
++// A full turn assumes there is no wire loop to wind up (the charge rail of the first design is gone from this CAD).
++static bool carHome() {
++  if (digitalRead(CAR_HOME) == LOW) carMove(-carouselSteps(20), false);       // on the bump: back off first
++  if (digitalRead(CAR_HOME) == LOW) return false;
++  carMove(carouselSteps(380), true);
++  if (digitalRead(CAR_HOME) != LOW) return false;
++  carMove(AEGIS_HOME_OFFSET_STEPS, false);
++  carouselDeg = 0;
++  return true;
++}
++
+ static void say(const char* step);  // tells the relay which move is starting
+ 
+ struct EspHw : Hw {
+@@ -96,9 +135,8 @@
+       for (uint32_t t0 = millis(); millis() - t0 < 60000; delay(10)) { pump(); int ch = Serial.read(); if (ch == '\n' || ch == '\r') return true; }
+       return false;
+     }
+-    long d = carouselSteps(deg) - carouselSteps(carouselDeg);
+-    stepUntil(CAR_STEP, CAR_DIR, d >= 0, labs(d), -1);
+-    digitalWrite(DRV_EN, HIGH);
++    if (!carHeld && !carHome()) return false;  // position unknown, or the driver let go: find home first. False reads as a jam.
++    carMove(carouselSteps(deg) - carouselSteps(carouselDeg), false);
+     carouselDeg = deg;
+     return true;
+   }
+@@ -244,8 +282,9 @@
+ 
+ void setup() {
+   Serial.begin(115200);
+-  for (int p : {LIFT_STEP, LIFT_DIR, CAR_STEP, CAR_DIR, DRV_EN}) pinMode(p, OUTPUT);
+-  digitalWrite(DRV_EN, HIGH);
++  for (int p : {LIFT_STEP, LIFT_DIR, CAR_STEP, CAR_DIR, DRV_EN, CAR_EN}) pinMode(p, OUTPUT);
++  digitalWrite(DRV_EN, HIGH); digitalWrite(CAR_EN, HIGH);
++  pinMode(CAR_HOME, INPUT_PULLUP);
+   pinMode(STOP_BOTTOM, INPUT_PULLUP); pinMode(STOP_TOP, INPUT_PULLUP);
+   release.attach(RELEASE); release.write(AEGIS_FINGER_REST);  // clear of the slide, so the mount's spring keeps the latch closed
+   prefs.begin("aegis");
+@@ -280,6 +319,7 @@
+ 
+ void loop() {
+   if (linkAllowed) ws.loop();
++  if (carHeld && millis() > carHoldUntil) { digitalWrite(CAR_EN, HIGH); carHeld = false; }  // idle: let go, and home again before the next move
+   if (inbox.length()) { String m = inbox; inbox = ""; onMessage(m.c_str()); }
+ #ifdef AEGIS_BENCH_NO_CARTRIDGE
+   // Bench only. u: take the module off the parked drone, with an empty cup under it. + and -: move the finger one degree.

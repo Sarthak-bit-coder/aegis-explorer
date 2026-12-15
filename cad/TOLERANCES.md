@@ -9,7 +9,7 @@ Sizes are in millimetres and are already drawn into the CAD. Do not scale the fi
 | M2 screw, passes through | 2.0 | 2.4 | 0.4 |
 | M3 screw, passes through | 3.0 | 3.4 | 0.4 |
 | M4 screw, passes through | 4.0 | 4.5 | 0.5 |
-| M5 screw, passes through | 5.0 | 5.5 | 0.5 |
+| M5 stud or screw, passes through (module lid, lift carriage) | 5.0 | 5.3 to 5.6 | 0.3 to 0.6 |
 | M2 screw that cuts its own thread | 2.0 | 1.6 to 1.7 | tight on purpose |
 | M3 brass insert, melted in | 4.6 outside | 4.0, 5.7 deep or more | tight on purpose |
 | M3 nut pocket, across the flats | 5.5 | 5.8 | 0.3 |

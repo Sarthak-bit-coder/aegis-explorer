@@ -35,12 +35,10 @@ Lift: rods and screw 300, platform top 180 at rest and 389 at the top, measured 
 - The carousel motor is drawn for later. The hub has a bore and grub screw hole for it.
 - The latch works in the model at a 1.5 mm pull. Its real strength is unknown.
 
-## Second pass: lighter parts (10 December)
+## Lighter parts (10 December, before the one-module change above)
 
 - Module walls are 0.9 mm (were 1.2), the floor is 1.2 mm (was 1.6), and the lid is a thin plate with ribs.
 - The latch core is now a channel with four open arms instead of solid blocks. The slide and the saddles have windows.
-- New Lite module: one printed basket under the same lid, with no servo, battery or board.
 - Outside sizes, the latch, the tag height and every dock part are unchanged, so nothing in the dock or the firmware has to move.
-- The first build is now one Full module and one Lite module.
 
 Weights and drones are in `DRONE-FIT.md`.

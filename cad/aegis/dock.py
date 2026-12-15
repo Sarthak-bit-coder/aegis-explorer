@@ -5,6 +5,7 @@ from .core import *
 TX, RY = 110, 85                 # lift tower x, guide rod y
 REST, FULL = 160, 369
 DECK0, DECK1 = 360, 366
+HOME_A = 234   # disc angle of the home bump: between two index notches (180 and 252), clear of the lift and the index post
 CX, SLOT_R, DISC0, DISC1 = -137, 137, 164, 170   # carousel centre puts cup 0 exactly on the lift axis
 BASE = (-340, 260, -210, 210)
 POST = 200.5
@@ -102,6 +103,13 @@ def carriage(m):
     for x in (40, 55): c = cut(c, slotz(x, 0, R - 40, R - 23, 5.6, 9), slotz(x, 0, R - 39, R - 38.7 + 5.4, 9.8, 13))
     m.screw('cap', 'M5', 16, (40, 0, R - 33.3), UP, ['carriage', 'load-cell'], ['load-cell'], group=G)
     m.screw('cap', 'M5', 16, (55, 0, R - 33.3), UP, ['carriage', 'load-cell'], ['load-cell'], group=G)
+    # overload stop: a tongue under the free end of the cell with an M3 screw in an insert. Set it to just touch at 3 kg,
+    # so a jam goes into the carriage and not the cell. Head stays below the tongue, so it turns from underneath.
+    # x = -7.5 is midway between the platform holes, so the tip cannot drop into one. 45 degree flare and fillet at the root.
+    c += B(-14, 34, -8, 8, R - 38.7, R - 26.7) + Pos(0, 0, R - 38.7) * extrude(make_face(Polyline((24, -8), (34, -18), (35, -18), (35, 18), (34, 18), (24, 8), close=True)), 12, dir=(0, 0, 1))
+    c += poly_y([(31, R - 26.8), (34.1, R - 26.8), (34.1, R - 23.7)], -8, 8)
+    c = cut(c, Cz(-7.5, 0, R - 40, R - 26, CLR['M3']), Cz(-7.5, 0, R - 26.7 - INSERT_L, R - 26, INSERT_D))
+    m.screw('cap', 'M3', 16, (-7.5, 0, R - 40.2), UP, ['carriage'], ['carriage'], group=G, note='insert')
     # bearing blocks, two per rod
     for s, n in ((1, 'a'), (-1, 'b')):
         for k in (0, 1):
@@ -133,7 +141,7 @@ def carriage(m):
     cell = B(-20, 60, -6.35, 6.35, R - 23.7, R - 11)
     for x, d in ((-15, 3.3), (0, 3.3), (40, 4.2), (55, 4.2)): cell -= Cz(x, 0, R - 25, R - 10, d)
     cell -= Cy(20, -7, 7, R - 17.35, 8)
-    m.add('load-cell', '1 kg bar load cell, 80 x 12.7 x 12.7', 'buy', cell, G, 'METAL', buy='loadcell', step=4)
+    m.add('load-cell', '5 kg bar load cell, 80 x 12.7 x 12.7', 'buy', cell, G, 'METAL', buy='loadcell', step=4)
     p = fuse(B(-21, 16, -15, 15, R - 8, R), B(-16, 16, -55, 55, R - 8, R), B(-20, 5, -6.3, 6.3, R - 11, R - 7.9))
     for s in (1, -1): p += B(-14, 14, s * 48.8, s * 50.4, R - .1, R + 2) + poly_y([(-4, R - .1), (4, R - .1), (2.4, R + 1.6), (-2.4, R + 1.6)], min(s * 51.2, s * 54.6), max(s * 51.2, s * 54.6))
     for x in (-15, 0):
@@ -168,7 +176,8 @@ def carousel(m):
     mot = fuse(B(CX - 21, CX + 21, -21, 21, 90, 130), Cz(CX, 0, 130, 132, 22), Cz(CX, 0, 130, 154, 5))
     for sx in (1, -1):
         for sy in (1, -1): mot -= Cz(CX + sx * 15.5, sy * 15.5, 125, 131, 2.5)
-    m.add('carousel-motor', 'NEMA 17 stepper (later: turn by hand for the demo)', 'buy', mot, mat='METAL', buy='nema-carousel', step=12)
+    mot -= B(CX + 2.0, CX + 3, -3, 3, 140, 155)       # the flat on the 5 mm shaft, 0.5 mm deep, where the hub's set screw bears
+    m.add('carousel-motor', 'NEMA 17 stepper, 40 mm body, 5 mm D shaft: turns the disc directly', 'buy', mot, mat='METAL', buy='nema-carousel', step=12)
     # hub: shallow cup that bolts to the turning plate and carries the disc
     h = cut(Cz(CX, 0, 144, 164, 196), Cz(CX, 0, 150, 165, 184)) + Cz(CX, 0, 144, 164, 26)
     h = cut(h, Cz(CX, 0, 139, 165, 5.4), Cz(CX, 35, 143, 151, 16), Cz(CX, -35, 143, 151, 16))
@@ -181,7 +190,8 @@ def carousel(m):
     for k in range(5):
         a = 36 + 72 * k; x, y = CX + 82 * cos(radians(a)), 82 * sin(radians(a)); h += Cz(x, y, 149, 164, 10); h -= Cz(x, y, 157.5, 165, INSERT_D)
         m.screw('cap', 'M3', 12, (x, y, DISC1), DN, ['disc', 'hub'], ['hub'], nut=None, group=G, note='insert')
-    h = cut(h, tear_x(CX, CX + 14, 0, 160.5, 2.8))
+    h = cut(h, tear_x(CX, CX + 10, 0, 149, INSERT_D), tear_x(CX + 10, CX + 14, 0, 149, 6.2))      # insert, and a recess for the screw head
+    m.screw('cap', 'M3', 8, (CX + 10, 0, 149), (-1, 0, 0), ['hub', 'carousel-motor'], ['hub'], group=G, note='in a brass insert; its tip bears on the flat of the motor shaft')
     m.add('hub', 'Carousel hub', 'print', h, G, 'PLA', step=6)
     d = cut(Cz(CX, 0, DISC0, DISC1, 382), Cz(CX, 0, DISC0 - 1, DISC1 + 1, 60))
     for k in range(5):
@@ -193,6 +203,7 @@ def carousel(m):
         T2 = about(CX, 0, a + 36)
         for r in (105, 135): d = cut(d, T2 * B(r - 2, r + 2, -5, -3, DISC0 - 1, DISC1 + 1), T2 * B(r - 2, r + 2, 3, 5, DISC0 - 1, DISC1 + 1))
         d = cut(d, T2 * Cz(82, 0, DISC0 - 1, DISC1 + 1, 3.4), T2 * Cz(194.5, 0, DISC0 - 1, DISC1 + 1, 15.4))     # index notch
+    d += about(CX, 0, HOME_A) * B(190, 194.5, -3, 3, DISC0, DISC1)      # the one bump that closes the home switch
     m.add('disc', 'Carousel disc', 'print', d, G, 'PLA', rot=(0, 0, 0), step=7)
     for k in range(5):
         T = about(CX, 0, 72 * k) * Pos(SLOT_R, 0, 0); z = DISC1; n = f'cup{k}'
@@ -205,11 +216,12 @@ def carousel(m):
                 p = T * Pos(u, v * 60.5, z + 2.7); m.screw('cap', 'M3', 10, tuple(p.position), DN, [n, 'disc'], [], nut=6, group=G)
         c -= Cy(0, 65, 70, z + 14, 3.4)
         m.add(n, 'Carousel cup', 'print', T * c, G, 'PLA', step=7)
+        # charge post: two spring pogo pins push up on the module's two brass screw heads
         top_z = REST + 16 + 40 - 1.7          # underside of the charge screw heads
         ph = top_z - 4
         q = B(-17, 17, 57.7, 65.9, z, ph); q = cut(q, Cy(0, 59.5, 67, z + 14, INSERT_D))
         for u in (-12, 12): q = cut(q, Cz(u, 60.4, z - 1, ph + 1, 2.1), Cz(u, 60.4, z - 1, ph - 12, 4))
-        T3 = T; q = cut(q, B(-9, 9, 63.5, 67, z - 1, z + 7))
+        q = cut(q, B(-9, 9, 63.5, 67, z - 1, z + 7))
         p = T * Pos(0, 69, z + 14); dv = (T * Pos(0, 68, z + 14)).position - p.position
         m.screw('cap', 'M3', 8, tuple(p.position), tuple(dv), [n, f'charge-post{k}'], [f'charge-post{k}'], group=G, note='insert')
         m.add(f'charge-post{k}', 'Charge post', 'print', T * q, G, 'PETG', rot=(0, 0, 0), step=7)
@@ -227,6 +239,19 @@ def carousel(m):
     m.add('index-spring', 'Compression spring 7 x 12 (assortment)', 'buy', T * cut(Cx(206.1, 218.9, 0, 167, 7), Cx(206, 219, 0, 167, 5.6)), mat='METAL', buy='springs', step=6); m.touch('index-spring', 'index-post', 'press'); m.touch('index-spring', 'index-pin', 'press')
     knob = cut(Cx(226.3, 238, 0, 167, 14), Cx(226, 239, 0, 167, 3.4), Cx(230, 239, 0, 167, 6.3)); p = T * Pos(230, 0, 167); dv = (T * Pos(229, 0, 167)).position - p.position
     m.add('index-knob', 'Index pull knob', 'print', T * knob, 'index', mat='PETG', rot=Rot(0, -90, 0) * Rot(0, 0, -324), step=6); m.screw('cap', 'M3', 30, tuple(p.position), tuple(dv), ['index-knob', 'index-pin'], ['index-pin'], group='index', note='self-tapping into 2.5 mm hole')
+
+    # home switch: a micro switch on a post just outside the rim; the rim bump presses its lever once a turn, with cup 0 over the lift
+    T = about(CX, 0, HOME_A)
+    pst = B(196, 214, -16, 16, 0, 6) + B(202.8, 212, -10, 10, 0, 172)
+    for v in (-11.5, 11.5): pst -= Cz(207, v, -1, 7, WOOD)
+    for v in (-3.25, 3.25): pst -= Cx(202, 213, v, 167, 1.7)
+    for v in (-11.5, 11.5): p = T * Pos(207, v, 6); m.screw('wood', '#6', 19, tuple(p.position), DN, ['home-post', 'base'], ['base'])
+    m.add('home-post', 'Carousel home-switch post', 'print', T * pst, mat='PETG', step=6)
+    sw = fuse(B(197, 202.8, -6.4, 6.4, 163.8, 170.2), B(195.6, 197, -6, -4.6, 164.8, 169.2), B(194.8, 195.6, -6, 5.5, 164.8, 169.2))      # drawn pressed by the bump: free, the lever sits 2 mm closer to the rim
+    for v in (-3.25, 3.25):
+        sw -= Cx(196, 203, v, 167, 2.2); p = T * Pos(197, v, 167); q = (T * Pos(198, v, 167)).position - p.position
+        m.screw('pan', 'M2', 12, tuple(p.position), tuple(q), ['switch-home', 'home-post'], ['home-post'], note='self-tapping into 1.7 mm hole')
+    m.add('switch-home', 'Micro limit switch, carousel home', 'buy', T * sw, mat='BLACK', buy='limit-sw', step=6)
 
 def electronics(m):
     """Open tray screwed to the base: perfboard (ESP32 + two drivers on headers), buck converter, screw-terminal barrel jack."""
