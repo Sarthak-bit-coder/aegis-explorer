@@ -109,7 +109,7 @@ Design cases: module {MOD} g plus the heaviest payload {PAY} g hangs under the d
  f"""
 ## Notes for the firmware owner
 
-These were read from `origin/master`, not from this branch, whose firmware is older. The firmware limits are module plus payload on the scale: X10 271 g and 4TD 122 g. The CAD now allows {385 - MOUNT} g and {240 - W['mount']['m4td']} g, so the firmware figures are on the safe side and were not changed. At 122 g a 4TD swap allows {122 - MOD} g of payload. Two things are not in the firmware: a stop when the load cell passes a limit during a lift, and a lower motor current (set on the driver).
+These were read from `origin/master`, not from this branch. Its rule is the maker's limit, less 20 %, less our mount: X10 199 g and M350 2,039 g. With this CAD's mounts the same rule gives {int(.8 * 385 - MOUNT)} g for the X10, so 199 g stays on the safe side and was not changed. Two things are not in the firmware: a stop when the load cell passes a limit during a lift, and a lower motor current (set on the driver).
 
 ## Where the looked-up ratings came from
 
@@ -117,6 +117,6 @@ These were read from `origin/master`, not from this branch, whose firmware is ol
 - 17HS4401, 40 to 43 Ncm at 1.5 to 1.7 A: <https://datasheetspdf.com/datasheet/17HS4401S.html>
 - Skydio X10, 385 g: <https://www.skydio.com/products/attachments>"""]
 open('STRENGTH.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')
-assert 271 <= 385 - MOUNT and 122 <= 240 - W['mount']['m4td'], 'a firmware mass limit is now over what the drone can lift'
+assert 199 <= .8 * 385 - MOUNT and 2039 <= .8 * 2700 - W['mount']['any'], 'a firmware mass limit is now over the 80 % rule for this mount'
 assert SNAP > MOUNT * G, 'the empty mount would now latch without being held: update weak item 2'
 print(f'snap {SNAP:.1f} N, cell {CELL:.0f} g, push {PUSH:.0f} g, lid {LID:.0f} MPa {LID_D:.2f} mm, legs {a1:.0f}/{t1:.0f}, bear {BEAR:.0f} N, motor {HAVE/NEED:.1f}x, release {REL:.1f}/{REL_HANG:.1f}')

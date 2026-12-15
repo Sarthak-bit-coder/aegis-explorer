@@ -67,7 +67,7 @@ Design cases: module 116 g plus the heaviest payload 222 g hangs under the drone
 
 ## Notes for the firmware owner
 
-These were read from `origin/master`, not from this branch, whose firmware is older. The firmware limits are module plus payload on the scale: X10 271 g and 4TD 122 g. The CAD now allows 280 g and 132 g, so the firmware figures are on the safe side and were not changed. At 122 g a 4TD swap allows 6 g of payload. Two things are not in the firmware: a stop when the load cell passes a limit during a lift, and a lower motor current (set on the driver).
+These were read from `origin/master`, not from this branch. Its rule is the maker's limit, less 20 %, less our mount: X10 199 g and M350 2,039 g. With this CAD's mounts the same rule gives 203 g for the X10, so 199 g stays on the safe side and was not changed. Two things are not in the firmware: a stop when the load cell passes a limit during a lift, and a lower motor current (set on the driver).
 
 ## Where the looked-up ratings came from
 
