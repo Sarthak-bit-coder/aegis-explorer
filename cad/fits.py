@@ -69,6 +69,8 @@ o = [f"""# Weights, and which drones can carry the module
 
 ## Before and after the lightening of Dec 14 (estimates and slicer grams)
 
+NOT re-sliced or clash-checked: printed grams are from the old parts, so the new saddle windows and the USB-C slot are not counted.
+
 | | Before g | Now g |
 |---|---|---|
 | Module | {WAS['mod']} | {MOD} |

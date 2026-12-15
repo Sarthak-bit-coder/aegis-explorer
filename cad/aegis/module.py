@@ -39,7 +39,7 @@ def module(m, payload=True):
         o = B(x0 - 1.2, x1 + 1.2, y0 - 1.2, y1 + 1.2, 1, h) - B(x0, x1, y0, y1, 0, h + 1); xm, ym = (x0 + x1) / 2, (y0 + y1) / 2
         return cut(o, B(xm - 7, xm + 7, y0 - 2, y1 + 2, FLOOR, h + 1), B(x0 - 2, x1 + 2, ym - 5, ym + 5, FLOOR, h + 1))
     t += nest(10, 48, -31, -3.5) + nest(19, 36.6, 4.4, 33.2) + nest(-52, -29, 9, 27.5)
-    t -= B(22.8, 32.8, 32, 36, 2.6, 7.2)      # USB-C charging port
+    t -= B(20.8, 34.8, 32, 36, FLOOR, 9)      # USB-C charging port, wide enough for the plug's moulded body
     for x in (18, 40): t -= B(x - 1.5, x + 1.5, -33.2, -31.9, 0, 2) ; 
     # pouch switch on a rib, lever through the floor
     t += B(-46, -32, -14, -9, 1, 10); t -= B(-46, -32, -20.5, -14.5, -1, 3)
@@ -162,7 +162,7 @@ def saddle(m, kind, main=True):
         if kind == 'any':
             for r in (1, -1): p -= slotz(r * 52, q * 32, z - 1, z + 4, 4.4, 28, 90)
             p -= B(-26, 26, *sorted((q * 35, q * 47)), z - 1, z + 4)
-            for r in (1, -1): p -= B(*sorted((r * 34, r * 62)), *sorted((q * 41, q * 47)), z - 1, z + 4)
+            for r in (1, -1): p -= B(*sorted((r * 34, r * 47)), *sorted((q * 41, q * 47)), z - 1, z + 4)
         for x1, x2 in ((38, 47) if kind == 'any' else (38, 59),):
             for r in (1, -1): p -= B(*sorted((r * x1, r * x2)), *sorted((q * 13.5, q * 23.5)), z - 1, z + 4)
     if kind == 'any':

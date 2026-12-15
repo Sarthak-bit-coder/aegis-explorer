@@ -91,7 +91,7 @@ Design cases: module {MOD} g plus the heaviest payload {PAY} g hangs under the d
  r('Lead screw holds with power off', 'no brake; firmware keeps the driver on', 'may creep if unpowered', '-', 'assumed'),
  r('Motor bracket (PETG) under a powered motor', 'motor held on all the time', 'PETG softens near 75 C', 'unknown', 'assumed: feel the bracket after 10 minutes powered'),
  r('Load cell while latching', f'{CELL:.0f} g', '5,000 g rated', x(5000 / CELL), 'calc; rating from a store listing'),
- r('Load cell in a jam, stop set at 3 kg', 'about 6,000 g worst; the stop takes the rest', 'about 7,500 g breaking (150 %)', f'{7500 / 6000:.1f} x', 'estimated stiffness and rating; holds only if the stop is set'),
+ r('Load cell in a jam, stop set at 3 kg', '3,000 g at contact, then cell and tongue share: about 6,000 g worst', 'about 7,500 g breaking (Electrokit\'s figure for a similar 5 kg cell)', f'{7500 / 6000:.1f} x', 'estimated stiffness and rating; holds only if the stop is set'),
  r('Stop tongue in a jam', f'{PUSH2 * G:.0f} N, {TONGUE:.0f} MPa across the print layers', '25 MPa between layers', x(25 / TONGUE), 'calc, rating assumed'),
  r('Bearing blocks, LM8UU', f'{BEAR:.0f} N each', 'about 400 N static', x(400 / BEAR), 'calc, rating assumed. Ball bearings only: plain bushings would bind'),
  r('8 mm rods, clamped both ends', f'{BEAR:.0f} N side load', f'bends {ROD:.2f} mm', 'over 10 x', 'calc'),

@@ -106,7 +106,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 **Tue Dec 29**
 - [ ] Bench test 5: the dock reads the tag and weighs the module. Write down the scale error.
-- [ ] Bench test 6: the dock refuses a module that is too heavy, expired, not seated, or sent with a forged or reused approval.
+- [ ] Bench test 6: the dock refuses a module that is too heavy, expired, not seated, or sent with a forged or reused approval. If a too-heavy one passes, the load cell overload stop is touching too early.
 - [ ] Weigh the mount and both modules. Replace the estimates on the website and in the brief.
 
 **Wed Dec 30**
