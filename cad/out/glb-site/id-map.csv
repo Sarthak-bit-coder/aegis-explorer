@@ -8,7 +8,7 @@ lift-motor-bracket,replaces the site part,dock,110 20 0,60.0 20.0 -28.0 160.0 65
 rod-holders,replaces the site part,dock,110 20 0,76.0 20.0 -99.0 150.0 380.0 99.0,rod-foot-a rod-top-a rod-foot-b rod-top-b
 smooth-rods,replaces the site part,dock,110 40 0,106.0 30.0 -89.0 114.0 330.0 89.0,rod-a rod-b
 limit-switches,replaces the site part,dock,110 20 0,62.0 20.0 -60.0 96.0 380.0 -40.0,switch-bottom stop-bottom switch-top stop-top
-lift-carriage,replaces the site part,dock,0 124 0,34.0 44.0 -104.0 128.0 156.3 104.0,bearing-a0 bearing-a1 bearing-b0 bearing-b1 lead-nut nut-bracket carriage
+lift-carriage,replaces the site part,dock,0 124 0,-14.0 44.0 -104.0 128.0 156.3 104.0,bearing-a0 bearing-a1 bearing-b0 bearing-b1 lead-nut nut-bracket carriage
 load-cell,replaces the site part,dock,0 109.65 0,-20.0 153.3 -17.0 87.0 169.0 17.0,load-cell hx711 tape-hx711
 load-cell-mount,replaces the site part,dock,0 100 0,-21.0 169.0 -55.0 16.0 182.0 55.0,platform
 carousel-motor-bracket,replaces the site part,dock,-130 20 0,-215.0 20.0 -78.0 -59.0 156.0 78.0,cage

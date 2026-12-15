@@ -1,5 +1,5 @@
 """ORDER-LIST.md, order-list.csv and PRINT-LIST.md from the model's own counts."""
-import json, csv, math, re
+import json, csv, math, re, os
 from urllib.parse import quote_plus as q
 C = json.load(open('build/count.json')); P = json.load(open('out/print.json'))
 A = lambda s: 'https://www.amazon.com/s?k=' + q(s)
@@ -26,7 +26,7 @@ L = [
 ('Electronics', '3 mm LED and resistor kit', 1, 2, 'Ready and armed lights', A('3mm LED resistor kit'), 'search', 6, 'Needs these resistors: 220 ohm, 3 k, 3.3 k, 6.8 k, 10 k and 33 k'),
 ('Electronics', 'Low-force spring pogo pins, 2 mm body or less, about 35 g', 4, 4, 'Charge contacts, 2 per cup. 10 for all five cups', 'https://www.digikey.com/en/products/filter/contacts-spring-loaded-pogo-pins-and-pressure/311', 'search', 8, 'Two ordinary 180 g test pins push harder than a module weighs and would lift it. Check the force before you buy.'),
 ('Electronics', 'Perfboard 70 x 90 mm and female header strips', 1, 1, 'Carries the ESP32 and the drivers', A('perfboard 7x9cm female header kit'), 'search', 9, 'New on the list'),
-('Electronics', 'M3 ring terminals, small', 1, 4, 'Wires to the charge contacts', A('M3 ring terminal 22-16 AWG'), 'search', 5, 'New on the list'),
+('Electronics', 'M3 ring terminals, small', 1, C['screws']['button-brass M3 x 8'], 'Wires to the charge contacts on module 1; 2 more when module 2 gets its electronics', A('M3 ring terminal 22-16 AWG'), 'search', 5, 'New on the list'),
 ('Battery and charging', '5 V boost converter board, small (MT3608 type)', 1, 1, 'Turns the cell into 5 V for the latch servo', A('MT3608 boost converter module'), 'search', 6, 'The servo needs about 4.8 V and the cell gives 3.3 to 4.2 V. Set it to 5.0 V with a meter before you connect the servo. Tape it in the tub: it has no printed seat'),
 ('Battery and charging', 'LiPo-safe charging bag, small', 1, 1, 'Charge and store the cell in it', A('small lipo safe bag'), 'search', 8, 'Charge on a hard surface with a person watching'),
 ('Battery and charging', 'USB-C cable and a 5 V USB wall charger, 1 A or more', 1, 1, 'Charges the module through the TP4056 board', A('USB-C cable and 5V wall charger'), 'search', 12, 'A phone charger is fine'),
@@ -44,7 +44,7 @@ L = [
 ('Fasteners', 'M3 flat head screws, 8 and 16 mm', 1, 1, f"{C['screws']['flat M3 x 16']} x 16 through the deck, {C['screws']['flat M3 x 8']} x 8 for the saddle", A('M3 flat head countersunk screw assortment'), 'search', 9, 'New on the list'),
 ('Fasteners', 'M3 x 12 button head screws', 1, C['screws']['button M3 x 12'], 'Turntable plates to the stand and the hub', A('M3x12 button head screws'), 'search', 5, 'New. Cap heads are too tall here: the two plates would collide as they turn'),
 ('Fasteners', 'M3 brass heat-set inserts, 5.7 mm long, for a 4.0 mm hole, 50 or more', 1, C['inserts'], 'Threads in the printed parts', A('M3 x 5.7 heat set insert 4.0mm hole ruthex'), 'search', 11, 'Size RX-M3x5.7. Prusa sells the same size, but lists 4 to 7 business days before it ships'),
-('Fasteners', 'M3 x 8 brass button or pan head screws', 1, 4, 'Charge contacts under each module', A('M3x8 brass button head screws'), 'search', 6, 'New. Brass, so the charge wire makes good contact'),
+('Fasteners', 'M3 x 8 brass button or pan head screws', 1, C['screws']['button-brass M3 x 8'], 'Charge contacts under module 1; 2 more when module 2 gets its electronics', A('M3x8 brass button head screws'), 'search', 6, 'New. Brass, so the charge wire makes good contact'),
 ('Fasteners', 'M4 x 35 mm socket cap screws, 8 or more', 1, 8, 'Bearing blocks', 'https://www.zoro.com/zoro-select-m4-070-socket-head-cap-screw-socket-plain-18-8-stainless-steel-35-mm-length-50-pk-m510500400035/i/G5346451/', 'product', 7, 'Most M4 kits stop at 30 mm, so buy this length on its own. Pack of 50'),
 ('Fasteners', 'M4 screw kit with nuts. Must include 16 mm (2) and nuts (8)', 1, 1, 'Load cell, and nuts for the bearing block screws', A('M4 socket head cap screw assortment kit with nuts'), 'search', 9, ''),
 ('Fasteners', 'M5 x 20 (4), M5 x 16 (2), 8 M5 nuts, steel', 1, 1, 'The latch studs on each module, and the load cell', A('M5 socket head cap screw kit 16mm 20mm nuts'), 'search', 10, 'New. The M5 x 20 must be a socket cap head: the latch grips under it'),
@@ -58,7 +58,7 @@ L = [
 ('Frame', '3/4 in square dowel, 48 in', 2, 4, 'Four deck posts, 360 mm each', 'https://www.homedepot.com/s/3%2F4%20square%20dowel%2048', 'search', 8, 'New on the list. Three posts fit in one 48 in length, so buy 2'),
 ('Frame', 'Stick-on rubber feet, 10 mm tall, 6 or more', 1, 6, 'Lift the base so the carousel screws underneath do not touch the table', A('adhesive rubber feet 10mm tall'), 'search', 5, 'New on the list'),
 ('Frame', 'Clear acrylic 3 mm, 380 x 350 mm', 1, 1, 'Front window (optional for the demo)', A('clear acrylic sheet 1/8 inch 16x16'), 'search', 20, 'Buy 16 x 16 in and cut it down'),
-('Drone mount', '6 mm OD x 4 mm ID carbon tube, 500 mm', 2, 4, 'Four mount legs, 137 mm each', A('carbon fiber tube 6mm OD 4mm ID 500mm'), 'search', 11, 'New. Three legs per tube'),
+('Drone mount', '6 mm OD x 4 mm ID carbon tube, 500 mm', 2, 4, 'Four mount legs, 138 mm each', A('carbon fiber tube 6mm OD 4mm ID 500mm'), 'search', 11, 'New. Three legs per tube'),
 ('Drone mount', '25 mm hook-and-loop strap, 600 mm long, pack of 3 or more', 1, 3, 'Two hold the mount on the drone. One is spare', A('1 inch hook and loop cinch strap 24 inch'), 'search', 9, 'New on the list'),
 ('Drone mount', 'Foam tape, 2 mm double sided, and 6 mm foam pad', 1, 1, 'Boards in the module, pads under the drone', A('double sided foam tape 2mm'), 'search', 8, 'New on the list'),
 ('Drone mount', '1 in (25 mm) webbing or cord, 0.5 m', 1, 2, 'Loop on the pouch, and a tie that holds the pouch in the second module until it gets a servo', A('1 inch nylon webbing'), 'search', 5, ''),
@@ -136,7 +136,7 @@ o += [f"""\n## 4. Printed parts
 
 {sum(r['qty'] for r in P)} pieces. Sizes, supports and print settings are in `PRINT-LIST.md`.
 
-| Part | Pieces | Material | g each | Time each |
+| Part | Pieces | Material | Slicer g each (estimate) | Time each |
 |---|---|---|---|---|"""] + [f"| {r['name']}{' (only if you use that drone)' if r['id'] in ('saddle-m4td', 'saddle-any') else ''} | {r['qty']} | {r['mat']} | {r['slice']['grams']:.0f} | {r['slice']['time']} |" for r in sorted(P, key=lambda r: (r['step'], r['name']))]
 o += ['\n## 5. Spares worth having\n\n- The packs above already leave spares of screws, nuts, inserts, switches, LEDs, springs and servos (1).\n- One spare ESP32 DevKitC (about $8) and one spare TMC2209 driver (about $7) are worth buying if the demo date is close, because either one failing stops the dock.\n\n## 6. Later, not needed for the demo'] + table('later')
 open('ORDER-LIST.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')
@@ -147,7 +147,7 @@ def hm(t):
 H = sum(hm(r['slice']['time']) * r['qty'] for r in P)
 o = [f"""# Print list
 
-{len(P)} different parts, {sum(r['qty'] for r in P)} pieces, about **{H:.0f} hours** and **{g['PLA']:.0f} g PLA + {g['PETG']:.0f} g PETG** by the Anycubic Slicer's own estimate (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard). The test piece is extra.
+{len(P)} different parts, {sum(r['qty'] for r in P)} pieces, about **{H:.0f} hours** and **{g['PLA']:.0f} g PLA + {g['PETG']:.0f} g PETG** by the Anycubic Slicer's own estimate (nothing printed or weighed yet; weigh each part into `weigh-in.csv` and the "Measured" column fills in) (Kobra 3 Max, 0.4 nozzle, 0.20 mm Standard). The test piece is extra.
 
 - The STL files in `out/stl` are already turned the right way up. Do not rotate them.
 - Supports: only the two parts marked "yes" (tree supports, 40 degrees).
@@ -155,9 +155,10 @@ o = [f"""# Print list
 - Settings: slicer default, except the four parts marked "strong": 4 walls and 40 % infill, because they carry the load. Grams and times below already use those settings.
 - Printer tolerance: holes are drawn 0.3 to 0.4 mm over size, inserts 4.0 mm. **Print `tolerance-test-plate.stl` and `tolerance-test-tongue.stl` in PETG first** (29 g, about 1 h 20 min) and follow `TOLERANCES.md`.
 
-| File | Pieces | Material | Size mm | Supports | g each | Time each | Build step | Settings |
-|---|---|---|---|---|---|---|---|---|"""]
-for r in sorted(P, key=lambda r: (r['step'], r['name'])): s = r['slice']; o.append(f"| {r['file']} | {r['qty']} | {r['mat']} | {' x '.join(f'{v:g}' for v in r['size'])} | {'yes' if r['support'] else 'no'} | {s['grams']:.0f} | {s['time']} | {r['step']} | {'strong' if r.get('strong') else 'default'} |")
+| File | Pieces | Material | Size mm | Supports | Slicer g each (estimate) | Measured g each | Time each | Build step | Settings |
+|---|---|---|---|---|---|---|---|---|---|"""]
+WM = {x['key']: x['measured g each'] for x in csv.DictReader(open('weigh-in.csv', encoding='utf-8')) if x['measured g each'].strip()} if os.path.exists('weigh-in.csv') else {}   # filled by hand, see weigh-in.csv
+for r in sorted(P, key=lambda r: (r['step'], r['name'])): s = r['slice']; o.append(f"| {r['file']} | {r['qty']} | {r['mat']} | {' x '.join(f'{v:g}' for v in r['size'])} | {'yes' if r['support'] else 'no'} | {s['grams']:.0f} | {WM.get(r['id'], 'not weighed')} | {s['time']} | {r['step']} | {'strong' if r.get('strong') else 'default'} |")
 open('PRINT-LIST.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n')
 mod = sum(r['slice']['grams'] for r in P if r['id'].startswith('mod-')); mnt = sum(r['slice']['grams'] * (4 if r['id'].startswith('foot') else 1) for r in P if r['id'] in ('latch-core', 'latch-slide', 'saddle-x10') or r['id'].startswith('foot'))
 print(tot, home, later, tools, g, round(H), 'module printed', mod, 'mount printed', mnt, 'new', len(new))
@@ -165,7 +166,7 @@ print(tot, home, later, tools, g, round(H), 'module printed', mod, 'mount printe
 # every screw, with its tool
 S = {'cap M3': ('Socket cap', '2.5 mm hex key'), 'flat M3': ('Flat head (countersunk)', '2 mm hex key'), 'button M3': ('Button head', '2 mm hex key'), 'button-brass M3': ('Brass button head', '2 mm hex key'), 'cap M4': ('Socket cap', '3 mm hex key'),
  'cap M5': ('Socket cap', '4 mm hex key'), 'stud M5': ('Socket cap, used as the latch stud', '4 mm hex key and 8 mm wrench'), 'pan M2': ('Pan head, self-tapping', 'Phillips PH0 or PH1'), 'wood #6': ('Pan head wood screw', 'Phillips PH2')}
-W = {'cap M3 x 8': 'Motors, module lid and pouch frame, charge posts', 'cap M3 x 10': 'Carousel cups, carousel motor (4, later)', 'cap M3 x 12': 'Disc, corner guides', 'cap M3 x 16': 'Lead nut, release post', 'cap M3 x 20': 'Rod clamps', 'cap M3 x 30': 'Index knob', 'flat M3 x 16': 'Under the deck', 'flat M3 x 8': 'Drone saddle', 'button M3 x 12': 'Turntable plates',
+W = {'cap M3 x 8': 'Motors, module lid and pouch frame, charge posts', 'cap M3 x 10': 'Carousel cups, carousel motor (4, later)', 'cap M3 x 12': 'Disc, corner guides', 'cap M3 x 16': 'Lead nut, release post, load cell overload stop', 'cap M3 x 20': 'Rod clamps', 'cap M3 x 30': 'Index knob', 'flat M3 x 16': 'Under the deck', 'flat M3 x 8': 'Drone saddle', 'button M3 x 12': 'Turntable plates',
  'button-brass M3 x 8': 'Charge contacts (later)', 'cap M4 x 35': 'Bearing blocks', 'cap M4 x 16': 'Lift platform', 'cap M5 x 16': 'Load cell', 'stud M5 x 20': 'Module lids', 'pan M2 x 8': 'Servos', 'pan M2 x 10': 'Pouch switch', 'pan M2 x 12': 'End-stop switches', 'pan M2 x 6': 'Servo arms, come with the servos', 'wood #6 x 19': 'Base and posts (3/4 in)', 'wood #6 x 32': 'Carousel stand, back panel (1-1/4 in)'}
 assert set(W) == set(C['screws']), set(W) ^ set(C['screws'])
 o = ['# Every screw, and the tool for it\n\nCounted from the CAD for one dock, two modules and the X10 mount.\n\n| Screw | Head | How many | Tool | Where |\n|---|---|---|---|---|']

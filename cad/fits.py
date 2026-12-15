@@ -1,15 +1,26 @@
-"""DRONE-FIT.md: which module and payload each drone can lift, from slicer grams plus estimates. Nothing here has been weighed."""
-import json
-P = {r['id']: r['slice']['grams'] for r in json.load(open('out/print.json'))}
+"""DRONE-FIT.md and weigh-in.csv: which module and payload each drone can lift, from measured grams where weigh-in.csv has them, else slicer grams and estimates."""
+import json, csv, os
+PR = json.load(open('out/print.json')); P = {r['id']: r['slice']['grams'] for r in PR}; P0 = dict(P)   # P0 = slicer grams, P = measured where weigh-in.csv has it
+WI = 'weigh-in.csv'      # hand-filled: one row per item, "measured g each" is the scale reading
+OLD = {r['key']: r for r in csv.DictReader(open(WI, encoding='utf-8'))} if os.path.exists(WI) else {}
+M = {k: float(r['measured g each']) for k, r in OLD.items() if r['measured g each'].strip()}
+P.update({k: v for k, v in M.items() if k in P})
 foot = next(v for k, v in P.items() if k.startswith('foot'))
 SUPPORT = 2.6                       # grams of throw-away support in the pouch frame print, from the slicer
 # name, grams, how we know, why it is needed
-MODP = [('Printed tub', P['mod-tub'], 'slicer', 'Holds everything'), ('Printed lid', P['mod-lid'], 'slicer', 'Carries the load to the two studs'), ('Printed pouch frame', P['mod-frame'] - SUPPORT, 'slicer, without supports', 'Guides the pouch and stands in the cup'), ('Printed latch arm', P['mod-latch'], 'slicer', 'Holds the pouch loop'),
+MODP = [('Printed tub', P['mod-tub'], 'slicer', 'Holds everything'), ('Printed lid', P['mod-lid'], 'slicer', 'Carries the load to the two studs'), ('Printed pouch frame', P['mod-frame'] - (0 if 'mod-frame' in M else SUPPORT), 'slicer, without supports', 'Guides the pouch and stands in the cup'), ('Printed latch arm', P['mod-latch'], 'slicer', 'Holds the pouch loop'),
  ('Two M5 studs with four nuts', 13, 'estimate', 'The drone grips these'), ('8 M3 screws and 8 brass inserts', 9, 'estimate', 'Close the module'), ('Charge contacts and small screws', 5, 'estimate', 'Charge in the dock, hold the servo and switch'),
  ('MG90S servo', 13.4, 'estimate', 'Releases the pouch'), ('LiPo cell, 400 mAh', 9, 'estimate', 'Powers the module'), ('ESP32-C3 board', 2.5, 'estimate', 'Checks the approval'), ('Charger board', 2, 'estimate', 'Charges the cell safely'), ('5 V booster', 2.5, 'estimate', 'The servo needs 5 V'),
  ('Pouch switch, 2 lights, NFC tag', 2.6, 'estimate', 'Pouch seated, ready and armed, signed ID'), ('Wires and foam tape', 5, 'estimate', 'Connect and hold the boards'), ('Empty pouch and its loop', 10, 'estimate', 'Holds the payload')]
-MOD = round(sum(x[1] for x in MODP))
 MNTP = [('Printed latch core', P['latch-core'], 'slicer'), ('Printed latch slide', P['latch-slide'], 'slicer'), ('Four printed feet', 4 * foot, 'slicer'), ('Four carbon legs and glue', 14, 'estimate'), ('Two straps', 14, 'estimate'), ('Spring, pads and 4 screws', 8, 'estimate')]
+NID = {'Printed tub': 'mod-tub', 'Printed lid': 'mod-lid', 'Printed pouch frame': 'mod-frame', 'Printed latch arm': 'mod-latch', 'Printed latch core': 'latch-core', 'Printed latch slide': 'latch-slide', 'Four printed feet': 'foot++'}
+K = lambda n: NID.get(n, n)
+EST = {x[0]: x[1] for x in MODP + MNTP}      # before measured values replace them
+MODP = [(n, w if K(n) in NID.values() else M.get(n, w), 'measured' if K(n) in M else h, y) for n, w, h, y in MODP]
+MNTP = [(n, w if K(n) in NID.values() else M.get(n, w), 'measured' if K(n) in M else h) for n, w, h in MNTP]
+SAD = {k: 'measured' if f'saddle-{k}' in M else 'slicer' for k in ('x10', 'm4td', 'any')}
+MOD = round(sum(x[1] for x in MODP))
+NM = sum(x[2] == 'measured' for x in MODP + MNTP) + sum(v == 'measured' for v in SAD.values()); NT = len(MODP) + len(MNTP) + 3
 core = sum(x[1] for x in MNTP); MOUNT = {k: round(core + P[f'saddle-{k}']) for k in ('x10', 'm4td', 'any')}
 EM = ('El Monte PD, CA', 'https://elmonteca.gov/DocumentCenter/View/6261/Military-Equipment-Inventory_2023-Update')
 SAC = ('Sacramento PD, CA, planned purchase', 'https://www.cityofsacramento.gov/content/dam/portal/police/Transparency/Military-Use-Reports/2025-2026/2026_0611_0800_%20AMEUR%202026%20Draft%20Report.pdf')
@@ -40,7 +51,7 @@ def best(v):
 g1 = lambda v: f'{v:.1f}'.rstrip('0').rstrip('.')
 o = [f"""# Weights, and which drones can carry the module
 
-**One drone carries one module.** Printed grams come from the slicer, and the rest are estimates. **Nothing has been weighed, and nothing has flown.** Weigh each part as it is built and correct this table.
+**One drone carries one module.** Printed grams come from the slicer, and the rest are estimates. **{NM} of {NT} lines below are measured on a scale ({NT - NM} are slicer grams or estimates), and nothing has flown.** Weigh each part as it is built and enter it in `weigh-in.csv`; this table reads it. Every line says "measured", "slicer" or "estimate".
 
 ## What is inside the module
 
@@ -50,9 +61,9 @@ o = [f"""# Weights, and which drones can carry the module
 ## The drone mount
 
 | Part | Grams | From |
-|---|---|---|"""] + [f'| {n} | {g1(w)} | {h} |' for n, w, h in MNTP] + [f"""| X10 saddle, makes **{MOUNT['x10']} g** in all | {g1(P['saddle-x10'])} | slicer |
-| Matrice 4 saddle, makes **{MOUNT['m4td']} g** in all | {g1(P['saddle-m4td'])} | slicer |
-| Universal saddle, makes **{MOUNT['any']} g** in all | {g1(P['saddle-any'])} | slicer |
+|---|---|---|"""] + [f'| {n} | {g1(w)} | {h} |' for n, w, h in MNTP] + [f"""| X10 saddle, makes **{MOUNT['x10']} g** in all | {g1(P['saddle-x10'])} | {SAD['x10']} |
+| Matrice 4 saddle, makes **{MOUNT['m4td']} g** in all | {g1(P['saddle-m4td'])} | {SAD['m4td']} |
+| Universal saddle, makes **{MOUNT['any']} g** in all | {g1(P['saddle-any'])} | {SAD['any']} |
 
 ## Total on the drone, fully loaded
 
@@ -94,3 +105,10 @@ For a demo where the drone stays parked on the dock, any drone with a flat belly
 - The module's sides are open to save weight, so its boards are exposed. Do not fly it in rain.
 - Too small: Mavic 3T and ANAFI USA. They would need a different, much smaller mount.""")
 open('DRONE-FIT.md', 'w', encoding='utf-8').write('\n'.join(o) + '\n'); print(MOD, MOUNT)
+
+# weigh-in sheet: keeps what was typed, adds new items, drops removed ones
+ITEMS = [(r['id'], r['name'], f"{r['qty']} pcs, build step {r['step']}", r['qty'], P0[r['id']] - (SUPPORT if r['id'] == 'mod-frame' else 0), 'slicer' + (', supports removed' if r['id'] == 'mod-frame' else '')) for r in PR]
+ITEMS += [(n, n, 'module' if n in [x[0] for x in MODP] else 'mount', 1, EST[n], 'estimate') for n in EST if K(n) not in NID.values()]
+with open(WI, 'w', newline='', encoding='utf-8') as f:
+    w = csv.writer(f); w.writerow(['key', 'item', 'where used', 'pieces', 'estimate g each', 'estimate source', 'measured g each', 'date', 'note'])
+    for k, n, u, q, e, src in ITEMS: o_ = OLD.get(k, {}); w.writerow([k, n, u, q, round(e, 1), src, o_.get('measured g each', ''), o_.get('date', ''), o_.get('note', '')])

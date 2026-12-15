@@ -31,11 +31,11 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 - [ ] Buy one 1 kg spool of PLA and one of PETG today, so printing can start this weekend.
 - [ ] Buy the plywood, dowel, turntable and wood screws at a local store.
 - [ ] Print the tolerance test piece in PETG, about 1 h 20 min. Follow `TOLERANCES.md` and set the slicer once. Then print 1 corner bracket and 1 module lid.
-- [ ] If those fit, print the other 7 corner brackets in PETG, about 5 hours.
+- [ ] If those fit, print the other 7 corner brackets in PETG, about 4.5 hours.
 
 **Sun Dec 13**
 - [ ] Finish any orders.
-- [ ] Print the module parts: 2 tubs, 2 pouch frames, 1 latch arm and the second lid, about 6.5 hours.
+- [ ] Print the module parts: 2 tubs, 2 pouch frames, 1 latch arm and the second lid, about 6 hours.
 - [ ] Story: write a first draft of the brief, even a rough one.
 
 **Mon Dec 14**
@@ -60,7 +60,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 **Sat Dec 19**
 - [ ] **Measure the motor, bearing blocks, load cell and turntable with calipers.** Compare them with the table in `BUILD-GUIDE.md`. If one is different, stop and change the CAD first.
-- [ ] Print the motor bracket, nut bracket, lift platform and lift carriage, about 8 hours.
+- [ ] Print the motor bracket, nut bracket, lift platform and lift carriage, about 9 hours.
 - [ ] Cut the wood. Drill the pilot holes.
 
 **Sun Dec 20**
@@ -74,7 +74,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 - [ ] Step 3: lower half of the lift.
 
 **Tue Dec 22**
-- [ ] Step 4: lift carriage. It must slide freely by its own weight before any power goes on.
+- [ ] Step 4: lift carriage, with the load cell overload stop set using a 1.1 kg weight. It must slide freely by its own weight before any power goes on.
 - [ ] Code: on the bench, set the 12 V to 5 V converter to 5.0 V with a meter. Then connect the ESP32.
 
 **Wed Dec 23**
@@ -100,7 +100,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 ## Week 3: test, fix and fit a real drone (winter break)
 
 **Mon Dec 28**
-- [ ] Bench test 3: the lift raises the second module into the empty mount and it latches.
+- [ ] Bench test 3: the lift raises the second module into the empty mount, with about 1 kg on the mount, and it latches.
 - [ ] Bench test 4: pull down on the latched module by hand with about 1 kg. It must hold. Do it 10 times.
 - [ ] Finish module 1. Set its servo booster to 5.0 V before you connect the servo.
 
@@ -153,7 +153,7 @@ The official deadline is **Thursday, January 7 at 11:59 pm Central, which is 9:5
 
 - **First layer:** stay for it on every print. If a corner lifts, stop and clean the bed.
 - **Every 1 to 2 hours:** look at it, or use the printer's app and camera. Do not leave it running in an empty house.
-- **After each print:** weigh the part. If it is more than 10 % off the grams in `PRINT-LIST.md`, something went wrong.
+- **After each print:** weigh the part and type it into `weigh-in.csv`. If it is more than 10 % off the grams in `PRINT-LIST.md`, something went wrong.
 - **After each new spool:** print the test piece again.
 
 ## The drone demo
