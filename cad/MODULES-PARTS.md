@@ -109,3 +109,39 @@ How it is worked out: the order list's buy-now total is $396 for the dock, two p
 - All grams except the slicer's are estimates, and the slicer's are from before the change. Nothing has been weighed.
 - Prices: only the five lines above were read from a seller's page on Dec 14. Amazon, Home Depot and Zoro would not load.
 - Drone limits are published figures. Real emergency item weights (Narcan spray, CAT, gauze) were not weighed; the CAT listing alone is 6 to 9 g above the 77 g figure.
+
+## 6. Three modules on the finalized dock (answers to the questions of Dec 14)
+**Police drones that can carry one module with the 20 % reserve.** A drone counts only if a police record is listed for it in `DRONE-FIT.md`. Margin is grams left under 80 % of the maker limit after the mount, the module and the kit. "No" means under the reserve rule it is refused.
+
+| Police drone | Record | Limit g | NAL light 6 g on module 116 g | BLD light 34 g on module 116 g | COM light 36 g on module 116 g | NAL light 6 g on lightest, nylon screws 111 g | BLD light 34 g on lightest, nylon screws 111 g | COM light 36 g on lightest, nylon screws 111 g |
+|---|---|---|---|---|---|---|---|---|
+| Skydio X10 (demo drone) | Sedgwick County Sheriff, KS | 385 | 81 g | 53 g | 51 g | 86 g | 58 g | 56 g |
+| Autel EVO Max 4T | El Monte PD, CA | 379 | 64 g | 36 g | 34 g | 69 g | 41 g | 39 g |
+| DJI Matrice 30T | El Monte PD, CA | 299 | No | No | No | 5 g | No | No |
+| Autel EVO II Dual 640T | El Monte PD, CA | 863 | 451 g | 423 g | 421 g | 456 g | 428 g | 426 g |
+| DJI Matrice 210 V2 (no longer made) | Sedgwick County Sheriff, KS, flew a Matrice 210, now replaced | 1340 | 833 g | 805 g | 803 g | 838 g | 810 g | 808 g |
+| DJI Matrice 300 RTK | Santa Monica PD, CA | 2700 | 1921 g | 1893 g | 1891 g | 1926 g | 1898 g | 1896 g |
+| DJI Matrice 350 RTK | El Monte PD, CA | 2700 | 1921 g | 1893 g | 1891 g | 1926 g | 1898 g | 1896 g |
+| DJI Matrice 4TD | Sacramento PD, CA, planned purchase | 240 | No | No | No | No | No | No |
+| DJI Matrice 4T | El Cerrito PD, CA, two ordered | 200 | No | No | No | No | No | No |
+| DJI Mavic 3T | El Monte PD, CA | 130 | No | No | No | No | No | No |
+
+- **module 116 g:** 6 police drones carry at least one light kit with the reserve: Autel EVO II Dual 640T, Autel EVO Max 4T, DJI Matrice 210 V2 (no longer made), DJI Matrice 300 RTK, DJI Matrice 350 RTK, Skydio X10 (demo drone).
+- **lightest, nylon screws 111 g:** 7 police drones carry at least one light kit with the reserve: Autel EVO II Dual 640T, Autel EVO Max 4T, DJI Matrice 210 V2 (no longer made), DJI Matrice 300 RTK, DJI Matrice 30T, DJI Matrice 350 RTK, Skydio X10 (demo drone).
+
+Drones that cannot carry it under any kit: Matrice 4T, Mavic 3T and ANAFI USA (the mount and the module alone weigh about 221 to 225 g against limits of 200, 130 and 144 g). The Autel EVO II limit is unconfirmed (marked so in `DRONE-FIT.md`), so it should not be counted yet; the Matrice 210 is no longer made. Counting only confirmed, current drones, the margin list is the Skydio X10, the Autel EVO Max 4T and the Matrice 300 and 350. The Matrice 4TD needs a module plus kit under about 84 g, which this design cannot reach. Each module's kit is chosen from the payload set (naloxone, bleed, radio or phone, float); three modules would be NAL, BLD and COM, and the float (FLT) is the fourth, for the large drones only.
+
+**Lightest module reachable now: 111 g** with nylon M3 screws in place of steel (5 g saved, about $7). Everything else that could come out was either judged unsafe (servo, booster, cell) or cuts less than a gram. A module under 84 g would need a different design. All grams are estimates and slicer grams from before the change; nothing was weighed.
+**Cost of three modules on the finalized dock, and the cheapest cuts, in order of least harm.** Running total is cumulative.
+
+| Step | Change $ | Running total $ | Basis |
+|---|---|---|---|
+| 3 modules, as in section 4, with practice kits | | 489 | estimate |
+| Skip the second M3 kit; buy a $5 pack of M3 x 8 instead | -10.0 | 479 | estimate, only if the first kit lacks 28 screws of 8 mm |
+| Servos: one 3-pack plus one single instead of two packs | -6.7 | 472 | estimate |
+| Practice kits from home (gauze roll, old phone, printed spray) instead of $15 bought | -15.0 | 457 | estimate |
+| Multi-packs for the ESP32-C3, TP4056 and booster instead of singles | -20.0 | 437 | price not checked |
+| Steel M5 studs instead of aluminium (+8.5 g per module, so heavier) | -12.0 | 425 | estimate; works against the lightest-module goal |
+| Borrow the perfboard and jumper wires from the school (dock list, your call) | -21.0 | 404 | estimate |
+
+The dock alone is $342; each module's own electronics are about $22 before packs, so three modules put the list near $474. **$400 is not reached** by the first four cuts ($437); even all six cuts leave about $404, still over $400. The cheapest way under $400 with margin is to borrow dock items (the scale, perfboard, jumpers, a UL 12 V adapter are already on the home list) or raise the budget by about $50. The nylon-screw option for the lightest module adds $7 on top of these totals.

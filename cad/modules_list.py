@@ -173,5 +173,50 @@ How it is worked out: the order list's buy-now total is ${base} for the dock, tw
 - Prices: only the five lines above were read from a seller's page on Dec 14. Amazon, Home Depot and Zoro would not load.
 - Drone limits are published figures. Real emergency item weights (Narcan spray, CAT, gauze) were not weighed; the CAT listing alone is 6 to 9 g above the 77 g figure.
 """)
+
+# ---- section 6: three modules on the finalized dock, police drones with the 80 % reserve, lightest module, cheapest cuts
+NYLON_G, NYLON_USD = 5, 7                      # nylon M3 x 8 screws for the 8 module screws: about 0.15 g each instead of 0.75 g (estimate)
+mods = {'module 116 g': MS['mod'], f'lightest, nylon screws {MS["mod"] - NYLON_G} g': MS['mod'] - NYLON_G}
+POL = [dr for dr in DRONES if dr[5] is not None]
+lite = {'NAL light 6 g': 6, 'BLD light 34 g': 34, 'COM light 36 g': 36}
+def rsv(dr, mg, kit):
+    nm, lim, m, left, res = room(dr); return mg + kit < res, res - mg - kit
+t6 = ['\n## 6. Three modules on the finalized dock (answers to the questions of Dec 14)\n',
+      '**Police drones that can carry one module with the 20 % reserve.** A drone counts only if a police record is listed for it in `DRONE-FIT.md`. Margin is grams left under 80 % of the maker limit after the mount, the module and the kit. "No" means under the reserve rule it is refused.\n\n',
+      '| Police drone | Record | Limit g | ' + ' | '.join(f'{k} on {mn}' for mn in mods for k in lite) + ' |\n|' + '---|' * (3 + len(lite) * len(mods)) + '\n']
+cnt = {mn: set() for mn in mods}
+for dr in POL:
+    nm, lim, m, left, res = room(dr)
+    cells = []
+    for mn, mg in mods.items():
+        for k, kg in lite.items():
+            ok, mar = rsv(dr, mg, kg); cells.append(f'{mar} g' if ok else 'No')
+            if ok: cnt[mn].add(nm)
+    t6.append(f'| {nm} | {dr[5][0]} | {lim} | ' + ' | '.join(cells) + ' |\n')
+for mn in mods:
+    t6.append(f'\n- **{mn}:** {len(cnt[mn])} police drones carry at least one light kit with the reserve: {", ".join(sorted(cnt[mn]))}.')
+t6.append("""
+
+Drones that cannot carry it under any kit: Matrice 4T, Mavic 3T and ANAFI USA (the mount and the module alone weigh about 221 to 225 g against limits of 200, 130 and 144 g). The Autel EVO II limit is unconfirmed (marked so in `DRONE-FIT.md`), so it should not be counted yet; the Matrice 210 is no longer made. Counting only confirmed, current drones, the margin list is the Skydio X10, the Autel EVO Max 4T and the Matrice 300 and 350. The Matrice 4TD needs a module plus kit under about 84 g, which this design cannot reach. Each module's kit is chosen from the payload set (naloxone, bleed, radio or phone, float); three modules would be NAL, BLD and COM, and the float (FLT) is the fourth, for the large drones only.
+
+**Lightest module reachable now: {0} g** with nylon M3 screws in place of steel ({1} g saved, about ${2}). Everything else that could come out was either judged unsafe (servo, booster, cell) or cuts less than a gram. A module under 84 g would need a different design. All grams are estimates and slicer grams from before the change; nothing was weighed.
+""".format(MS['mod'] - NYLON_G, NYLON_G, NYLON_USD))
+c3, n3, _ = cost(3, 1); kit3 = 15
+ladder = [('3 modules, as in section 4, with practice kits', 0, c3 + kit3, 'estimate'),
+          ('Skip the second M3 kit; buy a $5 pack of M3 x 8 instead', -10, None, 'estimate, only if the first kit lacks 28 screws of 8 mm'),
+          ('Servos: one 3-pack plus one single instead of two packs', -6.7, None, 'estimate'),
+          ('Practice kits from home (gauze roll, old phone, printed spray) instead of $15 bought', -kit3, None, 'estimate'),
+          ('Multi-packs for the ESP32-C3, TP4056 and booster instead of singles', -20, None, 'price not checked'),
+          ('Steel M5 studs instead of aluminium (+8.5 g per module, so heavier)', -12, None, 'estimate; works against the lightest-module goal'),
+          ('Borrow the perfboard and jumper wires from the school (dock list, your call)', -21, None, 'estimate')]
+run = ladder[0][2]; t6.append('**Cost of three modules on the finalized dock, and the cheapest cuts, in order of least harm.** Running total is cumulative.\n\n| Step | Change $ | Running total $ | Basis |\n|---|---|---|---|\n')
+t6.append(f'| {ladder[0][0]} | | {run} | {ladder[0][3]} |\n')
+for nm, ch, _x, why in ladder[1:]:
+    run += ch; t6.append(f'| {nm} | {ch:+.1f} | {run:.0f} | {why} |\n')
+t6.append(f"""
+The dock alone is ${shared}; each module's own electronics are about $22 before packs, so three modules put the list near ${c3}. **$400 is not reached** by the first four cuts (${ladder[0][2] + sum(x[1] for x in ladder[1:5]):.0f}); even all six cuts leave about ${run:.0f}, still over $400. The cheapest way under $400 with margin is to borrow dock items (the scale, perfboard, jumpers, a UL 12 V adapter are already on the home list) or raise the budget by about $50. The nylon-screw option for the lightest module adds ${NYLON_USD} on top of these totals.
+""")
+o.append(''.join(t6))
+
 open('MODULES-PARTS.md', 'w', encoding='utf-8').write(''.join(o))
 print(base, shared, mod_g, round(mod_usd, 1), [(n, cost(n, 1)[0], cost(n, n)[0]) for n in (1, 2, 3, 4)])
