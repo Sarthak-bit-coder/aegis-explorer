@@ -88,13 +88,16 @@ async function open([vid, label, load], arg) {
   let s = state.get(vid);
   if (!s) {
     const el = document.createElement('section');
+    document.getElementById('first-h1')?.remove(); // each page brings its own h1
     el.className = 'view';
     el.id = `view-${vid}`;
     el.setAttribute('aria-label', label);
     el.innerHTML = '<p class="muted view-loading">Loading…</p>';
     main.append(el);
     s = { el, mod: null };
-    s.ready = load().then((mod) => { s.mod = mod; mod.mount(el, arg); enhance(el); return mod; });
+    // A module that fails to download or start must say so, not sit on "Loading…" for ever.
+    s.ready = load().then((mod) => { s.mod = mod; mod.mount(el, arg); enhance(el); return mod; })
+      .catch((e) => { console.error(e); el.innerHTML = '<p role="alert">This page did not load. <a href="">Reload the site</a> to try again.</p>'; });
     state.set(vid, s);
   }
   s.el.hidden = false;
@@ -105,8 +108,8 @@ async function open([vid, label, load], arg) {
   document.title = `${label} · Aegis Explorer`;
   if (changed) { scrollTo({ top: 0, behavior: 'instant' }); main.focus({ preventScroll: true }); }
   const mod = await s.ready;
-  if (current === vid) mod.show?.(arg);
-  else mod.hide?.(); // the user moved on while this page was loading
+  if (current === vid) mod?.show?.(arg);
+  else mod?.hide?.(); // the user moved on while this page was loading
 }
 
 addEventListener('hashchange', route);

@@ -28,10 +28,10 @@ Refusals use the codes in [`reason-codes.json`](reason-codes.json). The page, th
 ## Drone limits (data, not code)
 | Drone | Cartridge limit | Source |
 |---|---|---|
-| `X10-1` Skydio X10 | 271 g | 385 g attachment limit minus a 114 g drone mount, not tested |
-| `M4TD-1` DJI Matrice 4TD | 122 g | 240 g published takeoff margin minus a 118 g drone mount, not tested |
+| `X10-1` Skydio X10 | 199 g | 385 g attachment limit, 20 % kept back, minus a 109 g drone mount, not tested |
+| `M350-1` DJI Matrice 350 RTK | 2039 g | 2700 g payload limit, 20 % kept back, minus a 121 g drone mount, not tested |
 
-The mount counts: latch, saddle, legs, straps and pads come out first, and the limit above is what is left for the cartridge. The smaller of two figures binds: the published takeoff margin (590 g for the X10) and the maker's attachment limit (385 g). The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
+The mount counts: latch, saddle, legs, straps and pads come out, with 20 % of the limit kept back, and the figure above is what is left for the cartridge. The smaller of two figures binds: the published takeoff margin (590 g for the X10) and the maker's attachment limit (385 g). The department's real drone list is not confirmed yet, so this table is provisional. The gate refuses anything at or over the limit of the drone it is loaded on.
 
 A light or standard **kit** is a label for people. It is never a check: the passport's grams and the load cell decide.
 
@@ -76,10 +76,10 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "v": 1, "type": "passport", "dock": "dock-01", "seq": 119,
   "slot": 0, "module": "NAL-01", "moduleType": "NAL",
   "drone": "X10-1",
-  "grams": 159, "expires": "2027-08", "charge": 88, "seated": true,
+  "grams": 134, "expires": "2027-08", "charge": 88, "seated": true,
   "kit": "light", "lot": "DEMO-NAL-01", "agency": "Example PD",
   "checks": [
-    { "code": "mass", "ok": true, "detail": "159 g under 271 g" },
+    { "code": "mass", "ok": true, "detail": "134 g under 199 g" },
     { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
     { "code": "charge", "ok": true, "detail": "88 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
@@ -92,17 +92,15 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
 
 `verdict` is `go`, `warn` or `blocked`. `reasons` lists the codes behind a `warn` or `blocked`.
 
-A **Lite** module has a tag but no battery, board or latch. Its passport has `lite: true`, `charge: null` and `seated: false`, and those two checks pass because there is nothing to check. The dock still checks mass, date, tag, weight and the signed approval, but arms nothing: the drone lands and a person opens the strap. The dock takes `lite` from its own list, never from a message.
-
-A refusal on mass for the 4TD:
+A refusal on mass for the X10:
 ```json
 {
   "v": 1, "type": "passport", "dock": "dock-01", "seq": 131,
   "slot": 1, "module": "FLT-01", "moduleType": "FLT",
-  "drone": "M4TD-1",
-  "grams": 263, "expires": "2029-06", "charge": 95, "seated": true,
+  "drone": "X10-1",
+  "grams": 238, "expires": "2029-06", "charge": 95, "seated": true,
   "checks": [
-    { "code": "mass", "ok": false, "detail": "263 g over 122 g (DJI Matrice 4TD, published takeoff margin, not tested by us)" },
+    { "code": "mass", "ok": false, "detail": "238 g over 199 g (Skydio X10, published attachment limit, not tested by us)" },
     { "code": "expiry", "ok": true, "detail": "expires 2029-06" },
     { "code": "charge", "ok": true, "detail": "95 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
@@ -123,14 +121,14 @@ The signed one-time approval. The officer's sign-in decides who may request one;
 ```
 - `msg` is a string. `sig` is the HMAC-SHA256 of the exact bytes of `msg`, as 64 lowercase hex characters. The dock checks the signature **before** it parses `msg`, so it never trusts an unsigned field.
 - `sub` is the officer's identity from the agency sign-in. `iat` and `exp` are seconds since 1970. Validity is `exp - iat`, at most 600.
-- `win` is the **release window** in seconds, from 1 to 300. The dock forwards the same signed message to the cartridge over the Bluetooth LE link (wire r2). The cartridge checks the signature itself, starts its own timer when it accepts the message, opens its latch only inside `win`, and closes again when the window ends. It enforces this even if the dock or the link fails afterwards. The cartridge has no clock, so `win` is a duration, not a time. It remembers the `iat` of the newest approval it took and refuses anything signed at that second or earlier, so an old approval cannot be used again, even after the cartridge loses power.
+- `win` is the **release window** in seconds, from 1 to 300. The dock forwards the same signed message to the cartridge over the Bluetooth LE link (wire r2). The cartridge checks the signature itself, starts its own timer when it accepts the message, opens its latch only inside `win`, and closes again when the window ends. It enforces this even if the dock or the link fails afterwards. The cartridge has no clock, so `win` is a duration, not a time. It remembers the `iat` of the newest approval it took and refuses anything signed at that second or earlier, so an old approval cannot be used again. Surviving a power loss needs that `iat` kept in the cartridge's non-volatile memory; there is no cartridge firmware yet, only the rule and its test.
 - The dock refuses the release unless all of these hold:
   1. signature matches the key in the dock's config (`token_forged`)
   2. `module`, `drone` and `incident` match the swap in progress (`token_wrong`)
   3. the time is before `exp`, allowing 30 s of clock skew (`token_expired`)
   4. the `nonce` has not been seen (`token_replayed`)
 - The dock needs a trusted clock. It gets time over NTP and raises `clock_unknown` until it has it. With no trusted time it refuses every approval.
-- Nonces survive a reboot: the dock keeps them in non-volatile storage for 600 s, and refuses any approval with an `iat` before the dock booted.
+- Nonces are kept in RAM for 660 s (600 s validity plus 30 s of skew either side). They do not survive a reboot. That is safe only because the dock refuses any approval with an `iat` before the time it first synced after booting. This relies on the NTP time being right: NTP is not authenticated, so someone who can spoof it on the dock's network could set the clock back at boot and weaken this check.
 
 ### `release_result` (dock to relay)
 ```json

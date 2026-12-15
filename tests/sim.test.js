@@ -62,10 +62,11 @@ test('torque: the lift stepper has at least 2x margin on the T8 screw', () => {
   assert.ok(margin >= 2);
 });
 
-test('print: filament bought covers the parts with 30% to spare for waste', () => {
-  const need = gramsByMaterial(prints.filter((p) => !p.optional)), have = { PLA: buy.find((x) => x.id === 'pla').qty * 1000, PETG: buy.find((x) => x.id === 'petg').qty * 1000 };
+test('print: one spool of each covers every part, the 29 g test piece and one failed print of the biggest part', () => {
+  const need = gramsByMaterial(prints);
   for (const m of ['PLA', 'PETG']) {
-    log(`${m}: need ${need[m]} g, buying ${have[m]} g`);
-    assert.ok(have[m] >= need[m] * 1.3, m);
+    const biggest = Math.max(...prints.filter((p) => p.material === m).map((p) => p.grams)), all = need[m] + (m === 'PETG' ? 29 : 0), have = buy.find((x) => x.id === m.toLowerCase()).qty * 1000;
+    log(`${m}: need ${all} g, biggest part ${biggest} g, have ${have} g`);
+    assert.ok(have >= all + biggest, m);
   }
 });

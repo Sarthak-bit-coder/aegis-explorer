@@ -22,7 +22,7 @@ Order used in the pitch since December 2026 (`docs/CONRAD-TODO.md`; it replaces 
 
 1. **Checked before it flies:** the dock checks each module's passport and weight against the exact drone.
 2. **Nothing drops without a person:** one signed approval, for one module, once. The module is designed to check it too.
-3. **One module set, different drones:** one printed bracket per drone model, and a light and a standard version of each module.
+3. **One module set, different drones:** one printed bracket per drone model, and one module that takes a light or a standard kit.
 
 The costed, buildable bench design is the proof behind all three.
 

@@ -58,11 +58,9 @@
 .flow p { margin: 0; color: var(--muted); }
 
 .app-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.app-link { display: grid; gap: 4px; align-content: start; color: var(--muted); text-decoration: none; }
-.app-link strong { color: var(--accent-ink); font-size: 17px; margin-top: 8px; }
-.app-link:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-.app-shot { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; aspect-ratio: 16 / 10; background: var(--surface-2); transition: box-shadow var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
-.app-link:hover .app-shot { transform: translateY(-2px); box-shadow: 0 10px 26px rgb(20 33 61 / .12); }
+.app-link { display: grid; gap: 4px; align-content: start; color: var(--muted); }
+.app-link strong { color: var(--ink); font-size: 17px; margin-top: 8px; }
+.app-shot { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; aspect-ratio: 16 / 10; background: var(--surface-2); }
 
 .canvas { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); border: 1px solid var(--ink); border-radius: var(--radius); overflow: hidden; background: var(--ink); gap: 1px; }
 .cv { background: var(--bg); padding: 16px 18px; }

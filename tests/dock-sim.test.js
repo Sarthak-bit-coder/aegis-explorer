@@ -25,6 +25,12 @@ test('approval: signed with HMAC-SHA256 over the exact bytes, as Node computes i
   assert.equal(a.sig, createHmac('sha256', KEY).update(a.msg).digest('hex'));
 });
 
+test('approval: an approval dated 30 s ahead cannot be replayed late in its life', async () => {
+  const used = new Map(), a = await signApproval({ ...base, now: T + 30 }, KEY), v = (c) => verifyApproval(a.msg, a.sig, KEY, expect, c, used).then((r) => r.code);
+  assert.equal(await v(clock(T)), null);
+  assert.equal(await v(clock(T + 650)), 'token_replayed'); // still before exp + skew (T + 660), so the nonce must still be remembered
+});
+
 test('approval: good once, then every attack is refused with its own code', async () => {
   const used = new Map(), a = await signApproval(base, KEY), v = (m, s, c = clock(), e = expect) => verifyApproval(m, s, KEY, e, c, used).then((r) => r.code);
   assert.equal(await v(a.msg, a.sig), null);
@@ -81,11 +87,11 @@ test('dock: passport refusals, a missing cartridge, the wrong drone and forged s
   assert.deepEqual((await approve(x, { module: 'NAL-01' })).reasons, ['expiry']);
   assert.deepEqual((await approve(x, { module: 'COM-01' })).reasons, ['charge']);
   assert.deepEqual((await approve(x, { module: 'BLD-99' })).reasons, ['no_cartridge']);
-  assert.deepEqual((await approve(x, { drone: 'M4TD-1' })).reasons, ['token_wrong']);
+  assert.deepEqual((await approve(x, { drone: 'M350-1' })).reasons, ['token_wrong']);
   const f = await approve(x, {}, 'another-long-enough-key');
   assert.equal(f.type, 'fault'); assert.equal(f.code, 'token_forged');
-  const heavy = dock(1); heavy.load([{ ...stock().find((m) => m.id === 'FLT-01'), dock: 'dock-02' }]);
-  assert.deepEqual((await approve(heavy, { module: 'FLT-01', drone: 'M4TD-1' })).reasons, ['mass']);
+  const heavy = dock(0); heavy.load([stock().find((m) => m.id === 'FLT-01')]);
+  assert.deepEqual((await approve(heavy, { module: 'FLT-01' })).reasons, ['mass']);
   assert.equal(x.latchOpens + heavy.latchOpens, 0);
 });
 
@@ -222,10 +228,3 @@ test('real dock: no code, a wrong code or a short one cannot connect', async () 
   assert.throws(() => createRelay({ key: 'ab'.repeat(32), officers: new Map([['a', 'b']]), wired: new Map([['dock-01', 'short']]) }), /16 characters/);
 }, { wired: new Map([['dock-01', CODE]]) }));
 
-test('Lite module: the dock loads it without arming, still checks the approval, and it can never drop by itself', async () => {
-  const d = dock(1), want = { module: 'NAL-12', drone: 'M4TD-1' }, r = await approve(d, want);
-  assert.equal(r.ok, true); assert.match(r.steps.find((s) => s.name === 'token').detail, /nothing to arm/); assert.equal(d.drop('NAL-12', 100), false);
-  const silent = dock(1); silent.faults.cartridgeSilent = true; assert.equal((await approve(silent, want)).ok, true);
-  const heavy = dock(1); heavy.faults.extraG = 40; assert.deepEqual((await approve(heavy, want)).reasons, ['weigh']);
-  assert.equal((await approve(dock(1), want, 'wrong-key')).code, 'token_forged');
-});

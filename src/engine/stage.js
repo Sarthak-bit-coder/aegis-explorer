@@ -49,16 +49,17 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   setTimeout(() => { scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose(); });
   scene.environmentIntensity = 0.85;
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 1, 6000);
+  const camera = new THREE.PerspectiveCamera(32, 1, 1, Math.max(6000, size * 14));
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = size * 0.35;
-  controls.maxDistance = size * 6;
+  controls.maxDistance = size * 9;
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.target.set(...target);
   const home = new THREE.Vector3(...target);
-  const dist = size * 2.4;
+  const base = size * 2.4;
+  let dist = base; // resize() moves it back on a narrow screen, so the sides are not cut off
   camera.position.copy(home).add(new THREE.Vector3(...PRESETS['3D']).normalize().multiplyScalar(dist));
 
   const key = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -120,6 +121,10 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
     const tgt = home.clone().add(new THREE.Vector3(0, (scale - 1) * size * 0.4, 0));
     glide(tgt.clone().add(dir.multiplyScalar(dist * scale)), tgt);
   }
+  function zoom(k) {
+    const tgt = goal?.tgt || controls.target, off = (goal?.pos || camera.position).clone().sub(tgt);
+    glide(off.setLength(THREE.MathUtils.clamp(off.length() * k, controls.minDistance, controls.maxDistance)).add(tgt), tgt);
+  }
   controls.addEventListener('start', () => { goal = null; });
 
   const ticks = new Set();
@@ -162,6 +167,10 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
+    const next = base * Math.max(1, (1.25 * h) / w);
+    camera.position.sub(controls.target).multiplyScalar(next / dist).add(controls.target);
+    if (goal) goal.pos.sub(goal.tgt).multiplyScalar(next / dist).add(goal.tgt);
+    dist = next;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -172,7 +181,7 @@ export function createViewer(host, { size = 300, target = [0, 0, 0], floorY = 0,
   return {
     loaded: () => host.classList.remove('loading'),
     THREE, renderer, scene, camera, controls, content, canvas, size, home,
-    preset, focus, glide, fit,
+    preset, focus, glide, fit, zoom,
     onFrame: (f) => (ticks.add(f), () => ticks.delete(f)),
     start() { if (running) return; resize(); running = true; last = 0; requestAnimationFrame(frame); },
     stop() { running = false; },

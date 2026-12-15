@@ -64,10 +64,10 @@ function aegisDownloads() {
 const headers = Object.fromEntries(JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0].headers.map((h) => [h.key, h.value]));
 
 // Relative base so the build works on GitHub Pages project URLs and on Vercel.
-// The officer approval site (Module/Police app software) is a second page built beside the explorer.
+// The officer app is not part of this site. It is its own private website: vite.officer.config.js.
 export default defineConfig({
   base: './',
   plugins: [aegisModels(), aegisDownloads()],
   preview: { headers },
-  build: { rollupOptions: { input: { main: 'index.html', aegis: 'aegis.html', explore: 'explore.html', police: 'Module/Police app software/index.html', fleet: 'Module/Police app software/fleet.html', build: 'Module/Police app software/build.html', signin: 'Module/Police app software/signin.html', signup: 'Module/Police app software/signup.html', report: 'Module/Police app software/report.html' } } },
+  build: { rollupOptions: { input: { main: 'index.html', aegis: 'aegis.html', explore: 'explore.html' } } },
 });

@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#080b12">
-  <title>Sign in | Aegis Field Approval</title>
+  <title>Sign in | Aegis Field Approval | Apex Aerodynamics demo</title>
+  <meta name="description" content="Sign in in the Aegis Field Approval demo. Made-up data only: nothing is sent, nothing is real.">
+  <meta property="og:title" content="Sign in | Aegis Field Approval">
+  <meta property="og:description" content="Sign in in the Aegis Field Approval demo. Made-up data only: nothing is sent, nothing is real.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://aegis-explorer.vercel.app/Module/Police%20app%20software/Police app software\signin.html">
   <link rel="icon" href="../../public/apex.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -26,14 +31,14 @@
       </section>
       <section class="card" aria-labelledby="h-in">
         <h2 id="h-in">Use an account you made here</h2>
-        <form id="signin" class="row end"><label class="field" for="id">ID<input id="id" autocomplete="off" required maxlength="20"></label><button class="primary">Sign in</button></form>
+        <form id="signin" method="post" class="row end"><label class="field" for="id">ID<input id="id" autocomplete="off" required maxlength="20"></label><button class="primary">Sign in</button></form>
         <div id="signin-out" aria-live="polite"></div>
         <p>No account yet? <a href="./signup.html">Sign up</a></p>
       </section>
       <p class="muted small">A real version would send you to your agency's own sign-in, with a second step such as a security key, and Aegis would never see your password.</p>
     </div>
   </main>
-  <footer class="foot"><div class="wrap"><div><a class="logo" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28h-7.2L16 15.4 9.2 28H2Z" fill="currentColor"/><path d="M16 20.2 20.3 28h-8.6Z" fill="#ff6b2c"/></svg><span>Apex Aerodynamics</span></a><p>A student engineering team. Aegis is our Conrad Challenge entry. Code is MIT and module hardware is CERN-OHL-P, so anyone can build on it.</p></div></div></footer>
+  <footer class="foot"><div class="wrap"><div><a class="logo" href="../../index.html" aria-label="Apex Aerodynamics home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 30 28h-7.2L16 15.4 9.2 28H2Z" fill="currentColor"/><path d="M16 20.2 20.3 28h-8.6Z" fill="#ff6b2c"/></svg><span>Apex Aerodynamics</span></a><p>A student engineering team. Aegis is our Conrad Challenge entry. Code is MIT and module hardware is CERN-OHL-P, so anyone can build on it.</p></div></div></footer>
   <script type="module" src="./shell.js"></script>
   <script type="module" src="./account-app.js"></script>
 </body>

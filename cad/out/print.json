@@ -4,7 +4,7 @@
   "name": "Corner bracket",
   "file": "corner-bracket.stl",
   "qty": 8,
-  "mat": "PLA",
+  "mat": "PETG",
   "size": [
    52.0,
    52.0,
@@ -18,11 +18,12 @@
   "slice": {
    "layers": 170,
    "z": 34.0,
-   "grams": 11.58,
-   "time": "40m 29s",
+   "grams": 11.89,
+   "time": "37m 44s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "lift-motor-bracket",
@@ -330,7 +331,7 @@
   "name": "Charge post",
   "file": "charge-post.stl",
   "qty": 5,
-  "mat": "PLA",
+  "mat": "PETG",
   "size": [
    34.0,
    8.2,
@@ -344,18 +345,19 @@
   "slice": {
    "layers": 201,
    "z": 40.2,
-   "grams": 5.98,
-   "time": "39m 32s",
+   "grams": 6.14,
+   "time": "36m 25s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "index-post",
   "name": "Carousel index post",
   "file": "carousel-index-post.stl",
   "qty": 1,
-  "mat": "PLA",
+  "mat": "PETG",
   "size": [
    50.9,
    55.3,
@@ -369,11 +371,12 @@
   "slice": {
    "layers": 880,
    "z": 176.0,
-   "grams": 41.68,
-   "time": "2h 59m 20s",
+   "grams": 42.8,
+   "time": "2h 46m 31s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "index-pin",
@@ -555,7 +558,7 @@
   "name": "Landing corner guide",
   "file": "landing-corner-guide.stl",
   "qty": 4,
-  "mat": "PLA",
+  "mat": "PETG",
   "size": [
    74.0,
    74.0,
@@ -569,11 +572,12 @@
   "slice": {
    "layers": 200,
    "z": 40.0,
-   "grams": 32.21,
-   "time": "1h 19m 46s",
+   "grams": 33.08,
+   "time": "1h 19m 27s",
    "support": false,
    "warn": []
-  }
+  },
+  "strong": false
  },
  {
   "id": "panel-foot-front0",
@@ -681,23 +685,23 @@
   "id": "mod-tub",
   "name": "Module tub",
   "file": "module-tub.stl",
-  "qty": 1,
+  "qty": 2,
   "mat": "PETG",
   "size": [
    130.0,
    70.0,
    57.5
   ],
-  "overhang": 120,
-  "foot": 8776,
+  "overhang": 107,
+  "foot": 6808,
   "support": false,
-  "vol": 41002,
+  "vol": 25607,
   "step": 11,
   "slice": {
    "layers": 287,
    "z": 57.4,
-   "grams": 42.84,
-   "time": "1h 51m 17s",
+   "grams": 24.51,
+   "time": "1h 32m 45s",
    "support": false,
    "warn": []
   },
@@ -715,15 +719,15 @@
    9.0
   ],
   "overhang": 71,
-  "foot": 8918,
+  "foot": 5386,
   "support": false,
-  "vol": 17518,
+  "vol": 12573,
   "step": 11,
   "slice": {
    "layers": 45,
    "z": 9.0,
-   "grams": 20.94,
-   "time": "47m 39s",
+   "grams": 14.86,
+   "time": "37m 40s",
    "support": false,
    "warn": []
   },
@@ -733,23 +737,23 @@
   "id": "mod-frame",
   "name": "Pouch frame",
   "file": "pouch-frame.stl",
-  "qty": 1,
+  "qty": 2,
   "mat": "PETG",
   "size": [
    126.0,
    70.0,
    40.0
   ],
-  "overhang": 146,
-  "foot": 2451,
+  "overhang": 301,
+  "foot": 2037,
   "support": true,
-  "vol": 22688,
+  "vol": 13124,
   "step": 11,
   "slice": {
    "layers": 200,
    "z": 40.0,
-   "grams": 24.56,
-   "time": "1h 9m 11s",
+   "grams": 16.65,
+   "time": "58m 17s",
    "support": true,
    "warn": []
   },
@@ -818,16 +822,16 @@
    121.9,
    16.0
   ],
-  "overhang": 124,
+  "overhang": 412,
   "foot": 4728,
   "support": false,
-  "vol": 35439,
+  "vol": 32054,
   "step": 12,
   "slice": {
    "layers": 80,
    "z": 16.0,
-   "grams": 39.9,
-   "time": "1h 48m 5s",
+   "grams": 35.79,
+   "time": "1h 42m 28s",
    "support": false,
    "warn": []
   },
@@ -871,15 +875,15 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 8973,
+  "foot": 8133,
   "support": false,
-  "vol": 28489,
+  "vol": 25969,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 22.93,
-   "time": "1h 0m 2s",
+   "grams": 21.47,
+   "time": "57m 36s",
    "support": false,
    "warn": []
   },
@@ -897,15 +901,15 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 10461,
+  "foot": 9621,
   "support": false,
-  "vol": 32953,
+  "vol": 30433,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 26.27,
-   "time": "1h 8m 1s",
+   "grams": 24.81,
+   "time": "1h 5m 24s",
    "support": false,
    "warn": []
   },
@@ -923,41 +927,15 @@
    8.6
   ],
   "overhang": 0,
-  "foot": 13723,
+  "foot": 13363,
   "support": false,
-  "vol": 42737,
+  "vol": 41657,
   "step": 12,
   "slice": {
    "layers": 43,
    "z": 8.6,
-   "grams": 34.3,
-   "time": "1h 30m 4s",
-   "support": false,
-   "warn": []
-  },
-  "strong": false
- },
- {
-  "id": "lite-basket",
-  "name": "Lite module basket",
-  "file": "lite-module-basket.stl",
-  "qty": 1,
-  "mat": "PETG",
-  "size": [
-   130.0,
-   70.0,
-   97.5
-  ],
-  "overhang": 88,
-  "foot": 2216,
-  "support": false,
-  "vol": 25291,
-  "step": 11,
-  "slice": {
-   "layers": 487,
-   "z": 97.4,
-   "grams": 24.87,
-   "time": "1h 44m 51s",
+   "grams": 33.76,
+   "time": "1h 29m 44s",
    "support": false,
    "warn": []
   },

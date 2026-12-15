@@ -15,7 +15,7 @@ Nothing here has been printed or tested yet. The CAD passes its own checks, but 
    | Load cell | 80 x 12.7 x 12.7 mm, holes 15 mm apart at each end | lift-carriage, lift-platform |
    | Turntable | 152 mm square, 8 mm thick, holes near 121 mm apart (slots allow about 9 mm either way) | carousel-stand, carousel-hub |
 
-2. Print one corner bracket and one module lid. Check that a wood screw fits, an M3 insert melts in straight, and an M5 nut drops into the lid.
+2. Print the tolerance test piece and follow `TOLERANCES.md`. Then print one corner bracket and one module lid. Check that a wood screw fits, an M3 insert melts in straight, and an M5 nut drops into the lid.
 3. Set the inserts with a soldering iron at about 220 C for PLA and 245 C for PETG. Push slowly and stop when they are level.
 
 ## Cut the wood and acrylic
@@ -39,8 +39,8 @@ Each number matches the "build step" column in `PRINT-LIST.md`. "Cap", "flat" an
 8. **Electronics tray.** Screw it down (4 wood screws). Zip-tie the perfboard, buck converter and power jack. Set the buck to 5.0 V with a meter **before** you connect the ESP32. Route cables through the six clips.
 9. **Top of the deck.** Four corner guides (2 cap M3 x 12 each, from under the deck into inserts). Release post (4 cap M3 x 16 and nuts), servo (2 pan M2 x 8), finger. Centre the servo first, then fit the finger so it stops about 4 mm short of the slide.
 10. **Panels.** Screw four panel feet to the base edges and the four turn buttons to the posts. Slide the panels in from above the feet and turn the buttons.
-11. **Full module.** Set 8 inserts in the tub. Fit the servo (2 pan M2 x 8), switch (2 pan M2 x 10), LEDs, tag and taped boards. Put the brass M3 screws through the floor with ring terminals and nuts. In the lid, press an M5 nut into each pocket, run an M5 x 20 cap screw down through a second nut into it, and lock both nuts with threadlocker. **The gap between the top nut and the underside of the screw head must be 6.4 mm.** Close the lid (4 cap M3 x 8) and fit the pouch frame (4 cap M3 x 8).
-    **Lite module.** Set 4 inserts in the top of the basket. Stick the tag on the round patch. Build the same lid with its two studs and the same 6.4 mm gap, and close it (4 cap M3 x 8). Hold the payload in the basket with one hook-and-loop strap.
+11. **Module.** Build two, both the same. Set 8 inserts in the tub. Fit the servo (2 pan M2 x 8), switch (2 pan M2 x 10), LEDs, tag and taped boards. Put the brass M3 screws through the floor with ring terminals and nuts. In the lid, press an M5 nut into each pocket, run an M5 x 20 cap screw down through a second nut into it, and lock both nuts with threadlocker. **The gap between the top nut and the underside of the screw head must be 6.4 mm.** Close the lid (4 cap M3 x 8) and fit the pouch frame (4 cap M3 x 8).
+    **Second module.** Print and screw it together the same way, with its own tag, but leave out the servo, boards, battery and lights for now. Tie the pouch loop to the two lugs under the floor with cord. Add the electronics later and it matches the first one.
 12. **Drone mount.** Cut four carbon tubes to 137 mm (wear a mask, wet the cut). Epoxy them into the latch core with the feet on, standing on a flat table, and let it cure. Drop in the spring and the slide. Screw on one saddle (4 flat M3 x 8). It also holds the slide in.
 
 ## Changing drones

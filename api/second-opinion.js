@@ -54,11 +54,13 @@ export function guard(req) {
   const host = hostOf(req.headers.origin); // browsers always send Origin on a POST, so a missing or odd one is not our page
   if (!host || host !== req.headers.host) return no(403, 'wrong origin');
   if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) return no(415, 'JSON only');
-  if (limited(String(req.headers['x-real-ip'] ?? 'unknown'))) return no(429, 'too many requests, wait a minute');
+  const who = String(req.headers['x-real-ip'] ?? String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim()) || 'unknown';
+  if (limited(who)) return no(429, 'too many requests, wait a minute');
   return null;
 }
 
 export default async function handler(req, res) {
   const { status, json } = guard(req) ?? await handle(req.body);
+  res.setHeader?.('Cache-Control', 'no-store'); res.setHeader?.('X-Content-Type-Options', 'nosniff');
   res.status(status).json(json);
 }

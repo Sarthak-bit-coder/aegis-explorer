@@ -36,5 +36,6 @@ export async function handle(body, env = process.env, fetchImpl = globalThis.fet
 
 export default async function handler(req, res) {
   const { status, json } = guard(req) ?? await handle(req.body);
+  res.setHeader?.('Cache-Control', 'no-store'); res.setHeader?.('X-Content-Type-Options', 'nosniff');
   res.status(status).json(json);
 }

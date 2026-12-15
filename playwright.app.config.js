@@ -3,7 +3,10 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: 'tests', testMatch: /(police|fleet|officer)\.spec\.js/, outputDir: 'test-results/app',
-  use: { baseURL: 'http://localhost:4183/', viewport: { width: 1366, height: 860 } },
-  webServer: { command: 'npm run build && npm run preview -- --port 4183 --strictPort', url: 'http://localhost:4183/', reuseExistingServer: false, timeout: 180000 },
+  testDir: 'tests', testMatch: /(police|fleet|officer|private)\.spec\.js/, outputDir: 'test-results/app',
+  use: { baseURL: 'http://localhost:4185/', viewport: { width: 1366, height: 860 } },
+  webServer: [
+    { command: 'npm run build:demo && npm run preview:officer -- --port 4185 --strictPort', url: 'http://localhost:4185/', reuseExistingServer: false, timeout: 180000 },
+    { command: 'npm run build:officer && node tests/private-server.mjs 4186', url: 'http://localhost:4186/enter/', reuseExistingServer: false, timeout: 180000 },
+  ],
 });

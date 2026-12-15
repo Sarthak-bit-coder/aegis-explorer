@@ -30,7 +30,6 @@ struct Passport {
   const char* expires;  // "YYYY-MM", valid through the end of that month
   int charge;           // percent
   bool seated;          // seat switch closed
-  bool lite = false;    // no battery, board or latch: nothing to charge or arm, a person opens it. From this dock's own list, never from a message
 };
 
 struct Drone { const char* id; int limitG; };
@@ -52,8 +51,11 @@ constexpr int kMaxValiditySec = 600;
 constexpr int kSkewSec = 30;
 constexpr int kMaxWindowSec = 300;
 constexpr int kNonceSlots = 64;
+// An approval can be used until exp + skew, and iat may sit a skew ahead of the dock's clock, so a nonce must be remembered for
+// validity + 2 x skew after it was used. Anything shorter leaves a gap where a replay passes.
+constexpr int kNonceKeepSec = kMaxValiditySec + 2 * kSkewSec;
 
-// Remembers used one-time numbers for kMaxValiditySec. Lives in RAM: after a reboot the list is empty, which is safe because
+// Remembers used one-time numbers for kNonceKeepSec. Lives in RAM: after a reboot the list is empty, which is safe because
 // verifyApproval refuses every approval issued before the dock booted.
 class NonceStore {
  public:

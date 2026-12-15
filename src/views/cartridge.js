@@ -35,7 +35,7 @@ export function mount(root, arg) {
   ex = createExplorer(root, {
     scene: 'cartridge',
     title: 'Module',
-    lead: `Every module is the same ${l} × ${w} × ${h} mm printed box with a lid, a frame and a pouch. It carries its own battery, chip and pouch latch, so the mount on the drone needs no wires. Two steel studs on the lid hang in the mount. A light and a standard module differ only in what is in the pouch. Loaded, they come to ${Math.min(...masses)} to ${Math.max(...masses)} g (estimated, not weighed). The limit is ${DRONES.map((d) => `${d.cartridgeMaxG} g on the ${d.name}`).join(' and ')}.`,
+    lead: `Every module is the same ${l} × ${w} × ${h} mm printed box with a lid, a frame and a pouch. It carries its own battery, chip and pouch latch, so the mount on the drone needs no wires. Two steel studs on the lid hang in the mount. There is one module design, and a light and a standard kit differ only in what is in the pouch. Its sides are open to save weight, so keep it out of the rain. Loaded, they come to ${Math.min(...masses)} to ${Math.max(...masses)} g (estimated, not weighed). The limit is ${DRONES.map((d) => `${d.cartridgeMaxG} g on the ${d.name}`).join(' and ')}.`,
     intro: 'Select a part to see what it does, where it goes and what it costs. Pick a module below to change what is in the pouch.',
     viewer: { size: 190, target: [0, -40, 0], floorY: -250 },
     groups: [['housing', 'Box and lid'], ['electronics', 'Electronics'], ['latch', 'Latch'], ['payload', 'Pouch'], ['contents', 'Pouch contents']],

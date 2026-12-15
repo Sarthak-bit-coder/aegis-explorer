@@ -13,7 +13,7 @@ Press Enter for each step. Run `npm run demo -- --all` once first. It stops with
 ## Before filming on the real dock
 - Dummy contents only. Keep fingers and faces away from the lift and the latch, and have someone ready at the power switch.
 - Weigh the good cartridge and write that weight into its passport. The dock refuses it if the scale is more than 15 g off.
-- Prepare three bad ones: one whose passport says more than 271 g, one that expired in October 2026, and one you can leave off its seat.
+- Prepare three bad ones: one whose passport says more than 199 g, one that expired in October 2026, and one you can leave off its seat.
 - Film the dock, the latch and the screen in the same shot. Say the date out loud. Do not cut inside a step.
 - If a step goes wrong, keep the clip and write it on `docs/bench/refusal-sheet.html`.
 
@@ -21,7 +21,7 @@ Press Enter for each step. Run `npm run demo -- --all` once first. It stops with
 | # | Do | The dock must | Say |
 |---|---|---|---|
 | 1 | Load the good cartridge and approve it | Release once | "Right weight, in date, charged and seated, and a person approved it. So it releases." |
-| 2 | Load the heavy one (over 271 g) and approve it | Refuse: `mass` | "Too heavy for this drone. It never leaves, even with an approval." |
+| 2 | Load the heavy one (over 199 g) and approve it | Refuse: `mass` | "Too heavy for this drone. It never leaves, even with an approval." |
 | 3 | Load the expired one and approve it | Refuse: `expiry` | "Expired. Nobody had to remember to check." |
 | 4 | Load one that is not seated and approve it | Refuse: `seat` | "Not seated, so not safe to fly." |
 | 5 | Load the good one and send a forged approval | Refuse: `token_forged` | "This approval was signed with the wrong key. The latch stays shut." |

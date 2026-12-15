@@ -39,7 +39,7 @@ export async function verifyApproval(msg, sig, key, expect, clock, used) {
   const o = await openApproval(msg, sig, key);
   if (o.code) return o;
   const b = o.body;
-  for (const [n, t] of used) if (clock.now - t > MAX_VALID_S + SKEW_S) used.delete(n);
+  for (const [n, t] of used) if (clock.now - t > MAX_VALID_S + 2 * SKEW_S) used.delete(n);
   if (b.module !== expect.module || b.drone !== expect.drone || b.incident !== expect.incident || b.iat > clock.now + SKEW_S) return { code: 'token_wrong' };
   if (clock.now > b.exp + SKEW_S) return { code: 'token_expired' };
   if (b.iat < clock.bootEpoch || used.has(b.nonce)) return { code: 'token_replayed' };

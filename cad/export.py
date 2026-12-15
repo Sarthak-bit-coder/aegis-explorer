@@ -27,7 +27,6 @@ export_step(comp('Aegis dock, full assembly', lambda g: not g.startswith('alt'))
 export_step(comp('Aegis dock', lambda g: g not in ('cart', 'drone', 'slide') and not g.startswith('alt')), str(O/'step/aegis-dock.step'))
 export_step(comp('Aegis module', lambda g: g == 'cart', scene=I), str(O/'step/aegis-module.step'))
 export_step(comp('Aegis drone mount', lambda g: g in ('drone', 'slide'), scene=I), str(O/'step/aegis-drone-mount-x10.step'))
-export_step(m.parts['lite-basket'].solid, str(O/'step/lite-module-basket.step'))
 for k in ('x10', 'm4td', 'any'): export_step(m.parts[f'saddle-{k}'].solid, str(O/f'step/saddle-{k}.step'))
 # glTF: millimetres, Y up, dock coordinates of the website (floor at y = 0, base top at y = 20)
 def mesh(s, mat):
@@ -57,7 +56,7 @@ with open(O/'cut/hole-table.csv', 'w', newline='') as fh:
 # counts
 c, n, ins = Counter(), Counter(), 0
 for f in m.fix:
-    q = 2 if f.group == 'cart' and 'mod-lid' in f.joins else 1     # the Lite module uses the same lid, so only lid screws count twice
+    q = 2 if f.group == 'cart' and {'mod-lid', 'mod-frame'} & set(f.joins) else 1     # two modules; the second has no electronics yet, so only lid and frame screws count twice
     c[f'{f.kind} {f.size} x {f.L:g}'] += q
     if f.nut is not None: n[f.size] += q
     if f.note == 'insert': ins += q

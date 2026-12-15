@@ -45,18 +45,31 @@ export function createExplorer(root, opts) {
   const meshes = data.meshes.filter((m) => m.scene === opts.scene);
   const groups = opts.groups.filter(([g]) => meshes.some((m) => m.group === g));
   root.innerHTML = `
-    <div class="view-head"><h1>${opts.title}</h1><p class="lead">${opts.lead}</p></div>
+    <div class="view-head"><h1>${opts.title}</h1></div>
     <div class="explorer">
       <div class="stage-col">
         <div class="stage" data-stage>
           <div class="presets" role="group" aria-label="Camera">${PRESET_NAMES.map((n) => `<button type="button" data-preset="${n}">${n}</button>`).join('')}</div>
-          <p class="hint">Drag to turn · drag a part to pull it out · click to select</p>
+          <div class="zoom" role="group" aria-label="Zoom">
+            <button type="button" data-zoom="0.75" aria-label="Zoom in">${icon('plus')}</button>
+            <button type="button" data-zoom="1.33" aria-label="Zoom out">${icon('minus')}</button>
+            <button type="button" data-full aria-label="Full screen" aria-pressed="false">${icon('expand')}</button>
+          </div>
+          <p class="hint" data-hint></p>
+          <div class="picked" data-picked hidden>
+            <button type="button" data-step="-1" aria-label="Previous part">${icon('chevron-left')}</button>
+            <b data-picked-name></b>
+            <button type="button" data-step="1" aria-label="Next part">${icon('chevron-right')}</button>
+            <button type="button" class="picked-more" data-more>Details</button>
+            <button type="button" data-all>Show everything</button>
+          </div>
           <div class="nogl" hidden><p><b>3D needs WebGL, which this browser has turned off.</b><br>The part list, the <a href="#parts">Parts</a> and <a href="#print">Print</a> tables still work.</p></div>
         </div>
         <div class="toolbar">
           <label class="slider">Explode <input type="range" min="0" max="100" value="0" data-explode aria-label="Explode amount"><output data-explode-out>0%</output></label>
           <button type="button" data-reset>Reset all</button>
           ${opts.build ? '<button type="button" aria-pressed="false" data-build-toggle>Build it</button>' : ''}
+          <button type="button" aria-pressed="false" data-pull>Pull parts out</button>
           ${(opts.extra || []).map((x, i) => `<button type="button" aria-pressed="false" data-x="${i}">${x.label}</button>`).join('')}
           <button type="button" class="view-btn" aria-expanded="false" aria-controls="${opts.scene}-viewbar" data-viewbtn>View options</button>
         </div>
@@ -81,6 +94,7 @@ export function createExplorer(root, opts) {
         <div class="toolbar groups" role="group" aria-label="Show or hide groups">
           ${groups.filter(([g]) => !(opts.noChip || []).includes(g)).map(([g, l]) => `<button type="button" class="chip" aria-pressed="${(opts.hiddenGroups || []).includes(g) ? 'false' : 'true'}" data-g="${g}">${l}</button>`).join('')}
         </div></details>
+        <p class="lead">${opts.lead}</p>
       </div>
       <aside class="side" data-side>
         <button type="button" class="sheet-handle" data-sheet aria-expanded="true">Parts</button>
@@ -89,7 +103,7 @@ export function createExplorer(root, opts) {
           <input type="search" placeholder="Search ${meshes.length} parts" aria-label="Search parts" data-q>
           <select aria-label="Filter by subsystem" data-f><option value="">All subsystems</option>${groups.map(([g, l]) => `<option value="${g}">${l}</option>`).join('')}</select>
         </div>
-        <ul class="plist" data-list aria-label="Parts">${meshes.map((m) => `<li><button type="button" data-id="${m.id}" aria-pressed="false"><span>${esc(m.name)}</span><span class="muted small">${groups.find(([g]) => g === m.group)?.[1] || m.group}</span></button></li>`).join('')}</ul>
+        <ul class="plist" data-list aria-label="Parts">${groups.map(([g, l]) => `<li class="pgroup" data-group="${g}">${l}</li>${meshes.filter((m) => m.group === g).map((m) => `<li><button type="button" data-id="${m.id}" aria-pressed="false">${esc(m.name)}</button></li>`).join('')}`).join('')}</ul>
       </aside>
     </div>`;
 
@@ -100,7 +114,9 @@ export function createExplorer(root, opts) {
   function showDetail(id) {
     const m = meshes.find((x) => x.id === id);
     opts.onSelect?.(id);
-    if (m && matchMedia('(max-width: 960px)').matches) setSheet(true);
+    $('[data-picked]').hidden = !m;
+    $('[data-hint]').hidden = !!m;
+    $('[data-picked-name]').textContent = m ? m.name : '';
     detail.innerHTML = m ? detailHtml(m) : `<p class="muted">${opts.intro || 'Select a part in the model or the list.'}</p>`;
     list.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
     const btn = (id && list.querySelector(`[data-id="${CSS.escape(id)}"]`));
@@ -126,9 +142,10 @@ export function createExplorer(root, opts) {
   });
   const filter = () => {
     const q = $('[data-q]').value.trim().toLowerCase(), f = $('[data-f]').value;
+    const hit = (m) => (!q || `${m.name} ${m.does}`.toLowerCase().includes(q)) && (!f || m.group === f);
     list.querySelectorAll('li').forEach((li) => {
-      const m = meshes.find((x) => x.id === li.firstElementChild.dataset.id);
-      li.hidden = !((!q || `${m.name} ${m.does}`.toLowerCase().includes(q)) && (!f || m.group === f));
+      const g = li.dataset.group;
+      li.hidden = g ? !meshes.some((m) => m.group === g && hit(m)) : !hit(meshes.find((m) => m.id === li.firstElementChild.dataset.id));
     });
   };
   $('[data-q]').addEventListener('input', filter);
@@ -151,12 +168,25 @@ export function createExplorer(root, opts) {
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || root.hidden) return;
-    if (api.ia?.selected) { api.select(null); api.viewer.preset('3D'); } else if (!api.ia && pending) api.select(null);
+    if (document.fullscreenElement) return; // Escape leaves full screen first
+    if (api.ia?.selected) showAll(); else if (!api.ia && pending) api.select(null);
   });
+  const showAll = () => { api.select(null); api.viewer?.preset('3D'); };
+  $('[data-all]').addEventListener('click', showAll);
+  $('[data-more]').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); setSheet(true); });
+  // The arrows follow the list, and skip parts that are not shown in the model.
+  root.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+    const ids = [...list.querySelectorAll('li:not([hidden]) button')].map((x) => x.dataset.id).filter((id) => !api.ia || api.ia.parts.get(id).object.visible);
+    const at = ids.indexOf(api.ia ? api.ia.selected : pending);
+    if (ids.length) api.select(ids[(at + +b.dataset.step + ids.length) % ids.length]);
+  }));
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const hint = (pull) => { $('[data-hint]').textContent = pull ? 'Drag a part to pull it out. Let go near its place and it snaps back.' : touch ? 'Drag to turn, pinch to zoom, tap a part' : 'Drag to turn, scroll to zoom, click a part'; };
+  hint(false);
 
   if (!hasWebGL()) {
     $('.nogl').hidden = false;
-    root.querySelectorAll('.toolbar button, .toolbar input, .presets button').forEach((b) => (b.disabled = true));
+    root.querySelectorAll('.toolbar button, .toolbar input, .presets button, .zoom button').forEach((b) => (b.disabled = true));
     api.ready = Promise.resolve(api);
     return api;
   }
@@ -168,9 +198,10 @@ export function createExplorer(root, opts) {
     const defs = await Promise.all(meshes.map(async (m) => ({
       ...m, object: await buildPart(m.id, P), label: !opts.labelIds || opts.labelIds.has(m.id),
     })));
-    const ia = createInteraction(v, defs, { onSelect: showDetail, draggable: opts.draggable !== false });
+    const ia = createInteraction(v, defs, { onSelect: (id) => { showDetail(id); reveal(id); } });
+    // A part picked from the list may sit in a hidden group: turn the group on.
+    const reveal = (id) => { const p = ia.parts.get(id); if (p && !p.object.visible) { if (building) toggleBuild(false); const chip = $(`[data-g="${p.group}"][aria-pressed=false]`); if (chip) chip.click(); } };
     api.ia = ia;
-    if (pending) ia.select(pending);
     v.loaded();
     const ov = createOverlays(v, ia);
     for (const d of opts.dims || []) ov.addDim(...d);
@@ -180,6 +211,7 @@ export function createExplorer(root, opts) {
     const hideDefaults = () => (opts.hiddenGroups || []).forEach((g) => ia.setGroupVisible(g, false));
     hideDefaults();
     $('[data-reset]').addEventListener('click', () => {
+      if ($('[data-pull]').getAttribute('aria-pressed') === 'true') $('[data-pull]').click();
       ia.resetAll(); ex.value = 0; out.textContent = '0%';
       root.querySelectorAll('[data-g]').forEach((b) => b.setAttribute('aria-pressed', String(!(opts.hiddenGroups || []).includes(b.dataset.g))));
       hideDefaults();
@@ -250,6 +282,18 @@ export function createExplorer(root, opts) {
       ia.setGroupVisible(b.dataset.g, on);
     }));
     root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => v.preset(b.dataset.preset)));
+    root.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => v.zoom(+b.dataset.zoom)));
+    const full = $('[data-full]');
+    full.hidden = !document.fullscreenEnabled;
+    full.addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else stage.requestFullscreen(); });
+    stage.addEventListener('fullscreenchange', () => full.setAttribute('aria-pressed', String(document.fullscreenElement === stage)));
+    $('[data-pull]').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      ia.setPull(on); hint(on);
+      if (on && ia.selected) showAll();
+    });
+    if (pending) ia.select(pending);
     const edgeColor = () => ia.setEdgeColor(getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 0xffffff : 0x000000);
     addEventListener('themechange', edgeColor);
     edgeColor();

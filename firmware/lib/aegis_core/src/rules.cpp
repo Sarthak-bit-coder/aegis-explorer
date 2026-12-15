@@ -21,11 +21,9 @@ GateResult checkPassport(const Passport& p, const Drone& d, const char* today, c
   if (p.grams >= d.limitG) apply(Code::mass, Rule::block);  // logic.js: ok when grams < limit
   // A passport is valid through the end of its month: compare "YYYY-MM" with today's first 7 characters.
   if (strncmp(p.expires, today, 7) < 0) apply(Code::expiry, pol.expiry);
-  if (!p.lite) {  // a Lite module has no battery and no seat switch: its tag and weight are still checked on the lift
-    if (p.charge < pol.warnCharge) apply(Code::charge, Rule::block);
-    else if (p.charge < pol.minCharge) apply(Code::charge, pol.charge);
-    if (!p.seated) apply(Code::seat, Rule::block);
-  }
+  if (p.charge < pol.warnCharge) apply(Code::charge, Rule::block);
+  else if (p.charge < pol.minCharge) apply(Code::charge, pol.charge);
+  if (!p.seated) apply(Code::seat, Rule::block);
 
   r.verdict = blocked ? Verdict::blocked : warned ? Verdict::warn : Verdict::go;
   return r;
@@ -33,7 +31,7 @@ GateResult checkPassport(const Passport& p, const Drone& d, const char* today, c
 
 bool NonceStore::seen(const char* nonce, int64_t now) const {
   for (int i = 0; i < kNonceSlots; i++)
-    if (n_[i][0] && now - t_[i] <= kMaxValiditySec + kSkewSec && strcmp(n_[i], nonce) == 0) return true;
+    if (n_[i][0] && now - t_[i] <= kNonceKeepSec && strcmp(n_[i], nonce) == 0) return true;
   return false;
 }
 void NonceStore::add(const char* nonce, int64_t now) {

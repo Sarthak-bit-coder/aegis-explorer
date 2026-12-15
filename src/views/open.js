@@ -1,15 +1,16 @@
 import { DRONES } from '../data/fleet.js';
-import { head, section, flow, ext, APP, REPO } from '../ui/page.js';
+import { LINKS } from '../data/links.js';
+import { head, section, flow, ext, REPO } from '../ui/page.js';
 
 const doc = (p, t) => ext(`${REPO}/blob/master/${p}`, t);
 const most = DRONES[0].cartridgeMaxG;
 
 export function mount(root) {
   root.innerHTML = `${head('An open check for emergency modules', 'Aegis Module Spec, version 1, is a layer on top of the mount. It says how a module proves it is ready and how one approval releases it. Anyone can use it.')}
-    <div class="row"><a class="btn primary" href="${APP('build')}">Check a module file</a><a class="btn" href="${REPO}" target="_blank" rel="noopener noreferrer">Open the code on GitHub</a></div>
+    <div class="row"><a class="btn primary" href="${LINKS.modulesRepo}" target="_blank" rel="noopener noreferrer">Share a module on GitHub</a><a class="btn" href="${REPO}" target="_blank" rel="noopener noreferrer">Open the code on GitHub</a></div>
     ${section('Make a module', flow([
     ['Describe it', 'Copy the example file. Name the module, its purpose, the words a caller might use, and its weight.'],
-    ['Check it', 'Paste it into the checker. It lists what to fix and which drones can carry it.'],
+    ['Check it', 'Open a pull request in the open modules repository. GitHub checks the file and says which limit it breaks.'],
     ['Keep it light', `Stay under ${most} g loaded, the most a Skydio X10 can carry with our mount. If one weight cannot do the job, offer a light and a standard version.`],
     ['Print and weigh', 'Use the shared shell and pouch frame. Only the contents are yours. The dock compares the scale with the passport.'],
     ['Share it', 'Open a pull request. The tests run the same rules as the dock.'],

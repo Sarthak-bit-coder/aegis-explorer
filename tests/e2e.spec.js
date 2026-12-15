@@ -28,9 +28,9 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./explore.html#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$441.99');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$394.99');
   await page.getByLabel('Search parts').fill('servo');
-  await expect(page.locator('#p-body tr')).toHaveCount(8);
+  await expect(page.locator('#p-body tr')).toHaveCount(9);
   await page.getByLabel('Ordered: MG90S micro servo').check();
   await page.reload();
   await expect(page.getByLabel('Ordered: MG90S micro servo')).toBeChecked();
@@ -80,15 +80,15 @@ test('dock: deep link selects a part; explode; measurements', async ({ page }) =
 
 test('print: grams of each plastic', async ({ page }) => {
   await page.goto('./explore.html#print');
-  await expect(page.locator('#view-print .ledger')).toContainText('1,019 g');
-  await expect(page.locator('#view-print .ledger')).toContainText('549 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('726 g');
+  await expect(page.locator('#view-print .ledger')).toContainText('820 g');
   await expect(page.locator('.pill.bad')).toHaveCount(0);
 });
 test('print: page header like every page, and every print offers its STL', async ({ page }) => {
   await page.goto('./explore.html#print');
   await expect(page.locator('#view-print .view-head h1')).toHaveText('Print');
   const links = page.locator('#view-print a[href$=".stl"]');
-  await expect(links).toHaveCount(38);
+  await expect(links).toHaveCount(39); // 37 parts and the two test pieces
   for (const h of await links.evaluateAll((as) => as.map((a) => a.href))) expect((await page.request.get(h)).ok(), h).toBe(true);
 });
 test('parts: totals read as one ledger line, ticks still add up', async ({ page }) => {
@@ -183,7 +183,7 @@ test('no WebGL: message shows and tables still work', async ({ page }) => {
   await expect(page.locator('#p-body tr').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
-test('cartridge canvas: click picks a part, long drag detaches, short drag snaps back, empty drag orbits', async ({ page }) => {
+test('cartridge canvas: click picks a part, a drag turns the model, and Pull parts out lets a drag detach one', async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -198,7 +198,13 @@ test('cartridge canvas: click picks a part, long drag detaches, short drag snaps
   const picked = await page.locator('#view-cartridge [data-detail] .d-name').innerText();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(1200);
-  // Long drag: part floats with a leader line
+  // A drag on a part turns the model; with Pull parts out on, it pulls the part and the part floats with a leader line
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 160, cy, { steps: 8 }); await page.mouse.up();
+  await page.waitForTimeout(600);
+  expect(await page.locator('#view-cartridge [data-picked]').isHidden()).toBe(true);
+  await page.locator('#view-cartridge [data-pull]').click();
+  await expect(page.locator('#view-cartridge [data-hint]')).toContainText('Drag a part to pull it out');
+  await page.locator('#view-cartridge [data-preset="3D"]').click(); await page.waitForTimeout(1200);
   await page.mouse.move(cx, cy); await page.mouse.down();
   for (let i = 1; i <= 10; i++) await page.mouse.move(cx + i * 4, cy - i * 22);
   await page.mouse.up();
@@ -336,7 +342,7 @@ test('dock: the drone mount can be selected under the X10', async ({ page }) => 
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#drone');
   const view = page.locator('#view-drone');
-  await expect(view.locator('[data-weight]')).toContainText('230 g');
+  await expect(view.locator('[data-weight]')).toContainText('205 g');
   await page.waitForTimeout(1500);
   await view.locator('canvas').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'shots/drone.png' });
@@ -357,8 +363,8 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#overview');
   const build = page.locator('[data-build]');
-  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$442');
-  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,568 g');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$395');
+  await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,546 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
   await expect(page.locator('#view-parts')).toBeVisible();
@@ -383,8 +389,8 @@ test('motion: titles are static text, rise once and then stay still', async ({ p
   await expect.poll(() => page.evaluate(() => document.getAnimations() // scroll-linked ones are never 'finished', so only count those on the clock
     .filter((a) => a.timeline === document.timeline && a.playState === 'running' && a.effect?.target?.matches?.('#view-overview h1, #view-overview h1 *')).length)).toBe(0);
 });
-test('motion: reduced motion stops every animation, pseudo-elements included', async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
+test('motion: reduced motion stops every animation, pseudo-elements included', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL });
   const page = await ctx.newPage();
   await page.goto('./explore.html#parts');
   await expect(page.locator('#view-parts h1')).toBeVisible();
@@ -460,8 +466,8 @@ test('scroll: claim cards slide in and build numbers count up to their real valu
     await expect(b.locator('[aria-hidden]')).toHaveText(real);
   }
 });
-test('scroll: reduced motion shows every card at once, nothing hidden', async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://localhost:4173/' });
+test('scroll: reduced motion shows every card at once, nothing hidden', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL });
   const page = await ctx.newPage();
   await page.goto('./explore.html#overview');
   await expect(page.locator('#view-overview h1')).toBeVisible();
@@ -500,8 +506,8 @@ test('top bar: quick clicks end on the last page picked', async ({ page }) => {
   await expect(page.locator('.view:not([hidden])')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
-test('top bar: phones get one button, and nothing runs off the side', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, baseURL: 'http://localhost:4173/' });
+test('top bar: phones get one button, and nothing runs off the side', async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, baseURL });
   const page = await ctx.newPage();
   await page.goto('./explore.html#overview');
   await expect(page.locator('.links')).toBeHidden();
@@ -536,6 +542,26 @@ test('modules: the 4TD refuses bleed control and cannot take light overdose eith
     await expect(imgs.first()).toBeAttached();
     for (const im of await imgs.all()) { if (!(await im.isVisible())) continue; await im.scrollIntoViewIfNeeded(); await expect.poll(() => im.evaluate((e) => e.naturalWidth)).toBeGreaterThan(0); }
   }
+});
+test('3D: step through parts, show everything, and a hidden part comes into view when it is picked', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('./explore.html#drone');
+  const view = page.locator('#view-drone'), bar = view.locator('[data-picked]');
+  await expect(view.locator('.mech').first()).toBeVisible();
+  await view.locator('[data-id="drone-body"]').click();
+  await expect(bar).toContainText('drone body');
+  await bar.getByRole('button', { name: 'Next part' }).click();
+  await expect(bar).toContainText('Folding arms');
+  await view.locator('[data-id="any-saddle"]').click();
+  await expect(view.locator('[data-drone="any"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(bar).toContainText('Saddle, universal');
+  await expect(view.locator('[data-weight]')).toContainText('no limit to check');
+  await bar.getByRole('button', { name: 'Show everything' }).click();
+  await expect(bar).toBeHidden();
+  await page.goto('./explore.html#dock');
+  await expect(page.locator('#view-dock .mech')).toBeVisible();
+  await page.locator('#view-dock [data-id="opt-display"]').click();
+  await expect(page.locator('#view-dock [data-g="optional"]')).toHaveAttribute('aria-pressed', 'true');
 });
 test('dock: the front window lifts out, Reset all puts it back', async ({ page }) => {
   test.setTimeout(180000);
@@ -573,5 +599,5 @@ test('downloads: a part offers its STL and the zip holds every print file', asyn
   const bytes = await z.body();
   expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK');
   const names = [...bytes.toString('latin1').matchAll(/PK\x01\x02[\s\S]{42}([\w.-]+?\.stl)/g)].map((m) => m[1]); // the zip's own list of files
-  expect(new Set(names).size).toBe(38);
+  expect(new Set(names).size).toBe(39);
 });

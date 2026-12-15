@@ -44,7 +44,7 @@ def frame(m):
                 m.screw('flat', 'M3', 16, (bx, by, DECK1), DN, ['deck', pid], [], nut=11)
             m.screw('wood', '#6', 19, (fx - sx * 5, fy + sy * 9.5, hz), (sx, 0, 0), [pid, f'post{i}'], [f'post{i}'])
             m.screw('wood', '#6', 19, (fx + sx * 9.5, fy - sy * 5, hz2), (0, sy, 0), [pid, f'post{i}'], [f'post{i}'])
-            m.add(pid, 'Corner bracket', 'print', g, mat='PLA', rot=(180, 0, 0) if lvl else (0, 0, 0), step=2 + 3 * lvl)
+            m.add(pid, 'Corner bracket', 'print', g, mat='PETG', rot=(180, 0, 0) if lvl else (0, 0, 0), step=2 + 3 * lvl)
 
 def deck_flat(m, x, y, pid, t, L=16):
     m.parts['deck'].solid -= csk(x, y, DECK1); m.screw('flat', 'M3', L, (x, y, DECK1), DN, ['deck', pid], [], nut=6 + t)
@@ -212,7 +212,7 @@ def carousel(m):
         T3 = T; q = cut(q, B(-9, 9, 63.5, 67, z - 1, z + 7))
         p = T * Pos(0, 69, z + 14); dv = (T * Pos(0, 68, z + 14)).position - p.position
         m.screw('cap', 'M3', 8, tuple(p.position), tuple(dv), [n, f'charge-post{k}'], [f'charge-post{k}'], group=G, note='insert')
-        m.add(f'charge-post{k}', 'Charge post', 'print', T * q, G, 'PLA', rot=(0, 0, 0), step=7)
+        m.add(f'charge-post{k}', 'Charge post', 'print', T * q, G, 'PETG', rot=(0, 0, 0), step=7)
         for j, u in enumerate((-12, 12)):
             pin = Cz(u, 60.4, ph - 12, ph, 2) + Cz(u, 60.4, ph, top_z, 1.4)
             m.add(f'pogo{k}{j}', 'Spring pogo pin, 2 mm', 'buy', T * pin, G, 'BRASS', buy='pogo', step=7); m.touch(f'pogo{k}{j}', f'charge-post{k}', 'press')
@@ -221,7 +221,7 @@ def carousel(m):
     post = fuse(B(199, 225, -12, 12, 0, 176), B(199, 203, -20, 20, 0, 6)); post = B(198, 226, -12, 12, 0, 176) + B(198, 226, -24, 24, 0, 6)
     post = cut(post, Cx(197, 219, 0, 167, 8.5), Cx(197, 227, 0, 167, 3.8), B(202, 222, -8, 8, 8, 150))
     for v in (-18, 18): post -= Cz(212, v, -1, 7, WOOD); p = T * Pos(212, v, 6); m.screw('wood', '#6', 19, tuple(p.position), DN, ['index-post', 'base'], ['base'])
-    m.add('index-post', 'Carousel index post', 'print', T * post, mat='PLA', rot=(0, 0, 0), step=6)
+    m.add('index-post', 'Carousel index post', 'print', T * post, mat='PETG', rot=(0, 0, 0), step=6)
     pl = fuse(Cx(189.5, 206, 0, 167, 8), Pos(189.5, 0, 167) * Sphere(2.6), Cx(205, 206, 0, 167, 8)) - Cx(199, 207, 0, 167, 2.5)
     m.add('index-pin', 'Index plunger', 'print', T * pl, 'index', mat='PETG', rot=Rot(0, 90, 0) * Rot(0, 0, -324), step=6); m.touch('index-pin', 'index-post', 'slide')
     m.add('index-spring', 'Compression spring 7 x 12 (assortment)', 'buy', T * cut(Cx(206.1, 218.9, 0, 167, 7), Cx(206, 219, 0, 167, 5.6)), mat='METAL', buy='springs', step=6); m.touch('index-spring', 'index-post', 'press'); m.touch('index-spring', 'index-pin', 'press')
@@ -289,7 +289,7 @@ def guides(m):
         for x, y in ((135, 110), (110, 135)):
             x *= sx; y *= sy; a -= Cz(x, y, DECK1 - 1, DECK1 + 6, INSERT_D); m.parts['deck'].solid -= hole(x, y, DECK0 - 1, DECK1 + 1)
             m.screw('cap', 'M3', 12, (x, y, DECK0), UP, ['deck', f'guide{i}'], [f'guide{i}'], note='insert')
-        m.add(f'guide{i}', 'Landing corner guide', 'print', a, mat='PLA', step=9)
+        m.add(f'guide{i}', 'Landing corner guide', 'print', a, mat='PETG', step=9)
 
 def panels(m):
     for s, nm, mat, buy, t in ((-1, 'front', 'ACRYLIC', 'acrylic', 3), (1, 'back', 'PLY', 'ply14', 6)):

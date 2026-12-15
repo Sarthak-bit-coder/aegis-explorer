@@ -6,7 +6,7 @@ export function mount(root) {
   const must = Math.round(buyTotals(data.buy).must), cost = `$${must}`, over = must - 400;
   const BOX = [
     ['problem', 'Problem', ['A drone can arrive first with a camera and nothing that helps', 'Attachments are often tied to one maker\'s drones', 'A kit\'s expiry, charge and weight can go unchecked at launch'], 'Our assumptions. Two interviews planned'],
-    ['solution', 'Solution', ['A dock that swaps in the right emergency module', 'A passport check against the exact drone', 'Light and standard versions of each module']],
+    ['solution', 'Solution', ['A dock that swaps in the right emergency module', 'A passport check against the exact drone', 'One module, with a light or a standard kit for each job']],
     ['metrics', 'Key numbers', ['Bad modules refused, out of 30 or more bench cycles', 'Seconds to swap a module, against doing it by hand', 'Outside people who build a module from the open spec'], 'Nothing measured yet'],
     ['value', 'Unique value', ['<b>One set of checked emergency modules for a mixed drone fleet</b>', 'Nothing drops unless the module passes and a named person approves it once']],
     ['edge', 'Hard to copy', ['The passport and the approval are tied together, and the module checks them itself', 'An open spec that other builders can add to']],

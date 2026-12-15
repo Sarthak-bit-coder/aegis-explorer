@@ -24,7 +24,7 @@ test('modules: sharing needs an author, the licence, the contents, a lot and an 
   bad({ contents: ['<img src=x>'] }, /contents must list/);
   bad({ spec: undefined }, /spec is required/);
   bad({ weightClass: 'light' }, /"weightClass" is not a field/);
-  bad({ payloadG: 290 }, /strongest drone/);
+  bad({ payloadG: 301 }, /1 to 300/);
   bad({ modules: [{ id: 'HYP-01', expires: '2029-05', charge: 90 }] }, /lot is required.*agency is required/);
   for (const x of [null, [], 'x', 7, { modules: [null] }]) assert.equal(checkShared(x).ok, false);
 });
@@ -40,9 +40,9 @@ test('modules: two that replace the same slot can both be listed, but not two wi
 });
 
 test('modules: the weight class is worked out from the mass', () => {
-  const [light, heavy] = checkAll([{ file: 'a.json', def: { ...good, payloadG: 5 } }, { file: 'b.json', def: { ...other, payloadG: 60 } }]).index;
-  assert.deepEqual([light.weightClass, light.drones], ['standard', ['X10-1']]); // an empty box is already over the 4TD's limit
-  assert.deepEqual([heavy.weightClass, heavy.drones], ['standard', ['X10-1']]);
+  const [light, heavy] = checkAll([{ file: 'a.json', def: { ...good, payloadG: 5 } }, { file: 'b.json', def: { ...other, payloadG: 100 } }]).index;
+  assert.deepEqual([light.weightClass, light.drones], ['light', ['X10-1', 'M350-1']]);
+  assert.deepEqual([heavy.weightClass, heavy.drones], ['standard', ['M350-1']]); // over the X10's limit
 });
 
 test('modules: the share link carries the exact definition and a safe file name', () => {
