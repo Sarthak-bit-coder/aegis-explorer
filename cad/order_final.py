@@ -30,7 +30,6 @@ OUT, BORROW, LATERR, CUTR, SWAPLOG = [], [], [], [], []
 # Cuts of Dec 15 to bring the parts total near $450. Each is moved out of the total, with its reason and risk, and can be put back.
 CUT = {
  'Resistor assortment': 'The LED and resistor kit below must now include 220 ohm, 3.3 k, 6.8 k, 10 k and 33 k. Risk: a kit without them: then buy this $5 assortment.',
- 'M3 x 8 mm socket cap screws, pack': 'Skip if your own M3 screws or the M3 kit cover about 34 of the 8 mm. Risk: too few 8 mm screws for three modules: then buy this $5 pack.',
  'Lever-nut': 'Join wires with solder and heat-shrink instead (both are on the tools list). Risk: more soldering, slower to rework.',
  'JST-PH': 'Use the JST plugs from the borrowed jumper and JST kit, or solder the battery lead straight to the charger board. Risk: if you cannot borrow the kit, a battery cannot be unplugged from its board: then buy this $6 pack.',
  'LiPo-safe': 'Charge in a metal baking tin or a ceramic dish from home, on a hard surface, with a person watching. Risk: less protection than a LiPo bag if a cell fails: the bag is $8 if you want it.',
@@ -83,7 +82,7 @@ for r in L:
 
 SW = [  # prefix, new item, new price, status and risk
  ('M4 x 35', 'M4 x 35 mm socket cap screws, pack of 10 to 25', 4, 'Risk: none, we need 8. Look for 35 mm: most M4 kits stop at 30.'),
- ('No. 6 x 3/4', 'No. 6 x 3/4 in pan head wood screws, box of 50', 4, 'Risk: none; the CAD count is under 50.'),
+ ('No. 6 x 3/4', 'No. 6 x 3/4 in pan head wood screws, box of 100', 5, 'The CAD counts 51, so a box of 50 was one short. Risk: none.'),
  ('25 mm hook-and-loop', '25 mm hook-and-loop strap, 600 mm long, pack of 2', 6, 'Risk: no spare strap.'),
  ('M3 socket cap', 'Large M3 screw box with nuts: socket cap 8, 10, 12, 16, 20 and 30 mm, flat head 8 and 16 mm, button head 12 mm', 21, 'Replaces three lines ($15, $9 and $5). Risk: the box lacks a length or a head style: the flat and button lines are in the CUT section to put back.'),
 ]
@@ -93,7 +92,7 @@ for pre, ni, np_, why in SW:
 for r in OUT:
     if r[1].startswith('PETG'): SWAPLOG.append(('PETG, 1 kg', 20, r[3], 'seen in a search result; page not opened', 'Sunlu PETG at $10.59 sale and $18.99 regular on its own store, $8.99 on eBay. Risk: sale ends so it may be $19; cheaper brand may print less cleanly: print the test piece first', 'https://www.walmart.com/ip/428832921'))
     if r[1].startswith('M3 brass heat-set'): SWAPLOG.append(('M3 heat-set inserts, 100 bag', 18, r[3], 'estimate', 'ruthex M3 x 5.7, 100 pieces, was $8.34 on a European seller before VAT and shipping (seen in a search), so about $11 from a US seller is assumed. Risk: the insert must be 5.7 mm long for a 4.0 mm hole', 'https://3djake.com/ruthex/threaded-insert-m3-100-pieces'))
-CUTR.append(row('Fasteners', 'M3 x 8 mm socket cap screws, pack of 50', 1, 5, A('M3x8 socket head cap screw 50 pack'), 'Module lids and pouch frames: 8 per module', 'CUT. ' + CUT['M3 x 8 mm socket cap screws, pack']))
+OUT.append(row('Fasteners', 'M3 x 8 mm socket cap screws, pack of 50', 1, 5, A('M3x8 socket head cap screw 50 pack'), 'Module lids, pouch frames, motor mounts and charge posts: the build uses up to 34 of the 8 mm', 'Price estimate, not checked. Added back after the parts audit: the large M3 box may hold fewer than 34 of the 8 mm. Skip it if your own M3 screws cover 34 at 8 mm'))
 CUTR.append(row('Electronics, dock', 'Resistor assortment 1/4 W, with 3.3 k, 6.8 k, 10 k and 33 k', 1, 5, A('1/4 W resistor assortment kit'), 'Dock: the two rail-monitor voltage dividers (ESP32 pins 36 and 39)', 'CUT. ' + CUT['Resistor assortment']))
 OUT.append(row('Payload, modules', 'Small zip pouch, about 92 x 58 x 23 mm, pack of 4', 1, 6, A('small zipper pouch 4x3 inch 4 pack'), 'One per module: holds the kit', NC + '. Sew or tie the cord loop to it'))
 BORROW.append(row('Battery and charging', 'Metal baking tin or ceramic dish for charging the cells', 1, 0, A('ceramic dish'), 'Stands in for the LiPo bag', 'From home. Hard surface, nothing flammable near, a person watches every charge'))
