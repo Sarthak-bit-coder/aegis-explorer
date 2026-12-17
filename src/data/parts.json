@@ -1232,7 +1232,7 @@
       "subsystem": "Order first (checks the fit)",
       "store": "Walmart",
       "qty": 1,
-      "unitCost": 8.74,
+      "unitCost": 9,
       "tier": "Must-have",
       "buyWhen": "First",
       "notes": "Weighs each module and feels it latch. It must be the 80 mm long one with 2 M4 and 2 M5 holes. A 55 mm cell will not fit. If the listing does not say 80 mm, pick one that does. Adafruit 4540 is the right size but was out of stock on Dec 10.",
@@ -1259,11 +1259,11 @@
     },
     {
       "id": "esp32c3",
-      "name": "ESP32-C3 mini board, pack of 5",
+      "name": "ESP32-C3 mini board, pack of 3",
       "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 12,
+      "unitCost": 9,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Controller inside the module. 22.5 x 18 mm size.",
@@ -1291,11 +1291,11 @@
     },
     {
       "id": "mg90s",
-      "name": "MG90S micro servo",
+      "name": "MG90S micro servo, 6-pack",
       "subsystem": "Electronics",
       "store": "Amazon",
-      "qty": 3,
-      "unitCost": 3.33,
+      "qty": 1,
+      "unitCost": 13,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "1 release finger, 1 pouch latch, 1 spare.",
@@ -1305,18 +1305,6 @@
         "cart-servo",
         "release-pin"
       ]
-    },
-    {
-      "id": "mg90s-dock",
-      "name": "Release finger servo for the dock, MG90S type, single",
-      "subsystem": "Electronics",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 4,
-      "tier": "Must-have",
-      "buyWhen": "With the first order",
-      "notes": "Dock release finger, a fourth servo. Price not checked.",
-      "meshIds": ["release-pin"]
     },
     {
       "id": "m3-8",
@@ -1329,18 +1317,6 @@
       "buyWhen": "With the first order",
       "notes": "Module lids and pouch frames, 8 per module. Skip if the M3 kit has enough 8 mm. Price not checked.",
       "meshIds": ["bench-m3-kit"]
-    },
-    {
-      "id": "resistors",
-      "name": "Resistor assortment 1/4 W, with 3.3 k, 6.8 k, 10 k and 33 k",
-      "subsystem": "Electronics",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 5,
-      "tier": "Must-have",
-      "buyWhen": "With the first order",
-      "notes": "Dock rail-monitor voltage dividers. Skip if the LED kit has those values. Price not checked.",
-      "meshIds": ["cart-leds"]
     },
     {
       "id": "pn532",
@@ -1406,11 +1382,11 @@
     },
     {
       "id": "boost",
-      "name": "5 V boost converter board, small (MT3608 type)",
+      "name": "5 V boost converter, MT3608 type, pack of 3",
       "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 8,
+      "unitCost": 6,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Turns the cell into 5 V for the latch servo. Set it to 5.0 V with a meter before you connect the servo.",
@@ -1427,9 +1403,9 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 8,
-      "tier": "Must-have",
-      "buyWhen": "With the build",
-      "notes": "Charge and store the cell in it, on a hard surface with a person watching.",
+      "tier": "Later",
+      "buyWhen": "Not needed to start",
+      "notes": "Deferred: use a metal baking tin or ceramic dish from home to charge the cells.",
       "url": "https://www.amazon.com/s?k=small+lipo+safe+bag",
       "search": true,
       "meshIds": [
@@ -1476,7 +1452,7 @@
       "subsystem": "Electronics",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 6,
+      "unitCost": 8,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Ready and armed lights. Needs these resistors: 220 ohm, 3 k, 3.3 k, 6.8 k, 10 k and 33 k.",
@@ -1526,9 +1502,9 @@
       "store": "Amazon",
       "qty": 1,
       "unitCost": 5,
-      "tier": "Must-have",
-      "buyWhen": "With the first order",
-      "notes": "Deferred with charging in the dock.",
+      "tier": "Later",
+      "buyWhen": "Not needed to start",
+      "notes": "Deferred: the charge wires are soldered, so no ring terminals.",
       "url": "https://www.amazon.com/s?k=M3+ring+terminal+22-16+AWG",
       "search": true,
       "meshIds": [
@@ -1580,6 +1556,20 @@
       "url": "https://www.walmart.com/ip/3542631473",
       "meshIds": [
         "buck"
+      ]
+    },
+    {
+      "id": "fuse",
+      "name": "Inline blade fuse holder with 5 A blade fuses (a few)",
+      "subsystem": "Power and wiring",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "With the first order",
+      "notes": "In the red 12 V wire right after the adapter jack: cuts power if something shorts. Price not checked.",
+      "meshIds": [
+        "power-jack"
       ]
     },
     {
@@ -1651,11 +1641,11 @@
     },
     {
       "id": "m3-kit",
-      "name": "M3 socket cap screws with nuts, kit with 8, 10, 12, 16, 20 and 30 mm",
+      "name": "Large M3 screw box with nuts: socket cap 8 to 30 mm, flat head 8 and 16 mm, button head 12 mm",
       "subsystem": "Fasteners",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 15,
+      "unitCost": 21,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Needs 21 x 8, 24 x 10, 13 x 12, 12 x 16, 4 x 20, 1 x 30 and 57 nuts. The kit on the old list has no 8 or 30 mm screws. Check the lengths and counts.",
@@ -1666,45 +1656,12 @@
       ]
     },
     {
-      "id": "m3-flat",
-      "name": "M3 flat head screws, 8 and 16 mm",
-      "subsystem": "Fasteners",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 9,
-      "tier": "Must-have",
-      "buyWhen": "With the build",
-      "notes": "11 x 16 through the deck, 4 x 8 for the saddle. New on the list.",
-      "url": "https://www.amazon.com/s?k=M3+flat+head+countersunk+screw+assortment",
-      "search": true,
-      "meshIds": [
-        "deck",
-        "drone-saddle"
-      ]
-    },
-    {
-      "id": "m3-button",
-      "name": "M3 x 12 button head screws",
-      "subsystem": "Fasteners",
-      "store": "Amazon",
-      "qty": 1,
-      "unitCost": 5,
-      "tier": "Must-have",
-      "buyWhen": "With the build",
-      "notes": "Turntable plates to the stand and the hub. New. Cap heads are too tall here: the two plates would collide as they turn.",
-      "url": "https://www.amazon.com/s?k=M3x12+button+head+screws",
-      "search": true,
-      "meshIds": [
-        "turntable-bearing"
-      ]
-    },
-    {
       "id": "inserts",
       "name": "M3 brass heat-set inserts, 5.7 mm long, for a 4.0 mm hole, 50 or more",
       "subsystem": "Fasteners",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 18,
+      "unitCost": 11,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Threads in the printed parts. Size RX-M3x5.7. Prusa sells the same size, but lists 4 to 7 business days before it ships.",
@@ -1753,7 +1710,7 @@
       "subsystem": "Fasteners",
       "store": "Zoro",
       "qty": 1,
-      "unitCost": 7,
+      "unitCost": 4,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Bearing blocks. Most M4 kits stop at 30 mm, so buy this length on its own. Pack of 50.",
@@ -1804,7 +1761,7 @@
       "subsystem": "Fasteners",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 7,
+      "unitCost": 5,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Everything on the plywood base and posts. New on the list.",
@@ -1968,7 +1925,7 @@
       "subsystem": "Drone mount",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 9,
+      "unitCost": 6,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Two hold the mount on the drone. One is spare.",
@@ -2035,7 +1992,7 @@
       "subsystem": "Printing",
       "store": "Amazon",
       "qty": 1,
-      "unitCost": 20,
+      "unitCost": 12,
       "tier": "Must-have",
       "buyWhen": "With the build",
       "notes": "Must be a full 1 kg spool. The prints need 824 g with the test piece, without the optional Matrice 4TD saddle. The spare 176 g covers one failed lift carriage, the biggest PETG part.",

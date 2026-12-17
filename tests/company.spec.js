@@ -47,7 +47,7 @@ test('company: reduced motion shows everything at once, with final numbers', asy
 test('aegis: the match follows the same weights as the rest of the site', async ({ page }) => {
   await page.goto('./aegis.html');
   const out = page.locator('.fit article'); await page.getByRole('button', { name: 'Overdose response' }).click();
-  await expect(out.nth(0)).toContainText('Standard kit fits'); await expect(out.nth(1)).toContainText('Light kit fits'); // lighter module: the 4TD fits the one-spray kit
+  await expect(out.nth(0)).toContainText('Standard kit fits'); await expect(out.nth(1)).toContainText('Refused');
   await page.getByRole('button', { name: 'Flotation' }).click();
   await expect(out.nth(0)).toContainText('Light kit fits'); await expect(out.nth(1)).toContainText('Refused');
 });

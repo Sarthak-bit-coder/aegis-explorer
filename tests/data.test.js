@@ -9,9 +9,9 @@ const load = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const { meshes, buy } = load('parts.json');
 const prints = load('prints.json');
 
-test('flight demo list: $466.67 of must-have lines, as on the order page', () => {
+test('flight demo list: $419.94 of must-have lines, as on the order page', () => {
   const t = buyTotals(buy); for (const k in t) t[k] = +t[k].toFixed(2);
-  assert.deepEqual(t, { must: 466.67, later: 137, optional: 99, all: 702.67 });
+  assert.deepEqual(t, { must: 419.94, later: 150, optional: 99, all: 668.94 });
 });
 
 test('every deferred line says why', () => {
@@ -23,7 +23,7 @@ test('print grams as listed: PLA 726 g, PETG 820 g', () => {
 });
 
 test('line counts match the brief', () => {
-  assert.equal(buy.length, 72);
+  assert.equal(buy.length, 69);
   assert.equal(prints.length, 37);
 });
 

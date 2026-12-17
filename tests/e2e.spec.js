@@ -28,9 +28,9 @@ for (const tab of TABS) {
 
 test('parts: totals, filter, ordered tick persists', async ({ page }) => {
   await page.goto('./explore.html#parts');
-  await expect(page.locator('#view-parts .ledger')).toContainText('$466.67');
+  await expect(page.locator('#view-parts .ledger')).toContainText('$419.94');
   await page.getByLabel('Search parts').fill('servo');
-  await expect(page.locator('#p-body tr')).toHaveCount(9);
+  await expect(page.locator('#p-body tr')).toHaveCount(8);
   await page.getByLabel('Ordered: MG90S micro servo').check();
   await page.reload();
   await expect(page.getByLabel('Ordered: MG90S micro servo')).toBeChecked();
@@ -375,7 +375,7 @@ test('ui: overview build links carry live facts, Ctrl+K search jumps to a part',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./explore.html#overview');
   const build = page.locator('[data-build]');
-  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$467');
+  await expect(build.getByRole('link', { name: /Parts/ })).toContainText('$420');
   await expect(build.getByRole('link', { name: /Print/ })).toContainText('1,546 g');
   await expect(build.getByRole('link', { name: /Wiring/ })).toContainText('21');
   await build.getByRole('link', { name: /Parts/ }).click();
@@ -542,9 +542,11 @@ test('company bar leads with Aegis, and the Aegis homepage menus open explorer p
   await page.locator('.bar .logo').click(); await expect(page).toHaveURL(/aegis\.html$/);
 });
 
-test('modules: the 4TD refuses bleed control; no missing pictures', async ({ page }) => {
+test('modules: the 4TD refuses bleed control and cannot take light overdose either; no missing pictures', async ({ page }) => {
   await page.goto('./explore.html#modules');
   const view = page.locator('#view-modules');
+  await expect(view).toContainText('Cannot take this call');
+  await view.getByRole('button', { name: 'Overdose response' }).click();
   await expect(view).toContainText('Cannot take this call');
   for (const t of ['modules', 'overview', 'engineering', 'app']) {
     await page.goto(`./explore.html#${t}`);

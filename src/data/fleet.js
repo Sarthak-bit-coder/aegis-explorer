@@ -20,7 +20,7 @@ const drone = (id, name, X, extra) => {
 };
 export const DRONES = [
   drone('x10', 'Skydio X10', P.x10, { attachLimitG: P.drone.attachLimitG, speedMs: 16, hoverMin: 35, binds: "Skydio's 385 g attachment limit", src: 'https://www.skydio.com/x10/technical-specs', status: 'Published by Skydio: 2,160 g heaviest version, 2,750 g max takeoff, 385 g attachments' }),
-  drone('m4td', 'DJI Matrice 4TD', P.m4td, { speedMs: 15, hoverMin: 47, binds: "DJI's max takeoff weight", src: 'https://enterprise.dji.com/dock-3/specs', status: 'Published by DJI: 1,850 g, 2,090 g max takeoff. DJI is restricted for many US agencies' }),
+  drone('m4td', 'DJI Matrice 4TD', P.m4td, { speedMs: 15, hoverMin: 47, binds: "DJI's max takeoff weight", src: 'https://enterprise.dji.com/dock-3/specs', supported: false, status: 'Published by DJI: 1,850 g, 2,090 g max takeoff. DJI is restricted for many US agencies' }),
 ];
 
 /** There is one module design. A light and a standard kit differ only in what is in the pouch. */
@@ -48,7 +48,7 @@ export const MODULE_VERSIONS = FAMILIES.flatMap((f) => Object.entries(f.versions
 
 /** Grams left under the drone's takeoff limit with its mount and this module on board. Negative = it does not fit. */
 export const marginG = (d, m) => d.cartridgeMaxG - m.massG;
-export const fits = (d, m) => marginG(d, m) >= 0;
+export const fits = (d, m) => d.supported !== false && marginG(d, m) >= 0;
 export const fitTable = () => MODULE_VERSIONS.map((m) => ({ ...m, fits: Object.fromEntries(DRONES.map((d) => [d.id, { ok: fits(d, m), marginG: marginG(d, m) }])) }));
 
 /** Drones by the weight the maker lets them carry. Same numbers and sources as cad/DRONE-FIT.md. Only the X10 and Matrice 4 have a saddle of their own.
