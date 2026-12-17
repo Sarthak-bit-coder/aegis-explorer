@@ -5,7 +5,7 @@ import { MODULE_VERSIONS, balancePoint } from '../src/data/fleet.js';
 
 test('money: the dock, three modules and the stand-ins add back up to the parts list', () => {
   assert.ok(Math.abs(dockParts() + 3 * moduleParts() + 15 + 7 + 8 + 12 + 5 + 6 + 5 - (benchTotal() + 150)) < 0.01);
-  assert.equal(+benchTotal().toFixed(2), 419.94);
+  assert.equal(+benchTotal().toFixed(2), 439.94);
   assert.ok(moduleParts() > 20 && moduleParts() < 40, String(moduleParts()));
 });
 test('money: the city total is the sum of its lines, and more docks cost more', () => {

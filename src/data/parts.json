@@ -2126,6 +2126,48 @@
       ]
     },
     {
+      "id": "ripstop",
+      "name": "Ripstop nylon fabric, 1.1 oz, 1 yard",
+      "subsystem": "Payload, modules",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 8,
+      "tier": "Must-have",
+      "buyWhen": "With the first order",
+      "notes": "Canopies, 0.5 m across, one per simulated drop. Not tested. Price not checked.",
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
+      "id": "braided-line",
+      "name": "Braided nylon line, 0.5 to 1 mm, 100 ft",
+      "subsystem": "Payload, modules",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "With the first order",
+      "notes": "Eight canopy lines and the lanyard for each simulated drop. Not tested. Price not checked.",
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
+      "id": "eva-foam",
+      "name": "EVA foam sheet, 10 mm, about 12 x 18 in",
+      "subsystem": "Payload, modules",
+      "store": "Amazon",
+      "qty": 1,
+      "unitCost": 6,
+      "tier": "Must-have",
+      "buyWhen": "With the first order",
+      "notes": "Landing pad under the pouch, one per simulated drop. Not tested. Price not checked.",
+      "meshIds": [
+        "pouch"
+      ]
+    },
+    {
       "id": "practice-load",
       "name": "Practice payload: gauze roll, or sealed bags of rice",
       "subsystem": "Pouch contents",

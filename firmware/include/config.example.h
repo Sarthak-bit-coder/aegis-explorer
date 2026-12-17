@@ -22,7 +22,7 @@ static const DroneCfg DRONES[] = {{"X10-1", 203}, {"M350-1", 2043}};
 // Cartridges this dock knows, one per slot: tag UID, that tag's own AES key, and the passport. Replace with your own.
 struct Enrolled { const char* module; uint8_t uid[7]; uint8_t tagKey[16]; int grams; const char* expires; };
 static const Enrolled ENROLLED[] = {
-  {"NAL-02", {0x04, 0, 0, 0, 0, 0, 0}, {0}, 134, "2027-09"},
+  {"NAL-02", {0x04, 0, 0, 0, 0, 0, 0}, {0}, 142, "2027-09"},
 };
 
 // 1: a person turns the carousel and presses Enter in the serial monitor. 0: the stepper turns it, one to one.

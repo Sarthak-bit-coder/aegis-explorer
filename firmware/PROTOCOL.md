@@ -76,10 +76,10 @@ Which agency rule applies to each `agency` code. Codes not listed here always bl
   "v": 1, "type": "passport", "dock": "dock-01", "seq": 119,
   "slot": 0, "module": "NAL-01", "moduleType": "NAL",
   "drone": "X10-1",
-  "grams": 134, "expires": "2027-08", "charge": 88, "seated": true,
+  "grams": 142, "expires": "2027-08", "charge": 88, "seated": true,
   "kit": "light", "lot": "DEMO-NAL-01", "agency": "Example PD",
   "checks": [
-    { "code": "mass", "ok": true, "detail": "134 g under 203 g" },
+    { "code": "mass", "ok": true, "detail": "142 g under 203 g" },
     { "code": "expiry", "ok": true, "detail": "expires 2027-08" },
     { "code": "charge", "ok": true, "detail": "88 %, minimum 50 %" },
     { "code": "seat", "ok": true, "detail": "seat switch closed" }
