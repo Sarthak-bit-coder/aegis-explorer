@@ -30,6 +30,7 @@ MOD = [
  ('Pouch switch, 2 LEDs, NFC tag', '1 + 2 + 1', 2.6, 6 / 10 + 6 / 10 + 12.8 / 10, 'estimate', 'tags are $1.28 each at GoToTags (checked)'),
  ('Wire and foam tape', 'share', 5, 2, 'estimate', ''),
  ('Two brass charge screws, two ring terminals, wire', '2 + 2', 3.5, 4, 'estimate', 'contacts the dock\'s pogo pins press on'),
+ ('Parachute, lines, foam pad and lanyard (simulated drop)', '1', 16, 7, 'estimate', 'ripstop canopy 0.5 m, 8 lines, 10 mm foam pad'),
  ('Zip pouch and cord loop', '1', 10, 3, 'estimate', 'from home'),
 ]
 mod_g = round(sum(m[2] for m in MOD)); mod_usd = sum(m[3] for m in MOD)

@@ -5,6 +5,9 @@ Made from the CAD source, the part counts in `build/count.json` and the docs. `c
 ## Result
 Two gaps found, both fixed in the CSV: the 8 mm M3 screws (up to 34 needed, the large box may hold fewer) and the No. 6 x 3/4 in wood screws (51 needed, a box of 50 is one short). New parts total: **$419.94**, up $6 from $413.94. Both new prices are estimates.
 
+## Update: simulated emergency drop (Dec 17)
+Three lines added for the parachute and landing pad (design in `DROP-AND-ATTACH.md`): ripstop nylon fabric, 1 yard ($8), braided nylon line, 100 ft ($6), EVA foam sheet, 10 mm ($6). All three prices are estimates, not checked. Needle and thread are borrowed. New parts total **$439.94**, up $20 from $419.94. A swivel was left out as not needed. The module goes from 120 g to about 136 g (estimate). No new printed part.
+
 ## Coverage (line numbers are the CSV's own, Dec 15 version)
 | Part | Covered by | Status |
 |---|---|---|

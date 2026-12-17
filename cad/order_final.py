@@ -94,6 +94,10 @@ for r in OUT:
     if r[1].startswith('M3 brass heat-set'): SWAPLOG.append(('M3 heat-set inserts, 100 bag', 18, r[3], 'estimate', 'ruthex M3 x 5.7, 100 pieces, was $8.34 on a European seller before VAT and shipping (seen in a search), so about $11 from a US seller is assumed. Risk: the insert must be 5.7 mm long for a 4.0 mm hole', 'https://3djake.com/ruthex/threaded-insert-m3-100-pieces'))
 OUT.append(row('Fasteners', 'M3 x 8 mm socket cap screws, pack of 50', 1, 5, A('M3x8 socket head cap screw 50 pack'), 'Module lids, pouch frames, motor mounts and charge posts: the build uses up to 34 of the 8 mm', 'Price estimate, not checked. Added back after the parts audit: the large M3 box may hold fewer than 34 of the 8 mm. Skip it if your own M3 screws cover 34 at 8 mm'))
 CUTR.append(row('Electronics, dock', 'Resistor assortment 1/4 W, with 3.3 k, 6.8 k, 10 k and 33 k', 1, 5, A('1/4 W resistor assortment kit'), 'Dock: the two rail-monitor voltage dividers (ESP32 pins 36 and 39)', 'CUT. ' + CUT['Resistor assortment']))
+OUT.append(row('Payload, modules', 'Ripstop nylon fabric, 1.1 oz (about 35 g per square metre), 1 yard', 1, 8, A('ripstop nylon fabric 1.1 oz 1 yard'), 'Canopies, 0.5 m across: one per drop, so one yard covers about 6', 'Price estimate, not checked. For the simulated emergency drop only'))
+OUT.append(row('Payload, modules', 'Braided nylon line, 0.5 to 1 mm, 100 ft (kite or craft line)', 1, 6, A('braided nylon kite line 100 ft'), 'Eight canopy lines and the lanyard, for each drop', 'Price estimate, not checked. Needs about 5 m per canopy'))
+OUT.append(row('Payload, modules', 'EVA foam sheet, 10 mm, about 12 x 18 in', 1, 6, A('EVA foam sheet 10mm'), 'Landing pad under the pouch, one per drop', 'Price estimate, not checked. Craft foam also works if it is closed cell'))
+BORROW.append(row('Payload, modules', 'Needle, strong thread and scissors', 1, 0, A('needle and polyester thread'), 'Sew the canopy hem and the lines', 'From home'))
 OUT.append(row('Payload, modules', 'Small zip pouch, about 92 x 58 x 23 mm, pack of 4', 1, 6, A('small zipper pouch 4x3 inch 4 pack'), 'One per module: holds the kit', NC + '. Sew or tie the cord loop to it'))
 BORROW.append(row('Battery and charging', 'Metal baking tin or ceramic dish for charging the cells', 1, 0, A('ceramic dish'), 'Stands in for the LiPo bag', 'From home. Hard surface, nothing flammable near, a person watches every charge'))
 BORROW.append(row('Payload', 'Practice kits, one per module: gauze roll (bleed), old phone or toy radio (radio), printed or toy nasal-spray dummy (overdose)', 3, 0, A('gauze roll'), 'One per module. The float kit is for large drones only and is not made yet', 'From home. Dummies only. Weigh each: a module and its kit must stay under the drone\'s limit. Not real medicine'))
@@ -149,6 +153,10 @@ DOES = [  # what each part does, one sentence, matched on the start of the item 
 ('PLA', 'Filament for the large printed parts of the dock.'), ('PETG', 'Tougher filament for the modules, the mount and the parts that carry load.'),
 ('Resistor assortment', 'Set the voltage dividers that let the ESP32 watch the power rails.'),
 ('Metal baking tin', 'Holds the cells while they charge, so a failing cell cannot set fire to the table.'),
+('Ripstop nylon', 'The cloth for the small parachute that slows the pouch in the simulated emergency drop.'),
+('Braided nylon line', 'The lines that join the parachute to the pouch.'),
+('EVA foam', 'A soft pad under the pouch so the landing does not break the kit.'),
+('Needle, strong', 'Sews the parachute.'),
 ('Small zip pouch', 'Holds the emergency kit in each module.'),
 ('Low-force spring pogo', 'Spring contacts in each cup that touch the module\'s brass screws and charge it.'),
 ('NEMA 17 stepper motor, 40', 'Turns the carousel disc to bring each module to the lift.'),
