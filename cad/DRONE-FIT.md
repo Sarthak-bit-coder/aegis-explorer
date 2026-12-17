@@ -82,12 +82,12 @@ NOT re-sliced or clash-checked: printed grams are from the old parts, so the new
 | Inspired Flight IF800 | 3,000 g ([listed by a dealer, 1,500 g in normal use](https://measur.ca/products/inspired-flight-if800)) | 2,763 g | everything | everything | none found yet |
 | Draganfly Commander 3XL | 9,979 g ([22 lb, stated by Draganfly](https://draganfly.com/commander-3-xl/)) | 9,742 g | everything | everything | none found yet |
 | Holybro X500 V2 kit (backup demo drone) | 1,000 g ([stated by Holybro with a 5,000 mAh battery](https://docs.holybro.com/drone-development-kit/px4-development-kit-x500v2)) | 763 g | everything | everything | none found yet |
-| DJI Matrice 4TD | 240 g ([takeoff limit 2,090 g minus 1,850 g](https://enterprise.dji.com/dock-3/specs)) | 12 g | up to naloxone, one spray | nothing | [Sacramento PD, CA, planned purchase](https://www.cityofsacramento.gov/content/dam/portal/police/Transparency/Military-Use-Reports/2025-2026/2026_0611_0800_%20AMEUR%202026%20Draft%20Report.pdf) |
 
 ## Drones that are too small
 
 | Drone | Limit | Mount and empty module | Result | Police record |
 |---|---|---|---|---|
+| DJI Matrice 4TD | 240 g ([takeoff limit 2,090 g minus 1,850 g](https://enterprise.dji.com/dock-3/specs)) | 228 g | 12 g left for contents, with no reserve: too tight to fly, so not supported | [Sacramento PD, CA, planned purchase](https://www.cityofsacramento.gov/content/dam/portal/police/Transparency/Military-Use-Reports/2025-2026/2026_0611_0800_%20AMEUR%202026%20Draft%20Report.pdf) |
 | DJI Matrice 4T | 200 g ([stated by DJI](https://enterprise.dji.com/matrice-4-series/specs)) | 228 g | 28 g over | [El Cerrito PD, CA, two ordered](https://www.elcerrito.gov/DocumentCenter/View/23356/2026-Military-Equipment-Inventory) |
 | DJI Mavic 3T | 130 g ([takeoff limit 1,050 g minus 920 g](https://enterprise.dji.com/mavic-3-enterprise/specs)) | 237 g | 107 g over | [El Monte PD, CA](https://elmonteca.gov/DocumentCenter/View/6261/Military-Equipment-Inventory_2023-Update) |
 | Parrot ANAFI USA | 144 g ([takeoff limit 644 g minus 500 g](https://www.parrot.com/en/drones/anafi-usa/technical-specifications)) | 237 g | 93 g over | none found yet |

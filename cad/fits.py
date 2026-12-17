@@ -89,7 +89,7 @@ NOT re-sliced or clash-checked: printed grams are from the old parts, so the new
 
 | Drone | Limit | Left for payload | Heaviest payload | With 20 % kept back | Police record |
 |---|---|---|---|---|---|"""]
-F = [d for d in D if d[1] >= empty(d[2]) + 6]; N = [d for d in D if d not in F]
+F = [d for d in D if d[1] >= empty(d[2]) + 6 and d[0] != 'DJI Matrice 4TD']; N = [d for d in D if d not in F]   # 4TD stays not supported (decision of Dec 11): about 12 g left, no reserve
 pol = lambda r: f'[{r[0]}]({r[1]})' if r else 'none found yet'
 for n, lim, k, how, u, r in F: o.append(f"| {n} | {lim:,} g ([{how}]({u})) | {lim - empty(k):,} g | {best(lim - empty(k))} | {best(lim * .8 - empty(k))} | {pol(r)} |")
 o += ["""
@@ -97,7 +97,7 @@ o += ["""
 
 | Drone | Limit | Mount and empty module | Result | Police record |
 |---|---|---|---|---|"""]
-for n, lim, k, how, u, r in N: v = lim - empty(k); o.append(f"| {n} | {lim} g ([{how}]({u})) | {empty(k)} g | {f'{-v} g over' if v < 0 else f'{v} g left, which is too tight to fly'} | {pol(r)} |")
+for n, lim, k, how, u, r in N: v = lim - empty(k); o.append(f"| {n} | {lim} g ([{how}]({u})) | {empty(k)} g | {f'{-v} g over' if v < 0 else f'{v} g left for contents, with no reserve: too tight to fly, so not supported'} | {pol(r)} |")
 o.append(f"""
 ## Which to use for the demo
 

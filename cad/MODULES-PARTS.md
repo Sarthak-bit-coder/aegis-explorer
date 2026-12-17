@@ -80,12 +80,12 @@ Bench cost is the practice version the team builds with: printed dummies, an old
 | Inspired Flight IF800 (117) | 3000 | 2163 | 2763 | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Draganfly Commander 3XL (117) | 9979 | 7746 | 9742 | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Holybro X500 V2 kit (backup demo drone) (117) | 1000 | 563 | 763 | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| DJI Matrice 4TD (108) | 240 | -36 | 12 | Full | No | No | No | No | No | No | No |
+| DJI Matrice 4TD (108) | 240 | -36 | 12 | No | No | No | No | No | No | No | No |
 | DJI Matrice 4T (108) | 200 | -68 | -28 | No | No | No | No | No | No | No | No |
 | DJI Mavic 3T (117) | 130 | -133 | -107 | No | No | No | No | No | No | No | No |
 | Parrot ANAFI USA (117) | 144 | -121 | -93 | No | No | No | No | No | No | No | No |
 
-**Cannot carry the module at all** (limit under mount plus empty module, about 221 to 225 g): DJI Matrice 4T (200 g), DJI Mavic 3T (130 g), Parrot ANAFI USA (144 g). The Matrice 4TD has 16 g of room, enough for the light naloxone spray only. Autel EVO II's limit is marked "NOT confirmed" in `DRONE-FIT.md`; all limits are published figures, not tested ones.
+**Cannot carry the module at all** (limit under mount plus empty module, about 221 to 225 g): DJI Matrice 4T (200 g), DJI Mavic 3T (130 g), Parrot ANAFI USA (144 g). The Matrice 4TD is not supported: only about 12 g is left for contents, with no reserve. Autel EVO II's limit is marked "NOT confirmed" in `DRONE-FIT.md`; all limits are published figures, not tested ones.
 
 **Result:** two modules (NAL and BLD) fit the Skydio X10, the Autel EVO Max 4T, the Matrice 30T (only by using its whole limit) and every larger drone. A third (COM, light) fits the X10 and the EVO Max 4T. The fourth (FLT) does not fit the X10 or EVO Max 4T under the 80 % rule; it needs a drone with room such as the Matrice 210, 300, 350 or 400, Freefly Astro, IF800 or the Holybro X500.
 
@@ -95,12 +95,12 @@ Buy-now only, before tax and shipping. "Modules only" has one drone mount (the S
 
 | Modules | Modules only $ | Kit stand-ins $ | Total $ | Total with one mount per module $ | Under $400 (modules only / with mounts) | Extra buys, modules only | Extra buys, mounts |
 |---|---|---|---|---|---|---|---|
-| 1 | 434 | 0 | 434 | 434 | NO / NO | none | none |
-| 2 | 456 | 15 | 471 | 511 | NO / NO | none | second PETG spool, 2 drone mounts: carbon tube and straps |
-| 3 | 512 | 15 | 527 | 578 | NO / NO | second M3 screw kit | second PETG spool, 3 drone mounts: carbon tube and straps |
-| 4 | 565 | 15 | 580 | 642 | NO / NO | second PETG spool, second M3 screw kit, second bag of inserts | 4 drone mounts: carbon tube and straps |
+| 1 | 466 | 0 | 466 | 466 | NO / NO | none | none |
+| 2 | 488 | 15 | 503 | 543 | NO / NO | none | second PETG spool, 2 drone mounts: carbon tube and straps |
+| 3 | 544 | 15 | 559 | 610 | NO / NO | second M3 screw kit | second PETG spool, 3 drone mounts: carbon tube and straps |
+| 4 | 597 | 15 | 612 | 674 | NO / NO | second PETG spool, second M3 screw kit, second bag of inserts | 4 drone mounts: carbon tube and straps |
 
-How it is worked out: the order list's buy-now total is $434 for the dock, two printed modules and electronics for one. Taking out the parts that scale with modules ($54: C3, cell, charger, booster, servo pack, M5 pack, tag pack) leaves $380 shared. Each module then adds a C3 $5, cell $8, charger $3 and booster $6; servos come in packs of 3 (one is the dock's release servo), M5 studs in packs for 2 modules, and the 10 tags cover all four. PETG is checked against one spool (748 g with one module set and one mount); a spool is added when a reprint of the biggest part would no longer fit.
+How it is worked out: the order list's buy-now total is $466 for the dock, two printed modules and electronics for one. Taking out the parts that scale with modules ($54: C3, cell, charger, booster, servo pack, M5 pack, tag pack) leaves $412 shared. Each module then adds a C3 $5, cell $8, charger $3 and booster $6; servos come in packs of 3 (one is the dock's release servo), M5 studs in packs for 2 modules, and the 10 tags cover all four. PETG is checked against one spool (748 g with one module set and one mount); a spool is added when a reprint of the biggest part would no longer fit.
 
 **Two modules with full electronics do not fit under $400 on these estimates** (about $33 over, before home items). Cheaper multi-packs of the C3, charger and booster would close part of it, but those prices were not checked. The existing list ($396) only has electronics for one module. With the margin this small, treat anything within about $30 of $400 as "not shown to be under".
 
@@ -130,19 +130,19 @@ How it is worked out: the order list's buy-now total is $434 for the dock, two p
 - **module 116 g:** 6 police drones carry at least one light kit with the reserve: Autel EVO II Dual 640T, Autel EVO Max 4T, DJI Matrice 210 V2 (no longer made), DJI Matrice 300 RTK, DJI Matrice 350 RTK, Skydio X10 (demo drone).
 - **lightest, nylon screws 115 g:** 7 police drones carry at least one light kit with the reserve: Autel EVO II Dual 640T, Autel EVO Max 4T, DJI Matrice 210 V2 (no longer made), DJI Matrice 300 RTK, DJI Matrice 30T, DJI Matrice 350 RTK, Skydio X10 (demo drone).
 
-Drones that cannot carry it under any kit: Matrice 4T, Mavic 3T and ANAFI USA (the mount and the module alone weigh about 221 to 225 g against limits of 200, 130 and 144 g). The Autel EVO II limit is unconfirmed (marked so in `DRONE-FIT.md`), so it should not be counted yet; the Matrice 210 is no longer made. Counting only confirmed, current drones, the margin list is the Skydio X10, the Autel EVO Max 4T and the Matrice 300 and 350. The Matrice 4TD needs a module plus kit under about 84 g, which this design cannot reach. Each module's kit is chosen from the payload set (naloxone, bleed, radio or phone, float); three modules would be NAL, BLD and COM, and the float (FLT) is the fourth, for the large drones only.
+Drones that cannot carry it under any kit: Matrice 4T, Mavic 3T and ANAFI USA (the mount and the module alone weigh about 221 to 225 g against limits of 200, 130 and 144 g). The Autel EVO II limit is unconfirmed (marked so in `DRONE-FIT.md`), so it should not be counted yet; the Matrice 210 is no longer made. Counting only confirmed, current drones, the margin list is the Skydio X10, the Autel EVO Max 4T and the Matrice 300 and 350. The Matrice 4TD stays not supported: it would need a module plus kit under about 84 g, which this design cannot reach. Each module's kit is chosen from the payload set (naloxone, bleed, radio or phone, float); three modules would be NAL, BLD and COM, and the float (FLT) is the fourth, for the large drones only.
 
 **Lightest module reachable now: 115 g** with nylon M3 screws in place of steel (5 g saved, about $7). Everything else that could come out was either judged unsafe (servo, booster, cell) or cuts less than a gram. A module under 84 g would need a different design. All grams are estimates and slicer grams from before the change; nothing was weighed.
 **Cost of three modules on the finalized dock, and the cheapest cuts, in order of least harm.** Running total is cumulative.
 
 | Step | Change $ | Running total $ | Basis |
 |---|---|---|---|
-| 3 modules, as in section 4, with practice kits | | 527 | estimate |
-| Skip the second M3 kit; buy a $5 pack of M3 x 8 instead | -10.0 | 517 | estimate, only if the first kit lacks 28 screws of 8 mm |
-| Servos: one 3-pack plus one single instead of two packs | -6.7 | 510 | estimate |
-| Practice kits from home (gauze roll, old phone, printed spray) instead of $15 bought | -15.0 | 495 | estimate |
-| Multi-packs for the ESP32-C3, TP4056 and booster instead of singles | -20.0 | 475 | price not checked |
-| Steel M5 studs instead of aluminium (+8.5 g per module, so heavier) | -12.0 | 463 | estimate; works against the lightest-module goal |
-| Borrow the perfboard and jumper wires from the school (dock list, your call) | -21.0 | 442 | estimate |
+| 3 modules, as in section 4, with practice kits | | 559 | estimate |
+| Skip the second M3 kit; buy a $5 pack of M3 x 8 instead | -10.0 | 549 | estimate, only if the first kit lacks 28 screws of 8 mm |
+| Servos: one 3-pack plus one single instead of two packs | -6.7 | 542 | estimate |
+| Practice kits from home (gauze roll, old phone, printed spray) instead of $15 bought | -15.0 | 527 | estimate |
+| Multi-packs for the ESP32-C3, TP4056 and booster instead of singles | -20.0 | 507 | price not checked |
+| Steel M5 studs instead of aluminium (+8.5 g per module, so heavier) | -12.0 | 495 | estimate; works against the lightest-module goal |
+| Borrow the perfboard and jumper wires from the school (dock list, your call) | -21.0 | 474 | estimate |
 
-The dock alone is $380; each module's own electronics are about $22 before packs, so three modules put the list near $512. **$400 is not reached** by the first four cuts ($475); even all six cuts leave about $442, still over $400. The cheapest way under $400 with margin is to borrow dock items (the scale, perfboard, jumpers, a UL 12 V adapter are already on the home list) or raise the budget by about $50. The nylon-screw option for the lightest module adds $7 on top of these totals.
+The dock alone is $412; each module's own electronics are about $22 before packs, so three modules put the list near $544. **$400 is not reached** by the first four cuts ($507); even all six cuts leave about $474, still over $400. The cheapest way under $400 with margin is to borrow dock items (the scale, perfboard, jumpers, a UL 12 V adapter are already on the home list) or raise the budget by about $50. The nylon-screw option for the lightest module adds $7 on top of these totals.

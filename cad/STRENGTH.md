@@ -15,7 +15,7 @@ Design cases: module 120 g plus the heaviest payload 222 g hangs under the drone
 | 3 | **Release servo** | 1.6 x with the lift holding the module, 1.2 x if the module's weight is on the slide | $0: use the softest latch spring (about 2 N) and keep the lift under the module while releasing |
 | 4 | **Module battery and booster** | A stalled pouch servo draws about 0.7 A at 5 V, about 1.2 A from the cell (3 C on 400 mAh). The ESP32 may reset | $0: solder the 470 uF capacitor across this servo, and never leave it pushing against a stop |
 | 5 | **Module lid** | 15 MPa at 3 g (2.9 x on the worst-case reading), bows about 1.0 mm at rest | Watch it in the 1 kg pull test. If it bows or cracks, print a 2.2 mm lid (about 6 g more) |
-| 6 | **Drone payload** | X10: 105 g mount plus 120 g module leaves 160 g of 385 g, or 83 g keeping 20 % back. Matrice 4TD: 12 g. Matrice 4T: -28 g | Carry only light payloads. A negative figure means that drone cannot carry even an empty module |
+| 6 | **Drone payload** | X10: 105 g mount plus 120 g module leaves 160 g of 385 g, or 83 g keeping 20 % back. Matrice 4TD: 12 g (not supported). Matrice 4T: -28 g | Carry only light payloads. A negative figure means that drone cannot carry even an empty module |
 
 | 7 | **Heavy drone standing on the mount** | 45 N per foot under a 9 kg drone gives 30 MPa at the arm root (1.5 x). Not the X10, which is fine | $0: do not stand anything over about 5 kg on this mount |
 

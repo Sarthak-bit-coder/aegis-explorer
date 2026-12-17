@@ -67,7 +67,7 @@ Design cases: module {MOD} g plus the heaviest payload {PAY} g hangs under the d
 | 3 | **Release servo** | {x(REL)} with the lift holding the module, {x(REL_HANG)} if the module's weight is on the slide | $0: use the softest latch spring (about 2 N) and keep the lift under the module while releasing |
 | 4 | **Module battery and booster** | A stalled pouch servo draws about 0.7 A at 5 V, about 1.2 A from the cell (3 C on 400 mAh). The ESP32 may reset | $0: solder the 470 uF capacitor across this servo, and never leave it pushing against a stop |
 | 5 | **Module lid** | {LID:.0f} MPa at 3 g ({x(PETG / LID)} on the worst-case reading), bows about {LID_D:.1f} mm at rest | Watch it in the 1 kg pull test. If it bows or cracks, print a 2.2 mm lid (about 6 g more) |
-| 6 | **Drone payload** | X10: {MOUNT} g mount plus {MOD} g module leaves {pay_x10} g of 385 g, or {int(385 * .8) - MOUNT - MOD} g keeping 20 % back. Matrice 4TD: {240 - W['mount']['m4td'] - MOD} g. Matrice 4T: {200 - W['mount']['m4td'] - MOD} g | Carry only light payloads. A negative figure means that drone cannot carry even an empty module |
+| 6 | **Drone payload** | X10: {MOUNT} g mount plus {MOD} g module leaves {pay_x10} g of 385 g, or {int(385 * .8) - MOUNT - MOD} g keeping 20 % back. Matrice 4TD: {240 - W['mount']['m4td'] - MOD} g (not supported). Matrice 4T: {200 - W['mount']['m4td'] - MOD} g | Carry only light payloads. A negative figure means that drone cannot carry even an empty module |
 
 | 7 | **Heavy drone standing on the mount** | {v2:.0f} N per foot under a 9 kg drone gives {a2:.0f} MPa at the arm root ({x(PETG / a2)}). Not the X10, which is fine | $0: do not stand anything over about 5 kg on this mount |
 
