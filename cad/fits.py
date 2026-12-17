@@ -9,7 +9,7 @@ foot = next(v for k, v in P.items() if k.startswith('foot'))
 SUPPORT = 2.6                       # grams of throw-away support in the pouch frame print, from the slicer
 # name, grams, how we know, why it is needed
 MODP = [('Printed tub', P['mod-tub'], 'slicer', 'Holds everything'), ('Printed lid', P['mod-lid'], 'slicer', 'Carries the load to the two studs'), ('Printed pouch frame', P['mod-frame'] - (0 if 'mod-frame' in M else SUPPORT), 'slicer, without supports', 'Guides the pouch and stands in the cup'), ('Printed latch arm', P['mod-latch'], 'slicer', 'Holds the pouch loop'),
- ('Two aluminium M5 studs with four aluminium nuts', 4.5, 'estimate', 'The drone grips these'), ('8 M3 screws and 8 brass inserts', 9, 'estimate', 'Close the module'), ('Small screws', 1.5, 'estimate', 'Hold the servo and switch'), ('Two brass charge screws, two ring terminals, wire', 3.5, 'estimate', 'Charge in the dock'),
+ ('Two aluminium M5 studs with four aluminium nuts', 4.5, 'estimate', 'The drone grips these'), ('8 M3 screws and 8 brass inserts', 9, 'estimate', 'Close the module'), ('Small screws', 1.5, 'estimate', 'Hold the servo and switch'), ('Two brass charge screws, two ring terminals, wire', 3.5, 'estimate', 'Charge in the dock'), ('Parachute, lines, foam pad and lanyard (simulated drop)', 16, 'estimate', 'Slows the pouch in the emergency drop'),
  ('MG90S servo', 13.4, 'estimate', 'Releases the pouch'), ('LiPo cell, 400 mAh', 9, 'estimate', 'Powers the module'), ('ESP32-C3 board', 2.5, 'estimate', 'Checks the approval'), ('Charger board', 2, 'estimate', 'Charges the cell safely'), ('5 V booster', 2.5, 'estimate', 'The servo needs 5 V'),
  ('Pouch switch, 2 lights, NFC tag', 2.6, 'estimate', 'Pouch seated, ready and armed, signed ID'), ('Wires and foam tape', 5, 'estimate', 'Connect and hold the boards'), ('Empty pouch and its loop', 10, 'estimate', 'Holds the payload')]
 MNTP = [('Printed latch core', P['latch-core'], 'slicer'), ('Printed latch slide', P['latch-slide'], 'slicer'), ('Four printed feet', 4 * foot, 'slicer'), ('Four carbon legs and glue', 14, 'estimate'), ('Two straps, trimmed to fit', 10, 'estimate'), ('Spring, pads and 4 screws', 8, 'estimate')]
@@ -89,7 +89,7 @@ NOT re-sliced or clash-checked: printed grams are from the old parts, so the new
 
 | Drone | Limit | Left for payload | Heaviest payload | With 20 % kept back | Police record |
 |---|---|---|---|---|---|"""]
-F = [d for d in D if d[1] >= empty(d[2]) + 6]; N = [d for d in D if d not in F]
+F = [d for d in D if d[1] >= empty(d[2]) + 6 and d[0] != 'DJI Matrice 4TD']; N = [d for d in D if d not in F]   # 4TD stays not supported (decision of Dec 11): about 12 g left, no reserve
 pol = lambda r: f'[{r[0]}]({r[1]})' if r else 'none found yet'
 for n, lim, k, how, u, r in F: o.append(f"| {n} | {lim:,} g ([{how}]({u})) | {lim - empty(k):,} g | {best(lim - empty(k))} | {best(lim * .8 - empty(k))} | {pol(r)} |")
 o += ["""
@@ -97,7 +97,7 @@ o += ["""
 
 | Drone | Limit | Mount and empty module | Result | Police record |
 |---|---|---|---|---|"""]
-for n, lim, k, how, u, r in N: v = lim - empty(k); o.append(f"| {n} | {lim} g ([{how}]({u})) | {empty(k)} g | {f'{-v} g over' if v < 0 else f'{v} g left, which is too tight to fly'} | {pol(r)} |")
+for n, lim, k, how, u, r in N: v = lim - empty(k); o.append(f"| {n} | {lim} g ([{how}]({u})) | {empty(k)} g | {f'{-v} g over' if v < 0 else f'{v} g left for contents, with no reserve: too tight to fly, so not supported'} | {pol(r)} |")
 o.append(f"""
 ## Which to use for the demo
 

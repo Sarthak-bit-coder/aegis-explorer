@@ -30,6 +30,7 @@ MOD = [
  ('Pouch switch, 2 LEDs, NFC tag', '1 + 2 + 1', 2.6, 6 / 10 + 6 / 10 + 12.8 / 10, 'estimate', 'tags are $1.28 each at GoToTags (checked)'),
  ('Wire and foam tape', 'share', 5, 2, 'estimate', ''),
  ('Two brass charge screws, two ring terminals, wire', '2 + 2', 3.5, 4, 'estimate', 'contacts the dock\'s pogo pins press on'),
+ ('Parachute, lines, foam pad and lanyard (simulated drop)', '1', 16, 7, 'estimate', 'ripstop canopy 0.5 m, 8 lines, 10 mm foam pad'),
  ('Zip pouch and cord loop', '1', 10, 3, 'estimate', 'from home'),
 ]
 mod_g = round(sum(m[2] for m in MOD)); mod_usd = sum(m[3] for m in MOD)
@@ -144,10 +145,10 @@ Bench cost is the practice version the team builds with: printed dummies, an old
 """]
 for dr in DRONES:
     nm, lim, m, left, res = room(dr)
-    cells = ['Yes' if carries(dr, k[2], True) else 'Full' if carries(dr, k[2], False) else 'No' for k in KITS]
+    cells = ['No' if nm.startswith('DJI Matrice 4TD') else 'Yes' if carries(dr, k[2], True) else 'Full' if carries(dr, k[2], False) else 'No' for k in KITS]   # 4TD not supported
     o.append(f"| {nm} ({m}) | {lim} | {res - MS['mod']} | {left} | " + ' | '.join(cells) + ' |\n')
 o.append("""
-**Cannot carry the module at all** (limit under mount plus empty module, about 221 to 225 g): DJI Matrice 4T (200 g), DJI Mavic 3T (130 g), Parrot ANAFI USA (144 g). The Matrice 4TD has 16 g of room, enough for the light naloxone spray only. Autel EVO II's limit is marked "NOT confirmed" in `DRONE-FIT.md`; all limits are published figures, not tested ones.
+**Cannot carry the module at all** (limit under mount plus empty module, about 221 to 225 g): DJI Matrice 4T (200 g), DJI Mavic 3T (130 g), Parrot ANAFI USA (144 g). The Matrice 4TD is not supported: only about 12 g is left for contents, with no reserve. Autel EVO II's limit is marked "NOT confirmed" in `DRONE-FIT.md`; all limits are published figures, not tested ones.
 
 **Result:** two modules (NAL and BLD) fit the Skydio X10, the Autel EVO Max 4T, the Matrice 30T (only by using its whole limit) and every larger drone. A third (COM, light) fits the X10 and the EVO Max 4T. The fourth (FLT) does not fit the X10 or EVO Max 4T under the 80 % rule; it needs a drone with room such as the Matrice 210, 300, 350 or 400, Freefly Astro, IF800 or the Holybro X500.
 
@@ -198,7 +199,7 @@ for mn in mods:
     t6.append(f'\n- **{mn}:** {len(cnt[mn])} police drones carry at least one light kit with the reserve: {", ".join(sorted(cnt[mn]))}.')
 t6.append("""
 
-Drones that cannot carry it under any kit: Matrice 4T, Mavic 3T and ANAFI USA (the mount and the module alone weigh about 221 to 225 g against limits of 200, 130 and 144 g). The Autel EVO II limit is unconfirmed (marked so in `DRONE-FIT.md`), so it should not be counted yet; the Matrice 210 is no longer made. Counting only confirmed, current drones, the margin list is the Skydio X10, the Autel EVO Max 4T and the Matrice 300 and 350. The Matrice 4TD needs a module plus kit under about 84 g, which this design cannot reach. Each module's kit is chosen from the payload set (naloxone, bleed, radio or phone, float); three modules would be NAL, BLD and COM, and the float (FLT) is the fourth, for the large drones only.
+Drones that cannot carry it under any kit: Matrice 4T, Mavic 3T and ANAFI USA (the mount and the module alone weigh about 221 to 225 g against limits of 200, 130 and 144 g). The Autel EVO II limit is unconfirmed (marked so in `DRONE-FIT.md`), so it should not be counted yet; the Matrice 210 is no longer made. Counting only confirmed, current drones, the margin list is the Skydio X10, the Autel EVO Max 4T and the Matrice 300 and 350. The Matrice 4TD stays not supported: it would need a module plus kit under about 84 g, which this design cannot reach. Each module's kit is chosen from the payload set (naloxone, bleed, radio or phone, float); three modules would be NAL, BLD and COM, and the float (FLT) is the fourth, for the large drones only.
 
 **Lightest module reachable now: {0} g** with nylon M3 screws in place of steel ({1} g saved, about ${2}). Everything else that could come out was either judged unsafe (servo, booster, cell) or cuts less than a gram. A module under 84 g would need a different design. All grams are estimates and slicer grams from before the change; nothing was weighed.
 """.format(MS['mod'] - NYLON_G, NYLON_G, NYLON_USD))
