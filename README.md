@@ -4,7 +4,35 @@ An interactive 3D site for the Aegis drone-as-first-responder dock, made for our
 
 It also holds the officer app, the dock firmware and Aegis Module Spec v1, an open draft standard for emergency modules.
 
-This is a bench design. Nothing has been printed, weighed or flown. Drone limits come from the makers' spec pages and prices are estimates.
+This is a bench design. Nothing has been ordered, printed, weighed, wired or flown. Drone limits come from the makers' spec pages and prices are estimates.
+
+## Our products
+
+Plain version. Each one is a design or software today; none is a finished product.
+
+- **The Aegis dock and module.** A police drone carries an emergency pouch (for example a naloxone spray or a bleeding kit) in a small module clipped under it. The dock sits at the station. It holds three identical modules on a motorised carousel and charges them through contacts in the module floor. A dispatcher's call comes in, the app suggests a module, and a person approves. The dock checks the module's weight, expiry date and charge, and loads it onto the drone. The module opens its latch only inside that one approval (one module, one drone, one incident, at most 10 minutes). The AI suggests. It never approves, releases or decides. Status: CAD and firmware designed, not built.
+- **The officer app.** A private, invite-only website for the officers who approve. It shows a simulated call, suggests a drone and module, asks a person to approve, and keeps a log. Officers can also link a Telegram chat for alerts. Status: software that runs; the calls are made up and the dock link is simulated.
+- **The open Module Spec and its tools.** Aegis Module Spec v1 is an open draft standard for emergency modules: how a module says what it holds, how heavy it is, and when it may open. It sits on top of existing standards and does not replace them. Anyone can describe a module in one JSON file and check it with `node modules/check.mjs` or the Build a module page in the officer app, which says how heavy it would be and which drones could carry it. See [Module Spec v1](docs/MODULE-SPEC-v1.md) and [Module SDK](docs/MODULE-SDK.md). Code is MIT and hardware is CERN-OHL-P.
+
+## Current design (December 2026)
+
+- **Three identical smart modules**, one per drone. Each has its own ESP32-C3, a 400 mAh LiPo cell, a charger board, a boost converter and a latch servo. The kit inside is what differs. The module checks the signed approval itself, its own timer and its own battery. In the current firmware the dock does the expiry and weight checks.
+- **One dock with a motorised carousel** (NEMA 17 stepper plus driver), a lift, and automatic charging through spring pins and brass screws in each module floor.
+- **Tag:** NTAG 424 DNA read by a PN532. The signed approval is the real lock. No tag has been read yet.
+- **Weight:** about 136 g per empty module including its pouch and the drop pack (estimate, not weighed).
+- **Parts:** 43 order lines, $439.94 before tax and shipping (estimate; a few prices were read from seller pages, the rest are guesses). See `cad/ORDER-FINAL.csv`.
+- **Emergency drop (simulated).** The pouch alone can fall, on a small parachute, never over people, and just inside the person-approved window. The module stays on the drone. Nothing is built or tested. See [cad/DROP-AND-ATTACH.md](cad/DROP-AND-ATTACH.md).
+- **Drones.** Fit follows [cad/DRONE-FIT.md](cad/DRONE-FIT.md), with a 20% weight reserve. The Skydio X10 takes up to the naloxone kit. The Matrice 30T has no room with the reserve. The Matrice 4TD is not supported.
+
+### Real and simulated
+
+| Real (exists today) | Simulated or estimated |
+|---|---|
+| This website and explorer, the officer app, the firmware code and its tests, the Module Spec text, the CAD files | Every 911 call (made-up data only), the dock and module in the practice run, the drone, the emergency drop |
+| Drone limits, read from the makers' spec pages | Every weight and price not read from a seller page or a scale |
+| Order list and parts audit in `cad/` | Hardware: nothing ordered, printed, weighed, wired or flown |
+
+The CAD has not been rebuilt since the last design change, so its geometry and checks are older than the parts list.
 
 ## Pages
 
@@ -21,13 +49,18 @@ This is a bench design. Nothing has been printed, weighed or flown. Drone limits
 | `npm run build` | Build the static site into `dist/` |
 | `npm run preview` | Serve the built site |
 | `npm test` | Data, totals and practice-run logic tests (Node's built-in test runner) |
-| `npm run e2e` | Playwright browser tests; saves screenshots to `shots/` |
+| `npm run e2e` | Playwright browser tests for the public site; saves screenshots to `shots/`. Run `npm run build` before it, because the tests use the built `dist/` |
+| `npx playwright test -c playwright.app.config.js` | Browser tests for the officer app |
+| `npm run build:officer` | Build the officer app |
+| `npm run modules` | Check every shared module and rebuild `modules/index.json` |
 | `npm run render` | Render the product pictures in `public/img` with Blender |
 | `npm run models` | Polish the few parts that are drawn in code (wires, drones) in Blender and write `public/models/*.glb` |
 | `npm run renders` | One Blender (Cycles) studio image per part into `public/renders/` |
 | `npm run audit` / `endurance` / `speed` | Part audit, 300-cycle swap endurance run, load-time and frame-rate measurements |
 
 Run `npx playwright install chromium` once before `npm run e2e`.
+
+Firmware rule tests: `python -m platformio test -d firmware -e native`. Windows Application Control blocks them on the team PC, so GitHub runs them on every push. More in [RUN-LOCAL.md](RUN-LOCAL.md).
 
 ## Share a module
 
